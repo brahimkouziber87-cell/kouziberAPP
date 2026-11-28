@@ -161,8 +161,8 @@ export default function AcademicYearPerformanceTrends({
   }, [classNames, selectedClass]);
 
   const maxExamsInScope = useMemo(() => {
-    if (targetClasses.length === 0) return 3;
-    return Math.max(...targetClasses.map((c) => getExamsCountSafe(c)), 3);
+    if (targetClasses.length === 0) return 2;
+    return Math.max(...targetClasses.map((c) => getExamsCountSafe(c)), 2);
   }, [targetClasses]);
 
   const analyticsData = useMemo(() => {

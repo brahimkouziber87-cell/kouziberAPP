@@ -1,9 +1,9 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v4.9.6';
+const CACHE_NAME = 'prof-digital-v4.9.7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/modals-templates.js?v=4.8.0',
+  '/modals-templates.js?v=4.9.7',
   '/core/grades-calculator.js?v=4.8.0',
   '/core/massar-io.js?v=4.8.0',
   '/core/absence-manager.js?v=4.8.0',
@@ -13,8 +13,8 @@ const STATIC_ASSETS = [
   '/core/behavior-homework-engine.js?v=4.8.0',
   '/core/archive-dedup-engine.js?v=4.8.0',
   '/core/inspection-dossier-engine.js?v=4.8.0',
-  '/style.css?v=4.8.2',
-  '/app.js?v=4.8.0',
+  '/style.css?v=4.9.7',
+  '/app.js?v=4.9.7',
   '/manifest.json',
   '/logo.svg',
   '/logo.png',
@@ -27,7 +27,7 @@ const STATIC_ASSETS = [
   '/favicon.png',
   '/favicon.ico',
   '/lazy-cdn-loader.js?v=3.9',
-  '/lucide-icons.js?v=3.9',
+  '/lucide-icons.js?v=4.9.7',
   '/quick-grade-scanner.js?v=3.9',
   '/secondary-math-curriculum.js?v=4.8.0',
   '/structured-cahier-selector.js?v=4.9.1',

@@ -4049,6 +4049,120 @@ test('Deep Platform & Commit 01a66b4 Audit: Progress Card Focus-Safe Search, Wei
     assert.ok(/prof-digital-v4\.9\.[6-9]/.test(swSrc), 'sw.js cache version must be >= v4.9.6');
 });
 
+test('Note 142-08 Applied Arts Parity, Lightweight Lucide Icons, Smooth switchTab & CSS Polish, Cache v4.9.7 & Ministry Branding Guard', () => {
+    const readRel = (relPath) => fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+
+    // 1. modals-templates.js: Note 142-08 Tables 7 & 12 Applied Arts (2 exams, continuous assessment only for 2BAC Arts)
+    const modalsSrc = readRel('public/modals-templates.js');
+    assert.ok(modalsSrc.includes('لشعب الآداب والتعليم الأصيل والفنون التطبيقية'), 'Intro banner must include Applied Arts among 2-exam streams');
+    assert.equal(modalsSrc.includes('1 باك فنون تطبيقية (معامل 4 - 3 فروض)'), false, '1bac_art select option must not state 3 exams');
+    assert.ok(modalsSrc.includes('1 باك فنون تطبيقية (معامل 4 - فرضان)'), '1bac_art select option must state 2 exams');
+    assert.equal(modalsSrc.includes('2 باك فنون تطبيقية (معامل 4 - وطني 4 - 3 فروض)'), false, '2bac_art select option must not state National Exam or 3 exams');
+    assert.ok(modalsSrc.includes('2 باك فنون تطبيقية (معامل 4 - مراقبة مستمرة فقط - فرضان)'), '2bac_art select option must state continuous assessment only + 2 exams');
+    assert.ok(!/2 باك شعبة الفنون التطبيقية[\s\S]{0,400}وطني 4/.test(modalsSrc), '2BAC Applied Arts table row must not show a National Exam');
+
+    // 2. app.js runMassarInteractiveCalc runtime verification for 1bac_art & 2bac_art
+    const appSrc = readRel('public/app.js');
+    const calcStart = appSrc.indexOf('function runMassarInteractiveCalc()');
+    const calcEndMarker = 'window.openMassarCoefficientsModal = openMassarCoefficientsModal;';
+    const calcEnd = appSrc.indexOf(calcEndMarker, calcStart);
+    assert.ok(calcStart !== -1 && calcEnd !== -1, 'runMassarInteractiveCalc must exist in app.js');
+    const calcFnCode = appSrc.slice(calcStart, calcEnd) + '\nwindow.runMassarInteractiveCalc = runMassarInteractiveCalc;';
+
+    for (const artLevel of ['1bac_art', '2bac_art']) {
+        const { dom, win, sandbox } = createDomSandbox(`<!DOCTYPE html><html><body>
+            <select id="massarCalcLevelSelect"><option value="${artLevel}" selected>${artLevel}</option></select>
+            <input id="massarCalcF1" value="14" />
+            <input id="massarCalcF2" value="16" />
+            <input id="massarCalcF3" value="4" />
+            <input id="massarCalcF4" value="2" />
+            <div id="massarCalcF3Wrapper" style="display:block;"></div>
+            <div id="massarCalcF4Wrapper" style="display:block;"></div>
+            <span id="massarCalcAvgBadge"></span>
+            <span id="massarCalcApprecBadge"></span>
+            <span id="massarCalcThresholdBadge"></span>
+        </body></html>`);
+        vm.runInContext(calcFnCode, sandbox, { filename: 'runMassarInteractiveCalc.vm.js' });
+        win.runMassarInteractiveCalc();
+        assert.equal(dom.window.document.getElementById('massarCalcF3Wrapper').style.display, 'none', `${artLevel} must hide F3 wrapper`);
+        assert.equal(dom.window.document.getElementById('massarCalcF4Wrapper').style.display, 'none', `${artLevel} must hide F4 wrapper`);
+        assert.ok(dom.window.document.getElementById('massarCalcAvgBadge').textContent.includes('15.00'), `${artLevel} average of 14 and 16 must ignore F3 and yield 15.00`);
+    }
+
+    // 3. React/TSX Applied Arts & 2-exam alignment
+    const dashSrc = readRel('src/DashboardView.tsx');
+    assert.equal(dashSrc.includes('defaultExams = isLit ? 2 : isSm ? 4 : 3;'), false, 'DashboardView must not assign 3 exams to isArt');
+    assert.ok(dashSrc.includes('defaultExams = (isLit || isArt) ? 2 : isSm ? 4 : 3;'), 'DashboardView must assign 2 exams to Applied Arts');
+
+    const reportsSrc = readRel('src/ReportsEvolutionChart.tsx');
+    assert.ok(reportsSrc.includes('المعامل الرسمي: 4 (فنون تطبيقية - فرضان)'), 'ReportsEvolutionChart must show 2 exams for 2BAC Arts');
+    assert.ok(reportsSrc.includes('المعامل الرسمي: 4 (1 باك فنون تطبيقية - فرضان)'), 'ReportsEvolutionChart must show 2 exams for 1BAC Arts');
+    assert.ok(reportsSrc.includes('الثانية بكالوريا فنون تطبيقية • المراقبة المستمرة فقط'), 'ReportsEvolutionChart must mark 2BAC Arts as continuous assessment only');
+
+    const trendsSrc = readRel('src/AcademicYearPerformanceTrends.tsx');
+    assert.equal(trendsSrc.includes('getExamsCountSafe(c)), 3);'), false, 'AcademicYearPerformanceTrends must not force a 3-exam minimum floor');
+    assert.ok(trendsSrc.includes('getExamsCountSafe(c)), 2);'), 'AcademicYearPerformanceTrends must use a 2-exam floor for Literary/Arts classes');
+
+    const orientSrc = readRel('src/PedagogicalCouncilOrientationView.tsx');
+    assert.ok(orientSrc.includes("if (isArt) return '1BAC_ARTS';") && orientSrc.includes("if (isArt) return '2BAC_ARTS';"), 'PedagogicalCouncilOrientationView must detect 1BAC_ARTS & 2BAC_ARTS streams');
+    assert.ok(orientSrc.includes("levelCode === '1BAC_ARTS'") && orientSrc.includes("levelCode === '2BAC_ARTS'"), 'PedagogicalCouncilOrientationView must provide dedicated Applied Arts orientation paths');
+
+    // 4. Lightweight tree-shaken public/lucide-icons.js (< 120 KB + 0 unresolved static icons)
+    const lucidePath = path.join(ROOT, 'public/lucide-icons.js');
+    const lucideBytes = fs.statSync(lucidePath).size;
+    assert.ok(lucideBytes < 120 * 1024, `public/lucide-icons.js should be < 120 KB after tree-shaking (actual: ${lucideBytes} B)`);
+    const lucideSrc = fs.readFileSync(lucidePath, 'utf8');
+    const defsMatch = lucideSrc.match(/var _rawLucideDefs = (\{[\s\S]*?\});/);
+    assert.ok(defsMatch, '_rawLucideDefs JSON must be intact in lucide-icons.js');
+    const defs = JSON.parse(defsMatch[1]);
+    const indexHtmlSrc = readRel('index.html');
+    for (const [label, html] of [['index.html', indexHtmlSrc], ['public/modals-templates.js', modalsSrc.replace(/\\"/g, '"')]]) {
+        const re = /data-lucide=["']([a-zA-Z0-9_-]+)["']/g;
+        let m;
+        while ((m = re.exec(html)) !== null) {
+            const normKey = m[1].toLowerCase().trim().replace(/[-_]/g, '');
+            assert.ok(normKey in defs, `Icon "${m[1]}" (${normKey}) referenced in ${label} must exist in tree-shaken lucide-icons.js`);
+        }
+    }
+
+    // 5. switchTab deferred cleanup & scoped renderLucide + CSS polish + Cache v4.9.7
+    const switchStart = appSrc.indexOf('function switchTab(tab, force = false)');
+    const switchEnd = appSrc.indexOf('if (isHome) {', switchStart);
+    assert.ok(switchStart !== -1 && switchEnd !== -1);
+    const switchHead = appSrc.slice(switchStart, switchEnd);
+    assert.equal(switchHead.includes('void el.offsetWidth'), false, 'switchTab must not trigger forced synchronous offsetWidth reflow per view');
+    assert.ok(switchHead.includes('scheduleIdleMemoryCleanup'), 'switchTab must defer optimizeAppMemory via idle/timeout scheduler');
+    assert.ok(switchHead.includes('window.renderLucide(activeViewEl)'), 'switchTab must run scoped renderLucide(activeViewEl)');
+
+    const styleSrc = readRel('public/style.css');
+    const kfMatch = styleSrc.match(/@keyframes tabViewFadeSlideIn \{[\s\S]*?\n\}/);
+    assert.ok(kfMatch, '@keyframes tabViewFadeSlideIn block must exist in style.css');
+    assert.ok(styleSrc.includes('tabViewFadeSlideIn 0.22s'), 'style.css must use crisp 0.22s tab transition');
+    assert.equal(kfMatch[0].includes('scale(0.996)'), false, 'tabViewFadeSlideIn must avoid subpixel scale(0.996) jitter');
+    assert.ok(styleSrc.includes('content-visibility: auto;') && styleSrc.includes('content-visibility: visible !important;'), 'lesson-log-card-item must use content-visibility: auto with print reset');
+
+    const swSrc = readRel('public/sw.js');
+    assert.ok(swSrc.includes("prof-digital-v4.9.7"), 'sw.js must use prof-digital-v4.9.7');
+    assert.ok(indexHtmlSrc.includes('prof-digital-v4.9.7') && indexHtmlSrc.includes('BASE_VERSION_NUM = 4.97'), 'index.html must sync BASE_VERSION_NUM 4.97 & prof-digital-v4.9.7');
+
+    // 6. Global Ministry Branding integrity (zero deprecated name)
+    const walkDirs = ['public', 'src'];
+    const badBrandingHits = [];
+    const checkBrandingFile = (p) => {
+        if (fs.readFileSync(p, 'utf8').includes('التعليم الأولي والرياضة')) badBrandingHits.push(p);
+    };
+    checkBrandingFile(path.join(ROOT, 'index.html'));
+    const scanDir = (dir) => {
+        for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, ent.name);
+            if (ent.isDirectory()) scanDir(full);
+            else if (/\.(html|js|ts|tsx|css)$/i.test(ent.name)) checkBrandingFile(full);
+        }
+    };
+    walkDirs.forEach((d) => scanDir(path.join(ROOT, d)));
+    assert.deepEqual(badBrandingHits, [], 'Deprecated Ministry name must not appear anywhere in index.html, public/, or src/');
+});
+
 
 
 

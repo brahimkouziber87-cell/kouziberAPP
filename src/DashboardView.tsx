@@ -264,7 +264,7 @@ function detectStreamMeta(className: string, db: any): {
       ? '2 باك علوم وتكنولوجيات (STE/STM)'
       : '2 باك علوم تجريبية (PC/SVT)';
     defaultCoef = isLit ? 1 : (isEco || isArt) ? 4 : isTech ? 7 : isSm ? 9 : 7;
-    defaultExams = isLit ? 2 : isSm ? 4 : 3;
+    defaultExams = (isLit || isArt) ? 2 : isSm ? 4 : 3;
     defaultWeeklyHours = isSm ? 7 : isEco ? 4 : isArt ? 3 : isLit ? 2 : 5;
   } else if (
     upper.includes('1BAC') ||
@@ -292,7 +292,7 @@ function detectStreamMeta(className: string, db: any): {
       : '1 باك علوم تجريبية';
     // المعامل الرسمي لمادة الرياضيات في 1 باك علوم رياضية هو 9، وعلوم تجريبية وتكنولوجيات (STE/STM) هو 7، واقتصاد وفنون تطبيقية 4، وآداب 1 (المذكرة 142-08)
     defaultCoef = isLit ? 1 : (isEco || isArt) ? 4 : isTech ? 7 : isSm ? 9 : 7;
-    defaultExams = isLit ? 2 : isSm ? 4 : 3;
+    defaultExams = (isLit || isArt) ? 2 : isSm ? 4 : 3;
     defaultWeeklyHours = isSm ? 7 : isEco ? 4 : isArt ? 3 : isLit ? 2 : 5;
   } else if (
     upper.includes('TC') ||

@@ -10423,9 +10423,6 @@
         window.switchView = switchView;
 
         function switchTab(tab, force = false) {
-            // دورة تنظيف الذاكرة وتخفيف العبء على المتصفح عند التنقل
-            optimizeAppMemory();
-
             if (tab === 'whiteboard') tab = 'distanceTeaching';
             if (tab === 'cahier' || tab === 'lessonLog' || tab === 'cahierTextes') tab = 'lessonlog';
             let requestedAnnualSubView = null;
@@ -10475,8 +10472,6 @@
             }
 
             if (typeof closeTabletReport === "function") closeTabletReport();
-            if (window.renderLucide) window.renderLucide();
-            setTimeout(() => { if (window.renderLucide) window.renderLucide(); }, 50);
             activeTab = tab;
             window.activeTab = tab;
             updateActiveTabHeroBanner(tab);
@@ -10555,19 +10550,38 @@
             const isMainWork = (isAbsence || isGrades);
             viewVisibilityMap.push(['mainWorkView', isMainWork]);
 
+            let activeViewEl = null;
             viewVisibilityMap.forEach(([viewId, isVisible]) => {
                 const el = document.getElementById(viewId);
                 if (!el) return;
+                el.classList.remove('tab-view-enter');
                 if (isVisible) {
                     el.style.display = 'block';
-                    el.classList.remove('tab-view-enter');
-                    void el.offsetWidth; // trigger reflow for smooth transition animation
-                    el.classList.add('tab-view-enter');
+                    activeViewEl = el;
                 } else {
                     el.style.display = 'none';
-                    el.classList.remove('tab-view-enter');
                 }
             });
+
+            if (activeViewEl) {
+                const _rafTab = typeof window.requestAnimationFrame === 'function'
+                    ? window.requestAnimationFrame
+                    : (fn) => setTimeout(fn, 16);
+                _rafTab(() => {
+                    activeViewEl.classList.add('tab-view-enter');
+                    if (window.renderLucide) window.renderLucide(activeViewEl);
+                });
+            }
+
+            // تأجيل تنظيف الذاكرة وتخفيف العبء لما بعد رسم التبويب الجديد لتفادي إعادة الحساب المتزامن أثناء الانتقال
+            const scheduleIdleMemoryCleanup = () => {
+                if (typeof window.requestIdleCallback === 'function') {
+                    window.requestIdleCallback(() => { try { optimizeAppMemory(); } catch (_) {} }, { timeout: 600 });
+                } else {
+                    setTimeout(() => { try { optimizeAppMemory(); } catch (_) {} }, 150);
+                }
+            };
+            scheduleIdleMemoryCleanup();
 
             if(document.getElementById('todayScheduleBlock')) document.getElementById('todayScheduleBlock').style.display = isAbsence ? 'block' : 'none';
             if(document.getElementById('dashboardAlertBanner')) document.getElementById('dashboardAlertBanner').style.display = 'none';
@@ -49669,7 +49683,7 @@ ${log.notes || 'سير الحصة عادي'}
             const f3Val = parseFloat(document.getElementById('massarCalcF3')?.value);
             const f4Val = parseFloat(document.getElementById('massarCalcF4')?.value);
 
-            const is2Exams = (level === 'tc_lit' || level === '1bac_lit' || level === '2bac_lit');
+            const is2Exams = (level === 'tc_lit' || level === '1bac_lit' || level === '2bac_lit' || level === '1bac_art' || level === '2bac_art');
             const isSmLevel = (level === '1bac_sm' || level === '2bac_sm');
             const f3Wrapper = document.getElementById('massarCalcF3Wrapper');
             if (f3Wrapper) f3Wrapper.style.display = is2Exams ? 'none' : 'block';

@@ -11996,25 +11996,24 @@ body.presentation-mode {
 @keyframes tabViewFadeSlideIn {
     0% {
         opacity: 0;
-        transform: translateY(10px) scale(0.996);
+        transform: translateY(6px);
     }
     100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
     }
 }
 
 .tab-view-enter {
-    animation: tabViewFadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-    will-change: opacity, transform;
+    animation: tabViewFadeSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
 .nav-tabs .nav-tab, .nav-btn, .tab-btn {
-    transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .nav-tabs .nav-tab:hover:not(.active), .nav-btn:hover:not(.active) {
@@ -12022,7 +12021,22 @@ body.presentation-mode {
 }
 
 .nav-tabs .nav-tab.active, .nav-btn.active {
+    position: relative;
     transform: translateY(-1px);
+    box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.16);
+}
+
+.nav-tabs .nav-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 2px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.75;
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -13392,6 +13406,18 @@ body.dark-mode #whiteboardDesktopHubModal .wb-desk-tab-btn.active {
 #curriculumCardsContainer table,
 .lesson-log-card-item {
     font-variant-numeric: tabular-nums;
+}
+
+.lesson-log-card-item {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 380px;
+}
+
+@media print {
+    .lesson-log-card-item {
+        content-visibility: visible !important;
+        contain-intrinsic-size: auto !important;
+    }
 }
 
 .lesson-log-header-actions > button {

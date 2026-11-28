@@ -500,6 +500,7 @@ function resolveStudentStreamCode(className: string, fallbackCycle: 'TCS' | '1BA
     raw.includes('أصيل');
   const isSm = upper.includes('SM') || raw.includes('رياضية');
   const isEco = upper.includes('ECO') || upper.includes('SEG') || upper.includes('SGC') || raw.includes('اقتصاد') || raw.includes('تدبير');
+  const isArt = /\bARTS?\b/i.test(upper) || raw.includes('فنون تطبيقية') || raw.includes('الفنون التطبيقية');
 
   const isTC = upper.includes('TC') || raw.includes('جذع') || raw.includes('مشترك');
   const is1Bac =
@@ -528,12 +529,14 @@ function resolveStudentStreamCode(className: string, fallbackCycle: 'TCS' | '1BA
   }
   if (cycle === '1BAC') {
     if (isLit) return '1BAC_LSH';
+    if (isArt) return '1BAC_ARTS';
     if (isSm) return '1BAC_SM';
     if (isEco) return '1BAC_ECO';
     return '1BAC_EXP';
   }
   // 2BAC
   if (isLit) return '2BAC_LSH';
+  if (isArt) return '2BAC_ARTS';
   if (isSm) return '2BAC_SM';
   if (isEco) return '2BAC_ECO';
   return '2BAC_PC';
@@ -631,6 +634,22 @@ function computeStudentOrientation(student: StudentMetric, fallbackCycle: 'TCS' 
     };
   }
 
+  if (levelCode === '1BAC_ARTS') {
+    return {
+      primaryPath: 'الثانية باكالوريا شعبة الفنون التطبيقية (2BAC Arts Appliqués)',
+      secondaryPath: 'مسالك التصميم والغرافيك والعمارة الداخلية والتكوينات الفنية المتخصصة',
+      postBacTracks: [
+        'المدرسة العليا للفنون الجميلة بالدار البيضاء (ESBA)',
+        'المعهد الوطني للفنون الجميلة بتطوان (INBA)',
+        'المدرسة الوطنية للهندسة المعمارية (ENA) ومسالك التصميم والغرافيك (BTS / EST Arts & Design)'
+      ],
+      profileBadge: 'مسار الفنون التطبيقية (معامل 4 - فرضان)',
+      profileColor: 'bg-pink-100 text-pink-900 border-pink-300',
+      confidencePct: 89,
+      counselorNote: 'تُوظف رياضيات شعبة الفنون التطبيقية (الهندسة الفضائية، التحويلات الاعتيادية، الدوال والنسب) كأداة عملية في الرسم المعماري والتصميم؛ يُنصح بالحفاظ على وتيرة الفروض (فرضان محروسان في كل دورة) لولوج المدارس العليا للفنون والهندسة.'
+    };
+  }
+
   if (levelCode === '1BAC_ECO') {
     return {
       primaryPath: effectiveScore >= 12
@@ -699,6 +718,25 @@ function computeStudentOrientation(student: StudentMetric, fallbackCycle: 'TCS' 
       profileColor: 'bg-amber-100 text-amber-900 border-amber-300',
       confidencePct: 91,
       counselorNote: 'الأولوية في الامتحان الوطني لمسلك الآداب والعلوم الإنسانية هي ضمان نقطة جيدة في تمارين المتتاليات، الاحتمالات، ودراسة الدوال اللوغاريتمية والأسية لتعزيز المعدل العام للبكالوريا.'
+    };
+  }
+
+  // 2BAC Applied Arts Post-Bac Orientation
+  if (levelCode === '2BAC_ARTS') {
+    return {
+      primaryPath: effectiveScore >= 13
+        ? 'المدرسة العليا للفنون الجميلة (ESBA) + المعهد الوطني للفنون الجميلة (INBA) + المدرسة الوطنية للهندسة المعمارية (ENA)'
+        : 'أقسام شهادة التقني العالي (BTS تصميم المنتوج والملتميديا والغرافيك) + المعاهد العليا للفنون والتصميم',
+      secondaryPath: 'كليات الآداب والفنون والمدارس العليا للتكنولوجيا (EST فنون وتصميم)',
+      postBacTracks: [
+        'المدرسة العليا للفنون الجميلة بالدار البيضاء (ESBA)',
+        'المعهد الوطني للفنون الجميلة بتطوان (INBA) ومعهد الفنون والمهن',
+        'المدرسة الوطنية للهندسة المعمارية (ENA) وأقسام التقني العالي (BTS Arts & Design)'
+      ],
+      profileBadge: 'توجيه قطب الفنون التطبيقية والتصميم (مراقبة مستمرة فقط - معامل 4)',
+      profileColor: 'bg-pink-100 text-pink-900 border-pink-300',
+      confidencePct: 90,
+      counselorNote: 'تخضع الرياضيات في الثانية بكالوريا فنون تطبيقية للمراقبة المستمرة فقط (معامل 4 — فرضان محروسان لكل دورة)؛ ويُعزز التفوق فيها ملف الانتقاء والمباريات الهندسية والفنية بالمدارس العليا للتصميم والفنون الجميلة (ESBA / INBA / ENA / BTS).'
     };
   }
 
