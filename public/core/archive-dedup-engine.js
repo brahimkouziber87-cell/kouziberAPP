@@ -41,7 +41,7 @@
 
         list.forEach((st, idx) => {
             if (!st) return;
-            const code = String(st.massarCode || st.cne || '').replace(/\s+/g, '').toUpperCase();
+            const code = String(st.massar || st.massarCode || st.code || st.cne || '').replace(/\s+/g, '').toUpperCase();
             const normName = normalizeArabicStudentName(st.name);
 
             if (code && code.length >= 6) {
@@ -87,7 +87,11 @@
      */
     function mergeDuplicateStudentRecords(primary, duplicate) {
         const base = Object.assign({}, duplicate || {}, primary || {});
-        if (!base.massarCode && duplicate && duplicate.massarCode) base.massarCode = duplicate.massarCode;
+        const resolvedMassar = base.massar || base.massarCode || (duplicate && (duplicate.massar || duplicate.massarCode)) || '';
+        if (resolvedMassar) {
+            if (!base.massar) base.massar = resolvedMassar;
+            if (!base.massarCode) base.massarCode = resolvedMassar;
+        }
         if (!base.phone && duplicate && duplicate.phone) base.phone = duplicate.phone;
         if (!base.birthDate && duplicate && duplicate.birthDate) base.birthDate = duplicate.birthDate;
         if (!base.group && duplicate && duplicate.group) base.group = duplicate.group;

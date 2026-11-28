@@ -6407,7 +6407,8 @@
     function populateMilestoneTargetClassSelect(selectedValue = '') {
         const classSel = document.getElementById('milestoneTargetClassSelect');
         if (!classSel) return;
-        const classes = (window.db && Array.isArray(window.db.classes)) ? window.db.classes : [];
+        const rawClasses = (window.db && window.db.classes && typeof window.db.classes === 'object') ? window.db.classes : {};
+        const classes = Array.isArray(rawClasses) ? rawClasses : Object.keys(rawClasses);
         let html = `<option value="جميع المستويات">-- جميع المستويات / كافة الفصول --</option>`;
         classes.forEach(c => {
             const cName = typeof c === 'string' ? c : (c.name || c.id || '');

@@ -182,6 +182,30 @@
                 'الدالة الأسية النبيرية (exp) والمعادلات والمتراجحات الأسية',
                 'حساب الاحتمالات وتساوي الاحتمالات والاحتمال الشرطي والمتغير العشوائي'
             ]
+        },
+        '1bac_arts': {
+            levelName: 'الأولى باكالوريا فنون تطبيقية (المذكرة 142-08 جدول 7)',
+            s1: [
+                'مبادئ في المنطق الرياضي والعبارات والمكممات',
+                'الحساب العددي: التناسبية والسلم والمعادلات والنظمات',
+                'عموميات حول الدوال العددية والمتتاليات العددية'
+            ],
+            s2: [
+                'النهايات والاشتقاق ودراسة وتمثيل الدوال الحدودية والجذرية',
+                'الهندسة المستوية والهندسة الفضائية وتطبيقاتها في الفنون التطبيقية'
+            ]
+        },
+        '2bac_arts': {
+            levelName: 'الثانية باكالوريا فنون تطبيقية (المذكرة 142-08 جدول 12)',
+            s1: [
+                'التعداد والمبدأ الأساسي والترتيبات والتأليفات',
+                'حساب الاحتمالات والاحتمال الشرطي والمتغير العشوائي',
+                'الاشتقاق ودراسة الدوال العددية'
+            ],
+            s2: [
+                'الدالة اللوغاريتمية النبيرية (ln) والمعادلات اللوغاريتمية',
+                'الدالة الأسية النبيرية (exp) وتطبيقاتها'
+            ]
         }
     };
 
@@ -219,12 +243,14 @@
             return 'tcs';
         }
         if (c.includes('2bac') || c.includes('ثانية باك') || c.includes('2ème') || c.includes('2eme') || c.startsWith('2')) {
+            if (c.includes('arts') || c.includes('art') || c.includes('فنون')) return '2bac_arts';
             if (c.includes('sm') || c.includes('رياضية') || c.includes('math')) return '2bac_sm';
             if (c.includes('eco') || c.includes('اقتصاد') || c.includes('tgc') || c.includes('sgc') || c.includes('gct') || c.includes('تدبير')) return '2bac_eco';
             if (c.includes('lsh') || c.includes('sh') || c.includes('let') || c.includes('آداب') || c.includes('إنسانية') || c.includes('أصيل')) return '2bac_lsh';
             return '2bac_exp';
         }
         if (c.includes('1bac') || c.includes('أولى باك') || c.includes('1ère') || c.includes('1ere') || c.startsWith('1')) {
+            if (c.includes('arts') || c.includes('art') || c.includes('فنون')) return '1bac_arts';
             if (c.includes('sm') || c.includes('رياضية') || c.includes('math')) return '1bac_sm';
             if (c.includes('eco') || c.includes('اقتصاد') || c.includes('tgc') || c.includes('sgc') || c.includes('gct') || c.includes('تدبير')) return '1bac_eco';
             if (c.includes('lsh') || c.includes('sh') || c.includes('let') || c.includes('آداب') || c.includes('إنسانية') || c.includes('أصيل')) return '1bac_lsh';

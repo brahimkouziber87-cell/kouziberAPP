@@ -553,7 +553,7 @@
         } else if (hasSchoolLogo && tp.primaryHeaderImage === 'logo') {
             avatarContentHtml = `<img src="${tp.schoolLogoDataUrl}" alt="شعار المؤسسة" style="width: 100%; height: 100%; object-fit: contain; background: #ffffff; padding: 6px; box-sizing: border-box; border-radius: 20px;" />`;
         } else {
-            avatarContentHtml = `<span>${tp.name ? tp.name.trim().charAt(0) : 'أ'}</span>`;
+            avatarContentHtml = `<span>${(tp.name && tp.name.trim()) ? tp.name.trim().charAt(0) : 'إ'}</span>`;
         }
 
         let html = `

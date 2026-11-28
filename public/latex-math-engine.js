@@ -883,7 +883,19 @@
     };
 
     window.printBonDeTirageSlip = function () {
-        const info = (window.db && window.db.info) ? window.db.info : {};
+        const tp = (window.db && window.db.teacherProfile) ? window.db.teacherProfile : {};
+        const legacyInfo = (window.db && window.db.info) ? window.db.info : {};
+        const info = {
+            academy: tp.academy || legacyInfo.academy || '....................',
+            province: tp.directorate || tp.province || legacyInfo.province || '....................',
+            school: tp.school || legacyInfo.school || '....................',
+            teacher: tp.name || legacyInfo.teacher || 'الأستاذ إبراهيم قزيبر',
+            year: tp.academicYear || legacyInfo.year || (() => {
+                const now = new Date();
+                const y = now.getFullYear();
+                return (now.getMonth() + 1) >= 9 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+            })()
+        };
         const select = document.getElementById('reproClassSelect');
         const classLabel = (select && select.options[select.selectedIndex]) ? select.options[select.selectedIndex].text : 'القسم المستهدف';
         const stdCount = Math.max(1, parseInt((document.getElementById('reproStudentCount') || {}).value || '36', 10));
@@ -906,16 +918,17 @@
                 <div style="border:2px solid #0f172a; border-radius:10px; padding:16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
                         <div style="font-size:0.85rem; font-weight:700; line-height:1.5;">
-                            <div>الأكاديمية الجهوية للتربية والتكوين: ${escapeHtmlSafe(info.academy || '....................')}</div>
-                            <div>المديرية الإقليمية: ${escapeHtmlSafe(info.province || '....................')}</div>
-                            <div>المؤسسة التعليمية: ${escapeHtmlSafe(info.school || '....................')}</div>
+                            <div style="font-weight:900; color:#1e3a8a;">المملكة المغربية · وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
+                            <div>الأكاديمية الجهوية للتربية والتكوين: ${escapeHtmlSafe(info.academy)}</div>
+                            <div>المديرية الإقليمية: ${escapeHtmlSafe(info.province)}</div>
+                            <div>المؤسسة التعليمية: ${escapeHtmlSafe(info.school)}</div>
                         </div>
                         <div style="text-align:center;">
                             <div style="font-size:1.2rem; font-weight:900; background:#0f172a; color:#ffffff; padding:6px 18px; border-radius:6px;">بطاقة أمر بالنسخ والسحب (Bon de Tirage)</div>
                             <div style="font-size:0.8rem; font-weight:700; margin-top:4px;">مصلحة النسخ والطبع والتوثيق التربوي</div>
                         </div>
                         <div style="font-size:0.85rem; font-weight:700; text-align:left; line-height:1.5;">
-                            <div>السنة الدراسية: ${escapeHtmlSafe(info.year || '2024/2025')}</div>
+                            <div>السنة الدراسية: ${escapeHtmlSafe(info.year)}</div>
                             <div>تاريخ الإيداع: ${todayStr}</div>
                             <div>المادة: الرياضيات</div>
                         </div>
@@ -925,7 +938,7 @@
                         <tbody>
                             <tr>
                                 <td style="border:1px solid #0f172a; padding:8px 12px; font-weight:800; background:#f1f5f9; width:28%;">اسم الأستاذ(ة) طالب السحب:</td>
-                                <td style="border:1px solid #0f172a; padding:8px 12px; font-weight:700;">${escapeHtmlSafe(info.teacher || 'أستاذ المادة')}</td>
+                                <td style="border:1px solid #0f172a; padding:8px 12px; font-weight:700;">${escapeHtmlSafe(info.teacher)}</td>
                                 <td style="border:1px solid #0f172a; padding:8px 12px; font-weight:800; background:#f1f5f9; width:22%;">طبيعة الوثيقة:</td>
                                 <td style="border:1px solid #0f172a; padding:8px 12px; font-weight:700;">${escapeHtmlSafe(docTitle)}</td>
                             </tr>

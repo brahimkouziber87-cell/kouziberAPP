@@ -886,7 +886,7 @@
             '<body>',
             '  <div style="border-bottom: 2px solid #0284c7; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">',
             '    <div>',
-            '      <div style="font-size: 0.85rem; font-weight: 800; color: #0369a1;">المملكة المغربية — وزارة التربية الوطنية والتعليم الأولي والرياضة</div>',
+            '      <div style="font-size: 0.85rem; font-weight: 800; color: #0369a1;">المملكة المغربية — وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>',
             '      <div style="font-size: 0.8rem; color: #334155; font-weight: 700;">المؤسسة: ' + escapeHtml(schoolName) + ' | الأستاذ(ة): ' + escapeHtml(teacherName) + '</div>',
             '    </div>',
             '    <div style="text-align: left;">',

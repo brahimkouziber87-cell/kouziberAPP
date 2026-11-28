@@ -1,5 +1,5 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v4.8.2';
+const CACHE_NAME = 'prof-digital-v4.9.6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -30,6 +30,7 @@ const STATIC_ASSETS = [
   '/lucide-icons.js?v=3.9',
   '/quick-grade-scanner.js?v=3.9',
   '/secondary-math-curriculum.js?v=4.8.0',
+  '/structured-cahier-selector.js?v=4.9.1',
   '/latex-math-engine.js?v=4.8.0',
   '/attendance-slip.js?v=3.9',
   '/resources.js?v=4.6',
@@ -69,6 +70,8 @@ const STATIC_ASSETS = [
   '/pedagogical-council-pv.js?v=3.9',
   '/value-added-analytics.js?v=3.9',
   '/ministerial-decrees-library.js?v=3.9',
+  '/camera-notes-scanner.js?v=4.8.0',
+  '/student-remediation-plan.js?v=4.8.0',
   '/admin-comprehensive-pdf.js?v=3.9',
   '/firebase-setup.js?v=4.6'
 ];

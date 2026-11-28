@@ -815,10 +815,10 @@
                     id: 's1',
                     name: 'الأسدوس الأول (الدورة الأولى - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 4 من الدورة 1', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (30%) + المجموعات والتطبيقات (50%) + عموميات حول الدوال (20%)', topics: 'مبادئ في المنطق الرياضي (30%) + المجموعات والتطبيقات (50%) + عموميات حول الدوال (20%)' },
-                        { examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (40%) + المرجح (30%) + تحليلية الجداء السلمي (30%)', topics: 'عموميات حول الدوال العددية (40%) + المرجح في المستوى (30%) + تحليلية الجداء السلمي (30%)' },
-                        { examNumber: 3, afterLessons: [5, 6], week: 'الأسبوع 12 من الدورة 1', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'تحليلية الجداء السلمي (20%) + الحساب المثلثي (40%) + المتتاليات العددية (40%)', topics: 'الجداء السلمي في المستوى وتطبيقاته (20%) + الحساب المثلثي (40%) + المتتاليات العددية (40%)' },
-                        { examNumber: 4, afterLessons: [7, 8], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 1)', officialWeights: 'المتتاليات العددية (30%) + نهاية دالة عددية (40%) + الدوران (30%)', topics: 'المتتاليات العددية (30%) + نهاية دالة عددية (40%) + الدوران في المستوى (30%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 4 من الدورة 1', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (30%) + المجموعات والتطبيقات (50%) + عموميات حول الدوال (20%)', topics: 'مبادئ في المنطق الرياضي (30%) + المجموعات والتطبيقات (50%) + عموميات حول الدوال (20%)' },
+                        { num: 2, examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (40%) + المرجح (30%) + تحليلية الجداء السلمي (30%)', topics: 'عموميات حول الدوال العددية (40%) + المرجح في المستوى (30%) + تحليلية الجداء السلمي (30%)' },
+                        { num: 3, examNumber: 3, afterLessons: [5, 6], week: 'الأسبوع 12 من الدورة 1', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'تحليلية الجداء السلمي (20%) + الحساب المثلثي (40%) + المتتاليات العددية (40%)', topics: 'الجداء السلمي في المستوى وتطبيقاته (20%) + الحساب المثلثي (40%) + المتتاليات العددية (40%)' },
+                        { num: 4, examNumber: 4, afterLessons: [7, 8], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 1)', officialWeights: 'المتتاليات العددية (30%) + نهاية دالة عددية (40%) + الدوران (30%)', topics: 'المتتاليات العددية (30%) + نهاية دالة عددية (40%) + الدوران في المستوى (30%)' }
                     ],
                     lessons: [
                         {
@@ -923,10 +923,10 @@
                     id: 's2',
                     name: 'الأسدوس الثاني (الدورة الثانية - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [9, 10], week: 'الأسبوع 4 من الدورة 2', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الاشتقاق (40%) + دراسة الدوال وتمثيلها (60%)', topics: 'الاشتقاق وتطبيقاته (40%) + دراسة الدوال وتمثيلها (60%)' },
-                        { examNumber: 2, afterLessons: [11, 12], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'متجهات الفضاء (30%) + تحليلية الفضاء (70%)', topics: 'متجهات الفضاء (30%) + تحليلية الفضاء (70%)' },
-                        { examNumber: 3, afterLessons: [13, 14], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'التعداد (50%) + الجداء السلمي في الفضاء وتطبيقاته (50%)', topics: 'التعداد (50%) + المتجهات وتحليلية الفضاء والجداء السلمي في الفضاء (50%)' },
-                        { examNumber: 4, afterLessons: [15], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 14', homeworkCorrectionWeek: 'الأسبوع 15', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 2)', officialWeights: 'الحسابيات في Z (80%) + الجداء المتجهي في الفضاء (20%)', topics: 'الحسابيات في Z (80%) + الجداء السلمي والجداء المتجهي في الفضاء والفلكة (20%)' }
+                        { num: 1, examNumber: 1, afterLessons: [9, 10], week: 'الأسبوع 4 من الدورة 2', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الاشتقاق (40%) + دراسة الدوال وتمثيلها (60%)', topics: 'الاشتقاق وتطبيقاته (40%) + دراسة الدوال وتمثيلها (60%)' },
+                        { num: 2, examNumber: 2, afterLessons: [11, 12], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'متجهات الفضاء (30%) + تحليلية الفضاء (70%)', topics: 'متجهات الفضاء (30%) + تحليلية الفضاء (70%)' },
+                        { num: 3, examNumber: 3, afterLessons: [13, 14], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'التعداد (50%) + الجداء السلمي في الفضاء وتطبيقاته (50%)', topics: 'التعداد (50%) + المتجهات وتحليلية الفضاء والجداء السلمي في الفضاء (50%)' },
+                        { num: 4, examNumber: 4, afterLessons: [15], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 14', homeworkCorrectionWeek: 'الأسبوع 15', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 2)', officialWeights: 'الحسابيات في Z (80%) + الجداء المتجهي في الفضاء (20%)', topics: 'الحسابيات في Z (80%) + الجداء السلمي والجداء المتجهي في الفضاء والفلكة (20%)' }
                     ],
                     lessons: [
                         {
@@ -1055,10 +1055,10 @@
                     id: 's1',
                     name: 'الأسدوس الأول (الدورة الأولى - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 4 من الدورة 1', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'النهايات والاتصال (60%) + المتتاليات العددية (40%)', topics: 'النهايات والاتصال (60%) + المتتاليات العددية (40%)' },
-                        { examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'المتتاليات العددية (30%) + الاشتقاق ومبرهنة التزايدات المنتهية والدوال الأصلية (70%)', topics: 'المتتاليات العددية (30%) + الاشتقاق ومبرهنة التزايدات المنتهية والدوال الأصلية (70%)' },
-                        { examNumber: 3, afterLessons: [5], week: 'الأسبوع 12 من الدورة 1', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'الدوال اللوغاريتمية (50%) + الدوال الأسية (50%)', topics: 'الدوال اللوغاريتمية (50%) + الدوال الأسية (50%)' },
-                        { examNumber: 4, afterLessons: [6], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 1)', officialWeights: 'المعادلات التفاضلية (30%) + الأعداد العقدية (70%)', topics: 'المعادلات التفاضلية (30%) + الأعداد العقدية: البنية الجبرية والمثلثية والجذور النونية (70%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 4 من الدورة 1', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'النهايات والاتصال (60%) + المتتاليات العددية (40%)', topics: 'النهايات والاتصال (60%) + المتتاليات العددية (40%)' },
+                        { num: 2, examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'المتتاليات العددية (30%) + الاشتقاق ومبرهنة التزايدات المنتهية والدوال الأصلية (70%)', topics: 'المتتاليات العددية (30%) + الاشتقاق ومبرهنة التزايدات المنتهية والدوال الأصلية (70%)' },
+                        { num: 3, examNumber: 3, afterLessons: [5], week: 'الأسبوع 12 من الدورة 1', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'الدوال اللوغاريتمية (50%) + الدوال الأسية (50%)', topics: 'الدوال اللوغاريتمية (50%) + الدوال الأسية (50%)' },
+                        { num: 4, examNumber: 4, afterLessons: [6], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 1)', officialWeights: 'المعادلات التفاضلية (30%) + الأعداد العقدية (70%)', topics: 'المعادلات التفاضلية (30%) + الأعداد العقدية: البنية الجبرية والمثلثية والجذور النونية (70%)' }
                     ],
                     lessons: [
                         {
@@ -1139,10 +1139,10 @@
                     id: 's2',
                     name: 'الأسدوس الثاني (الدورة الثانية - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [7, 8], week: 'الأسبوع 4 من الدورة 2', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الدوال الأسية (40%) + الدوال الأصلية والتكامل (60%)', topics: 'الدوال الأسية ودوال القوى + الدوال الأصلية والحساب التكاملي' },
-                        { examNumber: 2, afterLessons: [9, 10], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'المعادلات التفاضلية (30%) + الأعداد العقدية 2 (70%)', topics: 'المعادلات التفاضلية + الأعداد العقدية: المعادلات والتحويلات النقطية في المستوى' },
-                        { examNumber: 3, afterLessons: [11], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'البنيات الجبرية: الزمر والحلقات والأجسام (100%)', topics: 'البنيات الجبرية (قوانين التركيب الداخلي، الزمر، الحلقات، والأجسام)' },
-                        { examNumber: 4, afterLessons: [12], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 14', homeworkCorrectionWeek: 'الأسبوع 15', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 2)', officialWeights: 'حساب الاحتمالات (50%) + مسألة تحليل تركيبي شاملة (50%)', topics: 'حساب الاحتمالات والمتغيرات العشوائية + مسألة تحليل تركيبي شاملة تحضيراً للامتحان الوطني الموحد' }
+                        { num: 1, examNumber: 1, afterLessons: [7, 8], week: 'الأسبوع 4 من الدورة 2', correctionWeek: 'الأسبوع 5', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 2', homeworkCorrectionWeek: 'الأسبوع 3', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الأعداد العقدية (30%) + الحساب التكاملي (70%)', topics: 'الأعداد العقدية (30%) + الحساب التكاملي (70%)' },
+                        { num: 2, examNumber: 2, afterLessons: [9, 10], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 6', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الحساب التكاملي (30%) + الحسابيات (70%)', topics: 'الحساب التكاملي (30%) + الحسابيات في Z (70%)' },
+                        { num: 3, examNumber: 3, afterLessons: [11], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 10', homeworkCorrectionWeek: 'الأسبوع 11', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'البنيات الجبرية: الزمر والحلقات والأجسام (100%)', topics: 'البنيات الجبرية (قوانين التركيب الداخلي، الزمر، الحلقات، والأجسام) (100%)' },
+                        { num: 4, examNumber: 4, afterLessons: [12], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 4', homeworkWeek: 'الأسبوع 14', homeworkCorrectionWeek: 'الأسبوع 15', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 4 (الدورة 2)', officialWeights: 'البنيات الجبرية (50%) + حساب الاحتمالات (50%)', topics: 'البنيات الجبرية (50%) + حساب الاحتمالات والمتغيرات العشوائية (50%)' }
                     ],
                     lessons: [
                         {
@@ -1256,8 +1256,8 @@
                     id: 's1',
                     name: 'الأسدوس الأول (الدورة الأولى - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'الحساب العددي (60%) + الإحصاء (40%)', topics: 'الحساب العددي والنسب المئوية والترتيب والمعادلات (60%) + الإحصاء (40%)' },
-                        { examNumber: 2, afterLessons: [3], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'الحساب العددي والمعادلات والنظمات (60%) + الإحصاء (40%)', topics: 'المعادلات والمتراجحات والنظمات (60%) + الإحصاء (وسيطات الوضع والتشتت والمبيانات) (40%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'الحساب العددي (60%) + الإحصاء (40%)', topics: 'الحساب العددي والنسب المئوية والترتيب والمعادلات (60%) + الإحصاء (40%)' },
+                        { num: 2, examNumber: 2, afterLessons: [3], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'الحساب العددي والمعادلات والنظمات (60%) + الإحصاء (40%)', topics: 'المعادلات والمتراجحات والنظمات (60%) + الإحصاء (وسيطات الوضع والتشتت والمبيانات) (40%)' }
                     ],
                     lessons: [
                         {
@@ -1302,8 +1302,8 @@
                     id: 's2',
                     name: 'الأسدوس الثاني (الدورة الثانية - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [4], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الهندسة المستوية (40%) + الدوال العددية (60%)', topics: 'الهندسة المستوية: المعلم في المستوى ومعادلة مستقيم (40%) + عموميات حول الدوال العددية (60%)' },
-                        { examNumber: 2, afterLessons: [5], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الهندسة المستوية (40%) + الدوال العددية (60%)', topics: 'الهندسة المستوية (40%) + الدوال العددية والدوال المرجعية والتمثيل المبياني (60%)' }
+                        { num: 1, examNumber: 1, afterLessons: [4], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الهندسة المستوية (40%) + الدوال العددية (60%)', topics: 'الهندسة المستوية: المعلم في المستوى ومعادلة مستقيم (40%) + عموميات حول الدوال العددية (60%)' },
+                        { num: 2, examNumber: 2, afterLessons: [5], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الهندسة المستوية (40%) + الدوال العددية (60%)', topics: 'الهندسة المستوية (40%) + الدوال العددية والدوال المرجعية والتمثيل المبياني (60%)' }
                     ],
                     lessons: [
                         {
@@ -1370,9 +1370,9 @@
                     id: 's1',
                     name: 'الأسدوس الأول (الدورة الأولى - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 6 من الدورة 1', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'الاتصال والاشتقاق ودراسة الدوال (100%)', topics: 'الاتصال والنهايات + الاشتقاق ودراسة الدوال (100%)' },
-                        { examNumber: 2, afterLessons: [3], week: 'الأسبوع 11 من الدورة 1', correctionWeek: 'الأسبوع 12', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 8', homeworkCorrectionWeek: 'الأسبوع 10', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'الاتصال والاشتقاق ودراسة الدوال (20%) + المتتاليات العددية (80%)', topics: 'الاتصال والاشتقاق ودراسة الدوال (20%) + المتتاليات العددية وتطبيقاتها الاقتصادية (80%)' },
-                        { examNumber: 3, afterLessons: [4, 5], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 12', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'المتتاليات العددية (70%) + الدوال الأصلية واللوغاريتمية (30%)', topics: 'المتتاليات العددية (70%) + الدوال الأصلية والدوال اللوغاريتمية (30%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 6 من الدورة 1', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'الاتصال والاشتقاق (100%)', topics: 'الاتصال والنهايات والاشتقاق (100%)' },
+                        { num: 2, examNumber: 2, afterLessons: [3], week: 'الأسبوع 11 من الدورة 1', correctionWeek: 'الأسبوع 12', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 8', homeworkCorrectionWeek: 'الأسبوع 10', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'الاتصال والاشتقاق (20%) + دراسة الدوال (80%)', topics: 'الاتصال والاشتقاق (20%) + دراسة الدوال وتطبيقاتها الاقتصادية (80%)' },
+                        { num: 3, examNumber: 3, afterLessons: [4, 5], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 12', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'المتتاليات العددية (70%) + الدوال الأصلية (30%)', topics: 'المتتاليات العددية وتطبيقاتها الاقتصادية (70%) + الدوال الأصلية (30%)' }
                     ],
                     lessons: [
                         {
@@ -1439,9 +1439,9 @@
                     id: 's2',
                     name: 'الأسدوس الثاني (الدورة الثانية - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [6], week: 'الأسبوع 6 من الدورة 2', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الدوال اللوغاريتمية (70%) + الدوال الأسية (30%)', topics: 'الدوال اللوغاريتمية (70%) + الدوال الأسية النبيرية وتطبيقاتها الاقتصادية (30%)' },
-                        { examNumber: 2, afterLessons: [7], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 9', homeworkCorrectionWeek: 'الأسبوع 11', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الدوال الأسية (40%) + الحساب التكاملي (60%)', topics: 'الدوال الأسية (40%) + الحساب التكاملي وحساب المساحات (60%)' },
-                        { examNumber: 3, afterLessons: [8], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 15', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'الحساب التكاملي (30%) + حساب الاحتمالات (70%)', topics: 'الحساب التكاملي (30%) + حساب الاحتمالات (70%) + مسألة شاملة وفق الإطار المرجعي للامتحان الوطني' }
+                        { num: 1, examNumber: 1, afterLessons: [6], week: 'الأسبوع 6 من الدورة 2', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الدوال اللوغاريتمية (70%) + الدوال الأسية (30%)', topics: 'الدوال اللوغاريتمية (70%) + الدوال الأسية النبيرية وتطبيقاتها الاقتصادية (30%)' },
+                        { num: 2, examNumber: 2, afterLessons: [7], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 9', homeworkCorrectionWeek: 'الأسبوع 11', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الدوال الأسية (40%) + الحساب التكاملي (60%)', topics: 'الدوال الأسية (40%) + الحساب التكاملي وحساب المساحات (60%)' },
+                        { num: 3, examNumber: 3, afterLessons: [8], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 15', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'الحساب التكاملي (30%) + حساب الاحتمالات (70%)', topics: 'الحساب التكاملي (30%) + حساب الاحتمالات (70%) + مسألة شاملة وفق الإطار المرجعي للامتحان الوطني' }
                     ],
                     lessons: [
                         {
@@ -1516,9 +1516,9 @@
                     id: 's1',
                     name: 'الدورة الأولى (الأسدوس الأول - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 6 من الدورة 1', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (40%) + المعادلات والمتراجحات والنظمات (60%)', topics: 'مبادئ في المنطق (40%) + الحساب العددي والتناسبية والمعادلات والمتراجحات والنظمات (60%)' },
-                        { examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 11 من الدورة 1', correctionWeek: 'الأسبوع 12', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 8', homeworkCorrectionWeek: 'الأسبوع 10', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (65%) + المتتاليات العددية (35%)', topics: 'عموميات حول الدوال العددية (65%) + المتتاليات العددية (35%)' },
-                        { examNumber: 3, afterLessons: [5], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 12', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'المتتاليات العددية (40%) + التعداد (60%)', topics: 'المتتاليات العددية وتطبيقاتها المالية (40%) + التعداد (الحساب التوافقي) (60%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 6 من الدورة 1', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (40%) + المعادلات والمتراجحات والنظمات (60%)', topics: 'مبادئ في المنطق (40%) + الحساب العددي والتناسبية والمعادلات والمتراجحات والنظمات (60%)' },
+                        { num: 2, examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 11 من الدورة 1', correctionWeek: 'الأسبوع 12', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 8', homeworkCorrectionWeek: 'الأسبوع 10', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (65%) + المتتاليات العددية (35%)', topics: 'عموميات حول الدوال العددية (65%) + المتتاليات العددية (35%)' },
+                        { num: 3, examNumber: 3, afterLessons: [5], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 12', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 1)', officialWeights: 'المتتاليات العددية (40%) + التعداد (60%)', topics: 'المتتاليات العددية وتطبيقاتها المالية (40%) + التعداد (الحساب التوافقي) (60%)' }
                     ],
                     lessons: [
                         {
@@ -1588,9 +1588,9 @@
                     id: 's2',
                     name: 'الدورة الثانية (الأسدوس الثاني - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [6, 7], week: 'الأسبوع 6 من الدورة 2', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'المصفوفات والنظمات (60%) + اللوغاريتم العشري (40%)', topics: 'المصفوفات والعمليات عليها وحل النظمات (60%) + اللوغاريتم العشري (40%)' },
-                        { examNumber: 2, afterLessons: [8, 9], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 9', homeworkCorrectionWeek: 'الأسبوع 11', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'النهايات (50%) + الاشتقاق (50%)', topics: 'نهايات الدوال العددية (50%) + الاشتقاق وتطبيقاته (50%)' },
-                        { examNumber: 3, afterLessons: [10], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 15', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'دراسة الدوال (100%)', topics: 'دراسة الدوال العددية وتمثيلها المبياني وتطبيقاتها الاقتصادية (100%)' }
+                        { num: 1, examNumber: 1, afterLessons: [6, 7], week: 'الأسبوع 6 من الدورة 2', correctionWeek: 'الأسبوع 7', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 3', homeworkCorrectionWeek: 'الأسبوع 5', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'المصفوفات والنظمات (60%) + اللوغاريتم العشري (40%)', topics: 'المصفوفات والعمليات عليها وحل النظمات (60%) + اللوغاريتم العشري (40%)' },
+                        { num: 2, examNumber: 2, afterLessons: [8, 9], week: 'الأسبوع 12 من الدورة 2', correctionWeek: 'الأسبوع 13', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 9', homeworkCorrectionWeek: 'الأسبوع 11', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'النهايات (50%) + الاشتقاق (50%)', topics: 'نهايات الدوال العددية (50%) + الاشتقاق وتطبيقاته (50%)' },
+                        { num: 3, examNumber: 3, afterLessons: [10], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 3', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 15', duration: 'ساعتان (2h)', durationHours: 2, correctionHours: 2, title: 'الفرض المحروس رقم 3 (الدورة 2)', officialWeights: 'دراسة الدوال (100%)', topics: 'دراسة الدوال العددية وتمثيلها المبياني وتطبيقاتها الاقتصادية (100%)' }
                     ],
                     lessons: [
                         {
@@ -1673,7 +1673,7 @@
             examsPerSemester: 2,
             examDuration: 1,
             homeworkPerSemester: 2,
-            note142Summary: 'ساعتان (2h) أسبوعياً | المعامل: 1 | فرضان محروسان (2) في كل دورة (مدة كل فرض ساعة واحدة 1h) + فرضان منزليان في كل دورة (المذكرة 142-08، الجدول 3 ص 3) • (شعبة الفنون التطبيقية: 3 ساعات أسبوعياً، المعامل 4، و3 فروض في الدورة).',
+            note142Summary: 'ساعتان (2h) أسبوعياً | المعامل: 1 | فرضان محروسان (2) في كل دورة (مدة كل فرض ساعة واحدة 1h) + فرضان منزليان في كل دورة (المذكرة 142-08، الجدول 3 ص 3) • (شعبة الفنون التطبيقية: 3 ساعات أسبوعياً، المعامل 4، وفرضان في كل دورة).',
             cadreReferentiel: {
                 examType: 'الامتحان الجهوي الموحد للسنة الأولى من سلك البكالوريا (الأدبي والأصيل - المدة: ساعة ونصف 1h30 | المعامل: 1)',
                 domains: [
@@ -1692,8 +1692,8 @@
                     id: 's1',
                     name: 'الدورة الأولى (الأسدوس الأول - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (30%) + الحساب العددي (70%)', topics: 'مبادئ في المنطق (30%) + الحساب العددي والتناسبية والمعادلات والمتراجحات والنظمات (70%)' },
-                        { examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (50%) + المتتاليات العددية (50%)', topics: 'عموميات حول الدوال العددية (50%) + المتتاليات الحسابية والهندسية (50%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (30%) + الحساب العددي (70%)', topics: 'مبادئ في المنطق (30%) + الحساب العددي والتناسبية والمعادلات والمتراجحات والنظمات (70%)' },
+                        { num: 2, examNumber: 2, afterLessons: [3, 4], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (50%) + المتتاليات العددية (50%)', topics: 'عموميات حول الدوال العددية (50%) + المتتاليات الحسابية والهندسية (50%)' }
                     ],
                     lessons: [
                         {
@@ -1751,8 +1751,8 @@
                     id: 's2',
                     name: 'الدورة الثانية (الأسدوس الثاني - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [5], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'التعداد (50%) + النهايات (50%)', topics: 'التعداد (المبدأ الأساسي للتعداد، الترتيبات، التبديلات، التأليفات) (50%) + النهايات (50%)' },
-                        { examNumber: 2, afterLessons: [6, 7], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الاشتقاق (40%) + دراسة وتمثيل الدوال (60%)', topics: 'الاشتقاق (40%) + دراسة وتمثيل الدوال الحدودية والمتخاطة (60%)' }
+                        { num: 1, examNumber: 1, afterLessons: [5], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'التعداد (50%) + النهايات (50%)', topics: 'التعداد (المبدأ الأساسي للتعداد، الترتيبات، التبديلات، التأليفات) (50%) + النهايات (50%)' },
+                        { num: 2, examNumber: 2, afterLessons: [6, 7], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الاشتقاق (40%) + دراسة وتمثيل الدوال (60%)', topics: 'الاشتقاق (40%) + دراسة وتمثيل الدوال الحدودية والمتخاطة (60%)' }
                     ],
                     lessons: [
                         {
@@ -1811,7 +1811,7 @@
             examsPerSemester: 2,
             examDuration: 1,
             homeworkPerSemester: 2,
-            note142Summary: 'ساعتان (2h) أسبوعياً | المعامل: 1 | فرضان محروسان (2) في كل دورة (مدة كل فرض ساعة واحدة 1h) + فرضان منزليان في كل دورة (المذكرة 142-08، الجدول 11 ص 8) • مراقبة مستمرة للممدرسين (اجتيزت جهوياً في الأولى باك) وامتحان جهوي للأحرار • (شعبة الفنون التطبيقية: 3 ساعات، المعامل 4، و3 فروض).',
+            note142Summary: 'ساعتان (2h) أسبوعياً | المعامل: 1 | فرضان محروسان (2) في كل دورة (مدة كل فرض ساعة واحدة 1h) + فرضان منزليان في كل دورة (المذكرة 142-08، الجدول 11 ص 8) • مراقبة مستمرة للممدرسين (اجتيزت جهوياً في الأولى باك) وامتحان جهوي للأحرار • (شعبة الفنون التطبيقية: 3 ساعات، المعامل 4، وفرضان في كل دورة).',
             cadreReferentiel: {
                 examType: 'فروض المراقبة المستمرة (المذكرة 142-08 - الجدول 11 ص 8: المدة 1h | المعامل: 1) + الإطار المرجعي لمسالك الآداب والعلوم الإنسانية والتعليم الأصيل',
                 domains: [
@@ -1829,8 +1829,8 @@
                     id: 's1',
                     name: 'الدورة الأولى (الأسدوس الأول - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [1], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'المتتاليات الترجعية (70%) + نهاية المتتاليات العددية (30%)', topics: 'المتتاليات الترجعية والحسابية والهندسية (70%) + نهاية المتتاليات العددية (30%)' },
-                        { examNumber: 2, afterLessons: [2], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'نهاية المتتاليات العددية (30%) + حساب الاحتمالات (70%)', topics: 'نهاية المتتاليات العددية (30%) + حساب الاحتمالات (70%)' }
+                        { num: 1, examNumber: 1, afterLessons: [1], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'المتتاليات الترجعية (70%) + نهاية المتتاليات العددية (30%)', topics: 'المتتاليات الترجعية والحسابية والهندسية (70%) + نهاية المتتاليات العددية (30%)' },
+                        { num: 2, examNumber: 2, afterLessons: [2], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'نهاية المتتاليات العددية (30%) + حساب الاحتمالات (70%)', topics: 'نهاية المتتاليات العددية (30%) + حساب الاحتمالات (70%)' }
                     ],
                     lessons: [
                         {
@@ -1864,8 +1864,8 @@
                     id: 's2',
                     name: 'الدورة الثانية (الأسدوس الثاني - 17 أسبوعاً)',
                     examSchedule: [
-                        { examNumber: 1, afterLessons: [3], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الاشتقاق ودراسة الدوال (60%) + الدالة اللوغاريتمية (40%)', topics: 'الاشتقاق ودراسة الدوال (60%) + الدالة اللوغاريتمية النبيرية (40%)' },
-                        { examNumber: 2, afterLessons: [4], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الدالة اللوغاريتمية (30%) + الدالة الأسية النبيرية (70%)', topics: 'الدالة اللوغاريتمية النبيرية (30%) + الدالة الأسية النبيرية (70%)' }
+                        { num: 1, examNumber: 1, afterLessons: [3], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الاشتقاق ودراسة الدوال (60%) + الدالة اللوغاريتمية (40%)', topics: 'الاشتقاق ودراسة الدوال (60%) + الدالة اللوغاريتمية النبيرية (40%)' },
+                        { num: 2, examNumber: 2, afterLessons: [4], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الدالة اللوغاريتمية (30%) + الدالة الأسية النبيرية (70%)', topics: 'الدالة اللوغاريتمية النبيرية (30%) + الدالة الأسية النبيرية (70%)' }
                     ],
                     lessons: [
                         {
@@ -1890,6 +1890,278 @@
                             axes: [
                                 { title: 'احتمال حدث، تساوي الاحتمالات، والعمليات على الأحداث', desc: 'حساب P(A) = card(A)/card(Ω)، الحدث المضاد، واتحاد وتقاطع حدثين في وضعيات السحب' },
                                 { title: 'الاحتمال الشرطي، استقلالية حدثين، والمتغير العشوائي', desc: 'قانون احتمال متغير عشوائي X، الأمل الرياضي E(X)، والمغايرة V(X) والانحراف الطرازي' }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        '1BAC_ARTS': {
+            id: '1BAC_ARTS',
+            code: '1BAC_ARTS',
+            name: 'الأولى باكالوريا فنون تطبيقية (1BAC Arts Appliqués)',
+            shortName: 'الأولى باك فنون تطبيقية (1BAC-ARTS)',
+            cycle: 'السلك الثانوي التأهيلي',
+            stream: 'شعبة الفنون التطبيقية (المراقبة المستمرة)',
+            totalOfficialHours: 102,
+            annualHours: 102,
+            netLessonsHours: 88,
+            evalAndSupportHours: 14,
+            weeklyHours: 3,
+            coefficient: 4,
+            examsPerSemester: 2,
+            examDuration: 1,
+            homeworkPerSemester: 2,
+            note142Summary: '3 ساعات (3h) أسبوعياً | المعامل: 4 | فرضان محروسان (2) في كل دورة (مدة كل فرض ساعة واحدة 1h) + فرضان منزليان في كل دورة (المذكرة 142-08، الجدول 7 ص 5).',
+            cadreReferentiel: {
+                examType: 'فروض المراقبة المستمرة (المذكرة 142-08 - الجدول 7 ص 5: المدة 1h | المعامل: 4)',
+                domains: [
+                    { domain: 'المجال الأول: المنطق، الحساب العددي، التناسبية والمعادلات والمتتاليات', weight: 40 },
+                    { domain: 'المجال الثاني: عموميات حول الدوال والنهايات والاشتقاق ودراسة وتمثيل الدوال', weight: 35 },
+                    { domain: 'المجال الثالث: الهندسة المستوية والهندسة الفضائية وتطبيقاتها في الفنون التطبيقية', weight: 25 }
+                ],
+                taxonomyLevels: [
+                    { level: 'المستوى المهاري 1 (المذكرة 142-08 ص 9): تطبيق مباشر للمعارف - 60% في الفروض المحروسة', weight: 60, percentage: 60 },
+                    { level: 'المستوى المهاري 2 (المذكرة 142-08 ص 9): استحضار وتطبيق معارف غير معلنة في وضعيات مألوفة - 40% في الفروض المحروسة', weight: 40, percentage: 40 }
+                ]
+            },
+            semesters: {
+                s1: {
+                    id: 's1',
+                    name: 'الدورة الأولى (الأسدوس الأول - 17 أسبوعاً)',
+                    examSchedule: [
+                        { num: 1, examNumber: 1, afterLessons: [1, 2, 3], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 5', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'مبادئ في المنطق (30%) + الحساب العددي (40%) + عموميات حول الدوال (30%)', topics: 'مبادئ في المنطق (30%) + الحساب العددي (40%) + عموميات حول الدوال (30%)' },
+                        { num: 2, examNumber: 2, afterLessons: [4, 5], week: 'الأسبوع 16 من الدورة 1', correctionWeek: 'الأسبوع 17', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 15', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'عموميات حول الدوال (20%) + المتتاليات العددية (40%) + الهندسة المستوية (40%)', topics: 'عموميات حول الدوال (20%) + المتتاليات العددية (40%) + الهندسة المستوية (40%)' }
+                    ],
+                    lessons: [
+                        {
+                            id: '1bacarts_s1_01',
+                            order: 1,
+                            title: 'مبادئ في المنطق الرياضي',
+                            frenchTitle: 'Notions de logique',
+                            hours: 6,
+                            competency: 'التمييز بين العبارات المنطقية واستعمال الروابط والمكممات وأنماط الاستدلال البسيطة.',
+                            axes: [
+                                { title: 'العبارات، الدوال العبارية، والمكممات', desc: 'العمليات المنطقية: النفي، العطف، الفصل، الاستلزام والتكافؤ' },
+                                { title: 'أنماط الاستدلال البسيطة', desc: 'الاستدلال بفصل الحالات والمثال المضاد' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s1_02',
+                            order: 2,
+                            title: 'الحساب العددي: التناسبية والمعادلات والنظمات',
+                            frenchTitle: 'Calcul numérique : Proportionnalité, Équations et Systèmes',
+                            hours: 10,
+                            competency: 'توظيف السلم والنسب المئوية وحل المعادلات والمتراجحات من الدرجة الأولى والثانية والنظمات.',
+                            axes: [
+                                { title: 'التناسبية والسلم والنسب المئوية', desc: 'تطبيقات التصغير والتكبير والسلم الهندسي والنسب المئوية' },
+                                { title: 'المعادلات والمتراجحات من الدرجة الأولى والثانية والنظمات', desc: 'المميز Δ، جدول الإشارة، وحل نظمتي معادلتين خطيتين' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s1_03',
+                            order: 3,
+                            title: 'عموميات حول الدوال العددية',
+                            frenchTitle: 'Généralités sur les fonctions numériques',
+                            hours: 10,
+                            competency: 'تحديد مجموعة التعريف ودراسة الزوجية والرتابة وتمثيل الدوال المرجعية.',
+                            axes: [
+                                { title: 'مجموعة التعريف، الزوجية، وتغيرات دالة', desc: 'التمثيل المبياني، القيم القصوى والدنيا، ومعدل التغير' },
+                                { title: 'الدوال المرجعية والإنشاء المبياني', desc: 'تمثيل الشلجم والهذلول والحل المبياني للمعادلات والمتراجحات' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s1_04',
+                            order: 4,
+                            title: 'المتتاليات العددية',
+                            frenchTitle: 'Suites numériques',
+                            hours: 8,
+                            competency: 'دراسة المتتاليات الحسابية والهندسية وحساب الحد العام والمجموع.',
+                            axes: [
+                                { title: 'المتتاليات الحسابية والهندسية', desc: 'الأساس، صيغة الحد العام، ومجموع حدود متتابعة' },
+                                { title: 'تطبيقات عددية وهندسية للمتتاليات', desc: 'استثمار المتتاليات في الأنماط الهندسية والإنشاءات' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s1_05',
+                            order: 5,
+                            title: 'الهندسة المستوية (المعلم، المستقيم، التحويلات)',
+                            frenchTitle: 'Géométrie plane et transformations',
+                            hours: 10,
+                            competency: 'توظيف التحليلية المستوية والتحويلات الاعتيادية (التماثل، الإزاحة، التحاكي، الدوران) في التصميم والإنشاءات الهندسية.',
+                            axes: [
+                                { title: 'المعلم في المستوى ومعادلة مستقيم', desc: 'استقامية النقط، التوازي والتعامد، والمسافة' },
+                                { title: 'التحويلات الهندسية في المستوى', desc: 'الإزاحة، التحاكي، التماثل، والدوران وتوظيفها في الزخرفة والتصميم' }
+                            ]
+                        }
+                    ]
+                },
+                s2: {
+                    id: 's2',
+                    name: 'الدورة الثانية (الأسدوس الثاني - 17 أسبوعاً)',
+                    examSchedule: [
+                        { num: 1, examNumber: 1, afterLessons: [6, 7], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 5', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'النهايات (50%) + الاشتقاق (50%)', topics: 'نهايات الدوال العددية (50%) + الاشتقاق وتطبيقاته (50%)' },
+                        { num: 2, examNumber: 2, afterLessons: [8, 9], week: 'الأسبوع 16 من الدورة 2', correctionWeek: 'الأسبوع 17', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 13', homeworkCorrectionWeek: 'الأسبوع 15', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'دراسة وتمثيل الدوال (50%) + الهندسة الفضائية (50%)', topics: 'دراسة وتمثيل الدوال (50%) + الهندسة الفضائية (50%)' }
+                    ],
+                    lessons: [
+                        {
+                            id: '1bacarts_s2_01',
+                            order: 6,
+                            title: 'نهايات الدوال العددية',
+                            frenchTitle: 'Limites des fonctions numériques',
+                            hours: 10,
+                            competency: 'حساب نهايات الدوال الحدودية والمتخاطة وتحديد المستقيمات المقاربة.',
+                            axes: [
+                                { title: 'النهايات عند عدد وعند ±∞', desc: 'العمليات على النهايات وإزالة الأشكال غير المحددة البسيطة' },
+                                { title: 'المقاربات الأفقية والعمودية', desc: 'تفسير النهايات هندسياً باستنتاج المقاربات' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s2_02',
+                            order: 7,
+                            title: 'الاشتقاق وتطبيقاته',
+                            frenchTitle: 'Dérivation et applications',
+                            hours: 10,
+                            competency: 'حساب الدالة المشتقة وتحديد معادلة المماس وإشارة المشتقة ورتابة الدالة.',
+                            axes: [
+                                { title: 'العدد المشتق ومعادلة المماس', desc: 'التأويل الهندسي للعدد المشتق وإنشاء المماس' },
+                                { title: 'الدالة المشتقة والرتابة والمطاريف', desc: 'مشتقات الدوال الحدودية والمتخاطة وجدول التغيرات' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s2_03',
+                            order: 8,
+                            title: 'دراسة وتمثيل الدوال العددية',
+                            frenchTitle: 'Étude et représentation graphique des fonctions',
+                            hours: 12,
+                            competency: 'إنجاز دراسة كاملة لدوال حدودية ومتخاطة وإنشاء منحنياتها المبيانية بدقة.',
+                            axes: [
+                                { title: 'عناصر التماثل والفروع اللانهائية', desc: 'مركز ومحور التماثل والمقاربات' },
+                                { title: 'الإنشاء المبياني للمنحنيات (Cf)', desc: 'رسم المنحنيات انطلاقاً من جدول التغيرات ونقط التقاطع' }
+                            ]
+                        },
+                        {
+                            id: '1bacarts_s2_04',
+                            order: 9,
+                            title: 'الهندسة الفضائية (المنظور، الأوضاع النسبية، والحجوم)',
+                            frenchTitle: 'Géométrie dans l\'espace',
+                            hours: 12,
+                            competency: 'تمثيل المجسمات بالمنظور المتساوي القياس ودراسة التوازي والتعامد وحساب المساحات والحجوم في الفضاء.',
+                            axes: [
+                                { title: 'التمثيل بالمنظور والأوضاع النسبية في الفضاء', desc: 'تمثيل المكعب والهرم والأسطوانة والموشور وتوازي وتقاطع المستويات' },
+                                { title: 'التعامد وحساب المساحات والحجوم', desc: 'حساب مساحات وحجوم المجسمات الاعتيادية وتطبيقاتها الفنية' }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        '2BAC_ARTS': {
+            id: '2BAC_ARTS',
+            code: '2BAC_ARTS',
+            name: 'الثانية باكالوريا فنون تطبيقية (2BAC Arts Appliqués)',
+            shortName: 'الثانية باك فنون تطبيقية (2BAC-ARTS)',
+            cycle: 'السلك الثانوي التأهيلي',
+            stream: 'شعبة الفنون التطبيقية (المراقبة المستمرة)',
+            totalOfficialHours: 102,
+            annualHours: 102,
+            netLessonsHours: 88,
+            evalAndSupportHours: 14,
+            weeklyHours: 3,
+            coefficient: 4,
+            examsPerSemester: 2,
+            examDuration: 1,
+            homeworkPerSemester: 2,
+            note142Summary: '3 ساعات (3h) أسبوعياً | المعامل: 4 | فرضان محروسان (2) في كل دورة (مدة كل فرض ساعة واحدة 1h) + فرضان منزليان في كل دورة (المذكرة 142-08، الجدول 12 ص 8) • مراقبة مستمرة للممدرسين.',
+            cadreReferentiel: {
+                examType: 'فروض المراقبة المستمرة (المذكرة 142-08 - الجدول 12 ص 8: المدة 1h | المعامل: 4)',
+                domains: [
+                    { domain: 'المجال الأول: التعداد وحساب الاحتمالات', weight: 35 },
+                    { domain: 'المجال الثاني: الاشتقاق ودراسة الدوال العددية', weight: 30 },
+                    { domain: 'المجال الثالث: الدالة اللوغاريتمية النبيرية والدالة الأسية النبيرية', weight: 35 }
+                ],
+                taxonomyLevels: [
+                    { level: 'المستوى المهاري 1 (المذكرة 142-08 ص 9): تطبيق مباشر للمعارف - 60% في الفروض المحروسة', weight: 60, percentage: 60 },
+                    { level: 'المستوى المهاري 2 (المذكرة 142-08 ص 9): استحضار وتطبيق معارف غير معلنة في وضعيات مألوفة - 40% في الفروض المحروسة', weight: 40, percentage: 40 }
+                ]
+            },
+            semesters: {
+                s1: {
+                    id: 's1',
+                    name: 'الدورة الأولى (الأسدوس الأول - 17 أسبوعاً)',
+                    examSchedule: [
+                        { num: 1, examNumber: 1, afterLessons: [1, 2], week: 'الأسبوع 8 من الدورة 1', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 1)', officialWeights: 'التعداد (70%) + حساب الاحتمالات (30%)', topics: 'التعداد (70%) + حساب الاحتمالات (30%)' },
+                        { num: 2, examNumber: 2, afterLessons: [2, 3], week: 'الأسبوع 15 من الدورة 1', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 1)', officialWeights: 'حساب الاحتمالات (30%) + الاشتقاق ودراسة الدوال (70%)', topics: 'حساب الاحتمالات (30%) + الاشتقاق ودراسة الدوال (70%)' }
+                    ],
+                    lessons: [
+                        {
+                            id: '2bacarts_s1_01',
+                            order: 1,
+                            title: 'التعداد (الحساب التوافقي)',
+                            frenchTitle: 'Dénombrement',
+                            hours: 14,
+                            competency: 'توظيف المبدأ الأساسي للتعداد والترتيبات والتبديلات والتأليفات في حل مسائل الفرز والاختيار.',
+                            axes: [
+                                { title: 'المبدأ الأساسي للتعداد وشجرة الاختيارات', desc: 'حساب عدد الإمكانيات في الوضعيات المتسلسلة' },
+                                { title: 'الترتيبات A_n^p والتبديلات n! والتأليفات C_n^p', desc: 'السحب بالتتابع بإحلال وبدون إحلال والسحب في آن واحد' }
+                            ]
+                        },
+                        {
+                            id: '2bacarts_s1_02',
+                            order: 2,
+                            title: 'حساب الاحتمالات',
+                            frenchTitle: 'Calcul des probabilités',
+                            hours: 16,
+                            competency: 'حساب احتمالات الأحداث في فرضية تساوي الاحتمالات والاحتمال الشرطي واستقلالية حدثين.',
+                            axes: [
+                                { title: 'احتمال حدث وفرضية تساوي الاحتمالات', desc: 'حساب P(A) = card(A)/card(Ω) والعمليات على الأحداث' },
+                                { title: 'الاحتمال الشرطي واستقلالية حدثين', desc: 'شجرة الاحتمالات، صيغة الاحتمالات الكلية، والمتغير العشوائي' }
+                            ]
+                        },
+                        {
+                            id: '2bacarts_s1_03',
+                            order: 3,
+                            title: 'الاشتقاق ودراسة الدوال (تذكير وتعميق)',
+                            frenchTitle: 'Dérivation et étude de fonctions',
+                            hours: 14,
+                            competency: 'حساب النهايات والمشتقات، تحديد التقعر والمماس، وإنشاء المنحنيات المبيانية للدوال الحدودية والجذرية.',
+                            axes: [
+                                { title: 'النهايات، الاشتقاق، ومعادلة المماس', desc: 'حساب المشتقات الاعتيادية وتحديد الفروع اللانهائية' },
+                                { title: 'جدول التغيرات والتمثيل المبياني', desc: 'دراسة الرتابة والمطاريف وإنشاء المنحنى (Cf)' }
+                            ]
+                        }
+                    ]
+                },
+                s2: {
+                    id: 's2',
+                    name: 'الدورة الثانية (الأسدوس الثاني - 17 أسبوعاً)',
+                    examSchedule: [
+                        { num: 1, examNumber: 1, afterLessons: [4], week: 'الأسبوع 8 من الدورة 2', correctionWeek: 'الأسبوع 9', homework: 'الفرض المنزلي رقم 1', homeworkWeek: 'الأسبوع 4', homeworkCorrectionWeek: 'الأسبوع 7', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 1 (الدورة 2)', officialWeights: 'الاشتقاق ودراسة الدوال (60%) + الدالة اللوغاريتمية (40%)', topics: 'الاشتقاق ودراسة الدوال (60%) + الدالة اللوغاريتمية النبيرية (40%)' },
+                        { num: 2, examNumber: 2, afterLessons: [5], week: 'الأسبوع 15 من الدورة 2', correctionWeek: 'الأسبوع 16', homework: 'الفرض المنزلي رقم 2', homeworkWeek: 'الأسبوع 11', homeworkCorrectionWeek: 'الأسبوع 14', duration: 'ساعة واحدة (1h)', durationHours: 1, correctionHours: 1, title: 'الفرض المحروس رقم 2 (الدورة 2)', officialWeights: 'الدالة اللوغاريتمية (30%) + الدالة الأسية النبيرية (70%)', topics: 'الدالة اللوغاريتمية النبيرية (30%) + الدالة الأسية النبيرية (70%)' }
+                    ],
+                    lessons: [
+                        {
+                            id: '2bacarts_s2_01',
+                            order: 4,
+                            title: 'الدالة اللوغاريتمية النبيرية (ln)',
+                            frenchTitle: 'Fonction logarithme népérien',
+                            hours: 22,
+                            competency: 'التحكم في خاصيات الدالة ln وحل المعادلات والمتراجحات اللوغاريتمية ودراسة وتمثيل دوال لوغاريتمية.',
+                            axes: [
+                                { title: 'تعريف وخاصيات الدالة ln والمعادلات اللوغاريتمية', desc: 'مجموعة التعريف ]0,+∞[، القواعد الجبرية، وحل المعادلات والمتراجحات' },
+                                { title: 'النهايات الاعتيادية، مشتقة ln∘u، ودراسة الدوال', desc: 'نهايات التزايد المقارن وجدول التغيرات وإنشاء المنحنى المبياني' }
+                            ]
+                        },
+                        {
+                            id: '2bacarts_s2_02',
+                            order: 5,
+                            title: 'الدالة الأسية النبيرية (exp)',
+                            frenchTitle: 'Fonction exponentielle népérienne',
+                            hours: 22,
+                            competency: 'التحكم في خاصيات الدالة الأسية النبيرية وحل المعادلات والمتراجحات الأسية ودراسة وتمثيل دوال أسية.',
+                            axes: [
+                                { title: 'تعريف وخاصيات الدالة exp والمعادلات الأسية', desc: 'الترميز e^x، القواعد الجبرية، وحل المعادلات والمتراجحات' },
+                                { title: 'النهايات الاعتيادية، مشتقة e^{u(x)}، ودراسة الدوال', desc: 'نهايات e^x و e^x/x و x·e^x وجدول التغيرات والتمثيل المبياني' }
                             ]
                         }
                     ]
@@ -1958,7 +2230,8 @@
         if (is2BacPrefix) {
             if (clean.includes('SM') || clean.includes('MATH') || clean.includes('رياضية')) return '2BAC_SM';
             if (clean.includes('ECO') || clean.includes('SEG') || clean.includes('TGC') || clean.includes('SGC') || clean.includes('GCT') || clean.includes('اقتصاد') || clean.includes('تدبير')) return '2BAC_ECO';
-            if (isLitToken || isArtToken) return '2BAC_LSH';
+            if (isArtToken) return '2BAC_ARTS';
+            if (isLitToken) return '2BAC_LSH';
             return '2BAC_EXP';
         }
 
@@ -1981,7 +2254,8 @@
         if (is1BacPrefix) {
             if (clean.includes('SM') || clean.includes('MATH') || clean.includes('رياضية')) return '1BAC_SM';
             if (clean.includes('ECO') || clean.includes('SEG') || clean.includes('TGC') || clean.includes('SGC') || clean.includes('GCT') || clean.includes('اقتصاد') || clean.includes('تدبير')) return '1BAC_ECO';
-            if (isLitToken || isArtToken) return '1BAC_LSH';
+            if (isArtToken) return '1BAC_ARTS';
+            if (isLitToken) return '1BAC_LSH';
             return '1BAC_EXP';
         }
 
@@ -2005,7 +2279,7 @@
             return (clean.includes('ثانية') || clean.includes('الثانية')) ? '2BAC_ECO' : '1BAC_ECO';
         }
         if (isArtToken) {
-            return (clean.includes('2') || clean.includes('ثانية') || clean.includes('الثانية')) ? '2BAC_LSH' : '1BAC_LSH';
+            return (clean.includes('2') || clean.includes('ثانية') || clean.includes('الثانية')) ? '2BAC_ARTS' : '1BAC_ARTS';
         }
         if (/\b(?:LSH|LET|LIT|SH)\b/i.test(clean)) {
             return (clean.includes('2') || clean.includes('ثانية') || clean.includes('الثانية')) ? '2BAC_LSH' : '1BAC_LSH';
@@ -2157,10 +2431,12 @@
             { id: '1BAC_EXP', label: 'الأولى باك علوم تجريبية وتكنولوجية', code: '1BAC-SE', icon: '🔬' },
             { id: '1BAC_ECO', label: 'الأولى باك علوم اقتصادية والتدبير', code: '1BAC-ECO', icon: '📈' },
             { id: '1BAC_LSH', label: 'الأولى باك آداب وعلوم إنسانية', code: '1BAC-LSH', icon: '📖' },
+            { id: '1BAC_ARTS', label: 'الأولى باك فنون تطبيقية', code: '1BAC-ARTS', icon: '🎨' },
             { id: '2BAC_SM', label: 'الثانية باك علوم رياضية (أ و ب)', code: '2BAC-SM', icon: '🏆' },
             { id: '2BAC_EXP', label: 'الثانية باك علوم تجريبية (PC / SVT)', code: '2BAC-SE', icon: '🎓' },
             { id: '2BAC_ECO', label: 'الثانية باك علوم اقتصادية والتدبير', code: '2BAC-ECO', icon: '📊' },
-            { id: '2BAC_LSH', label: 'الثانية باك آداب وعلوم إنسانية', code: '2BAC-LSH', icon: '✒️' }
+            { id: '2BAC_LSH', label: 'الثانية باك آداب وعلوم إنسانية', code: '2BAC-LSH', icon: '✒️' },
+            { id: '2BAC_ARTS', label: 'الثانية باك فنون تطبيقية', code: '2BAC-ARTS', icon: '🖌️' }
         ];
 
         levels.forEach(lvl => {
@@ -2251,22 +2527,24 @@
     };
 
     /**
-     * بناء المصفوفة المرجعية الشاملة لجميع الشعب والمسالك الـ 10 بالتعليم الثانوي التأهيلي
+     * بناء المصفوفة المرجعية الشاملة لجميع الشعب والمسالك الـ 12 بالتعليم الثانوي التأهيلي
      * وفق التوجيهات التربوية (نونبر 2007) والمذكرة الوزارية 142-08 (الجداول 1 إلى 12 والصفحة 9)
      */
     function buildAllTracksOfficialMatrixHTML(activeLevelId) {
-        const trackOrder = ['TCS', 'TCL', '1BAC_EXP', '1BAC_SM', '1BAC_ECO', '1BAC_LSH', '2BAC_EXP', '2BAC_SM', '2BAC_ECO', '2BAC_LSH'];
+        const trackOrder = ['TCS', 'TCL', '1BAC_EXP', '1BAC_SM', '1BAC_ECO', '1BAC_LSH', '1BAC_ARTS', '2BAC_EXP', '2BAC_SM', '2BAC_ECO', '2BAC_LSH', '2BAC_ARTS'];
         const tableMap = {
             TCS: 'جدول 1 (ص 2)',
             TCL: 'جدول 2 (ص 3)',
             '1BAC_LSH': 'جدول 3 (ص 3)',
-            '1BAC_EXP': 'جدول 4 (ص 3) و7 (AA)',
+            '1BAC_EXP': 'جدول 4 (ص 3)',
             '1BAC_SM': 'جدول 5 (ص 4)',
             '1BAC_ECO': 'جدول 6 (ص 5)',
-            '2BAC_EXP': 'جدول 8 (ص 6) و12 (AA)',
+            '1BAC_ARTS': 'جدول 7 (ص 5)',
+            '2BAC_EXP': 'جدول 8 (ص 6)',
             '2BAC_SM': 'جدول 9 (ص 7)',
             '2BAC_ECO': 'جدول 10 (ص 7)',
-            '2BAC_LSH': 'جدول 11 (ص 8)'
+            '2BAC_LSH': 'جدول 11 (ص 8)',
+            '2BAC_ARTS': 'جدول 12 (ص 8)'
         };
 
         const rowsHtml = trackOrder.map((id, idx) => {
@@ -2275,7 +2553,7 @@
             const isSel = id === activeLevelId;
             const s1Count = (t.semesters?.s1?.lessons || []).length;
             const s2Count = (t.semesters?.s2?.lessons || []).length;
-            const isLiterary = (id === 'TCL' || id === '1BAC_LSH' || id === '2BAC_LSH');
+            const isLiterary = (id === 'TCL' || id === '1BAC_LSH' || id === '2BAC_LSH' || id === '1BAC_ARTS' || id === '2BAC_ARTS');
             const note142SkillLevels = isLiterary
                 ? '60% م1 (12ن) · 40% م2 (8ن)'
                 : 'م1 وم2 متوازنان · م3 (10%–20%)';
@@ -4005,6 +4283,10 @@
         const modal = document.getElementById('curriculumQuickFillModal');
         if (modal) modal.style.display = 'none';
 
+        if (window.StructuredCahier && typeof window.StructuredCahier.setManualEditorOpen === 'function') {
+            window.StructuredCahier.setManualEditorOpen(true);
+        }
+
         const formCard = document.getElementById('lessonLogFormCard');
         if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -4067,6 +4349,10 @@
         const modal = document.getElementById('curriculumQuickFillModal');
         if (modal) modal.style.display = 'none';
 
+        if (window.StructuredCahier && typeof window.StructuredCahier.setManualEditorOpen === 'function') {
+            window.StructuredCahier.setManualEditorOpen(true);
+        }
+
         const formCard = document.getElementById('lessonLogFormCard');
         if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -4076,12 +4362,15 @@
         }
     }
 
-    function applyCurriculumLessonToForm(levelId, semesterId, lessonIndex) {
+    function applyCurriculumLessonToForm(levelId, semesterId, lessonIndexOrId, preferredAxisIndex) {
         const level = MOROCCAN_SECONDARY_MATH_CURRICULUM[levelId];
         if (!level) return;
         const sem = level.semesters[semesterId];
-        if (!sem || !sem.lessons || !sem.lessons[lessonIndex]) return;
-        const lesson = sem.lessons[lessonIndex];
+        if (!sem || !Array.isArray(sem.lessons)) return;
+        const lesson = (typeof lessonIndexOrId === 'number' && sem.lessons[lessonIndexOrId])
+            ? sem.lessons[lessonIndexOrId]
+            : (sem.lessons[lessonIndexOrId] || sem.lessons.find(l => l.id === lessonIndexOrId));
+        if (!lesson) return;
 
         // 1. Set lesson title
         const numInput = document.getElementById('lessonLogNumber');
@@ -4100,7 +4389,10 @@
         }
 
         // 2. Format axes for setLessonLogAxesFields
-        const preparedAxes = (lesson.axes || []).map(ax => ({
+        const sourceAxes = (typeof preferredAxisIndex === 'number' && lesson.axes && lesson.axes[preferredAxisIndex])
+            ? [lesson.axes[preferredAxisIndex]]
+            : (lesson.axes || []);
+        const preparedAxes = sourceAxes.map(ax => ({
             title: ax.title,
             color: '#ffffff',
             paragraphs: [
@@ -4116,9 +4408,13 @@
             window.setLessonLogAxesFields(preparedAxes);
         }
 
-        // 3. Close modal
+        // 3. Close modal & reveal manual editor
         const modal = document.getElementById('curriculumQuickFillModal');
         if (modal) modal.style.display = 'none';
+
+        if (window.StructuredCahier && typeof window.StructuredCahier.setManualEditorOpen === 'function') {
+            window.StructuredCahier.setManualEditorOpen(true);
+        }
 
         // 4. Scroll to form and toast
         const formCard = document.getElementById('lessonLogFormCard');
