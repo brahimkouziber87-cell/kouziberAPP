@@ -873,7 +873,7 @@ export default function PedagogicalCouncilOrientationView({
   const schoolName = teacherProfile.school || teacherProfile.schoolName || 'الثانوية التأهيلية';
   const directorate = teacherProfile.directorate || 'المديرية الإقليمية';
   const academy = teacherProfile.academy || 'الأكاديمية الجهوية للتربية والتكوين';
-  const teacherName = teacherProfile.name || 'أستاذ المادة';
+  const teacherName = teacherProfile.name || 'إبراهيم قزيبر';
   const academicYear = teacherProfile.academicYear || `${fallbackStartYear} / ${fallbackStartYear + 1}`;
   const classTitle = selectedClass === 'all' ? 'جميع الأقسام المسندة' : selectedClass;
   const semesterTitle = semester === 's1' ? 'الدورة الأولى (الأسدوس الأول)' : 'الدورة الثانية (الأسدوس الثاني)';

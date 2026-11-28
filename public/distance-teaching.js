@@ -1429,8 +1429,6 @@
             isDrawing = true;
             startX = snappedPos.x;
             startY = snappedPos.y;
-            lastX = snappedPos.x;
-            lastY = snappedPos.y;
 
             saveStateForUndo();
 
@@ -1747,8 +1745,6 @@
                     ctx.lineTo(strokePoints[1].x, strokePoints[1].y);
                     ctx.stroke();
                 }
-                lastX = snappedPos.x;
-                lastY = snappedPos.y;
             } else {
                 if (currentVectorStroke) {
                     currentVectorStroke.x2 = Math.round(snappedPos.x * 10) / 10;

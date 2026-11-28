@@ -98,7 +98,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
     const academy = teacherProfile.academy || 'الأكاديمية الجهوية للتربية والتكوين';
     const directorate = teacherProfile.directorate || 'المديرية الإقليمية';
     const academicYear = teacherProfile.academicYear || `${fallbackStartYear}/${fallbackStartYear + 1}`;
-    const teacherName = teacherProfile.name || 'أستاذ مادة الرياضيات';
+    const teacherName = teacherProfile.name || 'إبراهيم قزيبر';
     const institutionLogo = teacherProfile.schoolLogo || teacherProfile.institutionLogo || '/institution-logo.svg';
     const teacherLogo = teacherProfile.teacherLogo || teacherProfile.photo || '/logo.svg';
 

@@ -650,7 +650,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
         <strong>المملكة المغربية</strong><br>
         وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل<br>
         المؤسسة: ${esc(establishment || 'الثانوية التأهيلية')}<br>
-        الأستاذ(ة): ${esc(teacherName || 'أستاذ مادة الرياضيات')}
+        الأستاذ(ة): ${esc(teacherName || 'إبراهيم قزيبر')}
       </td>
       <td style="width: 30%; text-align: center;">
         <div style="font-size: 16pt; font-weight: 900; color: #1e3a8a;">📐 مادة الرياضيات</div>

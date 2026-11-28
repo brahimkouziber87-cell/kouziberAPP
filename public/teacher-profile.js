@@ -12,13 +12,13 @@
     function getTeacherProfile() {
         if (!window.db) window.db = {};
         if (!window.db.teacherProfile) {
-            window.db.teacherProfile = { name: '', password: '' };
+            window.db.teacherProfile = { name: 'إبراهيم قزيبر', nameFr: 'Brahim KOUZIBER', password: '' };
         }
         const tp = window.db.teacherProfile;
 
-        // استكمال الحقول الإدارية والمهنية بقيم فارغة ونظيفة في حال كانت غير معرّفة
-        if (tp.name === undefined) tp.name = '';
-        if (tp.nameFr === undefined) tp.nameFr = '';
+        // استكمال الحقول الإدارية والمهنية بقيم نظيفة
+        if (!tp.name || !String(tp.name).trim() || String(tp.name).includes('كوزيبر')) tp.name = 'إبراهيم قزيبر';
+        if (!tp.nameFr || !String(tp.nameFr).trim() || /brahim\s*kouziber/i.test(String(tp.nameFr))) tp.nameFr = 'Brahim KOUZIBER';
         if (tp.ppr === undefined) tp.ppr = '';
         if (tp.cin === undefined) tp.cin = '';
         if (tp.specialty === undefined) tp.specialty = '';
@@ -1331,7 +1331,6 @@
     window.closeEditTeacherProfileModal = closeEditTeacherProfileModal;
 
     function switchProfileEditTab(tab) {
-        currentEditSection = tab;
         const tabs = ['info', 'achievements', 'qualifications', 'career', 'trainings'];
         tabs.forEach(t => {
             const btn = document.getElementById('tpEditTabBtn_' + t);

@@ -462,7 +462,7 @@
         }
         if (!db || typeof db !== 'object') {
             db = {
-                teacherProfile: { name: '', password: '' },
+                teacherProfile: { name: 'إبراهيم قزيبر', nameFr: 'Brahim KOUZIBER', password: '' },
                 absenceThreshold: 10,
                 classes: {},
                 classConfig: {},
@@ -570,7 +570,13 @@
 
 
         if (!db.teacherProfile) {
-            db.teacherProfile = { name: '', username: '', password: '' };
+            db.teacherProfile = { name: 'إبراهيم قزيبر', nameFr: 'Brahim KOUZIBER', username: '', password: '' };
+        }
+        if (!db.teacherProfile.name || !String(db.teacherProfile.name).trim() || String(db.teacherProfile.name).includes('كوزيبر')) {
+            db.teacherProfile.name = 'إبراهيم قزيبر';
+        }
+        if (!db.teacherProfile.nameFr || !String(db.teacherProfile.nameFr).trim() || /brahim\s*kouziber/i.test(String(db.teacherProfile.nameFr))) {
+            db.teacherProfile.nameFr = 'Brahim KOUZIBER';
         }
 
         if (!db.absenceThreshold) {
@@ -1917,7 +1923,7 @@
                 if (loginForm) loginForm.style.display = 'none';
                 const setupNameEl = document.getElementById('setupName');
                 const setupUserEl = document.getElementById('setupUsername');
-                if (setupNameEl && !setupNameEl.value && db.teacherProfile.name) setupNameEl.value = db.teacherProfile.name;
+                if (setupNameEl && !setupNameEl.value) setupNameEl.value = db.teacherProfile.name || 'إبراهيم قزيبر';
                 if (setupUserEl && !setupUserEl.value) setupUserEl.value = db.teacherProfile.username || db.teacherProfile.name || '';
             } else {
                 if (setupForm) setupForm.style.display = 'none';
@@ -1937,13 +1943,17 @@
             }
             const nameDisplay = document.getElementById('headerTeacherName');
             const nameText = document.getElementById('headerTeacherNameText');
-            const teacherName = (db && db.teacherProfile && db.teacherProfile.name && db.teacherProfile.name.trim() !== '') ? db.teacherProfile.name : 'أستاذ المادة';
+            const teacherName = (db && db.teacherProfile && db.teacherProfile.name && db.teacherProfile.name.trim() !== '') ? db.teacherProfile.name : 'إبراهيم قزيبر';
+            const teacherNameFr = (db && db.teacherProfile && db.teacherProfile.nameFr && db.teacherProfile.nameFr.trim() !== '') ? db.teacherProfile.nameFr : 'Brahim KOUZIBER';
             if (nameText) {
                 nameText.textContent = `الأستاذ: ${teacherName}`;
             } else if (nameDisplay) {
                 nameDisplay.textContent = `الأستاذ: ${teacherName}`;
             }
-            if (nameDisplay) nameDisplay.style.display = 'inline-flex';
+            if (nameDisplay) {
+                nameDisplay.style.display = 'inline-flex';
+                nameDisplay.title = `منظومة خاصة بالأستاذ: ${teacherName} (${teacherNameFr})`;
+            }
             const yearText = document.getElementById('headerAcademicYearText');
             if (yearText) {
                 const year = (db && db.teacherProfile && db.teacherProfile.academicYear) || (typeof getCurrentAcademicYear === 'function' ? getCurrentAcademicYear() : '2026 / 2027');
@@ -3367,7 +3377,7 @@
                 });
                 modal.dataset.backdropBound = 'true';
             }
-            document.getElementById('settingsTeacherName').value = db.teacherProfile.name || '';
+            document.getElementById('settingsTeacherName').value = db.teacherProfile.name || 'إبراهيم قزيبر';
             document.getElementById('settingsAcademy').value = db.teacherProfile.academy || '';
             document.getElementById('settingsDirectorate').value = db.teacherProfile.directorate || '';
             document.getElementById('settingsSchool').value = db.teacherProfile.school || '';
@@ -31765,7 +31775,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
                 // 3. Reset in-memory db object
                 db = {
-                    teacherProfile: { name: '', username: '', password: '' },
+                    teacherProfile: { name: 'إبراهيم قزيبر', nameFr: 'Brahim KOUZIBER', username: '', password: '' },
                     absenceThreshold: 10,
                     classes: {},
                     classConfig: {},
@@ -45707,7 +45717,7 @@ ${log.notes || 'سير الحصة عادي'}
             const rawAcademy = (db.teacherProfile && db.teacherProfile.academy) || 'الأكاديمية الجهوية للتربية والتكوين - جهة الرباط سلا القنيطرة';
             const rawDirectorate = (db.teacherProfile && db.teacherProfile.directorate) || 'المديرية الإقليمية';
             const rawSchool = (db.teacherProfile && db.teacherProfile.school) || 'الثانوية التأهيلية';
-            const pName = (db.teacherProfile && db.teacherProfile.name) || 'الأستاذ إبراهيم كوزيبر (Prof. Brahim Kouziber)';
+            const pName = (db.teacherProfile && db.teacherProfile.name) || 'إبراهيم قزيبر (Brahim KOUZIBER)';
             const pSubject = (db.teacherProfile && db.teacherProfile.subject) || 'الرياضيات';
             const pYear = (db.teacherProfile && db.teacherProfile.academicYear) || '2026/2027';
 
@@ -59136,7 +59146,7 @@ ${log.notes || 'سير الحصة عادي'}
             const modal = document.getElementById('quickLockScreenModal');
             if (!modal) return;
             const tNameEl = document.getElementById('quickLockTeacherName');
-            const teacherName = (db && db.teacherProfile && db.teacherProfile.name) || 'الأستاذ(ة)';
+            const teacherName = (db && db.teacherProfile && db.teacherProfile.name) || 'إبراهيم قزيبر';
             if (tNameEl) tNameEl.textContent = `الأستاذ: ${teacherName}`;
             const statusNote = document.getElementById('quickLockStatusNote');
             if (statusNote) {
