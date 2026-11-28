@@ -3422,6 +3422,177 @@ test('Realistic Report Print & Preview Anti-Clipping Audit: 45-student large cla
     assert.ok(pvHtml.includes('التلميذ النموذجي رقم 1') && pvHtml.includes('التلميذ النموذجي رقم 45'), 'Pedagogical Council PV must include all 45 students without truncation');
 });
 
+test('Enhanced Cahier de Textes Preview, Print & Export Audit: curriculum audit banner, inspection dossier syllabus matching, multi-class all_classes, font scale, margins, sort order, optional legal ref toggle & Universal PDF lessonlog parity', async () => {
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const { win, sandbox } = createDomSandbox(indexHtml);
+    const doc = win.document;
+
+    runPublicScript(sandbox, 'public/modals-templates.js');
+    win.mountExtractedModals();
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/core/absence-manager.js');
+    runPublicScript(sandbox, 'public/core/lesson-log-engine.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/ministerial-decrees-library.js');
+    runPublicScript(sandbox, 'public/app.js');
+
+    win.db.teacherProfile = {
+        name: 'ذ. محمد أمين',
+        school: 'ثانوية الخوارزمي التأهيلية',
+        academy: 'الرباط سلا القنيطرة',
+        directorate: 'الرباط',
+        academicYear: '2026 / 2027'
+    };
+
+    win.db.classes = {
+        '2BAC-PC-1': [{ id: 'p1', orderNum: 1, name: 'تلميذ 1', massar: 'R1001' }],
+        '1BAC-SE-1': [{ id: 's1', orderNum: 1, name: 'تلميذ 2', massar: 'R2001' }]
+    };
+
+    win.db.lessonLogs = {
+        '2BAC-PC-1': [
+            {
+                id: 'pc_l1',
+                sessionNum: 1,
+                date: '2026-09-14',
+                timeSlot: '08:00 - 10:00',
+                duration: '2',
+                sessionType: 'cours',
+                number: 'الاتصال والنهايات',
+                axes: [{ title: 'الاتصال في نقطة وعلى مجال' }],
+                content: 'تعريف الاتصال ومبرهنة القيم الوسيطية',
+                homework: 'تمارين 1 و 2 ص 24',
+                homeworkDueDate: '2026-09-18'
+            },
+            {
+                id: 'pc_l2',
+                sessionNum: 2,
+                date: '2026-09-21',
+                timeSlot: '10:00 - 12:00',
+                duration: '2',
+                sessionType: 'exercices',
+                number: 'الاشتقاق ودراسة الدوال',
+                axes: [{ title: 'اشتقاق دالة مركبة والدالة العكسية' }],
+                content: 'تطبيقات حساب المشتقة الأولى ودراسة التغيرات',
+                homework: 'سلسلة رقم 2'
+            },
+            {
+                id: 'pc_l3',
+                sessionNum: 3,
+                date: '2026-10-05',
+                timeSlot: '08:00 - 10:00',
+                duration: '2',
+                sessionType: 'support',
+                number: 'الدعم التربوي والمعالجة',
+                axes: [{ title: 'تثبيت تعثرات الاتصال والاشتقاق' }],
+                content: 'معالجة جماعية لأخطاء التلاميذ',
+                remedialReason: 'صعوبة دراسة إشارة المشتقة',
+                remedialBeneficiaries: 'المتعثرون في الفرض التشخيصي'
+            }
+        ],
+        '1BAC-SE-1': [
+            {
+                id: 'se_l1',
+                sessionNum: 1,
+                date: '2026-09-15',
+                timeSlot: '14:00 - 16:00',
+                duration: '2',
+                sessionType: 'cours',
+                number: 'مبادئ في المنطق',
+                axes: [{ title: 'العبارات والمكممات والاستدلالات الرياضية' }],
+                content: 'الاستدلال بالخلف وبالترجع والتكافؤات المتتالية'
+            }
+        ]
+    };
+
+    // 1. Open modal and verify controls, audit banner, planned hours summary, and default OFF legal ref
+    win.openCahierDeTextesPdfModal('2BAC-PC-1');
+    const container = doc.getElementById('cahierPdfPrintableContainer');
+    const clsSel = doc.getElementById('cahierPdfClassSelect');
+    const optLegalRef = doc.getElementById('cahierPdfOptLegalRef');
+    const pagesBadge = doc.getElementById('cahierPdfEstimatedPagesBadge');
+
+    assert.ok(clsSel.innerHTML.includes('all_classes'), 'Multi-class modal must offer all_classes option');
+    assert.equal(optLegalRef.checked, false, 'cahierPdfOptLegalRef must default to OFF');
+    assert.ok(container.innerHTML.includes('cahier-curriculum-audit-banner'), 'Preview must render curriculum audit banner');
+    assert.ok(container.innerHTML.includes('الغلاف المنجز للدروس والتمارين'), 'Audit banner must compare logged vs planned hours');
+    assert.equal(container.innerHTML.includes('session-legal-ref-print-block'), false, 'Legal reference block must be hidden when optLegalRef is unchecked');
+    assert.equal(container.style.minWidth === '800px', false, 'Preview container must be responsive without min-width: 800px');
+    assert.ok(pagesBadge && pagesBadge.textContent.includes('تقدير'), 'Estimated pages badge must update on preview render');
+
+    // 2. Toggle Legal Reference ON and verify decree metadata renders
+    optLegalRef.checked = true;
+    win.updateCahierPdfPreview();
+    assert.ok(container.innerHTML.includes('session-legal-ref-print-block'), 'Legal reference block must render when optLegalRef is checked');
+
+    // 3. Test inspection_dossier format: cover page + official syllabus matching grid
+    const formatSel = doc.getElementById('cahierPdfFormat');
+    formatSel.value = 'inspection_dossier';
+    win.updateCahierPdfPreview();
+    assert.ok(container.innerHTML.includes('ملف التفتيش التربوي ودفتر النصوص البيداغوجي'), 'inspection_dossier must include cover title');
+    assert.ok(container.innerHTML.includes('شبكة مطابقة مفردات البرنامج الدراسي الرسمي'), 'inspection_dossier must include official syllabus matching grid');
+
+    // 4. Test completed lessons summary table hours comparison helper
+    const summaryHtml = win.buildCompletedLessonsSummaryTableHtml(win.db.lessonLogs['2BAC-PC-1'], '2BAC-PC-1');
+    assert.ok(summaryHtml.includes('حصيلة إنجاز الدروس والغلاف الزمني المنجز مقارنة بالمقرر الرسمي'), 'Summary table must include official pacing header');
+    assert.ok(summaryHtml.includes('مستوفى') || summaryHtml.includes('قيد الإنجاز'), 'Summary table must render completion status badges');
+
+    // 5. Test all_classes, sortOrder='desc', fontScale='92', narrow margins, zoom reset, and print iframe
+    clsSel.value = 'all_classes';
+    formatSel.value = 'portrait_table';
+    doc.getElementById('cahierPdfSortOrder').value = 'desc';
+    doc.getElementById('cahierPdfFontScale').value = '92';
+    doc.getElementById('cahierPdfMarginPreset').value = 'narrow';
+    win.updateCahierPdfPreview();
+    win.setCahierPreviewZoom(100, true);
+
+    assert.ok(container.innerHTML.includes('2BAC-PC-1') && container.innerHTML.includes('1BAC-SE-1'), 'all_classes preview must include both classes');
+    assert.ok(container.style.padding === '5mm 6mm' || container.style.padding === '5mm 6mm 5mm 6mm', 'narrow margin preset must apply compact live preview padding');
+
+    // Verify descending sort order for 2BAC-PC-1 sessions table (2026-10-05 appears in row 0, 2026-09-14 in last row)
+    const sessionTables = Array.from(container.querySelectorAll('table')).filter(tbl =>
+        tbl.textContent.includes('المضامين البيداغوجية والأنشطة المنجزة في الفصل') && tbl.textContent.includes('الاتصال والنهايات')
+    );
+    assert.equal(sessionTables.length, 1, '2BAC-PC-1 sessions table must be present');
+    const pcRows = sessionTables[0].querySelectorAll('tbody tr');
+    assert.equal(pcRows.length, 3, '2BAC-PC-1 sessions table must contain all 3 sessions');
+    assert.ok(pcRows[0].textContent.includes('2026-10-05'), 'sortOrder desc must place newest session (2026-10-05) first');
+    assert.ok(pcRows[2].textContent.includes('2026-09-14'), 'sortOrder desc must place oldest session (2026-09-14) last');
+
+    win.printCahierDeTextesDoc();
+    const printIframe = doc.getElementById('globalAppPrintIframe');
+    assert.ok(printIframe, 'printCahierDeTextesDoc must create globalAppPrintIframe');
+    const printHtml = printIframe.contentWindow.document.documentElement.innerHTML;
+    assert.ok(printHtml.includes('font-size: 92%'), 'printCahierDeTextesDoc must inject selected font-size scale');
+    assert.ok(printHtml.includes('5mm 6mm 5mm 6mm'), 'printCahierDeTextesDoc must pass narrow page margins');
+    assert.ok(printHtml.includes('2BAC-PC-1') && printHtml.includes('1BAC-SE-1'), 'Direct print output must contain all selected classes');
+
+    // 6. Test Universal PDF Preview Modal with lessonlog & all_classes + legal ref toggle
+    win.openUniversalPdfPreviewModal('lessonlog', 'all_classes');
+    const univOrient = doc.getElementById('universalPdfOrientation');
+    const univLegal = doc.getElementById('universalPdfOptLegalRef');
+    const univSheet = doc.getElementById('universalPdfPrintableSheet');
+    assert.equal(univOrient.value, 'landscape', 'Universal PDF lessonlog must default to landscape orientation');
+    assert.ok(univSheet.innerHTML.includes('cahier-curriculum-audit-banner'), 'Universal PDF lessonlog must embed curriculum audit banner');
+    assert.ok(univSheet.innerHTML.includes('2BAC-PC-1') && univSheet.innerHTML.includes('1BAC-SE-1'), 'Universal PDF lessonlog all_classes must render all classes');
+    assert.equal(univSheet.innerHTML.includes('session-legal-ref-print-block'), false, 'Universal PDF must omit legal reference block when universalPdfOptLegalRef is unchecked');
+
+    univLegal.checked = true;
+    win.renderUniversalPdfContent();
+    assert.ok(univSheet.innerHTML.includes('session-legal-ref-print-block'), 'Universal PDF must show legal reference block when universalPdfOptLegalRef is checked');
+
+    // 7. Test copyCahierDeTextesSummaryText across all_classes with optLegalRef ON
+    let copiedText = '';
+    Object.defineProperty(win.navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (txt) => { copiedText = String(txt || ''); } }
+    });
+    await win.copyCahierDeTextesSummaryText();
+    assert.ok(copiedText.includes('2BAC-PC-1') && copiedText.includes('1BAC-SE-1'), 'Copied summary text must include all selected classes');
+    assert.ok(copiedText.includes('الاتصال والنهايات') && copiedText.includes('مبادئ في المنطق'), 'Copied summary text must preserve lesson titles');
+});
+
+
 
 
 
