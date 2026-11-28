@@ -40501,22 +40501,40 @@ window.isPresentationMode = isPresentationMode;
         }
 
         /**
-         * بناء جدول حصيلة إنجاز الدروس والغلاف الزمني (ملخص التفتيش التربوي)
+         * بناء جدول حصيلة إنجاز الدروس والغلاف الزمني ومقارنتها بالتوزيع السنوي الرسمي (ملخص التفتيش التربوي)
          */
         function buildCompletedLessonsSummaryTableHtml(logs, className) {
             if (!logs || logs.length === 0) return '';
             const lessonGroups = [];
             const mapByNorm = {};
 
+            const currInfo = (className && className !== 'all_classes' && typeof window.getSecondaryMathLessonsForClass === 'function')
+                ? window.getSecondaryMathLessonsForClass(className)
+                : null;
+            const officialLessons = currInfo && Array.isArray(currInfo.allLessons) ? currInfo.allLessons : [];
+
+            const findOfficialLesson = (titleStr) => {
+                if (!titleStr || officialLessons.length === 0) return null;
+                const normTarget = normalizeLessonTitle(titleStr);
+                return officialLessons.find(ol => {
+                    const normOl = normalizeLessonTitle(ol.title || '');
+                    return normOl && normTarget && (normOl === normTarget || normOl.includes(normTarget) || normTarget.includes(normOl));
+                }) || null;
+            };
+
             logs.forEach(log => {
                 const rawTitle = cleanPedagogicalLogText(log.number || log.title || 'درس مبرمج', true);
                 const norm = normalizeLessonTitle(rawTitle);
                 if (!mapByNorm[norm]) {
+                    const matchedOl = findOfficialLesson(rawTitle);
                     mapByNorm[norm] = {
                         title: rawTitle,
                         normKey: norm,
                         sessionsCount: 0,
                         hours: 0,
+                        plannedHours: matchedOl ? (Number(matchedOl.hours || matchedOl.plannedHours) || 0) : 0,
+                        officialOrder: matchedOl ? matchedOl.order : null,
+                        examTarget: matchedOl ? (matchedOl.examTarget || '') : '',
                         firstDate: log.date || '',
                         lastDate: log.date || '',
                         axesSet: new Set()
@@ -40541,35 +40559,48 @@ window.isPresentationMode = isPresentationMode;
             if (lessonGroups.length === 0) return '';
 
             return `
-                <div style="margin-bottom: 16px; page-break-inside: avoid;">
-                    <div style="font-weight: 900; color: #1e3a8a; font-size: 0.88rem; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; border-right: 4px solid #1e3a8a; padding-right: 8px;">
-                        <span>حصيلة إنجاز الدروس والغلاف الزمني المنجز (${lessonGroups.length} دروس)</span>
+                <div style="margin-bottom: 16px;">
+                    <div style="font-weight: 900; color: #1e3a8a; font-size: 0.88rem; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; border-right: 4px solid #1e3a8a; padding-right: 8px; page-break-after: avoid; break-after: avoid;">
+                        <span>📊 حصيلة إنجاز الدروس والغلاف الزمني المنجز مقارنة بالمقرر الرسمي (${lessonGroups.length} دروس)</span>
                         <span style="font-size: 0.74rem; color: #475569; font-weight: 700;">بيان تركيبي خاص بالتتبع البيداغوجي والتفتيش التربوي</span>
                     </div>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.76rem;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem;">
                         <thead>
                             <tr style="background: #f1f5f9; color: #0f172a; text-align: center; border-top: 1.5px solid #1e3a8a; border-bottom: 1.5px solid #1e3a8a;">
-                                <th style="border: 1px solid #cbd5e1; padding: 5px 4px; width: 34px;">ر.ت</th>
-                                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; text-align: right; width: 210px;">عنوان الدرس / الفصل المبرمج</th>
+                                <th style="border: 1px solid #cbd5e1; padding: 5px 4px; width: 32px;">ر.ت</th>
+                                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; text-align: right; width: 195px;">عنوان الدرس / الفصل المبرمج</th>
                                 <th style="border: 1px solid #cbd5e1; padding: 5px 8px; text-align: right;">المحاور والفقرات الرئيسية المنجزة</th>
-                                <th style="border: 1px solid #cbd5e1; padding: 5px 6px; width: 70px;">عدد الحصص</th>
-                                <th style="border: 1px solid #cbd5e1; padding: 5px 6px; width: 75px;">الغلاف الزمني</th>
-                                <th style="border: 1px solid #cbd5e1; padding: 5px 8px; width: 140px;">فترة الإنجاز</th>
+                                <th style="border: 1px solid #cbd5e1; padding: 5px 5px; width: 62px;">الحصص</th>
+                                <th style="border: 1px solid #cbd5e1; padding: 5px 5px; width: 92px;">الغلاف (منجز/مقرر)</th>
+                                <th style="border: 1px solid #cbd5e1; padding: 5px 6px; width: 88px;">وضعية الإنجاز</th>
+                                <th style="border: 1px solid #cbd5e1; padding: 5px 6px; width: 125px;">فترة الإنجاز</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${lessonGroups.map((g, i) => {
                                 const axesList = Array.from(g.axesSet);
+                                const pct = g.plannedHours > 0 ? Math.min(100, Math.round((g.hours / g.plannedHours) * 100)) : 100;
+                                const statusBadge = g.plannedHours > 0
+                                    ? (g.hours >= g.plannedHours
+                                        ? `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:1px 6px;border-radius:4px;font-weight:800;font-size:0.68rem;">✓ مستوفى (${pct}%)</span>`
+                                        : `<span style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:1px 6px;border-radius:4px;font-weight:800;font-size:0.68rem;">⏳ قيد الإنجاز (${pct}%)</span>`)
+                                    : `<span style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;padding:1px 6px;border-radius:4px;font-weight:700;font-size:0.68rem;">✓ منجز</span>`;
                                 return `
-                                    <tr style="background: ${i % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
-                                        <td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; font-weight: 800; color: #1e3a8a;">${i + 1}</td>
-                                        <td style="border: 1px solid #cbd5e1; padding: 5px 8px; font-weight: 800; color: #0f172a;">${escapeHtml(g.title)}</td>
+                                    <tr style="background: ${i % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid; break-inside: avoid;">
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; font-weight: 800; color: #1e3a8a;">${g.officialOrder ? `#${g.officialOrder}` : (i + 1)}</td>
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 8px; font-weight: 800; color: #0f172a;">
+                                            <div>${escapeHtml(g.title)}</div>
+                                            ${g.examTarget ? `<div style="font-size:0.66rem;color:#6d28d9;font-weight:700;margin-top:1px;">🎯 ${escapeHtml(g.examTarget)}</div>` : ''}
+                                        </td>
                                         <td style="border: 1px solid #cbd5e1; padding: 5px 8px; color: #334155; line-height: 1.4;">
                                             ${axesList.length > 0 ? axesList.map((a, idx) => `<span style="display: inline-block; margin-left: 8px;">${idx + 1}. ${escapeHtml(a)}</span>`).join(' • ') : '<span style="color: #64748b;">أنشطة وتمارين الدرس</span>'}
                                         </td>
-                                        <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; font-weight: 800; color: #1d4ed8;">${g.sessionsCount} حصص</td>
-                                        <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; font-weight: 800; color: #15803d;">${g.hours} س</td>
-                                        <td style="border: 1px solid #cbd5e1; padding: 5px 8px; text-align: center; font-size: 0.72rem; color: #475569;">
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 5px; text-align: center; font-weight: 800; color: #1d4ed8;">${g.sessionsCount} حصص</td>
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 5px; text-align: center; font-weight: 800; color: #15803d;">
+                                            ${g.hours} س ${g.plannedHours > 0 ? `<span style="color:#64748b;font-weight:600;font-size:0.68rem;">/ ${g.plannedHours}س</span>` : ''}
+                                        </td>
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center;">${statusBadge}</td>
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; font-size: 0.71rem; color: #475569;">
                                             ${g.firstDate === g.lastDate ? g.firstDate : `من ${g.firstDate} إلى ${g.lastDate}`}
                                         </td>
                                     </tr>
@@ -40580,6 +40611,166 @@ window.isPresentationMode = isPresentationMode;
                 </div>
             `;
         }
+        window.buildCompletedLessonsSummaryTableHtml = buildCompletedLessonsSummaryTableHtml;
+
+        /**
+         * بناء شريط وشبكة مطابقة التقدم الفعلي مع التوزيع السنوي الرسمي لمادة الرياضيات والامتحانات المبرمجة (المذكرة 142-08)
+         */
+        function buildCahierCurriculumAuditBannerHtml(className, logs, scope = 'all', includeFullSyllabusTable = false) {
+            if (!className || className === 'all_classes') return '';
+            const streamCfg = (window.GradesCalculator && typeof window.GradesCalculator.getStreamOfficialConfig === 'function')
+                ? window.GradesCalculator.getStreamOfficialConfig(className)
+                : { label: 'التعليم الثانوي التأهيلي', coefficient: 4, weeklyHours: 5, annualHours: 170, examsPerSemester: 3, examDurationHours: 2 };
+            const levelKey = (typeof window.getCurriculumLevelForClass === 'function')
+                ? window.getCurriculumLevelForClass(className)
+                : 'TCS';
+            const currMap = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
+            const levelObj = currMap[levelKey] || currMap.TCS || null;
+            if (!levelObj) return '';
+
+            const s1Lessons = (levelObj.semesters?.s1?.lessons || []);
+            const s2Lessons = (levelObj.semesters?.s2?.lessons || []);
+            const targetLessons = scope === 's1' ? s1Lessons : (scope === 's2' ? s2Lessons : [...s1Lessons, ...s2Lessons]);
+
+            const plannedScopeHours = targetLessons.reduce((sum, l) => sum + (Number(l.hours || l.plannedHours) || 0), 0)
+                || (scope === 'all' ? (levelObj.netLessonsHours || streamCfg.annualHours || 140) : Math.round((levelObj.netLessonsHours || 140) / 2));
+            const totalOfficialHours = scope === 'all'
+                ? (levelObj.totalOfficialHours || streamCfg.annualHours || 170)
+                : Math.round((levelObj.totalOfficialHours || streamCfg.annualHours || 170) / 2);
+
+            const safeLogs = Array.isArray(logs) ? logs : [];
+            const completedHours = safeLogs.reduce((acc, l) => acc + (parseFloat(l?.duration) || 2), 0);
+            const lessonOnlyHours = safeLogs
+                .filter(l => l && l.sessionType !== 'controle' && l.sessionType !== 'correction' && l.sessionType !== 'soutien' && l.sessionType !== 'rattrapage')
+                .reduce((acc, l) => acc + (parseFloat(l?.duration) || 2), 0);
+            const evalAndSupportLoggedHours = Math.max(0, +(completedHours - lessonOnlyHours).toFixed(1));
+
+            // Match each official curriculum lesson against logged sessions
+            const lessonAuditRows = targetLessons.map((ol, idx) => {
+                const normOl = normalizeLessonTitle(ol.title || '');
+                const matched = safeLogs.filter(l => {
+                    const normLog = normalizeLessonTitle(cleanPedagogicalLogText(l?.number || l?.title || '', true));
+                    return normOl && normLog && (normOl === normLog || normOl.includes(normLog) || normLog.includes(normOl));
+                });
+                const loggedH = matched.reduce((acc, l) => acc + (parseFloat(l?.duration) || 2), 0);
+                const plannedH = Number(ol.hours || ol.plannedHours) || 6;
+                const state = loggedH >= plannedH ? 'completed' : (loggedH > 0 ? 'in_progress' : 'pending');
+                return {
+                    order: ol.order || (idx + 1),
+                    title: ol.title || '',
+                    frenchTitle: ol.frenchTitle || '',
+                    examTarget: ol.examTarget || '',
+                    plannedH,
+                    loggedH,
+                    sessionsCount: matched.length,
+                    state
+                };
+            });
+
+            const completedLessonsCount = lessonAuditRows.filter(r => r.state === 'completed').length;
+            const inProgressLessonsCount = lessonAuditRows.filter(r => r.state === 'in_progress').length;
+            const totalTargetLessonsCount = Math.max(1, lessonAuditRows.length);
+            const completionPct = Math.min(100, Math.round((completedHours / Math.max(1, totalOfficialHours)) * 100));
+
+            let pacingStatusText = 'وتيرة عادية ومنتظمة';
+            let pacingColor = '#15803d';
+            let pacingBg = '#f0fdf4';
+            let pacingBorder = '#bbf7d0';
+            if (completionPct >= 85) {
+                pacingStatusText = 'تقدم ممتاز ومطابق للتوزيع السنوي';
+            } else if (completionPct >= 45) {
+                pacingStatusText = 'وتيرة إنجاز منتظمة ومواكبة للمحطات';
+                pacingColor = '#0369a1';
+                pacingBg = '#f0f9ff';
+                pacingBorder = '#bae6fd';
+            } else if (safeLogs.length > 0) {
+                pacingStatusText = 'في بداية التدرج السنوي للمقرر';
+                pacingColor = '#1d4ed8';
+                pacingBg = '#eff6ff';
+                pacingBorder = '#bfdbfe';
+            } else {
+                pacingStatusText = 'في انتظار تدوين الحصص';
+                pacingColor = '#64748b';
+                pacingBg = '#f8fafc';
+                pacingBorder = '#cbd5e1';
+            }
+
+            let fullTableHtml = '';
+            if (includeFullSyllabusTable && lessonAuditRows.length > 0) {
+                fullTableHtml = `
+                    <div style="margin-top: 10px;">
+                        <div style="font-weight: 900; color: #1e3a8a; font-size: 0.82rem; margin-bottom: 5px; page-break-after: avoid; break-after: avoid;">
+                            📋 شبكة مطابقة مفردات البرنامج الدراسي الرسمي مع الحصص المدونة في دفتر النصوص (${escapeHtml(levelObj.name || streamCfg.label)}):
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.73rem;">
+                            <thead>
+                                <tr style="background: #1e3a8a; color: #ffffff; text-align: center;">
+                                    <th style="border: 1px solid #1e3a8a; padding: 4px; width: 36px;">#</th>
+                                    <th style="border: 1px solid #1e3a8a; padding: 4px 8px; text-align: right;">مفردات المقرر الرسمي (التوجيهات التربوية 2007)</th>
+                                    <th style="border: 1px solid #1e3a8a; padding: 4px 6px; width: 120px;">الفرض المرتبط (142-08)</th>
+                                    <th style="border: 1px solid #1e3a8a; padding: 4px 5px; width: 72px;">الغلاف الرسمي</th>
+                                    <th style="border: 1px solid #1e3a8a; padding: 4px 5px; width: 72px;">الغلاف المنجز</th>
+                                    <th style="border: 1px solid #1e3a8a; padding: 4px 6px; width: 95px;">حالة الإنجاز</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${lessonAuditRows.map((r, rIdx) => {
+                                    const badge = r.state === 'completed'
+                                        ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:1px 6px;border-radius:4px;font-weight:800;font-size:0.67rem;">✔ منجز بالكامل</span>'
+                                        : (r.state === 'in_progress'
+                                            ? '<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:1px 6px;border-radius:4px;font-weight:800;font-size:0.67rem;">⏳ في طور الإنجاز</span>'
+                                            : '<span style="background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;padding:1px 6px;border-radius:4px;font-weight:700;font-size:0.67rem;">• مبرمج لاحقاً</span>');
+                                    return `
+                                        <tr style="background: ${rIdx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid; break-inside: avoid;">
+                                            <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-weight: 800; color: #1e3a8a;">${r.order}</td>
+                                            <td style="border: 1px solid #cbd5e1; padding: 4px 8px; font-weight: 800; color: #0f172a;">
+                                                ${escapeHtml(r.title)}
+                                                ${r.frenchTitle ? `<span style="color:#64748b;font-weight:600;font-size:0.66rem;margin-right:4px;">(${escapeHtml(r.frenchTitle)})</span>` : ''}
+                                            </td>
+                                            <td style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center; font-size: 0.69rem; color: #475569; font-weight: 700;">${escapeHtml(r.examTarget || '-')}</td>
+                                            <td style="border: 1px solid #cbd5e1; padding: 4px 5px; text-align: center; font-weight: 800; color: #334155;">${r.plannedH} س</td>
+                                            <td style="border: 1px solid #cbd5e1; padding: 4px 5px; text-align: center; font-weight: 800; color: ${r.loggedH > 0 ? '#15803d' : '#94a3b8'};">${r.loggedH} س (${r.sessionsCount} ح)</td>
+                                            <td style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center;">${badge}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="cahier-curriculum-audit-banner" style="background: ${pacingBg}; border: 1.5px solid ${pacingBorder}; border-right: 4.5px solid ${pacingColor}; border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span style="font-size: 0.82rem; font-weight: 900; color: #0f172a;">📐 مطابقة التوزيع السنوي الرسمي (${escapeHtml(levelObj.name || streamCfg.label)}):</span>
+                            <span style="background: #ffffff; color: ${pacingColor}; border: 1px solid ${pacingBorder}; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">
+                                ${pacingStatusText} (${completionPct}%)
+                            </span>
+                        </div>
+                        <div style="font-size: 0.73rem; font-weight: 800; color: #334155; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <span>الحصيص الأسبوعي: <strong style="color:#1e3a8a;">${streamCfg.weeklyHours}س</strong></span>
+                            <span>•</span>
+                            <span>المعامل: <strong style="color:#1e3a8a;">${streamCfg.coefficient}</strong></span>
+                            <span>•</span>
+                            <span>فروض الدورة: <strong style="color:#6d28d9;">${streamCfg.examsPerSemester} فروض (${streamCfg.examDurationHours}س)</strong></span>
+                            <span>•</span>
+                            <span>الدروس المستوفاة: <strong style="color:#15803d;">${completedLessonsCount}</strong> / ${totalTargetLessonsCount} ${inProgressLessonsCount > 0 ? `(+${inProgressLessonsCount} قيد الإنجاز)` : ''}</span>
+                        </div>
+                    </div>
+                    <div style="width: 100%; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 5px;">
+                        <div style="width: ${completionPct}%; height: 100%; background: linear-gradient(90deg, #1e3a8a, #059669); border-radius: 999px;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.71rem; color: #475569; font-weight: 700;">
+                        <span>الغلاف المنجز للدروس والتمارين: <strong style="color:#0f172a;">${lessonOnlyHours} ساعة</strong> من أصل <strong>${plannedScopeHours} ساعة</strong> مقررة للدروس</span>
+                        <span>غلاف الفروض والتصحيح والدعم المنجز: <strong style="color:#7e22ce;">${evalAndSupportLoggedHours} ساعة</strong> (الإجمالي الفعلي: <strong style="color:#15803d;">${completedHours}س / ${totalOfficialHours}س</strong>)</span>
+                    </div>
+                    ${fullTableHtml}
+                </div>
+            `;
+        }
+        window.buildCahierCurriculumAuditBannerHtml = buildCahierCurriculumAuditBannerHtml;
 
         // --- Single Session Printable Slip (يدعم الحصص المحفوظة والمسودات قيد التحرير) ---
         function printSingleSessionSlip(className, idOrLogObj) {
@@ -40630,23 +40821,78 @@ window.isPresentationMode = isPresentationMode;
             </div>`;
 
             if (typeof window.openCustomPrintPreviewModal === 'function') {
-                window.openCustomPrintPreviewModal(slipHtml, `بطاقة حصة - ${className || 'القسم'} #${log.sessionNum || ""}`, "portrait");
+                window.openCustomPrintPreviewModal(slipHtml, {
+                    title: `بطاقة حصة - ${className || 'القسم'} #${log.sessionNum || ""}`,
+                    orientation: "portrait",
+                    subtitle: "بطاقة تدوين وتوثيق حصة بيداغوجية فردية (دفتر النصوص الرسمي A4)"
+                });
             } else {
                 printDocumentDirectly(slipHtml, `بطاقة حصة - ${className || 'القسم'} #${log.sessionNum || ""}`, "portrait");
             }
         }
         window.printSingleSessionSlip = printSingleSessionSlip;
 
-        // أدوات التحكم التفاعلي في معاينة دفتر النصوص (تكبير، توفير الحبر، تعديل مباشر)
+        // أدوات التحكم التفاعلي في معاينة دفتر النصوص (تكبير، توفير الحبر، تعديل مباشر، هوامش، فواصل صفحات)
         var _cahierPreviewZoom = 100;
-        function setCahierPreviewZoom(delta) {
-            _cahierPreviewZoom = Math.min(135, Math.max(70, _cahierPreviewZoom + (Number(delta) || 0)));
+        function setCahierPreviewZoom(delta, isAbsolute = false) {
+            _cahierPreviewZoom = isAbsolute
+                ? Math.min(135, Math.max(70, Number(delta) || 100))
+                : Math.min(135, Math.max(70, _cahierPreviewZoom + (Number(delta) || 0)));
             const container = document.getElementById('cahierPdfPrintableContainer');
             const badge = document.getElementById('cahierPreviewZoomBadge');
             if (container) container.style.zoom = `${_cahierPreviewZoom}%`;
             if (badge) badge.textContent = `${_cahierPreviewZoom}%`;
         }
         window.setCahierPreviewZoom = setCahierPreviewZoom;
+
+        function getCahierPdfMargins() {
+            const preset = document.getElementById('cahierPdfMarginPreset')?.value || 'normal';
+            if (preset === 'narrow') return { preset: 'narrow', top: 5, right: 6, bottom: 5, left: 6, label: 'ضيقة' };
+            if (preset === 'wide') return { preset: 'wide', top: 12, right: 14, bottom: 12, left: 14, label: 'واسعة' };
+            return { preset: 'normal', top: 8, right: 10, bottom: 8, left: 10, label: 'قياسية' };
+        }
+        window.getCahierPdfMargins = getCahierPdfMargins;
+
+        function toggleCahierPreviewPageGuide(checked) {
+            const container = document.getElementById('cahierPdfPrintableContainer');
+            if (container) {
+                container.classList.toggle('print-page-break-guide', Boolean(checked));
+            }
+        }
+        window.toggleCahierPreviewPageGuide = toggleCahierPreviewPageGuide;
+
+        function onCahierPdfTypographyChanged() {
+            const fontSel = document.getElementById('cahierPdfFontFamily');
+            if (fontSel && window.db) {
+                window.db.settings = window.db.settings || {};
+                window.db.settings.printFontFamily = fontSel.value;
+                if (typeof applyTypographySettings === 'function') applyTypographySettings();
+                if (typeof saveData === 'function') saveData();
+            }
+            updateCahierPdfPreview();
+        }
+        window.onCahierPdfTypographyChanged = onCahierPdfTypographyChanged;
+
+        function updateCahierEstimatedPagesBadge(format, classCount = 1, hasCover = false) {
+            const container = document.getElementById('cahierPdfPrintableContainer');
+            if (!container) return;
+            const m = getCahierPdfMargins();
+            container.style.padding = `${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm`;
+            const optPageGuide = document.getElementById('cahierPdfOptPageGuide')?.checked !== false;
+            container.classList.toggle('print-page-break-guide', optPageGuide);
+
+            const isLandscape = (format === 'landscape' || format === 'grouped_lessons');
+            const pageHeightMm = isLandscape ? 210 : 297;
+            const printableHeightPx = Math.max(50, pageHeightMm - (m.top + m.bottom)) * 3.7795;
+            const totalHeightPx = container.scrollHeight || container.offsetHeight || 500;
+            const innerHeightPx = Math.max(20, totalHeightPx - ((m.top + m.bottom) * 3.7795));
+            const estPages = Math.max(hasCover ? classCount : 1, Math.ceil(innerHeightPx / printableHeightPx));
+
+            const badge = document.getElementById('cahierPdfEstimatedPagesBadge');
+            if (badge) {
+                badge.textContent = `تقدير: ${estPages} ${estPages === 1 ? 'صفحة' : 'صفحات'} (A4 ${isLandscape ? 'أفقي' : 'عمودي'})`;
+            }
+        }
 
         function toggleCahierPreviewEcoBw() {
             const container = document.getElementById('cahierPdfPrintableContainer');
@@ -40718,13 +40964,19 @@ window.isPresentationMode = isPresentationMode;
             if (select) {
                 select.innerHTML = '';
                 const sorted = getSortedClasses();
+                if (sorted.length > 1) {
+                    const allOpt = document.createElement('option');
+                    allOpt.value = 'all_classes';
+                    allOpt.textContent = '📑 جميع الأقسام المسندة (دفتر النصوص الموحد)';
+                    select.appendChild(allOpt);
+                }
                 sorted.forEach(c => {
                     const opt = document.createElement('option');
                     opt.value = c;
                     opt.textContent = c;
                     select.appendChild(opt);
                 });
-                if (targetClass && sorted.includes(targetClass)) {
+                if (targetClass && (targetClass === 'all_classes' || sorted.includes(targetClass))) {
                     select.value = targetClass;
                 } else if (sorted.length > 0) {
                     targetClass = sorted[0];
@@ -40733,6 +40985,11 @@ window.isPresentationMode = isPresentationMode;
             }
 
             populateCahierPdfLessonsDropdown(targetClass);
+
+            const cahierFontSel = document.getElementById('cahierPdfFontFamily');
+            if (cahierFontSel && typeof getSelectedPrintFontFamily === 'function') {
+                cahierFontSel.value = getSelectedPrintFontFamily();
+            }
 
             modal.style.display = 'flex';
             updateCahierPdfPreview();
@@ -40753,33 +41010,27 @@ window.isPresentationMode = isPresentationMode;
             updateCahierPdfPreview();
         }
 
-        function updateCahierPdfPreview() {
-            const container = document.getElementById('cahierPdfPrintableContainer');
-            if (!container) return;
-
-            const className = document.getElementById('cahierPdfClassSelect')?.value || document.getElementById('lessonLogClassSelect')?.value;
-            const scope = document.getElementById('cahierPdfScope')?.value || 'all';
-            const lessonFilter = document.getElementById('cahierPdfLessonFilter')?.value || 'all';
-            const typeFilter = document.getElementById('cahierPdfTypeFilter')?.value || 'all';
-            const format = document.getElementById('cahierPdfFormat')?.value || 'landscape';
-
-            const optOfficialClean = document.getElementById('cahierPdfOptOfficialClean')?.checked !== false;
-            const optLessonsSummary = document.getElementById('cahierPdfOptLessonsSummary')?.checked !== false;
-            const optHeader = document.getElementById('cahierPdfOptHeader')?.checked !== false;
-            const optCover = document.getElementById('cahierPdfOptCover')?.checked === true;
-            const optVisas = document.getElementById('cahierPdfOptVisas')?.checked !== false;
-            const optLegalRef = document.getElementById('cahierPdfOptLegalRef')?.checked !== false;
-            const optHomework = document.getElementById('cahierPdfOptHomework')?.checked !== false;
-
-            if (!className) {
-                container.innerHTML = '<div style="text-align: center; color: #64748b; padding: 40px;">يرجى اختيار القسم لمعاينة دفتر النصوص</div>';
-                return;
-            }
+        function buildSingleClassCahierHtmlBlock(className, opts = {}) {
+            const {
+                scope = 'all',
+                lessonFilter = 'all',
+                typeFilter = 'all',
+                format = 'landscape',
+                optOfficialClean = true,
+                optLessonsSummary = true,
+                optCurriculumAudit = true,
+                optHeader = true,
+                optCover = false,
+                optVisas = true,
+                optLegalRef = false,
+                optHomework = true,
+                sortOrder = 'asc',
+                dateFrom = '',
+                dateTo = '',
+                isLastClass = true
+            } = opts;
 
             const rawLogs = (db.lessonLogs && db.lessonLogs[className]) ? [...db.lessonLogs[className]] : [];
-
-            const dateFrom = document.getElementById('cahierPdfDateFrom')?.value;
-            const dateTo = document.getElementById('cahierPdfDateTo')?.value;
 
             const logs = rawLogs.filter(log => {
                 if (log.date) {
@@ -40808,17 +41059,14 @@ window.isPresentationMode = isPresentationMode;
                 return true;
             });
 
-            // Sort chronologically ascending for the official pedagogical binder
+            // Sort chronologically (ascending for official registry, descending if requested)
             logs.sort((a, b) => {
                 const dateDiff = new Date(a.date || 0) - new Date(b.date || 0);
-                if (dateDiff !== 0) return dateDiff;
+                if (dateDiff !== 0) return sortOrder === 'desc' ? -dateDiff : dateDiff;
                 const numA = parseInt(a.sessionNum || a.number || 0) || 0;
                 const numB = parseInt(b.sessionNum || b.number || 0) || 0;
-                return numA - numB;
+                return sortOrder === 'desc' ? (numB - numA) : (numA - numB);
             });
-
-            const countBadge = document.getElementById('cahierPdfSessionsCountBadge');
-            if (countBadge) countBadge.textContent = `${logs.length} حصة`;
 
             const teacher = db.teacherProfile || {};
             const academy = teacher.academy || 'جهة الرباط - سلا - القنيطرة';
@@ -40838,15 +41086,25 @@ window.isPresentationMode = isPresentationMode;
             const endDate = logs.length > 0 ? logs[logs.length - 1].date : '-';
             const seqInfo = (typeof getLessonAxesSequenceInfo === 'function') ? getLessonAxesSequenceInfo(className) : null;
             const distinctLessonsCount = new Set(logs.map(l => normalizeLessonTitle(l.number || l.title || 'درس'))).size;
+            const isInspectionDossier = (format === 'inspection_dossier');
+            const effectiveCover = optCover || isInspectionDossier;
+            const effectiveCurriculumAudit = optCurriculumAudit || isInspectionDossier;
+            const effectiveLessonsSummary = optLessonsSummary || isInspectionDossier;
+            const printFont = typeof getSelectedPrintFontFamily === 'function' ? getSelectedPrintFontFamily() : "'Cairo', system-ui, sans-serif";
+            const hwFont = typeof getSelectedHandwritingFontFamily === 'function' ? getSelectedHandwritingFontFamily() : "'Aref Ruqaa', serif";
 
             let html = `
-                <div style="font-family: 'Cairo', system-ui, sans-serif; direction: rtl; color: #0f172a; line-height: 1.5;">
+                <div class="cahier-class-print-block" style="font-family: ${printFont}; direction: rtl; color: #0f172a; line-height: 1.5; page-break-after: ${isLastClass ? 'auto' : 'always'}; break-after: ${isLastClass ? 'auto' : 'page'};">
             `;
 
-            // Cover page if enabled
-            if (optCover) {
+            // Cover page if enabled or if inspection_dossier format is selected
+            if (effectiveCover) {
+                const streamCfg = (window.GradesCalculator && typeof window.GradesCalculator.getStreamOfficialConfig === 'function')
+                    ? window.GradesCalculator.getStreamOfficialConfig(className)
+                    : { label: 'التعليم الثانوي التأهيلي', coefficient: 4, weeklyHours: 5, annualHours: 170, examsPerSemester: 3, examDurationHours: 2 };
                 html += `
-                    <div style="page-break-after: always; min-height: 520px; border: 3.5px double #1e3a8a; border-radius: 12px; padding: 26px 22px; text-align: center; margin-bottom: 24px; background: #ffffff; position: relative;">
+                    <div style="page-break-after: always; break-after: page; min-height: 480px; border: 3.5px double #1e3a8a; border-radius: 12px; padding: 24px 22px; text-align: center; margin-bottom: 22px; background: #ffffff; position: relative;">
+                        <div style="height: 3.5px; background: linear-gradient(90deg, #1e3a8a 0%, #d4af37 50%, #059669 100%); border-radius: 2px; margin-bottom: 10px;"></div>
                         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 16px;">
                             <div style="text-align: right; font-size: 0.82rem; font-weight: 700; color: #334155; line-height: 1.4;">
                                 <div style="font-size: 0.95rem; font-weight: 900; color: #0f172a;">المملكة المغربية</div>
@@ -40864,39 +41122,41 @@ window.isPresentationMode = isPresentationMode;
                             </div>
                         </div>
 
-                        <div style="margin: 22px auto 18px auto; width: 90%; border: 2.5px solid #1e3a8a; padding: 16px 12px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border-radius: 10px;">
-                            <div style="font-size: 2rem; font-weight: 900; color: #1e3a8a;">دفتر النصوص البيداغوجي</div>
-                            <div style="font-size: 1.1rem; font-weight: 800; color: #2563eb; margin-top: 3px; font-family: sans-serif;">CAHIER DE TEXTES PÉDAGOGIQUE</div>
-                            <div style="font-size: 0.82rem; color: #475569; margin-top: 6px; font-weight: 600;">وثيقة رسمية لتدوين وتتبع إنجاز المقررات والأنشطة البيداغوجية وفق التوجيهات التربوية الرسمية</div>
+                        <div style="margin: 18px auto 16px auto; width: 92%; border: 2.5px solid #1e3a8a; padding: 14px 12px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border-radius: 10px;">
+                            <div style="font-size: 1.85rem; font-weight: 900; color: #1e3a8a;">${isInspectionDossier ? 'ملف التفتيش التربوي ودفتر النصوص البيداغوجي' : 'دفتر النصوص البيداغوجي'}</div>
+                            <div style="font-size: 1.02rem; font-weight: 800; color: #2563eb; margin-top: 3px; font-family: sans-serif;">CAHIER DE TEXTES PÉDAGOGIQUE &amp; DOSSIER D'INSPECTION</div>
+                            <div style="font-size: 0.8rem; color: #475569; margin-top: 5px; font-weight: 600;">وثيقة رسمية لتدوين وتتبع إنجاز المقررات والأنشطة البيداغوجية وفق التوجيهات التربوية (2007) والمذكرة الوزارية 142-08 و155</div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 620px; margin: 0 auto; text-align: right; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; font-size: 0.88rem;">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 660px; margin: 0 auto; text-align: right; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; font-size: 0.86rem;">
                             <div><strong>الأستاذ(ة):</strong> <span style="color: #0f172a; font-weight: 800;">${escapeHtml(teacherName)}</span></div>
                             <div><strong>المادة المدرسة:</strong> <span style="color: #1e3a8a; font-weight: 800;">${escapeHtml(subject)}</span></div>
-                            <div><strong>القسم المسند:</strong> <span style="color: #2563eb; font-weight: 900; font-size: 1.05rem;">${escapeHtml(className)}</span></div>
-                            <div><strong>الموسم الدراسي:</strong> <strong>${escapeHtml(academicYear)}</strong></div>
+                            <div><strong>القسم المسند:</strong> <span style="color: #2563eb; font-weight: 900; font-size: 1.02rem;">${escapeHtml(className)}</span></div>
+                            <div><strong>الشعبة / المسلك:</strong> <strong style="color: #0f172a;">${escapeHtml(streamCfg.label)}</strong></div>
+                            <div><strong>الحصيص والمعامل:</strong> <span style="color: #1e3a8a; font-weight: 800;">${streamCfg.weeklyHours}س أسبوعياً (${streamCfg.annualHours}س سنوياً) • المعامل ${streamCfg.coefficient}</span></div>
+                            <div><strong>نظام المراقبة المستمرة:</strong> <span style="color: #6d28d9; font-weight: 800;">${streamCfg.examsPerSemester} فروض محروسة في الدورة (${streamCfg.examDurationHours}س للفرض)</span></div>
                             <div><strong>إجمالي الحصص المنجزة:</strong> <span style="color: #15803d; font-weight: 800;">${logs.length} حصة (${distinctLessonsCount} دروس)</span></div>
-                            <div><strong>مجموع الغلاف الزمني:</strong> <span style="color: #15803d; font-weight: 800;">${totalHours} ساعة</span></div>
-                            <div style="grid-column: span 2; border-top: 1px dashed #cbd5e1; padding-top: 8px; font-size: 0.8rem; color: #64748b;">
-                                <strong>فترة التدوين:</strong> من ${escapeHtml(startDate)} إلى ${escapeHtml(endDate)} | <strong>المرجع:</strong> التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات
+                            <div><strong>مجموع الغلاف الزمني المنجز:</strong> <span style="color: #15803d; font-weight: 800;">${totalHours} ساعة</span></div>
+                            <div style="grid-column: span 2; border-top: 1px dashed #cbd5e1; padding-top: 8px; font-size: 0.78rem; color: #64748b;">
+                                <strong>فترة التدوين:</strong> من ${escapeHtml(startDate)} إلى ${escapeHtml(endDate)} | <strong>المرجع:</strong> التوجيهات التربوية (نونبر 2007) والمذكرة 142-08 والمذكرة 155
                             </div>
                         </div>
 
-                        <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 0.82rem; font-weight: 700; color: #334155;">
+                        <div style="margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 0.8rem; font-weight: 700; color: #334155;">
                             <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; background: #fafafa;">
                                 <div style="color: #0f172a; font-weight: 800; margin-bottom: 2px;">توقيع أستاذ(ة) المادة</div>
-                                <div style="color: #1e3a8a; font-size: 0.74rem;">${escapeHtml(teacherName)}</div>
-                                <div style="height: 46px;"></div>
+                                <div class="signature-handwritten" style="color: #1e3a8a; font-size: 0.84rem; font-family: ${hwFont};">${escapeHtml(teacherName)}</div>
+                                <div style="height: 38px;"></div>
                             </div>
                             <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; background: #fafafa;">
                                 <div style="color: #0f172a; font-weight: 800; margin-bottom: 2px;">تأشيرة وملاحظات السيد المفتش التربوي</div>
                                 <div style="color: #64748b; font-size: 0.72rem;">بتاريخ: ..... / ..... / 202...</div>
-                                <div style="height: 46px;"></div>
+                                <div style="height: 38px;"></div>
                             </div>
                             <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 8px; background: #fafafa;">
                                 <div style="color: #0f172a; font-weight: 800; margin-bottom: 2px;">تأشيرة وخاتم السيد رئيس المؤسسة</div>
                                 <div style="color: #64748b; font-size: 0.72rem;">بتاريخ: ..... / ..... / 202...</div>
-                                <div style="height: 46px;"></div>
+                                <div style="height: 38px;"></div>
                             </div>
                         </div>
                     </div>
@@ -40922,7 +41182,7 @@ window.isPresentationMode = isPresentationMode;
             const evalCount = logs.filter(l => l.sessionType === 'controle' || l.sessionType === 'correction').length;
 
             html += `
-                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; page-break-inside: avoid;">
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">
                     <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 6px 8px; text-align: center;">
                         <div style="font-size: 0.7rem; color: #1e40af; font-weight: 700;">إجمالي الحصص المنجزة</div>
                         <div style="font-size: 1rem; font-weight: 900; color: #1e3a8a;">${logs.length} <span style="font-size: 0.68rem; font-weight: normal;">حصة</span></div>
@@ -40946,19 +41206,24 @@ window.isPresentationMode = isPresentationMode;
                 </div>
             `;
 
+            // Curriculum Audit & Annual Distribution Pacing Banner (and full syllabus matching table in inspection_dossier mode)
+            if (effectiveCurriculumAudit) {
+                html += buildCahierCurriculumAuditBannerHtml(className, logs, scope, isInspectionDossier);
+            }
+
             // Completed Lessons Executive Summary Table
-            if (optLessonsSummary && logs.length > 0) {
+            if (effectiveLessonsSummary && logs.length > 0) {
                 html += buildCompletedLessonsSummaryTableHtml(logs, className);
             }
 
             if (logs.length === 0) {
                 html += `
                     <div style="text-align: center; color: #64748b; padding: 40px; border: 1.5px dashed #cbd5e1; border-radius: 8px;">
-                        لا توجد حصص مسجلة تطابق الفلاتر المختارة حالياً
+                        لا توجد حصص مسجلة تطابق الفلاتر المختارة حالياً لقسم (${escapeHtml(className)})
                     </div>
                 `;
-            } else if (format === 'landscape' || format === 'portrait_table') {
-                const isPortraitTable = (format === 'portrait_table');
+            } else if (format === 'landscape' || format === 'portrait_table' || format === 'inspection_dossier') {
+                const isPortraitTable = (format === 'portrait_table' || format === 'inspection_dossier');
                 html += `
                     <table style="width: 100%; border-collapse: collapse; font-size: ${isPortraitTable ? '0.76rem' : '0.8rem'}; margin-bottom: 16px;">
                         <thead>
@@ -40987,7 +41252,7 @@ window.isPresentationMode = isPresentationMode;
                     const cleanNotes = cleanPedagogicalLogText(log.notes || '', optOfficialClean);
 
                     html += `
-                        <tr style="background: ${rowBg}; page-break-inside: avoid;">
+                        <tr style="background: ${rowBg}; page-break-inside: avoid; break-inside: avoid;">
                             <td style="border: 1px solid #cbd5e1; padding: 6px 4px; text-align: center; font-weight: 800; color: #1e3a8a;">
                                 ${log.sessionNum || (idx + 1)}
                             </td>
@@ -41009,6 +41274,7 @@ window.isPresentationMode = isPresentationMode;
                                     <span>${escapeHtml(cleanLessonTitle)}</span>
                                 </div>
                                 ${axesColHtml}
+                                ${(log.remedialReason || log.remedialBeneficiaries) ? `<div style="font-size: 0.68rem; color: #6b21a8; background: #faf5ff; border: 1px dashed #d8b4fe; border-radius: 4px; padding: 2px 6px; margin-top: 3px;"><b>${escapeHtml(log.remedialReason || 'معالجة بيداغوجية')}</b>${log.remedialBeneficiaries ? ` [${escapeHtml(log.remedialBeneficiaries)}]` : ''}</div>` : ''}
                                 ${(optLegalRef && typeof window.renderSessionLegalReferenceHtml === 'function') ? window.renderSessionLegalReferenceHtml(className, log, 'print_compact') : ''}
                             </td>
                             <td style="border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top; text-align: right;">
@@ -41017,6 +41283,7 @@ window.isPresentationMode = isPresentationMode;
                             ${optHomework ? `
                             <td style="border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; font-size: 0.75rem; color: #78350f; background: #fffdf5; text-align: right; white-space: pre-wrap;">
                                 ${cleanHw ? escapeHtml(cleanHw) : '<span style="color: #cbd5e1;">-</span>'}
+                                ${log.homeworkDueDate ? `<div style="font-size:0.66rem;color:#b45309;margin-top:2px;font-weight:700;">📅 تسليم: ${escapeHtml(log.homeworkDueDate)}</div>` : ''}
                             </td>` : ''}
                             ${optVisas ? `
                             <td style="border: 1px solid #cbd5e1; padding: 6px 4px; text-align: center; vertical-align: middle; font-size: 0.7rem; color: #475569;">
@@ -41052,8 +41319,8 @@ window.isPresentationMode = isPresentationMode;
                         : '';
                     const sampleLog = bucket.logs[0] || { number: bucket.title, sessionType: 'cours' };
                     html += `
-                        <div style="margin-bottom: 16px; page-break-inside: avoid;">
-                            <div style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #ffffff; padding: 7px 12px; border-radius: 6px 6px 0 0; display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;">
+                        <div style="margin-bottom: 16px;">
+                            <div style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #ffffff; padding: 7px 12px; border-radius: 6px 6px 0 0; display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; page-break-after: avoid; break-after: avoid;">
                                 <div style="display: flex; align-items: center; gap: 7px;">${bucketSvgBadge}<strong>الدرس ${bIdx + 1}: ${escapeHtml(bucket.title)}</strong></div>
                                 <div style="font-size: 0.75rem; font-weight: 700; background: rgba(255,255,255,0.18); padding: 1px 8px; border-radius: 4px;">
                                     عدد الحصص: ${bucket.logs.length} | الغلاف الزمني: ${bucket.totalHours} س
@@ -41080,7 +41347,7 @@ window.isPresentationMode = isPresentationMode;
                                         const contentColHtml = formatPedagogicalSessionContentForPrint(log, logInfo, { officialClean: optOfficialClean, showAxisHeader: false });
                                         const cleanHw = cleanPedagogicalLogText(log.homework || '', optOfficialClean);
                                         return `
-                                            <tr style="background: ${sIdx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
+                                            <tr style="background: ${sIdx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid; break-inside: avoid;">
                                                 <td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; font-weight: 800; color: #1e3a8a;">#${log.sessionNum || (sIdx + 1)}</td>
                                                 <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center;">
                                                     <div style="font-weight: 700;">${dayName} ${log.date || ''}</div>
@@ -41114,7 +41381,7 @@ window.isPresentationMode = isPresentationMode;
                         : '';
 
                     html += `
-                        <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; background: #ffffff; page-break-inside: avoid;">
+                        <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; background: #ffffff; page-break-inside: avoid; break-inside: avoid;">
                             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="background: #1e3a8a; color: white; padding: 2px 8px; border-radius: 5px; font-weight: 800; font-size: 0.78rem;">حصة #${log.sessionNum || (idx + 1)}</span>
@@ -41143,30 +41410,83 @@ window.isPresentationMode = isPresentationMode;
 
             // Visas & Signatures Footer if enabled
             if (optVisas) {
-                html += `
-                    <div style="margin-top: 20px; border-top: 1.5px solid #cbd5e1; padding-top: 12px; page-break-inside: avoid;">
-                        <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 0.8rem; font-weight: 700; color: #334155;">
-                            <tr>
-                                <td style="width: 33%; vertical-align: top; padding: 6px;">
-                                    <div style="margin-bottom: 32px;">تأشيرة وتوقيع الأستاذ(ة):</div>
-                                    <div style="color: #64748b; font-size: 0.74rem;">${escapeHtml(teacherName)}</div>
-                                </td>
-                                <td style="width: 34%; vertical-align: top; padding: 6px; border-right: 1px dashed #cbd5e1; border-left: 1px dashed #cbd5e1;">
-                                    <div style="margin-bottom: 32px;">تأشيرة وملاحظات السيد المفتش التربوي:</div>
-                                    <div style="color: #64748b; font-size: 0.74rem;">بتاريخ: ..... / ..... / 202...</div>
-                                </td>
-                                <td style="width: 33%; vertical-align: top; padding: 6px;">
-                                    <div style="margin-bottom: 32px;">تأشيرة وخاتم السيد رئيس المؤسسة:</div>
-                                    <div style="color: #64748b; font-size: 0.74rem;">بتاريخ: ..... / ..... / 202...</div>
-                                </td>
-                            </tr>
-                        </table>
-                    </div>
-                `;
+                html += buildOfficialVisasSection({ optVisas: true });
             }
 
             html += `</div>`;
-            container.innerHTML = html;
+            return { html, sessionsCount: logs.length };
+        }
+
+        function updateCahierPdfPreview() {
+            const container = document.getElementById('cahierPdfPrintableContainer');
+            if (!container) return;
+
+            const className = document.getElementById('cahierPdfClassSelect')?.value || document.getElementById('lessonLogClassSelect')?.value;
+            const scope = document.getElementById('cahierPdfScope')?.value || 'all';
+            const lessonFilter = document.getElementById('cahierPdfLessonFilter')?.value || 'all';
+            const typeFilter = document.getElementById('cahierPdfTypeFilter')?.value || 'all';
+            const format = document.getElementById('cahierPdfFormat')?.value || 'landscape';
+            const fontScale = Number(document.getElementById('cahierPdfFontScale')?.value || 100) || 100;
+
+            const optOfficialClean = document.getElementById('cahierPdfOptOfficialClean')?.checked !== false;
+            const optLessonsSummary = document.getElementById('cahierPdfOptLessonsSummary')?.checked !== false;
+            const optCurriculumAudit = document.getElementById('cahierPdfOptCurriculumAudit')?.checked !== false;
+            const optHeader = document.getElementById('cahierPdfOptHeader')?.checked !== false;
+            const optCover = document.getElementById('cahierPdfOptCover')?.checked === true;
+            const optVisas = document.getElementById('cahierPdfOptVisas')?.checked !== false;
+            const optLegalRef = document.getElementById('cahierPdfOptLegalRef')?.checked === true;
+            const optHomework = document.getElementById('cahierPdfOptHomework')?.checked !== false;
+            const sortOrder = document.getElementById('cahierPdfSortOrder')?.value || 'asc';
+
+            const dateFrom = document.getElementById('cahierPdfDateFrom')?.value || '';
+            const dateTo = document.getElementById('cahierPdfDateTo')?.value || '';
+
+            const isLandscapeFormat = (format === 'landscape' || format === 'grouped_lessons');
+            container.style.fontSize = `${fontScale}%`;
+            container.style.fontFamily = typeof getSelectedPrintFontFamily === 'function' ? getSelectedPrintFontFamily() : "'Cairo', sans-serif";
+            container.style.maxWidth = isLandscapeFormat ? '1060px' : '820px';
+            container.style.minWidth = '0';
+            container.style.width = '100%';
+            container.style.boxSizing = 'border-box';
+
+            if (!className) {
+                container.innerHTML = '<div style="text-align: center; color: #64748b; padding: 40px;">يرجى اختيار القسم لمعاينة دفتر النصوص</div>';
+                return;
+            }
+
+            const targetClasses = (className === 'all_classes' || className === 'all')
+                ? ((typeof getSortedClasses === 'function') ? getSortedClasses() : Object.keys(db.classes || {}))
+                : [className];
+
+            let totalSessionsCount = 0;
+            const blocks = targetClasses.map((cls, idx) => {
+                const res = buildSingleClassCahierHtmlBlock(cls, {
+                    scope,
+                    lessonFilter: targetClasses.length > 1 ? 'all' : lessonFilter,
+                    typeFilter,
+                    format,
+                    optOfficialClean,
+                    optLessonsSummary,
+                    optCurriculumAudit,
+                    optHeader,
+                    optCover,
+                    optVisas,
+                    optLegalRef,
+                    optHomework,
+                    sortOrder,
+                    dateFrom,
+                    dateTo,
+                    isLastClass: idx === targetClasses.length - 1
+                });
+                totalSessionsCount += res.sessionsCount;
+                return res.html;
+            });
+
+            const countBadge = document.getElementById('cahierPdfSessionsCountBadge');
+            if (countBadge) countBadge.textContent = `${totalSessionsCount} حصة`;
+
+            container.innerHTML = blocks.join('');
+            updateCahierEstimatedPagesBadge(format, targetClasses.length, optCover || format === 'inspection_dossier');
             if (window.renderMathInContainer) {
                 try { window.renderMathInContainer(container); } catch (e) {}
             }
@@ -41177,6 +41497,7 @@ window.isPresentationMode = isPresentationMode;
             if (!container) return;
 
             const className = document.getElementById('cahierPdfClassSelect')?.value || 'القسم';
+            const safeClassLabel = (className === 'all_classes' || className === 'all') ? 'جميع_الأقسام' : className;
             const format = document.getElementById('cahierPdfFormat')?.value || 'landscape';
             const academicYear = (db.teacherProfile && db.teacherProfile.academicYear) ? db.teacherProfile.academicYear.replace(/[\/\\]/g, '-') : '2026-2027';
 
@@ -41188,6 +41509,7 @@ window.isPresentationMode = isPresentationMode;
             }
 
             const orientation = (format === 'landscape' || format === 'grouped_lessons') ? 'landscape' : 'portrait';
+            const margins = getCahierPdfMargins();
 
             container.scrollTop = 0;
             const scrollParent = container.closest('.card') || container.parentElement;
@@ -41196,14 +41518,25 @@ window.isPresentationMode = isPresentationMode;
             const exportClone = container.cloneNode(true);
             exportClone.style.zoom = '100%';
             exportClone.style.outline = 'none';
+            exportClone.style.padding = '0';
+            exportClone.style.margin = '0';
+            exportClone.style.boxShadow = 'none';
+            exportClone.style.border = 'none';
+            exportClone.style.width = '100%';
+            exportClone.style.maxWidth = '100%';
+            exportClone.style.minWidth = '0';
             exportClone.removeAttribute('contenteditable');
             exportClone.classList.remove('print-page-break-guide');
+            if (exportClone.lastElementChild) {
+                exportClone.lastElementChild.style.pageBreakAfter = 'auto';
+                exportClone.lastElementChild.style.breakAfter = 'auto';
+            }
 
             const opt = {
-                margin: (orientation === 'landscape') ? [6, 8, 6, 8] : [8, 10, 8, 10],
-                filename: `دفتر_النصوص_${className}_${academicYear}.pdf`,
+                margin: [margins.top, margins.left, margins.bottom, margins.right],
+                filename: `دفتر_النصوص_${safeClassLabel}_${academicYear}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, scrollY: 0, scrollX: 0, windowWidth: container.scrollWidth || 1050 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false, scrollY: 0, scrollX: 0, windowWidth: container.scrollWidth || (orientation === 'landscape' ? 1060 : 820) },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: orientation },
                 pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.page-break-avoid', '.signature-row'] }
             };
@@ -41243,83 +41576,137 @@ window.isPresentationMode = isPresentationMode;
 
             const format = document.getElementById('cahierPdfFormat')?.value || 'landscape';
             const className = document.getElementById('cahierPdfClassSelect')?.value || document.getElementById('lessonLogClassSelect')?.value || 'القسم';
+            const safeClassLabel = (className === 'all_classes' || className === 'all') ? 'جميع الأقسام' : className;
             const orientation = (format === 'landscape' || format === 'grouped_lessons') ? 'landscape' : 'portrait';
+            const fontScale = Number(document.getElementById('cahierPdfFontScale')?.value || 100) || 100;
+            const margins = getCahierPdfMargins();
             const isEcoBw = container.classList.contains('print-eco-bw-mode');
-            const printableHtml = isEcoBw ? `<div class="print-eco-bw-mode">${container.innerHTML}</div>` : container.innerHTML;
+            const wrapperClass = isEcoBw ? ' class="print-eco-bw-mode"' : '';
+            const printableHtml = `<div${wrapperClass} style="font-size: ${fontScale}%;">${container.innerHTML}</div>`;
 
-            printDocumentDirectly(printableHtml, `دفتر النصوص الرسمي - ${className}`, orientation);
+            printDocumentDirectly(printableHtml, `دفتر النصوص الرسمي - ${safeClassLabel}`, { orientation, margins });
         }
 
         function copyCahierDeTextesSummaryText() {
             const className = document.getElementById('cahierPdfClassSelect')?.value || document.getElementById('lessonLogClassSelect')?.value;
             if (!className) return showAppToast('يرجى اختيار القسم أولاً.', 'warning');
 
-            const logs = (db.lessonLogs && db.lessonLogs[className]) ? [...db.lessonLogs[className]] : [];
-            if (logs.length === 0) return showAppToast('لا توجد حصص لنسخها في هذا القسم.', 'warning');
+            const scope = document.getElementById('cahierPdfScope')?.value || 'all';
+            const lessonFilter = document.getElementById('cahierPdfLessonFilter')?.value || 'all';
+            const typeFilter = document.getElementById('cahierPdfTypeFilter')?.value || 'all';
+            const sortOrder = document.getElementById('cahierPdfSortOrder')?.value || 'asc';
+            const dateFrom = document.getElementById('cahierPdfDateFrom')?.value || '';
+            const dateTo = document.getElementById('cahierPdfDateTo')?.value || '';
+            const optLegalRef = document.getElementById('cahierPdfOptLegalRef')?.checked === true;
 
-            logs.sort((a, b) => {
-                const dComp = (a.date || '').localeCompare(b.date || '');
-                if (dComp !== 0) return dComp;
-                return (a.timeSlot || '').localeCompare(b.timeSlot || '');
-            });
+            const targetClasses = (className === 'all_classes' || className === 'all')
+                ? ((typeof getSortedClasses === 'function') ? getSortedClasses() : Object.keys(db.classes || {}))
+                : [className];
 
-            const seqInfo = (typeof getLessonAxesSequenceInfo === 'function') ? getLessonAxesSequenceInfo(className) : null;
-            const optLegalRef = document.getElementById('cahierPdfOptLegalRef')?.checked !== false;
+            const filterAndSortLogs = (cls) => {
+                const raw = (db.lessonLogs && db.lessonLogs[cls]) ? [...db.lessonLogs[cls]] : [];
+                const filtered = raw.filter(log => {
+                    if (log.date) {
+                        if (scope === 's1') {
+                            const month = parseInt(log.date.split('-')[1], 10);
+                            if (!((month >= 9 && month <= 12) || month === 1)) return false;
+                        } else if (scope === 's2') {
+                            const month = parseInt(log.date.split('-')[1], 10);
+                            if (!(month >= 2 && month <= 7)) return false;
+                        } else if (scope === 'custom') {
+                            if (dateFrom && log.date < dateFrom) return false;
+                            if (dateTo && log.date > dateTo) return false;
+                        }
+                    }
+                    if (targetClasses.length === 1 && lessonFilter && lessonFilter !== 'all') {
+                        if (normalizeLessonTitle(log.number || log.title || '') !== lessonFilter) return false;
+                    }
+                    if (typeFilter && typeFilter !== 'all') {
+                        const st = log.sessionType || 'cours';
+                        const isExtra = (log.isExtraSession || log.isRemedial || log.outOfSchedule || st === 'soutien' || st === 'rattrapage');
+                        if (typeFilter === 'cours_ex' && (st === 'controle' || st === 'correction' || isExtra)) return false;
+                        if (typeFilter === 'controle' && st !== 'controle' && st !== 'correction') return false;
+                        if (typeFilter === 'soutien' && !isExtra) return false;
+                    }
+                    return true;
+                });
+                filtered.sort((a, b) => {
+                    const dComp = (a.date || '').localeCompare(b.date || '');
+                    if (dComp !== 0) return sortOrder === 'desc' ? -dComp : dComp;
+                    const sComp = (a.timeSlot || '').localeCompare(b.timeSlot || '');
+                    return sortOrder === 'desc' ? -sComp : sComp;
+                });
+                return filtered;
+            };
 
-            let text = `*دفتر النصوص الرسمي - قسم: ${className}*\n`;
+            const sections = targetClasses.map(cls => ({ cls, logs: filterAndSortLogs(cls) })).filter(s => s.logs.length > 0);
+            if (sections.length === 0) return showAppToast('لا توجد حصص لنسخها في الاختيار الحالي.', 'warning');
+
+            const totalCopiedSessions = sections.reduce((acc, s) => acc + s.logs.length, 0);
+            const displayCls = targetClasses.length > 1 ? `جميع الأقسام (${sections.length} أقسام)` : className;
+
+            let text = `*دفتر النصوص الرسمي - قسم: ${displayCls}*\n`;
             text += `*المؤسسة:* ${(db.teacherProfile && db.teacherProfile.school) || ''}\n`;
             text += `*الأستاذ(ة):* ${(db.teacherProfile && db.teacherProfile.name) || ''}\n`;
             text += `*الموسم الدراسي:* ${(db.teacherProfile && db.teacherProfile.academicYear) || '2026/2027'}\n`;
-            text += `*إجمالي الحصص المنجزة:* ${logs.length} حصة رسمية\n`;
+            text += `*إجمالي الحصص المنجزة:* ${totalCopiedSessions} حصة رسمية\n`;
             text += `===================================\n\n`;
 
-            logs.forEach((log, idx) => {
-                const dayName = getArabicDayName(log.date);
-                const logInfo = seqInfo?.byLogId ? seqInfo.byLogId[log.id] : null;
-                text += `*الحصة #${log.sessionNum || (idx + 1)}* (${dayName} ${log.date}) [${log.timeSlot || '08:00 - 10:00'}]\n`;
-                text += `• *عنوان الدرس:* ${cleanPedagogicalLogText(log.number || '-', true)}\n`;
+            sections.forEach(({ cls, logs }) => {
+                if (sections.length > 1) {
+                    text += `📌 *القسم: ${cls}* (${logs.length} حصة)\n----------------------------\n`;
+                }
+                const seqInfo = (typeof getLessonAxesSequenceInfo === 'function') ? getLessonAxesSequenceInfo(cls) : null;
+                logs.forEach((log, idx) => {
+                    const dayName = getArabicDayName(log.date);
+                    const logInfo = seqInfo?.byLogId ? seqInfo.byLogId[log.id] : null;
+                    text += `*الحصة #${log.sessionNum || (idx + 1)}* (${dayName} ${log.date}) [${log.timeSlot || '08:00 - 10:00'}]\n`;
+                    text += `• *عنوان الدرس:* ${cleanPedagogicalLogText(log.number || '-', true)}\n`;
 
-                if (optLegalRef && typeof window.resolveLessonLegalReference === 'function') {
-                    const legalRef = log.legalReference || window.resolveLessonLegalReference(className, log, log.sessionType);
-                    if (legalRef && legalRef.memoNumber) {
-                        text += `• *السند القانوني والمرجعي:* ${legalRef.memoNumber}${legalRef.guidelineRef ? ' | ' + legalRef.guidelineRef : ''}\n`;
+                    if (optLegalRef && typeof window.resolveLessonLegalReference === 'function') {
+                        const legalRef = log.legalReference || window.resolveLessonLegalReference(cls, log, log.sessionType);
+                        const decreeTxt = legalRef?.decreeNumber || legalRef?.memoNumber || '';
+                        const posTxt = legalRef?.curriculumPositionStr || legalRef?.guidelineRef || '';
+                        if (decreeTxt) {
+                            text += `• *السند القانوني والمرجعي:* ${decreeTxt}${posTxt ? ' | ' + posTxt : ''}\n`;
+                        }
                     }
-                }
 
-                if (Array.isArray(log.axes) && log.axes.length > 0) {
-                    const hasStructured = log.axes.some(a => a && typeof a === 'object' && Array.isArray(a.paragraphs));
-                    if (hasStructured) {
-                        log.axes.forEach((ax, aIdx) => {
-                            const gNum = logInfo?.axesInfo?.[aIdx]?.globalAxisNum || (aIdx + 1);
-                            const axTitle = cleanPedagogicalLogText((typeof ax === 'object' && ax) ? (ax.title || `المحور ${gNum}`) : ax, true);
-                            text += `  ◄ *المحور ${gNum}:* ${axTitle}\n`;
-                            if (ax && typeof ax === 'object' && Array.isArray(ax.paragraphs)) {
-                                ax.paragraphs.forEach((p, pIdx) => {
-                                    const pTitle = cleanPedagogicalLogText(p.title || 'فقرة مبرمجة', true);
-                                    const pContent = cleanPedagogicalLogText(p.content || '', true);
-                                    text += `     - ${gNum}.${pIdx + 1}: ${pTitle}`;
-                                    if (pContent) text += ` (${pContent})`;
-                                    text += `\n`;
-                                });
-                            }
-                        });
-                    } else {
-                        const axesTitles = log.axes.map((ax, aIdx) => {
-                            return cleanPedagogicalLogText((typeof ax === 'object' && ax) ? (ax.title || `محور ${aIdx + 1}`) : ax, true);
-                        }).join(' • ');
-                        text += `• *المحاور البيداغوجية:* ${axesTitles}\n`;
+                    if (Array.isArray(log.axes) && log.axes.length > 0) {
+                        const hasStructured = log.axes.some(a => a && typeof a === 'object' && Array.isArray(a.paragraphs));
+                        if (hasStructured) {
+                            log.axes.forEach((ax, aIdx) => {
+                                const gNum = logInfo?.axesInfo?.[aIdx]?.globalAxisNum || (aIdx + 1);
+                                const axTitle = cleanPedagogicalLogText((typeof ax === 'object' && ax) ? (ax.title || `المحور ${gNum}`) : ax, true);
+                                text += `  ◄ *المحور ${gNum}:* ${axTitle}\n`;
+                                if (ax && typeof ax === 'object' && Array.isArray(ax.paragraphs)) {
+                                    ax.paragraphs.forEach((p, pIdx) => {
+                                        const pTitle = cleanPedagogicalLogText(p.title || 'فقرة مبرمجة', true);
+                                        const pContent = cleanPedagogicalLogText(p.content || '', true);
+                                        text += `     - ${gNum}.${pIdx + 1}: ${pTitle}`;
+                                        if (pContent) text += ` (${pContent})`;
+                                        text += `\n`;
+                                    });
+                                }
+                            });
+                        } else {
+                            const axesTitles = log.axes.map((ax, aIdx) => {
+                                return cleanPedagogicalLogText((typeof ax === 'object' && ax) ? (ax.title || `محور ${aIdx + 1}`) : ax, true);
+                            }).join(' • ');
+                            text += `• *المحاور البيداغوجية:* ${axesTitles}\n`;
+                        }
+                    } else if (log.title) {
+                        text += `• *المحور:* ${cleanPedagogicalLogText(log.title, true)}\n`;
                     }
-                } else if (log.title) {
-                    text += `• *المحور:* ${cleanPedagogicalLogText(log.title, true)}\n`;
-                }
 
-                if (log.summary && (!Array.isArray(log.axes) || !log.axes.some(a => a && typeof a === 'object' && Array.isArray(a.paragraphs) && a.paragraphs.length > 0))) {
-                    text += `• *المضامين والأنشطة:* ${cleanPedagogicalLogText(log.summary, true)}\n`;
-                }
-                if (log.homework) {
-                    text += `• *العمل المطلوب للمنزل:* ${cleanPedagogicalLogText(log.homework, true)}\n`;
-                }
-                text += `-----------------------------------\n\n`;
+                    if (log.summary && (!Array.isArray(log.axes) || !log.axes.some(a => a && typeof a === 'object' && Array.isArray(a.paragraphs) && a.paragraphs.length > 0))) {
+                        text += `• *المضامين والأنشطة:* ${cleanPedagogicalLogText(log.summary, true)}\n`;
+                    }
+                    if (log.homework) {
+                        text += `• *العمل المطلوب للمنزل:* ${cleanPedagogicalLogText(log.homework, true)}${log.homeworkDueDate ? ` (تسليم: ${log.homeworkDueDate})` : ''}\n`;
+                    }
+                    text += `-----------------------------------\n\n`;
+                });
             });
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -44044,10 +44431,12 @@ ${log.notes || 'سير الحصة عادي'}
                     classSelect.appendChild(opt);
                 });
 
-                const activeClass = (defaultClass && sorted.includes(defaultClass))
+                const canUseAllClasses = sorted.length > 1;
+                const isValidChoice = (val) => Boolean(val && ((val === 'all_classes' && canUseAllClasses) || sorted.includes(val)));
+                const activeClass = isValidChoice(defaultClass)
                     ? defaultClass
                     : (document.getElementById('classSelect')?.value || document.getElementById('lessonLogClassSelect')?.value);
-                if (activeClass && sorted.includes(activeClass)) {
+                if (isValidChoice(activeClass)) {
                     classSelect.value = activeClass;
                 } else if (sorted.length > 0) {
                     classSelect.value = sorted[0];
@@ -44079,7 +44468,7 @@ ${log.notes || 'سير الحصة عادي'}
             // Orientation
             const orientationSelect = document.getElementById('universalPdfOrientation');
             if (orientationSelect) {
-                if (['grades', 'timetable', 'annual', 'heatmap', 'calendar'].includes(docType)) {
+                if (['grades', 'timetable', 'annual', 'heatmap', 'calendar', 'lessonlog'].includes(docType)) {
                     orientationSelect.value = 'landscape';
                 } else {
                     orientationSelect.value = 'portrait';
@@ -44116,7 +44505,7 @@ ${log.notes || 'سير الحصة عادي'}
             const docType = document.getElementById('universalPdfDocType')?.value || 'absence';
             const orientationSelect = document.getElementById('universalPdfOrientation');
             if (orientationSelect) {
-                if (['grades', 'timetable', 'annual', 'heatmap', 'calendar'].includes(docType)) {
+                if (['grades', 'timetable', 'annual', 'heatmap', 'calendar', 'lessonlog'].includes(docType)) {
                     orientationSelect.value = 'landscape';
                 } else {
                     orientationSelect.value = 'portrait';
@@ -45854,9 +46243,10 @@ ${log.notes || 'سير الحصة عادي'}
             const optHeader = document.getElementById('universalPdfOptHeader')?.checked !== false;
             const optVisas = document.getElementById('universalPdfOptVisas')?.checked !== false;
             const optStats = document.getElementById('universalPdfOptStats')?.checked !== false;
+            const optLegalRef = document.getElementById('universalPdfOptLegalRef')?.checked === true;
 
             const selectedMonth = document.getElementById('universalPdfMonthSelect')?.value || 'current';
-            const options = { optHeader, optVisas, optStats, fontScale, selectedMonth };
+            const options = { optHeader, optVisas, optStats, optLegalRef, fontScale, selectedMonth };
             sheet.style.fontSize = `${fontScale}%`;
             sheet.style.fontFamily = getSelectedPrintFontFamily();
 
@@ -46755,15 +47145,17 @@ ${log.notes || 'سير الحصة عادي'}
             ` + buildOfficialVisasSection(options);
         }
 
-        function buildLessonLogPdfHTML(className, options = {}) {
+        function buildSingleLessonLogPdfBlock(className, options = {}, isLast = true) {
             const header = buildOfficialMoroccanHeader('دفتر النصوص الرسمي لمادة الرياضيات (Cahier de Textes)', className, null, options);
             const logs = (db.lessonLogs && db.lessonLogs[className]) ? [...db.lessonLogs[className]] : [];
+            const breakCss = `page-break-after: ${isLast ? 'auto' : 'always'}; break-after: ${isLast ? 'auto' : 'page'};`;
 
             if (!logs || logs.length === 0) {
-                return header + `<div style="text-align: center; padding: 40px; color: #64748b;">لا توجد أي حصة مسجلة في دفتر نصوص هذا القسم حتى الآن.</div>` + buildOfficialVisasSection(options);
+                return `<div style="${breakCss}">` + header + `<div style="text-align: center; padding: 40px; color: #64748b;">لا توجد أي حصة مسجلة في دفتر نصوص هذا القسم حتى الآن.</div>` + buildOfficialVisasSection(options) + `</div>`;
             }
 
             const sequenceInfo = (typeof getLessonAxesSequenceInfo === 'function') ? getLessonAxesSequenceInfo(className) : null;
+            const showLegalRef = options.optLegalRef === true || document.getElementById('universalPdfOptLegalRef')?.checked === true;
 
             // Sort chronologically ascending for official pedagogical registry
             logs.sort((a, b) => {
@@ -46799,7 +47191,7 @@ ${log.notes || 'سير الحصة عادي'}
                     : '';
 
                 return `
-                <tr style="border-bottom: 1.5px solid #cbd5e1; page-break-inside: avoid; background: ${isRemedialSession ? '#fdf4ff' : (idx % 2 === 0 ? '#fff' : '#f8fafc')};">
+                <tr style="border-bottom: 1.5px solid #cbd5e1; page-break-inside: avoid; break-inside: avoid; background: ${isRemedialSession ? '#fdf4ff' : (idx % 2 === 0 ? '#fff' : '#f8fafc')};">
                     <td style="padding: 7px 5px; text-align: center; font-weight: 800; color: #1e3a8a; border: 1px solid #cbd5e1;">#${log.sessionNum || (idx + 1)}</td>
                     <td style="padding: 7px 6px; text-align: center; font-size: 0.8rem; font-weight: 700; border: 1px solid #cbd5e1;">
                         <div>${dayName ? dayName + ' ' : ''}${log.date || ''}</div>
@@ -46812,11 +47204,14 @@ ${log.notes || 'سير الحصة عادي'}
                     <td style="padding: 7px 10px; text-align: right; border: 1px solid #cbd5e1; vertical-align: top;">
                         <div style="font-weight: 900; color: #0f172a; margin-bottom: 2px; display: flex; align-items: center; gap: 5px;">${rowSvgBadge}<span>${escapeHtml(cleanLessonTitle)}</span></div>
                         ${axesColHtml}
-                        ${typeof window.renderSessionLegalReferenceHtml === 'function' ? window.renderSessionLegalReferenceHtml(className, log, 'print_compact') : ''}
+                        ${(showLegalRef && typeof window.renderSessionLegalReferenceHtml === 'function') ? window.renderSessionLegalReferenceHtml(className, log, 'print_compact') : ''}
                         ${(log.remedialReason || log.remedialBeneficiaries) ? `<div style="font-size: 0.7rem; color: #6b21a8; background: #faf5ff; border: 1px dashed #d8b4fe; border-radius: 4px; padding: 2px 6px; margin-top: 3px;"><b>${escapeHtml(log.remedialReason || 'معالجة بيداغوجية')}</b> [${escapeHtml(log.remedialBeneficiaries || 'القسم')}]</div>` : ''}
                     </td>
                     <td style="padding: 7px 10px; text-align: right; font-size: 0.82rem; line-height: 1.5; color: #1e293b; border: 1px solid #cbd5e1; vertical-align: top;">${pedagogicalContentHtml}</td>
-                    <td style="padding: 7px 8px; text-align: right; font-size: 0.78rem; color: #78350f; border: 1px solid #cbd5e1; white-space: pre-wrap; vertical-align: top;">${cleanHw ? escapeHtml(cleanHw) : '-'}</td>
+                    <td style="padding: 7px 8px; text-align: right; font-size: 0.78rem; color: #78350f; border: 1px solid #cbd5e1; white-space: pre-wrap; vertical-align: top;">
+                        ${cleanHw ? escapeHtml(cleanHw) : '-'}
+                        ${log.homeworkDueDate ? `<div style="font-size:0.68rem;color:#b45309;margin-top:2px;font-weight:700;">📅 تسليم: ${escapeHtml(log.homeworkDueDate)}</div>` : ''}
+                    </td>
                 </tr>`;
             }).join('');
 
@@ -46832,9 +47227,10 @@ ${log.notes || 'سير الحصة عادي'}
                 <div>الفروض والتقويم: <span style="color: #dc2626;">${logs.filter(l => l.sessionType === 'controle' || l.sessionType === 'correction').length}</span></div>
                 ${extraCount > 0 ? `<div>الدعم والاستدراك: <span style="color: #7e22ce;">${extraCount} حصة (${extraHours} س)</span></div>` : ''}
             </div>
+            ${typeof buildCahierCurriculumAuditBannerHtml === 'function' ? buildCahierCurriculumAuditBannerHtml(className, logs, 'all', false) : ''}
             ${buildCompletedLessonsSummaryTableHtml(logs, className)}` : '';
 
-            return header + statsBlock + `
+            return `<div style="${breakCss}">` + header + statsBlock + `
             <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-family: 'Cairo', system-ui, sans-serif;">
                 <thead>
                     <tr style="background: #1e3a8a; color: #fff;">
@@ -46850,7 +47246,18 @@ ${log.notes || 'سير الحصة عادي'}
                     ${rowsHtml}
                 </tbody>
             </table>
-            ` + buildOfficialVisasSection(options);
+            ` + buildOfficialVisasSection(options) + `</div>`;
+        }
+
+        function buildLessonLogPdfHTML(className, options = {}) {
+            if (className === 'all_classes' || className === 'all' || !className) {
+                const sortedClasses = (typeof getSortedClasses === 'function') ? getSortedClasses() : Object.keys(db.classes || {});
+                if (!sortedClasses || sortedClasses.length === 0) {
+                    return `<div style="text-align: center; padding: 40px; color: #64748b; font-weight: 800;">لا توجد أقسام مسجلة لتوليد دفتر النصوص.</div>`;
+                }
+                return sortedClasses.map((cls, idx) => buildSingleLessonLogPdfBlock(cls, options, idx === sortedClasses.length - 1)).join('');
+            }
+            return buildSingleLessonLogPdfBlock(className, options, true);
         }
 
         window.buildReportsPdfHTML = buildReportsPdfHTML;
@@ -59598,8 +60005,11 @@ ${log.notes || 'سير الحصة عادي'}
         // =========================================================================
         // 4. دوال التصدير المكملة (Word / Excel للتقرير الشامل ودفتر النصوص) والتقرير الفردي
         // =========================================================================
-        function exportHtmlAsWordDoc(htmlBody, filename) {
-            const fullWordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' dir='rtl' lang='ar'><head><meta charset='utf-8'><title>${filename}</title><style>body{font-family:'Cairo','Traditional Arabic',sans-serif;direction:rtl;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #334155;padding:5px;text-align:center;}</style></head><body>${htmlBody}</body></html>`;
+        function exportHtmlAsWordDoc(htmlBody, filename, orientation = 'portrait') {
+            const pageRule = orientation === 'landscape'
+                ? '@page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.0cm; } div.Section1 { page: Section1; }'
+                : '@page Section1 { size: 21.0cm 29.7cm; mso-page-orientation: portrait; margin: 1.2cm; } div.Section1 { page: Section1; }';
+            const fullWordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' dir='rtl' lang='ar'><head><meta charset='utf-8'><title>${filename}</title><style>${pageRule} body{font-family:'Cairo','Traditional Arabic',sans-serif;direction:rtl;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #334155;padding:5px;text-align:right;}</style></head><body><div class="Section1">${htmlBody}</div></body></html>`;
             const blob = new Blob(['\ufeff', fullWordHtml], { type: 'application/msword;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -59617,7 +60027,7 @@ ${log.notes || 'سير الحصة عادي'}
             const className = resolved.label || rawCls;
             const tableEl = document.getElementById('reportTableBody')?.closest('table');
             if (!tableEl) return;
-            exportHtmlAsWordDoc(`<h2>التقرير التربوي الشامل - ${escapeHtml(className)}</h2>` + tableEl.outerHTML, `التقرير_الشامل_${className}.doc`);
+            exportHtmlAsWordDoc(`<h2>التقرير التربوي الشامل - ${escapeHtml(className)}</h2>` + tableEl.outerHTML, `التقرير_الشامل_${className}.doc`, 'landscape');
             if (typeof showNotification === 'function') showNotification('تم تصدير التقرير بصيغة Word بنجاح', 'success');
         }
         window.exportUnifiedReportWord = exportUnifiedReportWord;
@@ -59645,36 +60055,162 @@ ${log.notes || 'سير الحصة عادي'}
         function exportCahierDeTextesWord() {
             const container = document.getElementById('cahierPdfPrintableContainer');
             const className = document.getElementById('cahierPdfClassSelect')?.value || document.getElementById('lessonLogClassSelect')?.value || 'القسم';
+            const safeClassLabel = (className === 'all_classes' || className === 'all') ? 'جميع_الأقسام' : className;
+            const format = document.getElementById('cahierPdfFormat')?.value || 'landscape';
+            const orientation = (format === 'landscape' || format === 'grouped_lessons') ? 'landscape' : 'portrait';
             if (!container) return;
-            exportHtmlAsWordDoc(container.innerHTML, `دفتر_النصوص_${className}.doc`);
+            exportHtmlAsWordDoc(container.innerHTML, `دفتر_النصوص_${safeClassLabel}.doc`, orientation);
             if (typeof showNotification === 'function') showNotification('تم تصدير دفتر النصوص بصيغة Word بنجاح', 'success');
         }
         window.exportCahierDeTextesWord = exportCahierDeTextesWord;
 
         async function exportCahierDeTextesExcel() {
             const className = document.getElementById('cahierPdfClassSelect')?.value || document.getElementById('lessonLogClassSelect')?.value;
-            if (!className || !db.lessonLogs || !db.lessonLogs[className]) {
+            const scope = document.getElementById('cahierPdfScope')?.value || 'all';
+            const lessonFilter = document.getElementById('cahierPdfLessonFilter')?.value || 'all';
+            const typeFilter = document.getElementById('cahierPdfTypeFilter')?.value || 'all';
+            const sortOrder = document.getElementById('cahierPdfSortOrder')?.value || 'asc';
+            const dateFrom = document.getElementById('cahierPdfDateFrom')?.value || '';
+            const dateTo = document.getElementById('cahierPdfDateTo')?.value || '';
+
+            const targetClasses = (className === 'all_classes' || className === 'all')
+                ? ((typeof getSortedClasses === 'function') ? getSortedClasses() : Object.keys((db && db.classes) || {}))
+                : (className ? [className] : []);
+
+            if (!db.lessonLogs || targetClasses.length === 0) {
                 if (typeof showAppToast === 'function') showAppToast('يرجى اختيار قسم يحتوي على حصص مدونة أولاً.', 'warning');
+                return;
+            }
+
+            const rows = [];
+            const summaryMap = {};
+            targetClasses.forEach(cls => {
+                const raw = [...(db.lessonLogs[cls] || [])];
+                const filtered = raw.filter(log => {
+                    if (log.date) {
+                        if (scope === 's1') {
+                            const m = parseInt(log.date.split('-')[1], 10);
+                            if (!((m >= 9 && m <= 12) || m === 1)) return false;
+                        } else if (scope === 's2') {
+                            const m = parseInt(log.date.split('-')[1], 10);
+                            if (!(m >= 2 && m <= 7)) return false;
+                        } else if (scope === 'custom') {
+                            if (dateFrom && log.date < dateFrom) return false;
+                            if (dateTo && log.date > dateTo) return false;
+                        }
+                    }
+                    if (targetClasses.length === 1 && lessonFilter && lessonFilter !== 'all') {
+                        if (normalizeLessonTitle(log.number || log.title || '') !== lessonFilter) return false;
+                    }
+                    if (typeFilter && typeFilter !== 'all') {
+                        const st = log.sessionType || 'cours';
+                        const isExtra = (log.isExtraSession || log.isRemedial || log.outOfSchedule || st === 'soutien' || st === 'rattrapage');
+                        if (typeFilter === 'cours_ex' && (st === 'controle' || st === 'correction' || isExtra)) return false;
+                        if (typeFilter === 'controle' && st !== 'controle' && st !== 'correction') return false;
+                        if (typeFilter === 'soutien' && !isExtra) return false;
+                    }
+                    return true;
+                });
+
+                filtered.sort((a, b) => {
+                    const dDiff = new Date(a.date || 0) - new Date(b.date || 0);
+                    if (dDiff !== 0) return sortOrder === 'desc' ? -dDiff : dDiff;
+                    const nA = parseInt(a.sessionNum || 0, 10) || 0;
+                    const nB = parseInt(b.sessionNum || 0, 10) || 0;
+                    return sortOrder === 'desc' ? (nB - nA) : (nA - nB);
+                });
+
+                const currInfo = (typeof window.getSecondaryMathLessonsForClass === 'function')
+                    ? window.getSecondaryMathLessonsForClass(cls)
+                    : null;
+                const officialLessons = currInfo && Array.isArray(currInfo.allLessons) ? currInfo.allLessons : [];
+
+                filtered.forEach((log, i) => {
+                    const axesTitles = Array.isArray(log.axes)
+                        ? log.axes.map(ax => cleanPedagogicalLogText((ax && typeof ax === 'object') ? (ax.title || '') : String(ax || ''), true)).filter(Boolean).join(' | ')
+                        : cleanPedagogicalLogText(log.title || '', true);
+                    const structuredContent = Array.isArray(log.axes) && log.axes.some(ax => ax && typeof ax === 'object' && Array.isArray(ax.paragraphs) && ax.paragraphs.length > 0)
+                        ? log.axes.map(ax => {
+                            const ps = Array.isArray(ax.paragraphs)
+                                ? ax.paragraphs.map(p => `${cleanPedagogicalLogText(p.title || '', true)}: ${cleanPedagogicalLogText(p.content || '', true)}`).filter(Boolean).join(' ؛ ')
+                                : '';
+                            return ps;
+                        }).filter(Boolean).join(' | ')
+                        : cleanPedagogicalLogText(log.summary || '', true);
+                    const cleanTitle = cleanPedagogicalLogText(log.number || log.title || 'درس مبرمج', true);
+                    const dur = parseFloat(log.duration) || 2;
+                    const typeInfo = (typeof LESSON_LOG_TYPES !== 'undefined' && LESSON_LOG_TYPES[log.sessionType])
+                        ? (LESSON_LOG_TYPES[log.sessionType].label || log.sessionType)
+                        : (log.sessionType || 'حصة');
+
+                    rows.push({
+                        'القسم': cls,
+                        'رقم الحصة': log.sessionNum || (i + 1),
+                        'التاريخ': log.date || '',
+                        'الحصة الزمنية': log.timeSlot || '',
+                        'المدة (س)': dur,
+                        'طبيعة الحصة': typeInfo,
+                        'عنوان الدرس': cleanTitle,
+                        'المحاور البيداغوجية': axesTitles,
+                        'ملخص الحصة والأنشطة': structuredContent,
+                        'العمل المطلوب للمنزل': cleanPedagogicalLogText(log.homework || '', true),
+                        'تاريخ استحقاق الواجب': log.homeworkDueDate || ''
+                    });
+
+                    const sumKey = `${cls}|||${normalizeLessonTitle(cleanTitle)}`;
+                    if (!summaryMap[sumKey]) {
+                        const normT = normalizeLessonTitle(cleanTitle);
+                        const olMatch = officialLessons.find(ol => {
+                            const nol = normalizeLessonTitle(ol.title || '');
+                            return nol && normT && (nol === normT || nol.includes(normT) || normT.includes(nol));
+                        });
+                        summaryMap[sumKey] = {
+                            className: cls,
+                            title: cleanTitle,
+                            sessionsCount: 0,
+                            loggedHours: 0,
+                            plannedHours: olMatch ? (Number(olMatch.hours || olMatch.plannedHours) || 0) : 0,
+                            firstDate: log.date || '',
+                            lastDate: log.date || ''
+                        };
+                    }
+                    const sGrp = summaryMap[sumKey];
+                    sGrp.sessionsCount += 1;
+                    sGrp.loggedHours += dur;
+                    if (log.date && (!sGrp.firstDate || log.date < sGrp.firstDate)) sGrp.firstDate = log.date;
+                    if (log.date && (!sGrp.lastDate || log.date > sGrp.lastDate)) sGrp.lastDate = log.date;
+                });
+            });
+
+            if (rows.length === 0) {
+                if (typeof showAppToast === 'function') showAppToast('لا توجد حصص مطابقة للفلاتر المختارة للتصدير.', 'warning');
                 return;
             }
             if (typeof XLSX === 'undefined' && typeof window.ensureXlsxLoaded === 'function') {
                 await window.ensureXlsxLoaded();
             }
             if (typeof XLSX === 'undefined') return;
-            const rows = (db.lessonLogs[className] || []).map((log, i) => ({
-                'رقم الحصة': log.sessionNum || (i + 1),
-                'التاريخ': log.date || '',
-                'الحصة الزمنية': log.timeSlot || '',
-                'عنوان الدرس': log.number || '',
-                'المحور / الفقرة': log.title || '',
-                'ملخص الحصة والأنشطة': log.summary || '',
-                'العمل المطلوب للمنزل': log.homework || ''
+
+            const summaryRows = Object.values(summaryMap).map((s, idx) => ({
+                'ر.ت': idx + 1,
+                'القسم': s.className,
+                'عنوان الدرس': s.title,
+                'عدد الحصص': s.sessionsCount,
+                'الغلاف المنجز (س)': s.loggedHours,
+                'الغلاف الرسمي المقرر (س)': s.plannedHours || '-',
+                'نسبة الاستيفاء': s.plannedHours > 0 ? `${Math.min(100, Math.round((s.loggedHours / s.plannedHours) * 100))}%` : 'منجز',
+                'أول حصة': s.firstDate,
+                'آخر حصة': s.lastDate
             }));
-            const ws = XLSX.utils.json_to_sheet(rows);
+
+            const wsSessions = XLSX.utils.json_to_sheet(rows);
+            const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'دفتر_النصوص');
-            XLSX.writeFile(wb, `دفتر_النصوص_${className}.xlsx`);
-            if (typeof showNotification === 'function') showNotification('تم تصدير سجل الحصص بصيغة Excel بنجاح', 'success');
+            XLSX.utils.book_append_sheet(wb, wsSessions, 'دفتر_النصوص');
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'حصيلة_الدروس');
+            const safeClassLabel = (className === 'all_classes' || className === 'all') ? 'جميع_الأقسام' : className;
+            XLSX.writeFile(wb, `دفتر_النصوص_${String(safeClassLabel).replace(/[\\\/\?\*\[\]:]/g, '_')}.xlsx`);
+            if (typeof showNotification === 'function') showNotification('تم تصدير سجل الحصص وحصيلة الدروس بصيغة Excel بنجاح', 'success');
         }
         window.exportCahierDeTextesExcel = exportCahierDeTextesExcel;
 
