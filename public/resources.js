@@ -9492,10 +9492,12 @@
                 '1BACSE': '1BAC_EXP',
                 '1BACECO': '1BAC_ECO',
                 '1BACLSH': '1BAC_LSH',
+                '1BACARTS': '1BAC_ARTS',
                 '2BACSM': '2BAC_SM',
                 '2BACPC': '2BAC_EXP',
                 '2BACECO': '2BAC_ECO',
-                '2BACLSH': '2BAC_LSH'
+                '2BACLSH': '2BAC_LSH',
+                '2BACARTS': '2BAC_ARTS'
             };
             return map[lvlId] || lvlId;
         }
@@ -10164,10 +10166,12 @@
                 '1BAC_EXP': '1BAC-EXP',
                 '1BAC_ECO': '1BAC-ECO',
                 '1BAC_LSH': '1BAC-LSH',
+                '1BAC_ARTS': '1BAC-ARTS',
                 '2BAC_SM': '2BAC-SM',
                 '2BAC_EXP': '2BAC-PC',
                 '2BAC_ECO': '2BAC-ECO',
-                '2BAC_LSH': '2BAC-LSH'
+                '2BAC_LSH': '2BAC-LSH',
+                '2BAC_ARTS': '2BAC-ARTS'
             };
             const mappedLevel = levelMap[lesson.levelId] || 'عام';
             const prefillTopic = axisTitle || lesson.title;

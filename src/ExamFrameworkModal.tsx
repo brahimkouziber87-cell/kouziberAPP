@@ -241,7 +241,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الأول: الحساب العددي والنسب المئوية وحل المعادلات والنظمات',
         domain: 'المجال الأول: الحساب العددي والتناسبية والنسب المئوية والمعادلات والنظمات',
         points: 5,
-        skills: { directApplication: 3, familiarSituation: 1.5, complexReasoning: 0.5 },
+        skills: { directApplication: 3, familiarSituation: 2, complexReasoning: 0 },
         competencies: 'تطبيق النسب المئوية والتخفيض/الزيادة، حل معادلات ومتراجحات من الدرجة الأولى والثانية ونظمات بمجهولين.'
       },
       {
@@ -257,7 +257,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الثالث: مبادئ التعداد والتأليفات والترتيبات',
         domain: 'المجال الثالث: التعداد (المبدأ الأساسي، الترتيبات، التبديلات، التأليفات)',
         points: 4,
-        skills: { directApplication: 2, familiarSituation: 1.5, complexReasoning: 0.5 },
+        skills: { directApplication: 2.5, familiarSituation: 1.5, complexReasoning: 0 },
         competencies: 'استعمال المبدأ الأساسي للتعداد، الترتيبات بتكرار وبدون تكرار والتأليفات في وضعيات السحب.'
       },
       {
@@ -265,7 +265,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الرابع: دراسة دالة عددية (حدودية أو متخاطة) وتمثيلها المبياني',
         domain: 'المجال الرابع: الدوال العددية (النهايات، الاشتقاق، ودراسة وتمثيل الدوال)',
         points: 8,
-        skills: { directApplication: 3, familiarSituation: 4, complexReasoning: 1 },
+        skills: { directApplication: 4.5, familiarSituation: 3.5, complexReasoning: 0 },
         competencies: 'حساب النهايات عند المحدات، إشارة المشتقة وجدول التغيرات، معادلة المماس، والإنشاء المبياني لـ (Cf).'
       }
     ]
@@ -286,7 +286,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الأول: المتتاليات العددية ونهايتها',
         domain: 'المتتاليات العددية ونهاية متتالية (حسابية، هندسية، ترجعية)',
         points: 4,
-        skills: { directApplication: 2, familiarSituation: 1.5, complexReasoning: 0.5 },
+        skills: { directApplication: 2.5, familiarSituation: 1.5, complexReasoning: 0 },
         competencies: 'حساب الحدود، المتتالية الهندسية المساعدة، الحد العام، ونهاية متتالية.'
       },
       {
@@ -294,7 +294,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الثاني: حساب الاحتمالات',
         domain: 'حساب الاحتمالات والمتغيرات العشوائية',
         points: 5,
-        skills: { directApplication: 2.5, familiarSituation: 2, complexReasoning: 0.5 },
+        skills: { directApplication: 3, familiarSituation: 2, complexReasoning: 0 },
         competencies: 'حساب احتمالات الأحداث في تساوي الاحتمالات، الاحتمال الشرطي، والأمل الرياضي لمتغير عشوائي.'
       },
       {
@@ -302,8 +302,82 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الثالث: دراسة دالة لوغاريتمية أو أسية وتمثيلها المبياني',
         domain: 'دراسة الدوال العددية والدوال اللوغاريتمية النبيرية والأسية',
         points: 11,
-        skills: { directApplication: 5.5, familiarSituation: 4.5, complexReasoning: 1 },
+        skills: { directApplication: 6.5, familiarSituation: 4.5, complexReasoning: 0 },
         competencies: 'حل معادلات ومتراجحات لوغاريتمية/أسية، النهايات، المشتقة وجدول التغيرات، وإنشاء المنحنى (Cf).'
+      }
+    ]
+  },
+  '1BAC_ARTS': {
+    name: 'الأولى باكالوريا فنون تطبيقية (1BAC Arts Appliqués)',
+    stream: 'شعبة الفنون التطبيقية (المذكرة 142-08 - الجدول 7)',
+    coef: 4,
+    duration: 'ساعة واحدة (1h)',
+    domains: [
+      { name: 'المجال الأول: مبادئ في المنطق والحساب العددي والمتتاليات', defaultPoints: 8, weightPct: 40 },
+      { name: 'المجال الثاني: عموميات الدوال، النهايات، الاشتقاق ودراسة وتمثيل الدوال', defaultPoints: 7, weightPct: 35 },
+      { name: 'المجال الثالث: الهندسة المستوية والهندسة الفضائية', defaultPoints: 5, weightPct: 25 }
+    ],
+    defaultExercises: [
+      {
+        order: 1,
+        title: 'التمرين الأول: مبادئ في المنطق الرياضي',
+        domain: 'المجال الأول: مبادئ في المنطق والحساب العددي والمتتاليات',
+        points: 6,
+        skills: { directApplication: 3.5, familiarSituation: 2.5, complexReasoning: 0 },
+        competencies: 'العبارات المنطقية، الروابط، المكممات وأنماط الاستدلال البسيطة.'
+      },
+      {
+        order: 2,
+        title: 'التمرين الثاني: الحساب العددي والتناسبية والمعادلات والنظمات',
+        domain: 'المجال الأول: مبادئ في المنطق والحساب العددي والمتتاليات',
+        points: 8,
+        skills: { directApplication: 5, familiarSituation: 3, complexReasoning: 0 },
+        competencies: 'السلم والنسب المئوية، حل المعادلات والمتراجحات من الدرجة الثانية والنظمات.'
+      },
+      {
+        order: 3,
+        title: 'التمرين الثالث: عموميات حول الدوال العددية والتمثيل المبياني',
+        domain: 'المجال الثاني: عموميات الدوال، النهايات، الاشتقاق ودراسة وتمثيل الدوال',
+        points: 6,
+        skills: { directApplication: 3.5, familiarSituation: 2.5, complexReasoning: 0 },
+        competencies: 'مجموعة التعريف، الزوجية، جدول التغيرات والإنشاء المبياني للدوال المرجعية.'
+      }
+    ]
+  },
+  '2BAC_ARTS': {
+    name: 'الثانية باكالوريا فنون تطبيقية (2BAC Arts Appliqués)',
+    stream: 'شعبة الفنون التطبيقية (المذكرة 142-08 - الجدول 12)',
+    coef: 4,
+    duration: 'ساعة واحدة (1h)',
+    domains: [
+      { name: 'المجال الأول: التعداد وحساب الاحتمالات', defaultPoints: 7, weightPct: 35 },
+      { name: 'المجال الثاني: الاشتقاق ودراسة الدوال العددية', defaultPoints: 6, weightPct: 30 },
+      { name: 'المجال الثالث: الدالة اللوغاريتمية النبيرية والدالة الأسية النبيرية', defaultPoints: 7, weightPct: 35 }
+    ],
+    defaultExercises: [
+      {
+        order: 1,
+        title: 'التمرين الأول: التعداد والترتيبات والتأليفات',
+        domain: 'المجال الأول: التعداد وحساب الاحتمالات',
+        points: 8,
+        skills: { directApplication: 5, familiarSituation: 3, complexReasoning: 0 },
+        competencies: 'المبدأ الأساسي للتعداد، الترتيبات والتبديلات والتأليفات في وضعيات السحب.'
+      },
+      {
+        order: 2,
+        title: 'التمرين الثاني: حساب الاحتمالات',
+        domain: 'المجال الأول: التعداد وحساب الاحتمالات',
+        points: 6,
+        skills: { directApplication: 3.5, familiarSituation: 2.5, complexReasoning: 0 },
+        competencies: 'تساوي الاحتمالات، الاحتمال الشرطي واستقلالية حدثين.'
+      },
+      {
+        order: 3,
+        title: 'التمرين الثالث: الاشتقاق ودراسة الدوال (أو ln / exp)',
+        domain: 'المجال الثاني: الاشتقاق ودراسة الدوال العددية',
+        points: 6,
+        skills: { directApplication: 3.5, familiarSituation: 2.5, complexReasoning: 0 },
+        competencies: 'حساب النهايات والمشتقات وجدول التغيرات والتمثيل المبياني.'
       }
     ]
   },
@@ -442,7 +516,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الأول: الحساب العددي والنسب المئوية',
         domain: 'الحساب العددي والنسب المئوية والمعادلات',
         points: 7,
-        skills: { directApplication: 4, familiarSituation: 2.5, complexReasoning: 0.5 },
+        skills: { directApplication: 4, familiarSituation: 3, complexReasoning: 0 },
         competencies: 'حساب النسب المئوية، حل معادلات ومتراجحات من الدرجة الأولى والثانية.'
       },
       {
@@ -450,7 +524,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الثاني: المتسلسلات الإحصائية والمؤشرات',
         domain: 'الإحصاء وسلاسل المتغيرات الإحصائية',
         points: 8,
-        skills: { directApplication: 5, familiarSituation: 2.5, complexReasoning: 0.5 },
+        skills: { directApplication: 5, familiarSituation: 3, complexReasoning: 0 },
         competencies: 'حساب الترددات، الترددات المتراكمة، القيمة المتوسطة والمنوال، والتمثيل بالعصي.'
       },
       {
@@ -458,7 +532,7 @@ const PRESET_LEVELS: Record<string, {
         title: 'التمرين الثالث: قراءة مبيان دالة عددية',
         domain: 'عموميات حول الدوال والمخططات البيانية',
         points: 5,
-        skills: { directApplication: 3, familiarSituation: 1.5, complexReasoning: 0.5 },
+        skills: { directApplication: 3, familiarSituation: 2, complexReasoning: 0 },
         competencies: 'تحديد الصور والسوابق ومجموعة التعريف وإشارة الدالة من التمثيل المبياني.'
       }
     ]
@@ -474,18 +548,22 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
     const raw = (initialClass || '').toUpperCase();
     if (raw.includes('TCL') || raw.includes('TCO')) return 'TCL';
     if (raw.includes('TCS') || raw.includes('TCT')) return 'TCS';
+    const isArtRaw = /\b(?:1B?|2B?)?ARTS?\b/i.test(raw) || raw.includes('فنون تطبيقية') || raw.includes('الفنون التطبيقية');
     if (raw.includes('1BAC') || raw.includes('1 BAC') || raw.includes('1B') || raw.includes('أولى') || raw.includes('اولى')) {
       if (raw.includes('SM')) return '1BAC_SM';
       if (raw.includes('ECO') || raw.includes('SEG') || raw.includes('SGC') || raw.includes('اقتصاد')) return '1BAC_ECO';
+      if (isArtRaw) return '1BAC_ARTS';
       if (raw.includes('LSH') || raw.includes('SH') || raw.includes('LET') || raw.includes('LIT') || raw.includes('آداب') || raw.includes('إنسانية')) return '1BAC_LSH';
       return '1BAC_EXP';
     }
     if (raw.includes('2BAC') || raw.includes('2 BAC') || raw.includes('2B') || raw.includes('ثانية') || raw.includes('الثانية')) {
       if (raw.includes('SM')) return '2BAC_SM';
       if (raw.includes('ECO') || raw.includes('SEG') || raw.includes('SGC') || raw.includes('اقتصاد')) return '2BAC_ECO';
+      if (isArtRaw) return '2BAC_ARTS';
       if (raw.includes('LSH') || raw.includes('SH') || raw.includes('LET') || raw.includes('LIT') || raw.includes('آداب') || raw.includes('إنسانية')) return '2BAC_LSH';
       return '2BAC_PC';
     }
+    if (isArtRaw) return '1BAC_ARTS';
     if (raw.includes('LSH') || raw.includes('SH') || raw.includes('آداب') || raw.includes('إنسانية')) return '1BAC_LSH';
     return '2BAC_PC';
   });
@@ -513,12 +591,80 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
     }));
   });
 
-  const isLiteraryPreset = selectedLevel === 'TCL' || selectedLevel === '1BAC_LSH' || selectedLevel === '2BAC_LSH';
+  const isLiteraryPreset = selectedLevel === 'TCL' || selectedLevel === '1BAC_LSH' || selectedLevel === '2BAC_LSH' || selectedLevel === '1BAC_ARTS' || selectedLevel === '2BAC_ARTS';
+
+  // Official Note 142-08 blueprint lookup from MOROCCAN_SECONDARY_MATH_CURRICULUM
+  const activeNote142Station = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const currMap = (window as any).MOROCCAN_SECONDARY_MATH_CURRICULUM;
+    if (!currMap) return null;
+    const currKey = selectedLevel === '2BAC_PC' ? '2BAC_EXP' : selectedLevel;
+    const track = currMap[currKey];
+    const sched: any[] = track?.semesters?.[semester]?.examSchedule || [];
+    const examIdx = Math.max(0, Number(examNumber) - 1);
+    return sched[examIdx] || sched[0] || null;
+  }, [selectedLevel, semester, examNumber]);
+
+  const applyOfficialNote142Blueprint = () => {
+    if (!activeNote142Station || !activeNote142Station.officialWeights) return;
+    const rawWeights = String(activeNote142Station.officialWeights);
+    const segments = rawWeights.split('+').map(s => s.trim()).filter(Boolean);
+    const parsedSegments: { title: string; pct: number }[] = [];
+    segments.forEach(seg => {
+      const m = seg.match(/^(.*?)\s*\(\s*(\d+(?:\.\d+)?)\s*%\s*\)\s*$/);
+      if (m) {
+        parsedSegments.push({ title: m[1].trim(), pct: parseFloat(m[2]) });
+      }
+    });
+    if (parsedSegments.length === 0) return;
+
+    const roundQuarter = (v: number) => Math.round(v * 4) / 4;
+    let remaining = 20;
+    const generated: ExerciseItem[] = parsedSegments.map((seg, idx) => {
+      const pts = idx === parsedSegments.length - 1
+        ? roundQuarter(Math.max(0.5, remaining))
+        : roundQuarter((seg.pct / 100) * 20);
+      remaining -= pts;
+
+      let direct = 0;
+      let familiar = 0;
+      let complex = 0;
+      if (isLiteraryPreset) {
+        direct = roundQuarter(pts * 0.6);
+        familiar = roundQuarter(pts - direct);
+        complex = 0;
+      } else {
+        direct = roundQuarter(pts * 0.4);
+        complex = roundQuarter(pts * 0.15);
+        familiar = roundQuarter(Math.max(0, pts - direct - complex));
+      }
+
+      const matchedDomain = currentPreset.domains.find(d =>
+        d.name.includes(seg.title.split(' ')[0]) || seg.title.includes(d.name.split(' ')[0])
+      )?.name || currentPreset.domains[idx % currentPreset.domains.length]?.name || '';
+
+      return {
+        id: `ex_n142_${Date.now()}_${idx}`,
+        order: idx + 1,
+        title: `التمرين ${idx + 1}: ${seg.title} (${seg.pct}%)`,
+        domain: matchedDomain,
+        points: pts,
+        skills: {
+          directApplication: direct,
+          familiarSituation: familiar,
+          complexReasoning: complex
+        },
+        competencies: `تقويم مكتسبات محور «${seg.title}» وفق نسبة الأهمية الرسمية (${seg.pct}%) بالمذكرة الوزارية رقم 142-08.`
+      };
+    });
+    setExercises(generated);
+  };
 
   // Keep exercises in sync if preset changes
   const handleLevelChange = (newLevel: string) => {
     setSelectedLevel(newLevel);
-    const maxExamsForLevel = newLevel.includes('SM') ? 4 : (newLevel === 'TCL' || newLevel === '1BAC_LSH' || newLevel === '2BAC_LSH') ? 2 : 3;
+    const isLitOrArt = newLevel === 'TCL' || newLevel === '1BAC_LSH' || newLevel === '2BAC_LSH' || newLevel === '1BAC_ARTS' || newLevel === '2BAC_ARTS';
+    const maxExamsForLevel = newLevel.includes('SM') ? 4 : isLitOrArt ? 2 : 3;
     if (Number(examNumber) > maxExamsForLevel) {
       setExamNumber('1');
     }
@@ -650,7 +796,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
         <strong>المملكة المغربية</strong><br>
         وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل<br>
         المؤسسة: ${esc(establishment || 'الثانوية التأهيلية')}<br>
-        الأستاذ(ة): ${esc(teacherName || 'إبراهيم قزيبر')}
+        الأستاذ(ة): ${esc(teacherName || 'أستاذ مادة الرياضيات')}
       </td>
       <td style="width: 30%; text-align: center;">
         <div style="font-size: 16pt; font-weight: 900; color: #1e3a8a;">📐 مادة الرياضيات</div>
@@ -760,7 +906,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs overflow-y-auto" dir="rtl">
+    <div className="fixed inset-0 z-[1200] flex items-center justify-center p-3 bg-slate-900/65 backdrop-blur-xs overflow-y-auto" dir="rtl">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Modal Top Header */}
         <div className="bg-gradient-to-l from-slate-900 via-blue-900 to-indigo-950 text-white p-5 flex items-center justify-between border-b border-white/10 flex-shrink-0">
@@ -876,6 +1022,37 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
             </div>
           </div>
 
+          {/* Official Note 142-08 Blueprint Strip */}
+          {activeNote142Station && (
+            <div className="p-3.5 rounded-xl bg-gradient-to-l from-indigo-50 via-blue-50 to-sky-50 border border-indigo-200/90 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-black text-indigo-950">
+                  <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px]">المذكرة 142-08</span>
+                  <span>{activeNote142Station.title || `الفرض المحروس رقم ${examNumber}`}</span>
+                  <span className="text-[11px] font-bold text-indigo-700 bg-white/80 px-2 py-0.5 rounded-md border border-indigo-100">
+                    📅 الإنجاز: {activeNote142Station.week} • التصحيح: {activeNote142Station.correctionWeek}
+                  </span>
+                  {activeNote142Station.homeworkWeek && (
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                      🏠 المنزلي: {activeNote142Station.homeworkWeek} (تصحيح {activeNote142Station.homeworkCorrectionWeek})
+                    </span>
+                  )}
+                </div>
+                <div className="text-xs font-bold text-slate-700">
+                  المكونات الرسمية ونسب الأهمية: <span className="text-indigo-900">{activeNote142Station.officialWeights || activeNote142Station.topics}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={applyOfficialNote142Blueprint}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs cursor-pointer transition-colors"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>توليد التمارين حسب المذكرة 142-08</span>
+              </button>
+            </div>
+          )}
+
           {/* Points & Skill Real-time Verification Bar */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className={`p-4 rounded-xl border flex items-center justify-between ${
@@ -930,7 +1107,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
 
             <div className="p-4 rounded-xl border border-purple-200 bg-purple-50 text-purple-950">
               <span className="text-[11px] font-bold block text-purple-700">
-                استدلال ووضعيات مركبة ({isLiteraryPreset ? '0%-10%' : 'المذكرة 142-08: 10%-20%'}):
+                استدلال ووضعيات مركبة ({isLiteraryPreset ? '0% (مذكرة 142-08 ص 9)' : 'المذكرة 142-08: 10%-20%'}):
               </span>
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xl font-black font-mono">{skillTotals.complex} ن</span>
@@ -1034,47 +1211,65 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
                   </div>
 
                   {/* Skills Sub-breakdown per exercise */}
-                  <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <span className="text-[11px] font-bold text-slate-600">توزيع مهارات التمرين:</span>
-                    <div className="flex items-center gap-4 flex-wrap">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sky-700 font-bold">تطبيق مباشر:</span>
-                        <input
-                          type="number"
-                          step="0.25"
-                          min="0"
-                          max={ex.points}
-                          value={ex.skills.directApplication}
-                          onChange={e => updateExerciseSkill(ex.id, 'directApplication', parseFloat(e.target.value) || 0)}
-                          className="w-14 p-1 text-center font-mono text-xs rounded border border-slate-300 bg-white"
-                        />
+                  {(() => {
+                    const exSkillSum = parseFloat(((Number(ex.skills.directApplication) || 0) + (Number(ex.skills.familiarSituation) || 0) + (Number(ex.skills.complexReasoning) || 0)).toFixed(2));
+                    const isBalanced = Math.abs(exSkillSum - (Number(ex.points) || 0)) < 0.01;
+                    return (
+                      <div className={`p-2.5 rounded-lg border flex flex-wrap items-center justify-between gap-3 text-xs ${isBalanced ? 'bg-slate-50 border-slate-100' : 'bg-amber-50 border-amber-300'}`}>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold text-slate-600">توزيع مهارات التمرين:</span>
+                          {!isBalanced && (
+                            <button
+                              type="button"
+                              onClick={() => updateExercise(ex.id, { points: exSkillSum })}
+                              className="px-2 py-0.5 rounded-md bg-amber-200 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold cursor-pointer transition-colors"
+                              title="مزامنة نقطة التمرين مع مجموع مهاراته"
+                            >
+                              مجموع المهارات ({exSkillSum}ن) ≠ {ex.points}ن — مواءمة
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-4 flex-wrap">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-sky-700 font-bold">تطبيق مباشر:</span>
+                            <input
+                              type="number"
+                              step="0.25"
+                              min="0"
+                              max={ex.points}
+                              value={ex.skills.directApplication}
+                              onChange={e => updateExerciseSkill(ex.id, 'directApplication', parseFloat(e.target.value) || 0)}
+                              className="w-14 p-1 text-center font-mono text-xs rounded border border-slate-300 bg-white"
+                            />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-emerald-700 font-bold">وضعية مألوفة:</span>
+                            <input
+                              type="number"
+                              step="0.25"
+                              min="0"
+                              max={ex.points}
+                              value={ex.skills.familiarSituation}
+                              onChange={e => updateExerciseSkill(ex.id, 'familiarSituation', parseFloat(e.target.value) || 0)}
+                              className="w-14 p-1 text-center font-mono text-xs rounded border border-slate-300 bg-white"
+                            />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-purple-700 font-bold">استدلال وتركيب:</span>
+                            <input
+                              type="number"
+                              step="0.25"
+                              min="0"
+                              max={ex.points}
+                              value={ex.skills.complexReasoning}
+                              onChange={e => updateExerciseSkill(ex.id, 'complexReasoning', parseFloat(e.target.value) || 0)}
+                              className="w-14 p-1 text-center font-mono text-xs rounded border border-slate-300 bg-white"
+                            />
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-emerald-700 font-bold">وضعية مألوفة:</span>
-                        <input
-                          type="number"
-                          step="0.25"
-                          min="0"
-                          max={ex.points}
-                          value={ex.skills.familiarSituation}
-                          onChange={e => updateExerciseSkill(ex.id, 'familiarSituation', parseFloat(e.target.value) || 0)}
-                          className="w-14 p-1 text-center font-mono text-xs rounded border border-slate-300 bg-white"
-                        />
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-purple-700 font-bold">استدلال وتركيب:</span>
-                        <input
-                          type="number"
-                          step="0.25"
-                          min="0"
-                          max={ex.points}
-                          value={ex.skills.complexReasoning}
-                          onChange={e => updateExerciseSkill(ex.id, 'complexReasoning', parseFloat(e.target.value) || 0)}
-                          className="w-14 p-1 text-center font-mono text-xs rounded border border-slate-300 bg-white"
-                        />
-                      </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
                 </div>
               ))}
             </div>

@@ -15,6 +15,7 @@ const ReportsEvolutionChart = lazy(() => import('./ReportsEvolutionChart.tsx'));
 const AnnualRechartsComparison = lazy(() => import('./AnnualRechartsComparison.tsx'));
 const WeekdayAbsenceDistributionCard = lazy(() => import('./WeekdayAbsenceDistributionCard.tsx'));
 const StrategicRoadmapSuite = lazy(() => import('./StrategicRoadmapSuite.tsx'));
+const ExamFrameworkModalLazy = lazy(() => import('./ExamFrameworkModal.tsx'));
 
 function LightweightChartLoader({ label = 'جاري تحميل الرسوم البيانية والمؤشرات...' }: { label?: string }) {
   return (
@@ -198,6 +199,37 @@ export const initReportsEvolutionChart = () => {
 
 (window as unknown as { renderReportsEvolutionChart: () => void }).renderReportsEvolutionChart = initReportsEvolutionChart;
 window.addEventListener('reportsEvolutionTabOpened', initReportsEvolutionChart);
+
+// Global fallback opener for ExamFrameworkModal before Analysis tab is mounted
+let standaloneExamFrameworkRoot: ReturnType<typeof createRoot> | null = null;
+(window as any).openExamFrameworkModal = (initialClass?: string) => {
+  let host = document.getElementById('react-global-exam-framework-root');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'react-global-exam-framework-root';
+    document.body.appendChild(host);
+  }
+  if (!standaloneExamFrameworkRoot) {
+    standaloneExamFrameworkRoot = createRoot(host);
+  }
+  const activeCls =
+    initialClass ||
+    (document.getElementById('classSelect') as HTMLSelectElement | null)?.value ||
+    (window as any).db?.currentClass ||
+    '2BAC_PC';
+  const closeModal = () => {
+    if (standaloneExamFrameworkRoot) {
+      standaloneExamFrameworkRoot.render(<StrictMode>{null}</StrictMode>);
+    }
+  };
+  standaloneExamFrameworkRoot.render(
+    <StrictMode>
+      <Suspense fallback={null}>
+        <ExamFrameworkModalLazy isOpen={true} onClose={closeModal} initialClass={activeCls} />
+      </Suspense>
+    </StrictMode>,
+  );
+};
 
 // Mount immediately only if the corresponding view is already visible on initial load
 const annualEl = document.getElementById('annualPerformanceView');

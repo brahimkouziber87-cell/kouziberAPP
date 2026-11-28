@@ -803,6 +803,10 @@
             llHomework.value = homeworkText;
         }
 
+        if (window.StructuredCahier && typeof window.StructuredCahier.setManualEditorOpen === 'function') {
+            window.StructuredCahier.setManualEditorOpen(true);
+        }
+
         window.closeHandwrittenCameraScannerModal();
         if (typeof window.switchTab === 'function') {
             var llView = document.getElementById('lessonLogView');

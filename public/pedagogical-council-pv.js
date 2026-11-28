@@ -37,7 +37,7 @@
     function isValidMassarCode(code) {
         if (!code || typeof code !== 'string') return false;
         const clean = code.trim().toUpperCase();
-        return /^[A-Z][0-9]{8,9}$/.test(clean);
+        return /^[A-Z][0-9]{8,10}$/.test(clean);
     }
 
     /**
@@ -55,7 +55,7 @@
         };
 
         students.forEach((std, idx) => {
-            const rawCode = (std.massar || std.code || std.cne || '').trim();
+            const rawCode = (std.massar || std.massarCode || std.code || std.cne || '').trim();
             const orderNum = std.orderNum || (idx + 1);
             const name = std.name || `تلميذ #${orderNum}`;
 
@@ -236,7 +236,7 @@
             evaluatedStudents.push({
                 id: std.id,
                 orderNum: std.orderNum || (idx + 1),
-                massar: (std.massar || std.code || '').trim(),
+                massar: (std.massar || std.massarCode || std.code || std.cne || '').trim(),
                 name: std.name || `تلميذ #${idx + 1}`,
                 avg: avg !== null ? parseFloat(avg.toFixed(2)) : null,
                 totalAbsHours,

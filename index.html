@@ -119,8 +119,8 @@
           } catch (err) {}
         });
 
-        var BASE_VERSION_NUM = 4.91;
-        var BASE_BUILD_VERSION = '2026.11.23.v4.9.1';
+        var BASE_VERSION_NUM = 4.96;
+        var BASE_BUILD_VERSION = '2026.11.28.v4.9.6';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -141,7 +141,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v4.8.2') {
+                if (key !== 'prof-digital-v4.9.6') {
                   return caches.delete(key);
                 }
               }));
@@ -177,8 +177,12 @@
         var ZERO_RESET_KEY = 'app_zero_reset_v2026_11_21';
         try {
           if (localStorage.getItem(ZERO_RESET_KEY) !== '1') {
+            var preservedVer = localStorage.getItem('prof_digital_app_version');
+            var preservedBuild = localStorage.getItem('prof_digital_build_version');
             localStorage.clear();
             localStorage.setItem(ZERO_RESET_KEY, '1');
+            if (preservedVer) localStorage.setItem('prof_digital_app_version', preservedVer);
+            if (preservedBuild) localStorage.setItem('prof_digital_build_version', preservedBuild);
             window._needsIdbZeroReset = true;
             if (typeof indexedDB !== 'undefined') {
               ['MathPedagogicalSystemIDB', 'AlMoumenPedagogicalEnterpriseDB', 'math_whiteboard_idb', 'SchoolLibraryLocalFiles'].forEach(function(dbName) {
@@ -502,7 +506,7 @@
                     <button type="button" id="headerDesktopAppHubBtn" class="header-chip header-chip-desktop" onclick="if (typeof window.openDesktopAppModal === 'function') window.openDesktopAppModal();" title="مركز تطبيق سطح المكتب والأندرويد (Desktop & Android Hub) وتحديث المنظومة والنسخ الاحتياطي">
                         <span class="ui-icon" style="color: #38bdf8; margin: 0;"><span data-lucide="monitor" data-size="12"></span></span>
                         <span>تطبيق المكتب والأندرويد</span>
-                        <span id="headerDesktopVersionBadge" style="background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.5); color: #6ee7b7; padding: 1px 5px; border-radius: 4px; font-size: 0.56rem; font-weight: 800; direction: ltr; line-height: 1.15;">v3.9</span>
+                        <span id="headerDesktopVersionBadge" style="background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.5); color: #6ee7b7; padding: 1px 5px; border-radius: 4px; font-size: 0.56rem; font-weight: 800; direction: ltr; line-height: 1.15;">v4.9</span>
                     </button>
                 </div>
             </div>
@@ -766,6 +770,7 @@
             <div id="homeOfficialPedagogicalReferenceStrip" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
                 <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
                     <span style="font-size: 0.82rem; font-weight: 900; color: #0f172a;">المرجعية الوزارية الرسمية لمادة الرياضيات (الثانوي التأهيلي):</span>
+                    <span style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 2px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; font-variant-numeric: tabular-nums;">12 مسلكاً رسمياً • المذكرة 142-08</span>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; width: 100%;">
                     <button type="button" onclick="window.openOfficialPdfViewerModal && window.openOfficialPdfViewerModal('/assets/aistudio/_____________________________________________________3a655c1c.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_الثانوي_التأهيلي_2007.pdf')" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
@@ -779,6 +784,10 @@
                     <button type="button" onclick="switchTab('library'); setTimeout(function(){ if(typeof window.switchLibrarySubTab==='function') window.switchLibrarySubTab('curriculum'); }, 80);" style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
                         <span data-lucide="calendar-range" data-size="13"></span>
                         <span>التوزيع السنوي وجدولة الفروض</span>
+                    </button>
+                    <button type="button" id="homeOpenExamFrameworkBtn" onclick="window.openExamFrameworkModal && window.openExamFrameworkModal()" style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                        <span data-lucide="sliders" data-size="13"></span>
+                        <span>شبكة توصيف الفرض 142-08</span>
                     </button>
                 </div>
             </div>
@@ -5017,18 +5026,18 @@
             <div id="lessonLogReminderContainer" class="hide-in-presentation" style="display: none; margin-bottom: 15px;"></div>
 
             <!-- Top Dashboard Header & Statistics -->
-            <div class="card hide-in-presentation" style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+            <div class="card ll-hero-card hide-in-presentation" style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 14px;">
                     <div>
-                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
                             <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; box-shadow: 0 3px 8px rgba(2,132,199,0.25);">
                                 <span data-lucide="book-marked" data-size="18"></span>
                             </span>
                             <h2 style="color: var(--primary); margin: 0; font-size: 1.25rem; font-weight: 800; font-family: 'Cairo', sans-serif;">
                                 دفتر النصوص الرقمي <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">(Cahier de Textes)</span>
                             </h2>
-                            <span style="background: #e0f2fe; color: #0284c7; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 20px; border: 1px solid #bae6fd;">
-                                التوثيق البيداغوجي المعتمد
+                            <span class="ll-compliance-badge" style="background: #e0f2fe; color: #0284c7; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 20px; border: 1px solid #bae6fd;">
+                                التوجيهات 2007 · المذكرة 155 · المذكرة 142-08
                             </span>
                         </div>
                         <p style="margin: 0; font-size: 0.82rem; color: #64748b; line-height: 1.5;">
@@ -5036,79 +5045,96 @@
                         </p>
                     </div>
 
-                    <!-- Header Action Buttons -->
-                    <div class="lesson-log-header-actions" style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%;">
-                        <!-- Camera Handwritten Pedagogical Plan / Lesson Log Scanner (Gemini Vision AI) -->
-                        <button type="button" id="btnOpenCameraPlanScannerHeader" onclick="window.openHandwrittenCameraScannerModal && window.openHandwrittenCameraScannerModal('lesson_plan', document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(13,148,136,0.28); color: #fff; cursor: pointer;" title="تصوير جذاذة الدرس أو التخطيط التربوي المكتوب بخط اليد بالكاميرا وتفريغه وتنظيمه تلقائياً في دفتر النصوص عبر Gemini AI">
-                            <span data-lucide="camera" data-size="16"></span>
-                            <span>مسح الجذاذة والتخطيط بالكاميرا (Gemini AI) 📸</span>
-                        </button>
-                        <!-- LaTeX Equation & Formula Editor for Lesson Log + External Docs Reprography Calculator -->
-                        <button type="button" id="btnOpenLatexMathModal" onclick="openLatexMathModal('editor')" class="btn-primary" style="background: linear-gradient(135deg, #4f46e5, #3730a3); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(79,70,229,0.28); color: #fff; cursor: pointer;" title="محرر معادلات وصيغ LaTeX المدمج لدفتر النصوص وبنك الصيغ والمبرهنات الرياضية">
-                            <span data-lucide="function-square" data-size="16"></span>
-                            <span>محرر معادلات وصيغ LaTeX 📐</span>
-                        </button>
-                        <button type="button" id="btnOpenBonDeTirageModal" onclick="openLatexMathModal('reprography')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(13,148,136,0.25); color: #fff; cursor: pointer;" title="حاسبة استهلاك الورق وطباعة بطاقة أمر بالسحب والنسخ (Bon de Tirage) للفروض والوثائق الخارجية">
-                            <span data-lucide="copy" data-size="15"></span>
-                            <span>أمر السحب والنسخ (Bon de Tirage) 🖨️</span>
-                        </button>
-                        <!-- Print/PDF Button -->
-                        <button type="button" id="btnOpenCahierPdfModal" onclick="openCahierDeTextesPdfModal()" class="btn-primary" style="background: linear-gradient(135deg, #059669, #047857); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(5,150,105,0.25); cursor: pointer;" title="طبع واستخراج دفتر النصوص بصيغة PDF الرسمية">
-                            <span data-lucide="printer" data-size="16"></span>
-                            <span>طبع دفتر النصوص PDF</span>
-                        </button>
-                        <!-- Quick Custom SVG Icons Control Panel Button -->
-                        <button type="button" id="btnOpenCustomSvgHeaderIcons" onclick="openCustomHeaderSvgIconsModal(document.getElementById('lessonLogNumber')?.value || '', document.getElementById('lessonLogSessionType')?.value || 'cours')" class="btn-primary" style="background: linear-gradient(135deg, #1e3a8a, #b45309); border: 1px solid #f59e0b; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(30,58,138,0.28); color: #fef3c7; cursor: pointer;" title="لوحة التحكم السريعة: رفع وتخصيص أيقونات SVG لكل درس أو تمرين لتظهر في الترويسة المطبوعة">
-                            <span data-lucide="image" data-size="15"></span>
-                            <span>أيقونات الترويسة (SVG) 🎨</span>
-                        </button>
-                        <!-- Quick Add Session Button (تدوين حصة سريعة) -->
-                        <button type="button" onclick="addQuickSession()" class="btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(245,158,11,0.25); color: #fff; cursor: pointer;" title="إضافة وتوثيق حصة سريعة لدفتر النصوص مباشرة">
-                            <span data-lucide="zap" data-size="15"></span>
-                            <span>إضافة حصة سريعة ⚡</span>
-                        </button>
-                        <!-- Extra Remedial Support Session Button (حصة دعم واستدراك استثنائية خارج الجدول) -->
-                        <button type="button" id="btnExtraSupportSession" onclick="openExtraSupportSessionModal(document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #a855f7, #7e22ce); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(168,85,247,0.28); color: #fff; cursor: pointer;" title="برمجة وتسجيل حصة دعم إضافية أو استدراكية خارج الجدول الزمني الرسمي وربطها بالقسم لتوثيقها رسمياً بالتقارير">
-                            <span data-lucide="sparkles" data-size="15"></span>
-                            <span>برمجة حصة دعم 💡</span>
-                        </button>
-                        <!-- Generate Pedagogical Support Plan Button (توليد خطة دعم بيداغوجي للمتعثرين وجدولتها) -->
-                        <button type="button" id="btnGeneratePedagogicalSupportPlan" onclick="window.openMathRemediationModal ? window.openMathRemediationModal(document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '') : (window.notifySafeToast && window.notifySafeToast('جاري تحميل محرك الدعم...'))" class="btn-primary" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(124,58,237,0.32); color: #fff; cursor: pointer;" title="توليد خطة دعم بيداغوجي تلقائية بناءً على تحليل نتائج التلاميذ المتعثرين مع خيار جدولتها مباشرة في التقويم">
-                            <span data-lucide="target" data-size="15"></span>
-                            <span>خطة دعم المتعثرين 🎯</span>
-                        </button>
-                        <!-- Companion Document Production App Bridge Button (جسر تطبيق إنتاج الفروض والسلاسل والدروس) -->
-                        <button type="button" id="btnOpenCompanionDocBridge" onclick="window.openCompanionDocumentBridgeModal && window.openCompanionDocumentBridgeModal(document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(2,132,199,0.28); color: #fff; cursor: pointer;" title="تصدير بطاقة القسم التشخيصية والمحاور المنجزة نحو تطبيق إنتاج الفروض المحروسة وسلاسل التمارين والدروس">
-                            <span data-lucide="link" data-size="15"></span>
-                            <span>جسر تطبيق الفروض والسلاسل 🔗</span>
-                        </button>
-                        <!-- Official Inspection & Class Council Dossier Print Button (ملف التفتيش التربوي ومجالس الأقسام) -->
-                        <button type="button" id="btnPrintOfficialInspectionDossier" onclick="window.generateOfficialInspectionDossierPrint && window.generateOfficialInspectionDossierPrint()" class="btn-primary" style="background: linear-gradient(135deg, #0f766e, #115e59); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(15,118,110,0.28); color: #fff; cursor: pointer;" title="معاينة وطباعة ملف التفتيش التربوي وحصيلة مجالس الأقسام لسلك التعليم الثانوي التأهيلي">
-                            <span data-lucide="printer" data-size="15"></span>
-                            <span>ملف التفتيش والمجالس 🖨️</span>
-                        </button>
-                        <!-- Standard Add Session Button -->
-                        <button type="button" onclick="focusNewLessonLogForm()" class="btn-primary" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(37,99,235,0.25); cursor: pointer;" title="الانتقال الفوري لتدوين حصة جديدة">
-                            <span data-lucide="plus-circle" data-size="15"></span>
-                            <span>إضافة حصة</span>
-                        </button>
-                        <!-- Duplicate / Repeat Session Tool (تكرار الحصة) -->
-                        <button type="button" onclick="openDuplicateSessionModal()" class="btn-secondary" style="background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 5px rgba(37,99,235,0.12);" title="تكرار تفاصيل حصة معينة إلى أقسام أخرى أو مواعيد أخرى بضغطة زر لتوفير الوقت">
-                            <span data-lucide="repeat" data-size="15"></span>
-                            <span>تكرار الحصة</span>
-                        </button>
+                    <!-- Header Action Buttons (Primary Row + Collapsible Secondary Tools Drawer) -->
+                    <div class="lesson-log-header-actions" style="display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%;">
+                        <div class="ll-primary-actions" style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap;">
+                            <!-- Standard Add Session Button -->
+                            <button type="button" onclick="focusNewLessonLogForm()" class="btn-primary" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(37,99,235,0.25); cursor: pointer;" title="الانتقال الفوري لتدوين حصة جديدة">
+                                <span data-lucide="plus-circle" data-size="15"></span>
+                                <span>إضافة حصة</span>
+                            </button>
+                            <!-- Quick Add Session Button (تدوين حصة سريعة) -->
+                            <button type="button" onclick="addQuickSession()" class="btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(245,158,11,0.25); color: #fff; cursor: pointer;" title="إضافة وتوثيق حصة سريعة لدفتر النصوص مباشرة">
+                                <span data-lucide="zap" data-size="15"></span>
+                                <span>إضافة حصة سريعة ⚡</span>
+                            </button>
+                            <!-- Smart Next Session Preparation Button -->
+                            <button type="button" id="btnPrepareSmartNextSession" onclick="prepareSmartNextSession()" class="btn-secondary" style="background: #f0fdf4; border: 1.5px solid #86efac; color: #15803d; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="تجهيز الحصة الموالية تلقائياً: مواءمة التوقيت + اقتراح الفقرة الموالية من المقرر (Ctrl+Enter للحفظ السريع)">
+                                <span data-lucide="fast-forward" data-size="15"></span>
+                                <span>الحصة الموالية ذكياً ⏭️</span>
+                            </button>
+                            <!-- Print/PDF Button -->
+                            <button type="button" id="btnOpenCahierPdfModal" onclick="openCahierDeTextesPdfModal()" class="btn-primary" style="background: linear-gradient(135deg, #059669, #047857); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(5,150,105,0.25); cursor: pointer;" title="طبع واستخراج دفتر النصوص بصيغة PDF الرسمية">
+                                <span data-lucide="printer" data-size="16"></span>
+                                <span>طبع دفتر النصوص PDF</span>
+                            </button>
+                            <!-- Duplicate / Repeat Session Tool (تكرار الحصة) -->
+                            <button type="button" onclick="openDuplicateSessionModal()" class="btn-secondary" style="background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 5px rgba(37,99,235,0.12);" title="تكرار تفاصيل حصة معينة إلى أقسام أخرى أو مواعيد أخرى بضغطة زر لتوفير الوقت">
+                                <span data-lucide="repeat" data-size="15"></span>
+                                <span>تكرار الحصة</span>
+                            </button>
+                        </div>
+
+                        <details class="ll-tools-drawer">
+                            <summary class="ll-tools-drawer-summary">
+                                <span>🛠️ أدوات بيداغوجية ورقمية متقدمة (8 أدوات: كاميرا AI · LaTeX · دعم · سحب · تفتيش)</span>
+                                <span class="ll-tools-drawer-chevron" aria-hidden="true">▾</span>
+                            </summary>
+                            <div class="ll-tools-drawer-body">
+                                <!-- Camera Handwritten Pedagogical Plan / Lesson Log Scanner (Gemini Vision AI) -->
+                                <button type="button" id="btnOpenCameraPlanScannerHeader" onclick="window.openHandwrittenCameraScannerModal && window.openHandwrittenCameraScannerModal('lesson_plan', document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(13,148,136,0.28); color: #fff; cursor: pointer;" title="تصوير جذاذة الدرس أو التخطيط التربوي المكتوب بخط اليد بالكاميرا وتفريغه وتنظيمه تلقائياً في دفتر النصوص عبر Gemini AI">
+                                    <span data-lucide="camera" data-size="15"></span>
+                                    <span>مسح الجذاذة والتخطيط بالكاميرا (Gemini AI) 📸</span>
+                                </button>
+                                <!-- LaTeX Equation & Formula Editor for Lesson Log -->
+                                <button type="button" id="btnOpenLatexMathModal" onclick="openLatexMathModal('editor')" class="btn-primary" style="background: linear-gradient(135deg, #4f46e5, #3730a3); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(79,70,229,0.28); color: #fff; cursor: pointer;" title="محرر معادلات وصيغ LaTeX المدمج لدفتر النصوص وبنك الصيغ والمبرهنات الرياضية">
+                                    <span data-lucide="function-square" data-size="15"></span>
+                                    <span>محرر معادلات وصيغ LaTeX 📐</span>
+                                </button>
+                                <!-- External Docs Reprography Calculator -->
+                                <button type="button" id="btnOpenBonDeTirageModal" onclick="openLatexMathModal('reprography')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(13,148,136,0.25); color: #fff; cursor: pointer;" title="حاسبة استهلاك الورق وطباعة بطاقة أمر بالسحب والنسخ (Bon de Tirage) للفروض والوثائق الخارجية">
+                                    <span data-lucide="copy" data-size="15"></span>
+                                    <span>أمر السحب والنسخ (Bon de Tirage) 🖨️</span>
+                                </button>
+                                <!-- Quick Custom SVG Icons Control Panel Button -->
+                                <button type="button" id="btnOpenCustomSvgHeaderIcons" onclick="openCustomHeaderSvgIconsModal(document.getElementById('lessonLogNumber')?.value || '', document.getElementById('lessonLogSessionType')?.value || 'cours')" class="btn-primary" style="background: linear-gradient(135deg, #1e3a8a, #b45309); border: 1px solid #f59e0b; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(30,58,138,0.28); color: #fef3c7; cursor: pointer;" title="لوحة التحكم السريعة: رفع وتخصيص أيقونات SVG لكل درس أو تمرين لتظهر في الترويسة المطبوعة">
+                                    <span data-lucide="image" data-size="15"></span>
+                                    <span>أيقونات الترويسة (SVG) 🎨</span>
+                                </button>
+                                <!-- Extra Remedial Support Session Button -->
+                                <button type="button" id="btnExtraSupportSession" onclick="openExtraSupportSessionModal(document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #a855f7, #7e22ce); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(168,85,247,0.28); color: #fff; cursor: pointer;" title="برمجة وتسجيل حصة دعم إضافية أو استدراكية خارج الجدول الزمني الرسمي وربطها بالقسم لتوثيقها رسمياً بالتقارير">
+                                    <span data-lucide="sparkles" data-size="15"></span>
+                                    <span>برمجة حصة دعم 💡</span>
+                                </button>
+                                <!-- Generate Pedagogical Support Plan Button -->
+                                <button type="button" id="btnGeneratePedagogicalSupportPlan" onclick="window.openMathRemediationModal ? window.openMathRemediationModal(document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '') : (window.notifySafeToast && window.notifySafeToast('جاري تحميل محرك الدعم...'))" class="btn-primary" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(124,58,237,0.32); color: #fff; cursor: pointer;" title="توليد خطة دعم بيداغوجي تلقائية بناءً على تحليل نتائج التلاميذ المتعثرين مع خيار جدولتها مباشرة في التقويم">
+                                    <span data-lucide="target" data-size="15"></span>
+                                    <span>خطة دعم المتعثرين 🎯</span>
+                                </button>
+                                <!-- Companion Document Production App Bridge Button -->
+                                <button type="button" id="btnOpenCompanionDocBridge" onclick="window.openCompanionDocumentBridgeModal && window.openCompanionDocumentBridgeModal(document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(2,132,199,0.28); color: #fff; cursor: pointer;" title="تصدير بطاقة القسم التشخيصية والمحاور المنجزة نحو تطبيق إنتاج الفروض المحروسة وسلاسل التمارين والدروس">
+                                    <span data-lucide="link" data-size="15"></span>
+                                    <span>جسر تطبيق الفروض والسلاسل 🔗</span>
+                                </button>
+                                <!-- Official Inspection & Class Council Dossier Print Button -->
+                                <button type="button" id="btnPrintOfficialInspectionDossier" onclick="window.generateOfficialInspectionDossierPrint && window.generateOfficialInspectionDossierPrint()" class="btn-primary" style="background: linear-gradient(135deg, #0f766e, #115e59); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(15,118,110,0.28); color: #fff; cursor: pointer;" title="معاينة وطباعة ملف التفتيش التربوي وحصيلة مجالس الأقسام لسلك التعليم الثانوي التأهيلي">
+                                    <span data-lucide="printer" data-size="15"></span>
+                                    <span>ملف التفتيش والمجالس 🖨️</span>
+                                </button>
+                            </div>
+                        </details>
                     </div>
                 </div>
 
                 <!-- Class Selection & Summary Statistics Row -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;">
+                <div class="ll-kpi-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;">
                     <!-- Class Selector -->
                     <div>
                         <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">القسم المختار:</label>
                         <select id="lessonLogClassSelect" onchange="if(typeof onLessonLogClassSelectChanged==='function'){onLessonLogClassSelectChanged(this.value);}else{renderLessonLogs();}" style="width: 100%; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-weight: 800; font-size: 0.9rem; color: #0f172a; background: #f8fafc;"></select>
                     </div>
                     <!-- Stat 1: Total Sessions -->
-                    <div style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
+                    <div class="ll-kpi-item" style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
                         <span style="display: block; font-size: 0.74rem; color: #64748b; font-weight: 600;">إجمالي الحصص المنجزة</span>
                         <div style="display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums;">
                             <span id="statClassTotalSessions" style="font-size: 1.25rem; font-weight: 800; color: #2563eb;">0</span>
@@ -5116,7 +5142,7 @@
                         </div>
                     </div>
                     <!-- Stat 2: Total Hours -->
-                    <div style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
+                    <div class="ll-kpi-item" style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
                         <span style="display: block; font-size: 0.74rem; color: #64748b; font-weight: 600;">الغلاف الزمني الإجمالي</span>
                         <div style="display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums;">
                             <span id="statClassTotalHours" style="font-size: 1.25rem; font-weight: 800; color: #059669;">0</span>
@@ -5124,7 +5150,7 @@
                         </div>
                     </div>
                     <!-- Stat 3: Remedial / Extra Support Sessions (خارج الجدول) -->
-                    <div style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
+                    <div class="ll-kpi-item" style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
                         <span style="display: block; font-size: 0.74rem; color: #7e22ce; font-weight: 700;">دعم واستدراك 💡</span>
                         <div style="display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums;">
                             <span id="statClassExtraSupportSessions" style="font-size: 1.25rem; font-weight: 800; color: #9333ea;">0</span>
@@ -5132,12 +5158,12 @@
                         </div>
                     </div>
                     <!-- Stat 4: Last Date -->
-                    <div style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
+                    <div class="ll-kpi-item" style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
                         <span style="display: block; font-size: 0.74rem; color: #64748b; font-weight: 600;">تاريخ آخر حصة</span>
                         <span id="statClassLastDate" style="display: block; font-size: 0.88rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</span>
                     </div>
                     <!-- Stat 5: Last Lesson Title -->
-                    <div style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
+                    <div class="ll-kpi-item" style="border-right: 1px dashed #e2e8f0; padding-right: 12px;">
                         <span style="display: block; font-size: 0.74rem; color: #64748b; font-weight: 600;">آخر عنوان مسجل</span>
                         <span id="statClassLastLesson" style="display: block; font-size: 0.88rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</span>
                     </div>
@@ -5145,47 +5171,69 @@
             </div>
 
             <!-- Lesson Log Annual Curriculum Progress Card (مؤشرات تقدم إنجاز محاور الدروس وفق التوزيع السنوي) -->
-            <div id="lessonLogCurriculumProgressCard" class="card hide-in-presentation" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                    <div style="display: flex; align-items: center; gap: 9px;">
-                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;">
-                            <span data-lucide="bar-chart-2" data-size="17"></span>
+            <div id="lessonLogCurriculumProgressCard" class="card ll-progress-card hide-in-presentation" style="background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1.5px solid #cbd5e1; border-top: 3.5px solid #1d4ed8; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1d4ed8; border: 1px solid #93c5fd; box-shadow: 0 2px 5px rgba(37, 99, 235, 0.1);">
+                            <span data-lucide="bar-chart-2" data-size="19"></span>
                         </span>
                         <div>
-                            <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 6px;">
-                                <span>مؤشرات تقدم إنجاز محاور الدروس وفق التوزيع السنوي للمقرر</span>
-                                <span id="curriculumProgressClassBadge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; padding: 1px 8px; border-radius: 4px; font-weight: 800;">-</span>
-                            </h4>
-                            <p style="margin: 2px 0 0 0; font-size: 0.76rem; color: #64748b;">
-                                تتبع نسبة إنجاز المحاور المحددة في التوزيع الدوري والسنوي لكل درس مع شريط تقدم بصري مرئي
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <h4 style="margin: 0; font-size: 0.98rem; font-weight: 900; color: #0f172a;">
+                                    مؤشرات تقدم إنجاز محاور الدروس وفق التوزيع السنوي للمقرر
+                                </h4>
+                                <span id="curriculumProgressClassBadge" style="background: #1e3a8a; color: #ffffff; font-size: 0.72rem; padding: 2px 9px; border-radius: 6px; font-weight: 800; letter-spacing: 0.2px;">-</span>
+                                <span style="background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                                    <span>●</span>
+                                    <span>التوجيهات التربوية 2007 · المذكرة 142-08</span>
+                                </span>
+                            </div>
+                            <p style="margin: 3px 0 0 0; font-size: 0.77rem; color: #475569; font-weight: 600;">
+                                مزامنة تلقائية فورية لحالة إنجاز المحاور والفقرات مع التوزيع السنوي الرسمي (34 أسبوعاً) ومقارنة الإيقاع الفعلي بالزمن المدرسي
                             </p>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <button type="button" onclick="toggleCurriculumProgressCard()" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-                            <span id="curriculumProgressToggleIcon" data-lucide="chevron-down" data-size="14"></span>
+                    <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                        <button type="button" class="ll-progress-head-btn" onclick="window.StructuredCahier && window.StructuredCahier.setMode('timeline')" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="فتح العرض الزمني التفاعلي الكامل للمقرر على مدار 34 أسبوعاً">
+                            <span data-lucide="calendar-range" data-size="13"></span>
+                            <span>الخريطة الزمنية (34 أسبوعاً)</span>
+                        </button>
+                        <button type="button" class="ll-progress-head-btn" onclick="window.StructuredCahier && window.StructuredCahier.exportToAdminComprehensiveReport()" style="background: #f0fdf4; border: 1px solid #86efac; color: #15803d; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="تصدير حصيلة المحاور والفقرات المنجزة إلى التقرير الإداري الشامل">
+                            <span data-lucide="file-check-2" data-size="13"></span>
+                            <span>تصدير للتقرير الإداري</span>
+                        </button>
+                        <button type="button" id="btnToggleCurriculumProgressCard" onclick="toggleCurriculumProgressCard()" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 1.5px solid #1d4ed8; color: #ffffff; padding: 5px 12px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18); transition: all 0.2s ease;" title="عرض أو طي القائمة الكاملة لجميع دروس التوزيع السنوي الوزاري ومحاورها وفقراتها">
+                            <span id="curriculumProgressToggleIcon" data-lucide="layers" data-size="14"></span>
                             <span id="curriculumProgressToggleText">عرض كافة الدروس</span>
+                            <span id="curriculumProgressToggleCountBadge" style="background: rgba(255, 255, 255, 0.22); color: #ffffff; font-size: 0.69rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums;">—</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Overall Progress Metric Bar -->
-                <div id="curriculumOverallProgressContainer" style="margin-bottom: 8px;">
+                <!-- Overall Progress Metric Bar & Executive KPIs -->
+                <div id="curriculumOverallProgressContainer" style="margin-bottom: 10px;">
                     <!-- Rendered dynamically via renderLessonLogCurriculumProgress -->
                 </div>
 
                 <!-- Lessons Grid / Progress List -->
-                <div id="curriculumLessonsProgressList" style="display: flex; flex-direction: column; gap: 8px;">
+                <div id="curriculumLessonsProgressList" style="display: flex; flex-direction: column; gap: 9px;">
                     <!-- Rendered dynamically -->
                 </div>
             </div>
+
+            <!-- Structured Zero-Typing Cahier de Textes Mode Switcher, Interactive Matrix, Timeline & Inspection Views -->
+            <div id="structuredCahierModeBarHost" class="hide-in-presentation" style="margin-top: 14px;"></div>
+            <div id="structuredCahierMatrixHost" style="display: none; margin-top: 12px;"></div>
+            <div id="structuredCahierTimelineHost" style="display: none; margin-top: 12px;"></div>
+            <div id="structuredCahierInspectionHost" style="display: none; margin-top: 12px;"></div>
 
             <!-- Two-column Responsive Layout for Lesson Log with Dedicated Resources & Videos Sidebar -->
             <div class="lesson-log-layout" style="margin-top: 16px;">
                 <!-- Main Column: Lesson Log Entry Form & Archive Cards -->
                 <div class="lesson-log-main-col">
+                    <div id="lessonLogPendingHomeworkBanner" class="ll-hw-banner hide-in-presentation" style="display: none;"></div>
                     <!-- Card: Add / Edit Session (تدوين وإضافة الحصة) -->
-                    <div id="lessonLogFormCard" class="card hide-in-presentation" style="border: 1.5px solid #cbd5e1; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); margin-bottom: 16px;">
+                    <div id="lessonLogFormCard" class="card ll-form-card hide-in-presentation" style="border: 1.5px solid #cbd5e1; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.03); margin-bottom: 16px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #eff6ff; color: #2563eb;">
@@ -5199,6 +5247,10 @@
                         </span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="btnAddNewOfficialLessonForm" onclick="window.StructuredCahier && window.StructuredCahier.toggleNewLessonDropdown(event, 'selector')" class="btn-secondary" style="background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #047857; padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;" title="إضافة درس جديد من قائمة جميع الدروس المقررة وفق التوجيهات التربوية لمادة الرياضيات سلك الثانوي التأهيلي">
+                            <span data-lucide="book-open" data-size="13"></span>
+                            <span>إضافة درس جديد ▾</span>
+                        </button>
                         <button type="button" id="btnScanHandwrittenLessonPlanForm" onclick="window.openHandwrittenCameraScannerModal && window.openHandwrittenCameraScannerModal('lesson_plan', document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-secondary" style="background: #f0fdfa; border: 1.5px solid #5eead4; color: #0f766e; padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="التقاط صورة لجذاذة التحضير أو خطة الدرس اليدوية بالكاميرا وتعبئة الحقول تلقائياً بواسطة Gemini AI">
                             <span data-lucide="camera" data-size="13"></span>
                             <span>تصوير جذاذة خط اليد (Gemini AI) 📸</span>
@@ -5219,7 +5271,12 @@
                     <!-- Date -->
                     <div>
                         <label style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
-                            <span>تاريخ الحصة:</span>
+                            <span style="display: inline-flex; align-items: center; gap: 5px;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;">
+                                    <span data-lucide="calendar-days" data-size="12"></span>
+                                </span>
+                                <span>تاريخ الحصة:</span>
+                            </span>
                             <span id="lessonLogDayTag" style="font-weight: 700; color: #2563eb; font-size: 0.76rem;">-</span>
                         </label>
                         <input type="date" id="lessonLogDate" onchange="onLessonLogDateChanged()" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 600;">
@@ -5227,25 +5284,40 @@
                     </div>
                     <!-- Session Number -->
                     <div>
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">رقم الحصة (N°):</label>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;">
+                                <span data-lucide="hash" data-size="12"></span>
+                            </span>
+                            <span>رقم الحصة (N°):</span>
+                        </label>
                         <input type="number" id="lessonLogSessionNum" min="1" placeholder="مثال: 1" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 800; color: #1e40af;">
                     </div>
                     <!-- Session Type -->
                     <div>
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">طبيعة الحصة (مادة الرياضيات):</label>
+                        <label style="display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
+                                <span data-lucide="layers" data-size="12"></span>
+                            </span>
+                            <span>طبيعة الحصة:</span>
+                        </label>
                         <select id="lessonLogSessionType" onchange="onLessonLogSessionTypeChanged(this.value)" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.85rem; font-weight: 700; background: #fff;">
-                            <option value="cours">📐 درس: بناء المفاهيم والخاصيات (Cours & Propriétés)</option>
-                            <option value="exercices">✏️ تمارين تطبيقية وتثبيت (Exercices d'application)</option>
-                            <option value="problemes">🎯 مسائل ووضعيات توليفية (Problèmes & Synthèse)</option>
-                            <option value="soutien">💡 حصة دعم واستدراك استثنائية (Soutien & Rattrapage)</option>
-                            <option value="homework">📝 تصحيح الواجب المنزلي (Correction des Devoirs)</option>
-                            <option value="controle">🚨 فرض محروس ومراقبة مستمرة (Contrôle Continu)</option>
-                            <option value="correction">✅ تصحيح الفرض وتحليل الأخطاء (Correction & Analyse)</option>
+                            <option value="cours">📘 درس: بناء المفاهيم والخاصيات (Cours & Propriétés)</option>
+                            <option value="exercices">✍️ تمارين تطبيقية وتثبيت (Exercices d'application)</option>
+                            <option value="problemes">🧩 مسائل ووضعيات توليفية (Problèmes & Synthèse)</option>
+                            <option value="soutien">🛟 حصة دعم واستدراك استثنائية (Soutien & Rattrapage)</option>
+                            <option value="homework">📋 تصحيح الواجب المنزلي (Correction des Devoirs)</option>
+                            <option value="controle">⏱️ فرض محروس ومراقبة مستمرة (Contrôle Continu)</option>
+                            <option value="correction">✔️ تصحيح الفرض وتحليل الأخطاء (Correction & Analyse)</option>
                         </select>
                     </div>
                     <!-- Time Slot -->
                     <div>
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">فترة / توقيت الحصة:</label>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: #fffbeb; color: #d97706; border: 1px solid #fde68a;">
+                                <span data-lucide="clock" data-size="12"></span>
+                            </span>
+                            <span>فترة / توقيت الحصة:</span>
+                        </label>
                         <select id="lessonLogTimeSlot" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 700; background: #fff;" onchange="onLessonLogTimeSlotChanged(this.value)">
                             <!-- Populated dynamically via updateLessonLogTimeSlotOptions -->
                         </select>
@@ -5253,7 +5325,12 @@
                     </div>
                     <!-- Duration -->
                     <div>
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">المدة الزمنية:</label>
+                        <label style="display: flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px;">
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: #faf5ff; color: #7c3aed; border: 1px solid #ddd6fe;">
+                                <span data-lucide="timer" data-size="12"></span>
+                            </span>
+                            <span>المدة الزمنية:</span>
+                        </label>
                         <select id="lessonLogDuration" onchange="onLessonLogDurationChanged(this.value)" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; font-weight: 700; background: #fff;">
                             <option value="2">ساعتان (2h)</option>
                             <option value="1">ساعة واحدة (1h)</option>
@@ -5323,6 +5400,11 @@
                     </div>
                 </div>
 
+                <!-- Structured Cascading Dropdowns & Checkbox Selector (Zero-Typing Cahier de Textes) -->
+                <div id="structuredCahierSelectorHost" style="margin-bottom: 10px;"></div>
+
+                <!-- Collapsible Advanced Manual & LaTeX Editor (Hidden by default in Zero-Typing Mode) -->
+                <div id="lessonLogManualAdvancedWrapper" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed #cbd5e1;">
                 <!-- Row 2: Lesson Title and Multi-Axes Section (محاور وفقرات الحصة المتعددة) -->
                 <div style="margin-bottom: 14px;">
                     <!-- Lesson Main Title + Smart Ministerial Curriculum Predictor & Autocomplete -->
@@ -5450,7 +5532,7 @@
                 </div>
 
                 <!-- Row 4: Homework and Observations (Devoirs & Remarques) -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+                <div class="ll-homework-notes-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
                     <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 10px;">
                         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; font-weight: 800; color: #92400e; margin-bottom: 4px;">
                             <span style="display: flex; align-items: center; gap: 6px;">
@@ -5502,10 +5584,11 @@
                         إلغاء التعديل
                     </button>
                 </div>
+                </div><!-- /#lessonLogManualAdvancedWrapper -->
             </div>
 
             <!-- Card: Archive & Records of Cahier de Textes -->
-            <div id="lessonLogArchiveCard" class="card" style="border: 1.5px solid #e2e8f0; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+            <div id="lessonLogArchiveCard" class="card ll-archive-card" style="border: 1.5px solid #e2e8f0; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
                 <!-- Archive Header & Filter Controls -->
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; flex-wrap: wrap; gap: 12px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -5522,77 +5605,88 @@
                         </div>
                     </div>
 
-                    <!-- Filter Strip -->
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <!-- Search input -->
-                        <div style="position: relative; width: 200px;">
-                            <input type="text" id="lessonLogSearchInput" placeholder="بحث في الحصص..." oninput="renderLessonLogs()" style="width: 100%; padding: 6px 28px 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
-                            <span style="position: absolute; right: 8px; top: 8px; color: #94a3b8; pointer-events: none;">
-                                <span data-lucide="search" data-size="14"></span>
-                            </span>
+                    <!-- Filter & View Switcher Stack -->
+                    <div class="ll-archive-header-stack">
+                        <div class="ll-archive-filters-row">
+                            <!-- Search input -->
+                            <div style="position: relative; width: 200px;">
+                                <input type="text" id="lessonLogSearchInput" placeholder="بحث في الحصص..." oninput="renderLessonLogs()" style="width: 100%; padding: 6px 28px 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
+                                <span style="position: absolute; right: 8px; top: 8px; color: #94a3b8; pointer-events: none;">
+                                    <span data-lucide="search" data-size="14"></span>
+                                </span>
+                            </div>
+                            <!-- Month filter -->
+                            <select id="lessonLogMonthFilter" onchange="renderLessonLogs()" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: 600; color: #334155; background: #fff;">
+                                <option value="">جميع الشهور</option>
+                                <option value="-09-">شتنبر (09)</option>
+                                <option value="-10-">أكتوبر (10)</option>
+                                <option value="-11-">نونبر (11)</option>
+                                <option value="-12-">دجنبر (12)</option>
+                                <option value="-01-">يناير (01)</option>
+                                <option value="-02-">فبراير (02)</option>
+                                <option value="-03-">مارس (03)</option>
+                                <option value="-04-">أبريل (04)</option>
+                                <option value="-05-">ماي (05)</option>
+                                <option value="-06-">يونيو (06)</option>
+                                <option value="-07-">يوليوز (07)</option>
+                            </select>
+                            <!-- Type filter (Mathematics tailored) -->
+                            <select id="lessonLogTypeFilter" onchange="renderLessonLogs()" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: 700; color: #1e3a8a; background: #fff;">
+                                <option value="">جميع أنواع الحصص (مادة الرياضيات)</option>
+                                <option value="cours">📐 درس ومفاهيم (Cours)</option>
+                                <option value="exercices">✏️ تمارين وتطبيقات (Exercices)</option>
+                                <option value="problemes">🎯 مسائل توليفية (Problèmes)</option>
+                                <option value="soutien">💡 حصص الدعم والاستدراك الاستثنائية (Soutien & Rattrapage)</option>
+                                <option value="homework">📝 تصحيح الواجب المنزلي (Devoirs)</option>
+                                <option value="controle">🚨 فرض محروس (Contrôle)</option>
+                                <option value="correction">✅ تصحيح الفرض (Correction)</option>
+                            </select>
+                            <!-- Lesson Filter (تصفية حسب الدرس الواحد) -->
+                            <select id="lessonLogLessonFilter" onchange="renderLessonLogs()" style="padding: 6px 10px; border-radius: 8px; border: 1.5px solid #93c5fd; font-size: 0.82rem; font-weight: 800; color: #1e40af; background: #eff6ff;" title="تصفية الحصص حسب الدرس وعرض مسار محاوره المتسلسلة">
+                                <option value="all">📚 جميع الدروس والمحاور</option>
+                            </select>
+                            <!-- Archive View Mode Switcher -->
+                            <div id="lessonLogArchiveViewSwitcher" class="ll-archive-view-switcher" role="group" aria-label="نمط عرض الأرشيف">
+                                <button type="button" class="ll-archive-view-btn is-active" data-archive-view="cards" onclick="setLessonLogArchiveViewMode('cards')">بطاقات</button>
+                                <button type="button" class="ll-archive-view-btn" data-archive-view="table" onclick="setLessonLogArchiveViewMode('table')">جدول رسمي</button>
+                                <button type="button" class="ll-archive-view-btn" data-archive-view="grouped" onclick="setLessonLogArchiveViewMode('grouped')">حسب الدرس</button>
+                            </div>
                         </div>
-                        <!-- Month filter -->
-                        <select id="lessonLogMonthFilter" onchange="renderLessonLogs()" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: 600; color: #334155; background: #fff;">
-                            <option value="">جميع الشهور</option>
-                            <option value="-09-">شتنبر (09)</option>
-                            <option value="-10-">أكتوبر (10)</option>
-                            <option value="-11-">نونبر (11)</option>
-                            <option value="-12-">دجنبر (12)</option>
-                            <option value="-01-">يناير (01)</option>
-                            <option value="-02-">فبراير (02)</option>
-                            <option value="-03-">مارس (03)</option>
-                            <option value="-04-">أبريل (04)</option>
-                            <option value="-05-">ماي (05)</option>
-                            <option value="-06-">يونيو (06)</option>
-                            <option value="-07-">يوليوز (07)</option>
-                        </select>
-                        <!-- Type filter (Mathematics tailored) -->
-                        <select id="lessonLogTypeFilter" onchange="renderLessonLogs()" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: 700; color: #1e3a8a; background: #fff;">
-                            <option value="">جميع أنواع الحصص (مادة الرياضيات)</option>
-                            <option value="cours">📐 درس ومفاهيم (Cours)</option>
-                            <option value="exercices">✏️ تمارين وتطبيقات (Exercices)</option>
-                            <option value="problemes">🎯 مسائل توليفية (Problèmes)</option>
-                            <option value="soutien">💡 حصص الدعم والاستدراك الاستثنائية (Soutien & Rattrapage)</option>
-                            <option value="homework">📝 تصحيح الواجب المنزلي (Devoirs)</option>
-                            <option value="controle">🚨 فرض محروس (Contrôle)</option>
-                            <option value="correction">✅ تصحيح الفرض (Correction)</option>
-                        </select>
-                        <!-- Lesson Filter (تصفية حسب الدرس الواحد) -->
-                        <select id="lessonLogLessonFilter" onchange="renderLessonLogs()" style="padding: 6px 10px; border-radius: 8px; border: 1.5px solid #93c5fd; font-size: 0.82rem; font-weight: 800; color: #1e40af; background: #eff6ff;" title="تصفية الحصص حسب الدرس وعرض مسار محاوره المتسلسلة">
-                            <option value="all">📚 جميع الدروس والمحاور</option>
-                        </select>
-                        <!-- Reorder Lesson Axes Button -->
-                        <button type="button" onclick="openReorderLessonAxesModal()" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(37,99,235,0.12);" title="ترتيب وتنظيم المحاور التي تنتمي إلى نفس الدرس عبر مختلف الحصص">
-                            <span data-lucide="arrow-down-up" data-size="14"></span>
-                            <span>ترتيب محاور الدرس</span>
-                        </button>
-                        <!-- Link Multiple Recorded Sessions to Same Axis Button -->
-                        <button type="button" onclick="openLinkSessionsToAxisModal()" style="display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(124,58,237,0.25);" title="ربط عدة حصص مسجلة ومحفوظة بنفس المحور لتكوين تسلسل زمني متصل للدروس">
-                            <span data-lucide="link-2" data-size="14"></span>
-                            <span>ربط حصص بنفس المحور 🔗</span>
-                        </button>
-                        <!-- Toggle Axis Continuity Bar Button -->
-                        <button type="button" id="btnToggleAxisContinuityBar" onclick="toggleAxisContinuitySection()" style="display: inline-flex; align-items: center; gap: 6px; background: #f5f3ff; border: 1.5px solid #d8b4fe; color: #6d28d9; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="عرض وإخفاء شريط استمرارية المحور والتسلسل الزمني للدروس">
-                            <span data-lucide="git-commit" data-size="14"></span>
-                            <span>شريط استمرارية المحور ⏳</span>
-                        </button>
-                        <!-- Quick Print Button from Archive -->
-                        <button type="button" onclick="openCahierDeTextesPdfModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;" title="طبع دفتر نصوص هذا القسم">
-                            <span data-lucide="printer" data-size="14"></span>
-                            <span>دفتر النصوص PDF</span>
-                        </button>
-                        <button type="button" onclick="openUniversalPdfPreviewModal('lessonlog')" style="display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="معاينة وطباعة ونسخ دفتر النصوص عبر نافذة المعاينة الشاملة">
-                            <span data-lucide="eye" data-size="14"></span>
-                            <span>معاينة ونسخ PDF</span>
-                        </button>
-                        <button type="button" onclick="copyCahierDeTextesSummaryText()" style="display: inline-flex; align-items: center; gap: 5px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="نسخ ملخص دفتر نصوص هذا القسم كاملاً كنص منسق للحافظة">
-                            <span data-lucide="clipboard-copy" data-size="14"></span>
-                            <span>نسخ ملخص الدفتر</span>
-                        </button>
-                        <button type="button" onclick="cleanLessonLogDuplicates()" style="display: inline-flex; align-items: center; gap: 5px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="فحص وتصفية الحصص المكررة وإعادة الترقيم المتناسق">
-                            <span data-lucide="sparkles" data-size="14"></span>
-                            <span>فحص التكرارات</span>
-                        </button>
+
+                        <div class="ll-archive-actions-row">
+                            <!-- Reorder Lesson Axes Button -->
+                            <button type="button" onclick="openReorderLessonAxesModal()" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(37,99,235,0.12);" title="ترتيب وتنظيم المحاور التي تنتمي إلى نفس الدرس عبر مختلف الحصص">
+                                <span data-lucide="arrow-down-up" data-size="14"></span>
+                                <span>ترتيب محاور الدرس</span>
+                            </button>
+                            <!-- Link Multiple Recorded Sessions to Same Axis Button -->
+                            <button type="button" onclick="openLinkSessionsToAxisModal()" style="display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(124,58,237,0.25);" title="ربط عدة حصص مسجلة ومحفوظة بنفس المحور لتكوين تسلسل زمني متصل للدروس">
+                                <span data-lucide="link-2" data-size="14"></span>
+                                <span>ربط حصص بنفس المحور 🔗</span>
+                            </button>
+                            <!-- Toggle Axis Continuity Bar Button -->
+                            <button type="button" id="btnToggleAxisContinuityBar" onclick="toggleAxisContinuitySection()" style="display: inline-flex; align-items: center; gap: 6px; background: #f5f3ff; border: 1.5px solid #d8b4fe; color: #6d28d9; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="عرض وإخفاء شريط استمرارية المحور والتسلسل الزمني للدروس">
+                                <span data-lucide="git-commit" data-size="14"></span>
+                                <span>شريط استمرارية المحور ⏳</span>
+                            </button>
+                            <!-- Quick Print Button from Archive -->
+                            <button type="button" onclick="openCahierDeTextesPdfModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;" title="طبع دفتر نصوص هذا القسم">
+                                <span data-lucide="printer" data-size="14"></span>
+                                <span>دفتر النصوص PDF</span>
+                            </button>
+                            <button type="button" onclick="openUniversalPdfPreviewModal('lessonlog')" style="display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="معاينة وطباعة ونسخ دفتر النصوص عبر نافذة المعاينة الشاملة">
+                                <span data-lucide="eye" data-size="14"></span>
+                                <span>معاينة ونسخ PDF</span>
+                            </button>
+                            <button type="button" onclick="copyCahierDeTextesSummaryText()" style="display: inline-flex; align-items: center; gap: 5px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="نسخ ملخص دفتر نصوص هذا القسم كاملاً كنص منسق للحافظة">
+                                <span data-lucide="clipboard-copy" data-size="14"></span>
+                                <span>نسخ ملخص الدفتر</span>
+                            </button>
+                            <button type="button" onclick="cleanLessonLogDuplicates()" style="display: inline-flex; align-items: center; gap: 5px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="فحص وتصفية الحصص المكررة وإعادة الترقيم المتناسق">
+                                <span data-lucide="sparkles" data-size="14"></span>
+                                <span>فحص التكرارات</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -9137,6 +9231,15 @@ f(x) = x - 1 + ln(x) / x
         </div>
 
     </div>
+        <footer id="appOwnerFooter" class="app-owner-footer no-print">
+            <div class="app-owner-footer-inner">
+                <span class="app-owner-badge">
+                    <span data-lucide="shield-check" data-size="14" style="color: #d97706;"></span>
+                    <span>هذه المنظومة خاصة بالأستاذ <strong>إبراهيم قزيبر</strong> (<span dir="ltr">Brahim KOUZIBER</span>)</span>
+                </span>
+                <span class="app-owner-meta">مادة الرياضيات — السلك الثانوي التأهيلي</span>
+            </div>
+        </footer>
     </div> <!-- /.container -->
 
 
@@ -9158,6 +9261,7 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/secondary-math-curriculum.js?v=4.8.0"></script>
     <script defer src="/latex-math-engine.js?v=4.8.0"></script>
     <script defer src="/app.js?v=4.8.0"></script>
+    <script defer src="/structured-cahier-selector.js?v=4.9.1"></script>
     <div id="root-pwa-install"></div>
     <script defer src="/resources.js?v=4.6"></script>
     <script defer src="/tutoring-advanced.js?v=3.9"></script>

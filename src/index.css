@@ -66,6 +66,22 @@ body.cndp-privacy-mode-active [data-privacy-mask="true"]:hover {
   filter: blur(0);
 }
 
+/* Accessible Keyboard Focus & Tabular Numerals */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.kpi-num,
+.grade-cell,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 768px) {
   html, body {
     max-width: 100vw;
@@ -81,6 +97,16 @@ body.cndp-privacy-mode-active [data-privacy-mask="true"]:hover {
     max-width: 100%;
     overflow-x: hidden;
     box-sizing: border-box;
+  }
+  .header-main-wrapper,
+  .header-top-row,
+  .header-bottom-row {
+    flex-wrap: wrap !important;
+  }
+  .home-toolbar-wrap,
+  #homeOfficialPedagogicalReferenceStrip > div {
+    width: 100%;
+    justify-content: center;
   }
 }
 

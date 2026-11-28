@@ -446,18 +446,25 @@
         const clsObj = (db.classes && db.classes[targetClass]) || {};
         const students = Array.isArray(clsObj) ? clsObj : (Array.isArray(clsObj.students) ? clsObj.students : []);
         const sem = db.currentSemester === 's2' ? 's2' : 's1';
+        const streamCfg = (window.GradesCalculator && typeof window.GradesCalculator.getStreamOfficialConfig === 'function')
+            ? window.GradesCalculator.getStreamOfficialConfig(targetClass)
+            : { examsPerSemester: 3 };
         const averages = [];
         students.forEach(st => {
             if (!st) return;
-            const g = (st.grades && st.grades[sem]) ? st.grades[sem] : (st.grades || {});
+            const dbClsGrades = (db.grades && db.grades[targetClass] && st.id != null) ? db.grades[targetClass][st.id] : null;
+            const g = (dbClsGrades && dbClsGrades[sem])
+                ? dbClsGrades[sem]
+                : (dbClsGrades || ((st.grades && st.grades[sem]) ? st.grades[sem] : (st.grades || {})));
             if (window.GradesCalculator && typeof window.GradesCalculator.calculateStudentSemesterAverage === 'function') {
-                const a = window.GradesCalculator.calculateStudentSemesterAverage(g);
+                const a = window.GradesCalculator.calculateStudentSemesterAverage(g, { examCount: streamCfg.examsPerSemester });
                 if (a !== null) averages.push(a);
             }
         });
         const stats = (window.GradesCalculator && typeof window.GradesCalculator.calculateClassStatisticalMetrics === 'function')
             ? window.GradesCalculator.calculateClassStatisticalMetrics(averages, 10)
             : { mean: 0, passRate: 0, strugglingCount: 0 };
+        const belowThresholdCount = averages.filter(a => a < 10).length;
 
         const logs = Array.isArray(clsObj.lessonLog)
             ? clsObj.lessonLog
@@ -505,7 +512,7 @@
                 <div style="padding:16px 20px;max-height:80vh;overflow-y:auto;">
                     <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px;margin-bottom:14px;font-size:0.81rem;font-weight:700;color:#0c4a6e;">
                         <div>📌 المسلك الرسمي: <b>${escapeText(brief.streamLabel)}</b> | المعامل: <b>${Number(brief.coefficient) || 0}</b> | الأسدوس: <b>${sem === 's2' ? 'الثاني' : 'الأول'}</b></div>
-                        <div style="margin-top:4px;">📊 المعدل الحالي: <b>${brief.classMean.toFixed(2)}/20</b> | نسبة الاستيفاء: <b>${brief.passRate}%</b> | المتعثرون (<10): <b>${brief.strugglingCount}</b></div>
+                        <div style="margin-top:4px;">📊 المعدل الحالي: <b>${brief.classMean.toFixed(2)}/20</b> | نسبة الاستيفاء: <b>${brief.passRate}%</b> | دون العتبة (&lt;10): <b>${belowThresholdCount}</b> | تعثر حاد (&lt;8): <b>${brief.strugglingCount}</b></div>
                         <div style="margin-top:4px;">🎯 الوثيقة الموصى بإنتاجها الآن: <b style="color:#0369a1;">${escapeText(brief.recommendedDocumentType)}</b></div>
                     </div>
 

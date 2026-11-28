@@ -205,7 +205,14 @@
         const list = Array.isArray(students) ? students : (students && Array.isArray(students.students) ? students.students : []);
 
         list.forEach((st, idx) => {
-            const grades = (st && st.grades && st.grades[sem]) ? st.grades[sem] : (st && st.grades ? st.grades : {});
+            const dbClsGrades = (window.db && window.db.grades && className && window.db.grades[className] && st && st.id != null)
+                ? window.db.grades[className][st.id]
+                : null;
+            const grades = (st && st.grades && st.grades[sem])
+                ? st.grades[sem]
+                : ((dbClsGrades && dbClsGrades[sem])
+                    ? dbClsGrades[sem]
+                    : (dbClsGrades || (st && st.grades ? st.grades : {})));
             const f1 = grades.f1 !== undefined && grades.f1 !== null ? String(grades.f1).replace('.', ',') : '';
             const f2 = grades.f2 !== undefined && grades.f2 !== null ? String(grades.f2).replace('.', ',') : '';
             const f3 = grades.f3 !== undefined && grades.f3 !== null ? String(grades.f3).replace('.', ',') : '';
@@ -218,7 +225,7 @@
             }
             const cells = [
                 idx + 1,
-                normalizeMassarStudentId(st.massarCode || st.massar || st.cne || ''),
+                normalizeMassarStudentId(st.massarCode || st.massar || st.code || st.cne || ''),
                 String(st.name || '').replace(/;/g, ' ').trim(),
                 normalizeGroupValue(st.group || ''),
                 f1,
@@ -234,6 +241,107 @@
         return '\uFEFF' + rows.join('\r\n');
     }
 
+    /**
+     * بناء ملف CSV قياسي لتصدير وتزامن الحصص والمحاور والأنشطة المنجزة في دفتر النصوص مع منظومة مسار (UTF-8 BOM)
+     */
+    function buildMassarCahierTextesCsvExport(logs, className, options) {
+        const opts = options || {};
+        const trackCode = opts.trackCode || '';
+        const trackName = opts.trackName || trackCode || 'الثانوي التأهيلي';
+        const teacherName = opts.teacherName || '';
+        const _now = new Date();
+        const _defaultSchoolYear = _now.getMonth() >= 8
+            ? `${_now.getFullYear()}/${_now.getFullYear() + 1}`
+            : `${_now.getFullYear() - 1}/${_now.getFullYear()}`;
+        const schoolYear = opts.schoolYear || _defaultSchoolYear;
+
+        const header = [
+            'رقم الحصة',
+            'تاريخ الإنجاز',
+            'الأسبوع التربوي',
+            'القسم',
+            'المسلك',
+            'الأسدس',
+            'التوقيت',
+            'المدة (س)',
+            'طبيعة النشاط التربوي',
+            'عنوان الدرس المقرر',
+            'المحاور المنجزة',
+            'الفقرات والأنشطة الديداكتيكية المنجزة',
+            'الواجب المنزلي / المراقبة المستمرة (142-08)',
+            'الأستاذ(ة)',
+            'الموسم الدراسي',
+            'معرف التزامن مسار'
+        ];
+
+        const sessionTypeLabels = {
+            cours: 'درس وبناء مفاهيم',
+            exercices: 'تمارين تطبيقية',
+            problemes: 'مسائل وتوليف',
+            soutien: 'دعم ومعالجة',
+            rattrapage: 'حصة استدراكية',
+            homework: 'تصحيح فرض منزلي',
+            controle: 'فرض محروس (مراقبة مستمرة)',
+            correction: 'تصحيح فرض محروس'
+        };
+
+        const cleanCsvCell = (val) => {
+            let s = String(val === undefined || val === null ? '' : val)
+                .replace(/[\r\n\t]+/g, ' | ')
+                .replace(/;/g, '،')
+                .trim();
+            if (/^[=+\-@]/.test(s)) s = `'${s}`;
+            return s;
+        };
+
+        const rows = [header.join(';')];
+        const sortedLogs = Array.isArray(logs)
+            ? [...logs].sort((a, b) => String(a && a.date || '').localeCompare(String(b && b.date || '')))
+            : [];
+
+        sortedLogs.forEach((log, idx) => {
+            if (!log) return;
+            const parsedDate = parseMassarDate(log.date || '');
+            const massarDate = parsedDate.fullDate || log.date || '';
+            const axesArr = Array.isArray(log.axes) ? log.axes : [];
+            const axesTitles = axesArr.map(a => (typeof a === 'object' && a !== null ? a.title : String(a || ''))).filter(Boolean).join(' + ');
+            const paragraphsDetails = axesArr.map(a => {
+                if (typeof a !== 'object' || a === null || !Array.isArray(a.paragraphs)) return '';
+                return a.paragraphs.map(p => `${p.title || ''}${p.content ? ': ' + p.content : ''}`).filter(Boolean).join(' / ');
+            }).filter(Boolean).join(' || ') || log.summary || '';
+
+            const _logMonth = log.date ? parseInt(String(log.date).split('-')[1], 10) : NaN;
+            const isS2ByDate = Number.isFinite(_logMonth) && _logMonth >= 2 && _logMonth <= 7;
+            const semLabel = (log.massarSemester === 's2' || log.semester === 's2' || String(log.structuredLessonId || '').includes('_s2_') || (!log.massarSemester && !log.semester && isS2ByDate))
+                ? 'الأسدس الثاني'
+                : 'الأسدس الأول';
+
+            const syncCode = log.massarSyncCode || `MSR-${cleanCsvCell(className)}-${log.weekNum || (idx + 1)}-${log.sessionNum || (idx + 1)}`;
+
+            const cells = [
+                cleanCsvCell(log.sessionNum || (idx + 1)),
+                cleanCsvCell(massarDate),
+                cleanCsvCell(log.weekNum ? `أسبوع ${log.weekNum}` : ''),
+                cleanCsvCell(className),
+                cleanCsvCell(trackName),
+                cleanCsvCell(semLabel),
+                cleanCsvCell(log.timeSlot || ''),
+                cleanCsvCell(log.duration || '2'),
+                cleanCsvCell(sessionTypeLabels[log.sessionType] || log.sessionType || 'درس'),
+                cleanCsvCell(log.number || log.lesson || log.title || ''),
+                cleanCsvCell(axesTitles || log.title || ''),
+                cleanCsvCell(paragraphsDetails),
+                cleanCsvCell(log.homework || log.notes || ''),
+                cleanCsvCell(teacherName),
+                cleanCsvCell(schoolYear),
+                cleanCsvCell(syncCode)
+            ];
+            rows.push(cells.join(';'));
+        });
+
+        return '\uFEFF' + rows.join('\r\n');
+    }
+
     const MassarIO = {
         parseMassarDate,
         isMassarCode,
@@ -242,7 +350,8 @@
         normalizeGroupValue,
         parseMassarGradeValue,
         validateMassarImportRow,
-        buildMassarCsvExport
+        buildMassarCsvExport,
+        buildMassarCahierTextesCsvExport
     };
 
     window.MassarIO = MassarIO;

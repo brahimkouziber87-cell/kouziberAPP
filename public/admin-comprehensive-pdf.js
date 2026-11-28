@@ -77,10 +77,10 @@
 
         const allSortedClasses = (typeof window.getSortedClasses === 'function')
             ? window.getSortedClasses(false)
-            : Object.keys(db.classes || {});
+            : (Array.isArray(db.classes) ? db.classes : Object.keys(db.classes || {}));
 
-        const classesList = (targetClass && targetClass !== '__ALL__' && allSortedClasses.includes(targetClass))
-            ? [targetClass]
+        const classesList = (targetClass && targetClass !== '__ALL__')
+            ? (allSortedClasses.includes(targetClass) ? [targetClass] : [targetClass])
             : allSortedClasses;
 
         const recordsByStudentClass = new Map();
@@ -274,6 +274,83 @@
             globalPassCount += clsPassCount;
             globalAvgSum += clsSelectedSum;
 
+            let cahierReport = null;
+            const includeGuidanceNotes = options.includeCahierGuidanceNotes !== false;
+            if (window.StructuredCahier && typeof window.StructuredCahier.getCompletedCahierReportForClass === 'function') {
+                cahierReport = window.StructuredCahier.getCompletedCahierReportForClass(clsName, {
+                    semester: scopeSemester,
+                    includeGuidanceNotes
+                });
+            } else {
+                const rawLogs = (db.lessonLogs && Array.isArray(db.lessonLogs[clsName])) ? db.lessonLogs[clsName] : [];
+                let loggedH = 0;
+                const fallbackLessons = rawLogs.map((l, lIdx) => {
+                    const dur = parseFloat(String(l && l.duration || '1').replace(/[^\d.]/g, '')) || 1;
+                    loggedH += dur;
+                    const axesArr = Array.isArray(l && l.axes) ? l.axes.map((a, aIdx) => ({
+                        axisId: `ax_${aIdx}`,
+                        axisOrder: aIdx + 1,
+                        title: (typeof a === 'object' ? a.title : String(a)) || 'محور منجز',
+                        doneItems: 1,
+                        totalItems: 1,
+                        isFullyDone: true,
+                        paragraphs: Array.isArray(a && a.paragraphs) && a.paragraphs.length > 0
+                            ? a.paragraphs.map((p, pIdx) => ({
+                                paraId: `p_${pIdx}`,
+                                title: p.title || 'فقرة منجزة',
+                                completedItems: p.content ? [p.content] : [],
+                                doneCount: 1,
+                                totalCount: 1,
+                                isFullyDone: true,
+                                lastDate: l.date || '',
+                                weekNum: l.weekNum || '',
+                                guidanceNote: includeGuidanceNotes ? (l.notes || 'إنجاز وفق التوجيهات التربوية 2007 والمذكرة 142-08.') : ''
+                            }))
+                            : [{
+                                paraId: 'p_0',
+                                title: l.title || 'فقرة الدرس المنجزة',
+                                completedItems: l.summary ? [l.summary] : [],
+                                doneCount: 1,
+                                totalCount: 1,
+                                isFullyDone: true,
+                                lastDate: l.date || '',
+                                weekNum: l.weekNum || '',
+                                guidanceNote: includeGuidanceNotes ? (l.notes || 'إنجاز وفق التوجيهات التربوية 2007 والمذكرة 142-08.') : ''
+                            }]
+                    })) : [];
+                    return {
+                        lessonId: `ls_${lIdx}`,
+                        order: lIdx + 1,
+                        title: (l && (l.number || l.title)) || 'درس منجز',
+                        semester: 's1',
+                        semesterLabel: 'الحصة المسجلة',
+                        plannedHours: dur,
+                        loggedHours: dur,
+                        doneItems: 1,
+                        totalItems: 1,
+                        pct: 100,
+                        examTarget: 'مذكرة 142-08',
+                        axes: axesArr
+                    };
+                });
+                cahierReport = {
+                    className: clsName,
+                    trackName: levelLabel,
+                    includeGuidanceNotes,
+                    totalPlannedLessons: fallbackLessons.length,
+                    completedLessonsCount: fallbackLessons.length,
+                    inProgressLessonsCount: 0,
+                    totalPlannedAxes: fallbackLessons.reduce((acc, ls) => acc + ls.axes.length, 0),
+                    completedAxesCount: fallbackLessons.reduce((acc, ls) => acc + ls.axes.length, 0),
+                    totalPlannedParagraphs: fallbackLessons.reduce((acc, ls) => acc + ls.axes.reduce((a2, ax) => a2 + ax.paragraphs.length, 0), 0),
+                    completedParagraphsCount: fallbackLessons.reduce((acc, ls) => acc + ls.axes.reduce((a2, ax) => a2 + ax.paragraphs.length, 0), 0),
+                    totalPlannedHours: loggedH,
+                    totalLoggedHours: loggedH,
+                    overallProgressPct: fallbackLessons.length > 0 ? 100 : 0,
+                    lessons: fallbackLessons
+                };
+            }
+
             classSummaries.push({
                 className: clsName,
                 levelLabel,
@@ -294,6 +371,7 @@
                 maxAvg: clsMaxAvg,
                 minAvg: clsMinAvg,
                 alertCount: clsAlertCount,
+                cahierReport,
                 students: studentRows
             });
         });
@@ -310,6 +388,9 @@
         const nowObj = (typeof window.getAppNow === 'function') ? window.getAppNow() : new Date();
         const acadStart = (nowObj.getMonth() + 1) >= 9 ? nowObj.getFullYear() : nowObj.getFullYear() - 1;
         const dynamicAcadYear = `${acadStart} / ${acadStart + 1}`;
+
+        const globalCompletedAxes = classSummaries.reduce((acc, c) => acc + ((c.cahierReport && c.cahierReport.completedAxesCount) || 0), 0);
+        const globalCompletedParagraphs = classSummaries.reduce((acc, c) => acc + ((c.cahierReport && c.cahierReport.completedParagraphsCount) || 0), 0);
 
         return {
             meta: {
@@ -339,7 +420,9 @@
                 globalAvg: globalAssessedCount > 0 ? Number((globalAvgSum / globalAssessedCount).toFixed(2)) : null,
                 absenceAlertCount: globalAbsenceAlertCount,
                 academicAlertCount: globalAcademicAlertCount,
-                totalAlerts: allAlertStudents.length
+                totalAlerts: allAlertStudents.length,
+                completedAxesCount: globalCompletedAxes,
+                completedParagraphsCount: globalCompletedParagraphs
             },
             classSummaries,
             alertStudents: allAlertStudents
@@ -349,6 +432,8 @@
     function buildAdminComprehensiveHtml(dataset, options = {}) {
         const includeRosters = options.includeRosters !== false;
         const includeAlertsList = options.includeAlertsList !== false;
+        const includeCahierAxes = options.includeCahierAxes !== false;
+        const includeCahierGuidanceNotes = options.includeCahierGuidanceNotes !== false;
         const m = dataset.meta;
         const t = dataset.totals;
 
@@ -367,6 +452,91 @@
                 <td style="padding: 6px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; white-space: nowrap; color: ${c.alertCount > 0 ? '#b91c1c' : '#15803d'};">${c.alertCount}</td>
             </tr>
         `).join('');
+
+        // بناء قسم قائمة المحاور والفقرات المنجزة في دفتر النصوص (مع الملاحظات التوجيهية الاختيارية)
+        let cahierSectionHtml = '';
+        if (includeCahierAxes) {
+            const classesCahierBlocks = dataset.classSummaries.map((c) => {
+                const cr = c.cahierReport;
+                if (!cr) return '';
+                const lessonsWithDone = (cr.lessons || []).filter(ls => (ls.axes && ls.axes.length > 0));
+                if (lessonsWithDone.length === 0) {
+                    return `
+                        <div style="border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 12px; margin-bottom: 10px; background: #f8fafc; font-size: 9.5px; color: #475569;">
+                            <strong style="color: #1e3a8a;">القسم ${escapeHtml(c.className)} (${escapeHtml(cr.trackName || c.levelLabel)}):</strong> لم يتم تسجيل محاور وفقرات منجزة في دفتر النصوص لهذه الفترة بعد.
+                        </div>
+                    `;
+                }
+
+                const tableRows = [];
+                lessonsWithDone.forEach((ls) => {
+                    (ls.axes || []).forEach((ax) => {
+                        (ax.paragraphs || []).forEach((p, pIdx) => {
+                            const itemsText = Array.isArray(p.completedItems) && p.completedItems.length > 0
+                                ? p.completedItems.join(' · ')
+                                : 'منجز بالكامل';
+                            const dateBadge = p.lastDate
+                                ? `${p.lastDate}${p.weekNum ? ' (أ' + p.weekNum + ')' : ''}`
+                                : '--';
+                            tableRows.push(`
+                                <tr style="background: ${pIdx % 2 === 0 ? '#ffffff' : '#f8fafc'}; page-break-inside: avoid;">
+                                    <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 800; color: #991b1b; text-align: right;">${ls.order ? ls.order + '. ' : ''}${escapeHtml(ls.title)} <span style="font-size: 8.5px; color: #64748b;">(${ls.pct}%)</span></td>
+                                    <td style="padding: 5px 6px; border: 1px solid #cbd5e1; font-weight: 800; color: #1e3a8a; text-align: right;">المحور ${ax.axisOrder}: ${escapeHtml(ax.title)}</td>
+                                    <td style="padding: 5px 6px; border: 1px solid #cbd5e1; text-align: right;">
+                                        <div style="font-weight: 800; color: #047857;">✓ ${escapeHtml(p.title)}</div>
+                                        <div style="font-size: 8.8px; color: #334155; margin-top: 2px;">${escapeHtml(itemsText)}</div>
+                                    </td>
+                                    <td style="padding: 5px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700; white-space: nowrap; font-family: monospace;">${escapeHtml(dateBadge)}</td>
+                                    ${includeCahierGuidanceNotes ? `
+                                        <td style="padding: 5px 7px; border: 1px solid #cbd5e1; font-size: 8.9px; color: #334155; text-align: right; background: #fffbeb;">
+                                            ${escapeHtml(p.guidanceNote || 'إنجاز وفق التوجيهات التربوية 2007 والمذكرة 142-08.')}
+                                        </td>
+                                    ` : ''}
+                                </tr>
+                            `);
+                        });
+                    });
+                });
+
+                return `
+                    <div style="border: 1.5px solid #93c5fd; border-radius: 8px; overflow: hidden; margin-bottom: 12px; page-break-inside: avoid;">
+                        <div style="background: #eff6ff; padding: 7px 12px; border-bottom: 1px solid #93c5fd; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <strong style="font-size: 10.5px; color: #1e3a8a;">
+                                📘 حصيلة المحاور والفقرات المنجزة في دفتر النصوص — القسم: ${escapeHtml(c.className)} (${escapeHtml(cr.trackName || c.levelLabel)})
+                            </strong>
+                            <span style="font-size: 9.2px; font-weight: 800; color: #047857;">
+                                المحاور المنجزة: ${cr.completedAxesCount}/${cr.totalPlannedAxes} · الفقرات المنجزة: ${cr.completedParagraphsCount}/${cr.totalPlannedParagraphs} · التقدم العام: ${cr.overallProgressPct}% (${cr.totalLoggedHours}س / ${cr.totalPlannedHours}س)
+                            </span>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 9.3px; table-layout: auto;">
+                            <thead>
+                                <tr style="background: #1e3a8a; color: #ffffff;">
+                                    <th style="padding: 5px 6px; border: 1px solid #1e40af; text-align: right; width: 18%;">الدرس المقرر</th>
+                                    <th style="padding: 5px 6px; border: 1px solid #1e40af; text-align: right; width: 20%;">المحور المنجز</th>
+                                    <th style="padding: 5px 6px; border: 1px solid #1e40af; text-align: right; width: ${includeCahierGuidanceNotes ? '28%' : '48%'};">الفقرة والعناصر الديداكتيكية المنجزة</th>
+                                    <th style="padding: 5px 5px; border: 1px solid #1e40af; text-align: center; width: 12%; white-space: nowrap;">تاريخ وأسبوع الإنجاز</th>
+                                    ${includeCahierGuidanceNotes ? `
+                                        <th style="padding: 5px 6px; border: 1px solid #1e40af; text-align: right; width: 22%;">الملاحظات التوجيهية البيداغوجية للفقرة</th>
+                                    ` : ''}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRows.join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+
+            cahierSectionHtml = `
+                <div style="margin-top: 14px; margin-bottom: 12px;">
+                    <div style="font-size: 11px; font-weight: 900; color: #1e3a8a; margin-bottom: 6px;">
+                        📚 ثانياً: كشف المحاور والفقرات المنجزة في دفتر النصوص وفق التوجيهات التربوية والمذكرة 142-08${includeCahierGuidanceNotes ? ' (مرفقاً بالملاحظات التوجيهية لكل فقرة)' : ''}:
+                    </div>
+                    ${classesCahierBlocks}
+                </div>
+            `;
+        }
 
         let alertSectionHtml = '';
         if (includeAlertsList && dataset.alertStudents.length > 0) {
@@ -513,8 +683,8 @@
                             <div>${escapeHtml(m.directorate)} · المؤسسة: <strong>${escapeHtml(m.school)}</strong></div>
                         </div>
                         <div style="text-align: center; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 7px 14px;">
-                            <div style="font-size: 13px; font-weight: 900; color: #1e3a8a;">التقرير الإداري الشامل للمواظبة والنقط</div>
-                            <div style="font-size: 9.5px; font-weight: 700; color: #475569;">ملخص موجه لإدارة المؤسسة والحراسة العامة — ${escapeHtml(m.subject)}</div>
+                            <div style="font-size: 13px; font-weight: 900; color: #1e3a8a;">التقرير الإداري الشامل للمواظبة والنقط ودفتر النصوص</div>
+                            <div style="font-size: 9.5px; font-weight: 700; color: #475569;">ملخص موجه لإدارة المؤسسة والحراسة العامة والتأطير التربوي — ${escapeHtml(m.subject)}</div>
                             <div style="margin-top: 3px; display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 800;">${escapeHtml(m.scopeLabel)}</div>
                         </div>
                         <div style="font-size: 10px; font-weight: 800; line-height: 1.5; text-align: left; color: #334155;">
@@ -545,8 +715,8 @@
                         <div style="font-size: 13.5px; font-weight: 900; color: #4c1d95;">${fmtMark(t.globalAvg)} / 20</div>
                     </div>
                     <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 7px; padding: 7px 8px; text-align: center;">
-                        <div style="font-size: 9px; color: #15803d; font-weight: 800;">نسبة الاستيفاء (≥10)</div>
-                        <div style="font-size: 13.5px; font-weight: 900; color: #14532d;">${t.passRate !== null ? t.passRate + '%' : '--'}</div>
+                        <div style="font-size: 9px; color: #15803d; font-weight: 800;">المحاور والفقرات المنجزة</div>
+                        <div style="font-size: 12.5px; font-weight: 900; color: #14532d;">${t.completedAxesCount} محور / ${t.completedParagraphsCount} فقرة</div>
                     </div>
                     <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 7px; padding: 7px 8px; text-align: center;">
                         <div style="font-size: 9px; color: #b91c1c; font-weight: 800;">حالات التنبيه الإداري</div>
@@ -581,6 +751,8 @@
                     </table>
                 </div>
 
+                ${cahierSectionHtml}
+
                 ${alertSectionHtml}
 
                 <!-- Official Cover Signatures -->
@@ -604,7 +776,7 @@
                 window.openCustomPrintPreviewModal(htmlContent, {
                     title: fileName.replace(/\.pdf$/i, ''),
                     orientation,
-                    subtitle: 'التقرير الإداري الشامل للمواظبة والنقط (A4)'
+                    subtitle: 'التقرير الإداري الشامل للمواظبة والنقط ودفتر النصوص (A4)'
                 });
             }
             return Promise.resolve(false);
@@ -639,14 +811,13 @@
 
         const semEl = document.getElementById('adminPdfScopeSemester');
         const clsEl = document.getElementById('adminPdfScopeClass');
-        const rostersEl = document.getElementById('adminPdfIncludeRosters');
-        const alertsEl = document.getElementById('adminPdfIncludeAlerts');
-        const orientEl = document.getElementById('adminPdfOrientation');
+        const guidanceEl = document.getElementById('adminPdfIncludeCahierGuidance');
 
         const semester = semEl ? semEl.value : 'annual';
         const classFilter = clsEl ? clsEl.value : '__ALL__';
+        const includeCahierGuidanceNotes = guidanceEl ? guidanceEl.checked : true;
 
-        const dataset = buildAdminReportDataset({ semester, classFilter });
+        const dataset = buildAdminReportDataset({ semester, classFilter, includeCahierGuidanceNotes });
         const t = dataset.totals;
 
         const statsContainer = document.getElementById('adminPdfLiveStatsGrid');
@@ -661,8 +832,8 @@
                     <div style="font-size:1.15rem; font-weight:900; color:#9f1239;">${t.absentHours} ساعة</div>
                 </div>
                 <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; text-align:center;">
-                    <div style="font-size:0.72rem; color:#15803d; font-weight:700;">نسبة الاستيفاء</div>
-                    <div style="font-size:1.15rem; font-weight:900; color:#14532d;">${t.passRate !== null ? t.passRate + '%' : '--'}</div>
+                    <div style="font-size:0.72rem; color:#15803d; font-weight:700;">المحاور والفقرات المنجزة</div>
+                    <div style="font-size:1.05rem; font-weight:900; color:#14532d;">${t.completedAxesCount} محور · ${t.completedParagraphsCount} فقرة</div>
                 </div>
                 <div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:10px; padding:10px; text-align:center;">
                     <div style="font-size:0.72rem; color:#6d28d9; font-weight:700;">المعدل العام</div>
@@ -684,40 +855,37 @@
                     <table style="width:100%; border-collapse:collapse; font-size:0.78rem; table-layout:auto;">
                         <thead>
                             <tr style="background:#f1f5f9; color:#1e293b;">
-                                <th style="padding:7px 8px; border-bottom:1px solid #cbd5e1; text-align:right; min-width:110px;">القسم</th>
+                                <th style="padding:7px 8px; border-bottom:1px solid #cbd5e1; text-align:right; min-width:100px;">القسم</th>
                                 <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">التلاميذ</th>
                                 <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">الغياب (س)</th>
-                                <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">التأخرات</th>
                                 <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">المعدل (/20)</th>
-                                <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">النجاح</th>
-                                <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">التنبيهات</th>
+                                <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">المحاور المنجزة</th>
+                                <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">الفقرات المنجزة</th>
+                                <th style="padding:7px 6px; border-bottom:1px solid #cbd5e1; white-space:nowrap;">تقدم المقرر</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${dataset.classSummaries.map((c) => `
+                            ${dataset.classSummaries.map((c) => {
+                                const cr = c.cahierReport || {};
+                                return `
                                 <tr>
                                     <td style="padding:6px 8px; border-bottom:1px solid #e2e8f0; font-weight:800; color:#1e3a8a; text-align:right; white-space:nowrap;">${escapeHtml(c.className)}</td>
                                     <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; white-space:nowrap;">${c.studentsCount}</td>
                                     <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; color:#b91c1c; font-weight:700; white-space:nowrap;">${c.absentHours} (${c.unjustifiedHours} غ.م)</td>
-                                    <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; white-space:nowrap;">${c.lateCount}</td>
                                     <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; font-family:monospace; font-weight:800; white-space:nowrap;">${fmtMark(c.overallAvg)}</td>
-                                    <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; font-weight:800; color:#15803d; white-space:nowrap;">${c.passRate !== null ? c.passRate + '%' : '--'}</td>
-                                    <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; font-weight:800; white-space:nowrap; color:${c.alertCount > 0 ? '#b91c1c' : '#64748b'};">${c.alertCount}</td>
+                                    <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; font-weight:800; color:#1e3a8a; white-space:nowrap;">${cr.completedAxesCount || 0}/${cr.totalPlannedAxes || 0}</td>
+                                    <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; font-weight:800; color:#047857; white-space:nowrap;">${cr.completedParagraphsCount || 0}/${cr.totalPlannedParagraphs || 0}</td>
+                                    <td style="padding:6px 6px; border-bottom:1px solid #e2e8f0; text-align:center; font-weight:800; color:#047857; white-space:nowrap;">${cr.overallProgressPct || 0}%</td>
                                 </tr>
-                            `).join('')}
+                            `;}).join('')}
                         </tbody>
                     </table>
                 `;
             }
         }
-
-        // Preserve option compatibility
-        if (rostersEl && alertsEl && orientEl) {
-            // values read dynamically on export
-        }
     }
 
-    function openAdminComprehensivePdfModal() {
+    function openAdminComprehensivePdfModal(presetOptions = {}) {
         let modal = document.getElementById('adminComprehensivePdfModal');
         if (!modal) {
             modal = document.createElement('div');
@@ -726,13 +894,22 @@
             document.body.appendChild(modal);
         }
 
+        const savedCfg = (window.db && window.db.adminReportCahierConfig) || {};
+        const initClassFilter = presetOptions.classFilter || savedCfg.classFilter || '__ALL__';
+        const initIncludeCahierAxes = presetOptions.includeCahierAxes !== undefined
+            ? Boolean(presetOptions.includeCahierAxes)
+            : (savedCfg.includeCahierAxes !== undefined ? Boolean(savedCfg.includeCahierAxes) : true);
+        const initIncludeGuidance = presetOptions.includeCahierGuidanceNotes !== undefined
+            ? Boolean(presetOptions.includeCahierGuidanceNotes)
+            : (savedCfg.includeCahierGuidanceNotes !== undefined ? Boolean(savedCfg.includeCahierGuidanceNotes) : true);
+
         const classesList = (typeof window.getSortedClasses === 'function')
             ? window.getSortedClasses(false)
             : Object.keys((window.db && window.db.classes) || {});
 
         const classOptionsHtml = [
-            `<option value="__ALL__">📚 جميع الأقسام المسندة (${classesList.length} أقسام)</option>`,
-            ...classesList.map((c) => `<option value="${escapeHtml(c)}">القسم: ${escapeHtml(c)}</option>`)
+            `<option value="__ALL__" ${initClassFilter === '__ALL__' ? 'selected' : ''}>📚 جميع الأقسام المسندة (${classesList.length} أقسام)</option>`,
+            ...classesList.map((c) => `<option value="${escapeHtml(c)}" ${initClassFilter === c ? 'selected' : ''}>القسم: ${escapeHtml(c)}</option>`)
         ].join('');
 
         modal.innerHTML = `
@@ -744,8 +921,8 @@
                             <span data-lucide="file-spreadsheet" data-size="20"></span>
                         </span>
                         <div>
-                            <h3 style="margin:0; font-size:1.06rem; font-weight:900; color:#f8fafc;">التقرير الإداري الشامل للمواظبة والنقط (PDF)</h3>
-                            <p style="margin:2px 0 0 0; font-size:0.75rem; color:#cbd5e1;">ملخص موحد وشامل لجميع التلاميذ (الغياب، التأخرات، نقط الفروض والمعدلات) مصمم لإدارة المؤسسة</p>
+                            <h3 style="margin:0; font-size:1.06rem; font-weight:900; color:#f8fafc;">التقرير الإداري الشامل للمواظبة والنقط ودفتر النصوص (PDF)</h3>
+                            <p style="margin:2px 0 0 0; font-size:0.75rem; color:#cbd5e1;">ملخص موحد وشامل (الغياب، النقط، والمحاور والفقرات المنجزة في دفتر النصوص مع الملاحظات التوجيهية)</p>
                         </div>
                     </div>
                     <button type="button" onclick="window.closeAdminComprehensivePdfModal()" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:#e2e8f0; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:1.1rem; font-weight:bold;">✕</button>
@@ -782,14 +959,22 @@
                             </div>
                         </div>
 
-                        <div style="display:flex; gap:16px; flex-wrap:wrap; padding-top:6px; border-top:1px dashed #cbd5e1;">
-                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; color:#1e293b; cursor:pointer;">
-                                <input type="checkbox" id="adminPdfIncludeAlerts" checked style="width:16px; height:16px; accent-color:#059669;">
-                                <span>تضمين لائحة التنبيه الإداري المبكر (تجاوز الغياب أو التعثر)</span>
+                        <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:8px; border-top:1px dashed #cbd5e1;">
+                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:800; color:#1e3a8a; cursor:pointer;">
+                                <input type="checkbox" id="adminPdfIncludeCahierAxes" ${initIncludeCahierAxes ? 'checked' : ''} onchange="window.refreshAdminComprehensivePdfStats()" style="width:16px; height:16px; accent-color:#1e3a8a;">
+                                <span>تضمين قائمة المحاور والفقرات المنجزة في دفتر النصوص</span>
                             </label>
-                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; color:#1e293b; cursor:pointer;">
+                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:800; color:#047857; cursor:pointer;">
+                                <input type="checkbox" id="adminPdfIncludeCahierGuidance" ${initIncludeGuidance ? 'checked' : ''} onchange="window.refreshAdminComprehensivePdfStats()" style="width:16px; height:16px; accent-color:#059669;">
+                                <span>تضمين الملاحظات التوجيهية البيداغوجية لكل فقرة</span>
+                            </label>
+                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:700; color:#1e293b; cursor:pointer;">
+                                <input type="checkbox" id="adminPdfIncludeAlerts" checked style="width:16px; height:16px; accent-color:#059669;">
+                                <span>تضمين لائحة التنبيه الإداري المبكر</span>
+                            </label>
+                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:700; color:#1e293b; cursor:pointer;">
                                 <input type="checkbox" id="adminPdfIncludeRosters" checked style="width:16px; height:16px; accent-color:#059669;">
-                                <span>تضمين الكشوفات الفردية الكاملة لجميع التلاميذ (المواظبة + الفروض)</span>
+                                <span>تضمين الكشوفات الفردية الكاملة للتلاميذ</span>
                             </label>
                         </div>
                     </div>
@@ -797,7 +982,7 @@
                     <!-- Quick Class Summary Table Preview -->
                     <div style="border:1.5px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:14px;">
                         <div style="background:#f8fafc; padding:8px 12px; border-bottom:1px solid #e2e8f0; font-size:0.8rem; font-weight:800; color:#1e3a8a;">
-                            معاينة الخلاصة التركيبية حسب الأقسام قبل التصدير:
+                            معاينة الخلاصة التركيبية (المواظبة والنقط + حصيلة المحاور والفقرات المنجزة) قبل التصدير:
                         </div>
                         <div id="adminPdfClassSummaryPreview" style="max-height:210px; overflow-y:auto;"></div>
                     </div>
@@ -833,8 +1018,18 @@
         const classFilter = document.getElementById('adminPdfScopeClass')?.value || '__ALL__';
         const includeRosters = document.getElementById('adminPdfIncludeRosters')?.checked !== false;
         const includeAlertsList = document.getElementById('adminPdfIncludeAlerts')?.checked !== false;
+        const includeCahierAxes = document.getElementById('adminPdfIncludeCahierAxes')?.checked !== false;
+        const includeCahierGuidanceNotes = document.getElementById('adminPdfIncludeCahierGuidance')?.checked !== false;
         const orientation = document.getElementById('adminPdfOrientation')?.value || 'landscape';
-        return { semester, classFilter, includeRosters, includeAlertsList, orientation };
+        return {
+            semester,
+            classFilter,
+            includeRosters,
+            includeAlertsList,
+            includeCahierAxes,
+            includeCahierGuidanceNotes,
+            orientation
+        };
     }
 
     async function downloadAdminComprehensivePdfDirectly() {
@@ -896,12 +1091,12 @@
 
         if (typeof window.openCustomPrintPreviewModal === 'function') {
             window.openCustomPrintPreviewModal(html, {
-                title: 'التقرير_الإداري_الشامل_للمواظبة_والنقط',
+                title: 'التقرير_الإداري_الشامل_للمواظبة_والنقط_ودفتر_النصوص',
                 orientation: opts.orientation,
-                subtitle: `ملخص إداري موحد لجميع التلاميذ (${dataset.totals.studentsCount} تلميذ · ${dataset.totals.classesCount} أقسام)`
+                subtitle: `ملخص إداري موحد (${dataset.totals.studentsCount} تلميذ · ${dataset.totals.completedAxesCount} محور منجز)`
             });
         } else if (typeof window.printDocumentDirectly === 'function') {
-            window.printDocumentDirectly(html, 'التقرير الإداري الشامل للمواظبة والنقط', opts.orientation);
+            window.printDocumentDirectly(html, 'التقرير الإداري الشامل للمواظبة والنقط ودفتر النصوص', opts.orientation);
         }
     }
 
@@ -911,6 +1106,7 @@
     }
 
     window.buildAdminComprehensiveDataset = buildAdminReportDataset;
+    window.buildAdminComprehensiveHtml = buildAdminComprehensiveHtml;
     window.openAdminComprehensivePdfModal = openAdminComprehensivePdfModal;
     window.closeAdminComprehensivePdfModal = closeAdminComprehensivePdfModal;
     window.refreshAdminComprehensivePdfStats = renderAdminPdfModalBody;

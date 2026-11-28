@@ -306,7 +306,7 @@ test('Core Engine 1 — GradesCalculator: conditional formatting, Moroccan strea
     assert.equal(G.getStreamOfficialConfig('1BAC شعبة الفنون التطبيقية').coefficient, 4);
     assert.equal(G.getStreamOfficialConfig('1BAC شعبة الفنون التطبيقية').weeklyHours, 3);
     assert.equal(G.getStreamOfficialConfig('1BAC شعبة الفنون التطبيقية').annualHours, 102);
-    assert.equal(G.getStreamOfficialConfig('1BAC شعبة الفنون التطبيقية').examsPerSemester, 3);
+    assert.equal(G.getStreamOfficialConfig('1BAC شعبة الفنون التطبيقية').examsPerSemester, 2);
     assert.equal(G.getStreamOfficialConfig('1BAC شعبة الفنون التطبيقية').examDurationHours, 1);
     assert.equal(G.getStreamOfficialConfig('1BAC علوم تجريبية خيار فرنسية').coefficient, 7);
     assert.equal(G.getStreamOfficialConfig('1BAC علوم تجريبية خيار فرنسية').weeklyHours, 5);
@@ -1855,7 +1855,7 @@ test('Moroccan Curriculum & Note 142-08 Audit: all 10 tracks balance hours clean
     const curric = win.MOROCCAN_SECONDARY_MATH_CURRICULUM;
     assert.ok(curric && Array.isArray(Object.keys(curric)));
 
-    const requiredTracks = ['TCS', 'TCL', '1BAC_SM', '1BAC_EXP', '1BAC_ECO', '1BAC_LSH', '2BAC_SM', '2BAC_EXP', '2BAC_ECO', '2BAC_LSH'];
+    const requiredTracks = ['TCS', 'TCL', '1BAC_SM', '1BAC_EXP', '1BAC_ECO', '1BAC_LSH', '1BAC_ARTS', '2BAC_SM', '2BAC_EXP', '2BAC_ECO', '2BAC_LSH', '2BAC_ARTS'];
     for (const trackKey of requiredTracks) {
         const track = curric[trackKey];
         assert.ok(track, `Missing track ${trackKey}`);
@@ -2786,7 +2786,7 @@ test('Moroccan Pedagogical Guidelines (2007) & Ministerial Note 142-08 Deep Alig
     assert.equal(getLvl('1BAC-ECO-1'), '1BAC_ECO');
     assert.equal(getLvl('1BAC-LSH-1'), '1BAC_LSH');
     assert.equal(getLvl('1BAC-SH-2'), '1BAC_LSH');
-    assert.equal(getLvl('1BAC-ARTS-1'), '1BAC_LSH');
+    assert.equal(getLvl('1BAC-ARTS-1'), '1BAC_ARTS');
     assert.equal(getLvl('2BAC-PC-1'), '2BAC_EXP');
     assert.equal(getLvl('2BAC-SVT-2'), '2BAC_EXP');
     assert.equal(getLvl('2BAC-AGRO-1'), '2BAC_EXP');
@@ -2798,7 +2798,7 @@ test('Moroccan Pedagogical Guidelines (2007) & Ministerial Note 142-08 Deep Alig
     assert.equal(getLvl('2BAC-SGC-1'), '2BAC_ECO');
     assert.equal(getLvl('2BAC-LSH-1'), '2BAC_LSH');
     assert.equal(getLvl('2BAC-SH-1'), '2BAC_LSH');
-    assert.equal(getLvl('2BAC-ARTS-1'), '2BAC_LSH');
+    assert.equal(getLvl('2BAC-ARTS-1'), '2BAC_ARTS');
     assert.equal(getLvl('1BAC-ENGLISH-BIOF'), '1BAC_EXP', 'Word containing SH inside ENGLISH must not misclassify as Literary LSH');
     assert.equal(getLvl('2BAC-ENGLISH-BIOF'), '2BAC_EXP', 'Word containing SH inside ENGLISH must not misclassify as Literary LSH');
 
@@ -2835,7 +2835,7 @@ test('Moroccan Pedagogical Guidelines (2007) & Ministerial Note 142-08 Deep Alig
 
     // 4b. ExamFrameworkModal.tsx Note 142-08 exam counts (2 for Lit, 4 for SM, 3 for others), skill targets (60%/40% vs 40-45%/40-45%/10-20%), and 2BAC_PC domain alignment
     assert.equal(examModalSrc.includes("domain: 'التحليل ودراسة الدوال'"), false, 'ExamFrameworkModal.tsx must not use stale domain label التحليل ودراسة الدوال in 2BAC_PC defaults');
-    assert.ok(examModalSrc.includes("const isLiteraryPreset = selectedLevel === 'TCL' || selectedLevel === '1BAC_LSH' || selectedLevel === '2BAC_LSH';"), 'ExamFrameworkModal.tsx must restrict all Literary tracks (TCL, 1BAC_LSH, 2BAC_LSH) to 2 exams per semester');
+    assert.ok(examModalSrc.includes("const isLiteraryPreset = selectedLevel === 'TCL' || selectedLevel === '1BAC_LSH' || selectedLevel === '2BAC_LSH' || selectedLevel === '1BAC_ARTS' || selectedLevel === '2BAC_ARTS';"), 'ExamFrameworkModal.tsx must restrict all Literary & Applied Arts tracks (TCL, 1BAC_LSH, 2BAC_LSH, 1BAC_ARTS, 2BAC_ARTS) to 2 exams per semester');
     assert.ok(examModalSrc.includes('المذكرة 142-08: ~60%') && examModalSrc.includes('المذكرة 142-08: 10%-20%'), 'ExamFrameworkModal.tsx must display Note 142-08 page 9 skill distribution targets per track');
 
     // 4c. DashboardView.tsx official annual teaching hours (34 weeks: 238h SM, 170h Sci/Tech, 136h Eco, 102h Art, 68h Lit)
@@ -3020,7 +3020,7 @@ test('End-to-End Multi-Class Realistic Simulation Across All 14 Moroccan Qualify
         { name: '1BAC-STE-1', expectedCode: 'TECH', coef: 7, exams: 3, duration: 2, weeklyH: 5, annualH: 170, currKey: '1BAC_EXP' },
         { name: '1BAC-ECO-1', expectedCode: 'ECO', coef: 4, exams: 3, duration: 2, weeklyH: 4, annualH: 136, currKey: '1BAC_ECO' },
         { name: '1BAC-LSH-1', expectedCode: 'BAC_LSH', coef: 1, exams: 2, duration: 1, weeklyH: 2, annualH: 68, currKey: '1BAC_LSH' },
-        { name: '1BAC-ARTS-1', expectedCode: 'ART', coef: 4, exams: 3, duration: 1, weeklyH: 3, annualH: 102, currKey: '1BAC_LSH' },
+        { name: '1BAC-ARTS-1', expectedCode: 'ART', coef: 4, exams: 2, duration: 1, weeklyH: 3, annualH: 102, currKey: '1BAC_ARTS' },
         { name: '2BAC-SMA-1', expectedCode: 'SM', coef: 9, exams: 4, duration: 2, weeklyH: 7, annualH: 238, currKey: '2BAC_SM' },
         { name: '2BAC-PC-1', expectedCode: 'PC', coef: 7, exams: 3, duration: 2, weeklyH: 5, annualH: 170, currKey: '2BAC_EXP' },
         { name: '2BAC-SVT-1', expectedCode: 'SVT', coef: 7, exams: 3, duration: 2, weeklyH: 5, annualH: 170, currKey: '2BAC_EXP' },
@@ -3591,6 +3591,464 @@ test('Enhanced Cahier de Textes Preview, Print & Export Audit: curriculum audit 
     assert.ok(copiedText.includes('2BAC-PC-1') && copiedText.includes('1BAC-SE-1'), 'Copied summary text must include all selected classes');
     assert.ok(copiedText.includes('الاتصال والنهايات') && copiedText.includes('مبادئ في المنطق'), 'Copied summary text must preserve lesson titles');
 });
+
+test('Deep Pedagogical & Codebase Hygiene Audit: 12-Track Note 142-08 Parity, db.grades Core Lookup, Massar Normalization & Official Ministry Name', () => {
+    const { win, sandbox, dom } = createDomSandbox('<!DOCTYPE html><html dir="rtl" lang="ar"><body><select id="notesClassSelect"></select></body></html>');
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/core/massar-io.js');
+    runPublicScript(sandbox, 'public/core/timetable-engine.js');
+    runPublicScript(sandbox, 'public/core/inspection-dossier-engine.js');
+    runPublicScript(sandbox, 'public/core/lesson-log-engine.js');
+    runPublicScript(sandbox, 'public/core/behavior-homework-engine.js');
+    runPublicScript(sandbox, 'public/core/archive-dedup-engine.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/pedagogical-council-pv.js');
+
+    // 1. Verify all 12 official tracks have zero undefined fields in examSchedule and 100% weights sum
+    const curric = win.MOROCCAN_SECONDARY_MATH_CURRICULUM;
+    const all12 = ['TCS', 'TCL', '1BAC_SM', '1BAC_EXP', '1BAC_ECO', '1BAC_LSH', '1BAC_ARTS', '2BAC_SM', '2BAC_EXP', '2BAC_ECO', '2BAC_LSH', '2BAC_ARTS'];
+    for (const key of all12) {
+        const track = curric[key];
+        assert.ok(track, `Missing official curriculum track: ${key}`);
+        assert.equal(track.semesters.s1.examSchedule.length, track.examsPerSemester, `${key} s1 examSchedule length mismatch`);
+        assert.equal(track.semesters.s2.examSchedule.length, track.examsPerSemester, `${key} s2 examSchedule length mismatch`);
+        for (const semKey of ['s1', 's2']) {
+            for (const ex of track.semesters[semKey].examSchedule) {
+                assert.ok(Number.isFinite(ex.num) && ex.num >= 1, `${key}.${semKey} exam missing numeric num`);
+                assert.ok(Number.isFinite(ex.examNumber) && ex.examNumber >= 1, `${key}.${semKey} exam missing numeric examNumber`);
+                assert.ok(typeof ex.duration === 'string' && ex.duration.length > 0, `${key}.${semKey} exam missing duration string`);
+                assert.ok(ex.durationHours === 1 || ex.durationHours === 2, `${key}.${semKey} exam invalid durationHours`);
+                const pctMatches = [...String(ex.officialWeights || '').matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(m => parseFloat(m[1]));
+                const sumPct = pctMatches.reduce((a, b) => a + b, 0);
+                assert.equal(Math.round(sumPct), 100, `${key}.${semKey} exam ${ex.num} weights must sum to 100% (got ${sumPct})`);
+            }
+        }
+    }
+
+    // 2. Verify Note 142-08 Table 9 (2BAC_SM S2) & Table 10 (2BAC_ECO S1) & Tables 7 & 12 (1BAC_ARTS / 2BAC_ARTS)
+    assert.ok(curric['2BAC_SM'].semesters.s2.examSchedule[0].officialWeights.includes('الأعداد العقدية') && curric['2BAC_SM'].semesters.s2.examSchedule[0].officialWeights.includes('الحساب التكاملي'));
+    assert.ok(curric['2BAC_SM'].semesters.s2.examSchedule[1].officialWeights.includes('الحسابيات'));
+    assert.ok(curric['2BAC_SM'].semesters.s2.examSchedule[3].officialWeights.includes('البنيات الجبرية') && curric['2BAC_SM'].semesters.s2.examSchedule[3].officialWeights.includes('حساب الاحتمالات'));
+    assert.ok(curric['2BAC_ECO'].semesters.s1.examSchedule[1].officialWeights.includes('دراسة الدوال (80%)'));
+    assert.equal(curric['1BAC_ARTS'].examsPerSemester, 2);
+    assert.equal(curric['2BAC_ARTS'].examsPerSemester, 2);
+    assert.equal(win.GradesCalculator.getStreamOfficialConfig('2BAC-ARTS-1').examsPerSemester, 2);
+    assert.equal(win.GradesCalculator.getStreamOfficialConfig('1BAC-ARTS-1').continuousWeight, 0);
+
+    // 3. Verify InspectionDossierEngine, LessonLogEngine, BehaviorHomeworkEngine, and MassarIO read db.grades[cls][id][sem]
+    win.db = {
+        currentSemester: 's1',
+        currentClass: '2BAC-LSH-1',
+        teacherProfile: { name: 'ذ. قزيبر' },
+        classes: {
+            '2BAC-LSH-1': [
+                { id: 'st1', name: 'تلميذ أ', massar: 'G134058912', behaviorStatus: 'متميز' },
+                { id: 'st2', name: 'تلميذ ب', massar: 'D1450239810', behaviorStatus: 'منضبط' }
+            ]
+        },
+        grades: {
+            '2BAC-LSH-1': {
+                st1: { s1: { f1: 16, f2: 14, f3: 2, f4: 2 } },
+                st2: { s1: { f1: 8, f2: 8, f3: 20, f4: 20 } }
+            }
+        },
+        notes: { '2BAC-LSH-1': [] },
+        lessonLogs: { '2BAC-LSH-1': [] },
+        timetable: {}
+    };
+
+    const dossier = win.InspectionDossierEngine.buildOfficialInspectionDossierModel(win.db);
+    assert.equal(dossier.classSummaries[0].evaluatedCount, 2, 'InspectionDossierEngine must read grades from db.grades');
+    assert.equal(dossier.classSummaries[0].mean, 11.5, '2BAC-LSH-1 must average only F1 and F2: ((16+14)/2 + (8+8)/2)/2 = 11.5');
+    assert.equal(dossier.remediationTargets[0].massarCode, 'D1450239810', 'InspectionDossierEngine must preserve 10-digit Massar code');
+
+    const behaviorCtx = win.BehaviorHomeworkEngine.computeClassNotesAndGradesContext('2BAC-LSH-1', 'st1');
+    assert.equal(behaviorCtx.classMean, 11.5, 'BehaviorHomeworkEngine must read db.grades and respect 2-exam count');
+    assert.equal(behaviorCtx.studentAvg, 15, 'BehaviorHomeworkEngine selectedStudent must average F1 & F2 = 15');
+
+    const csvOut = win.MassarIO.buildMassarCsvExport(win.db.classes['2BAC-LSH-1'], '2BAC-LSH-1', 's1');
+    assert.ok(csvOut.includes('G134058912;تلميذ أ;;16;14;;15'), 'MassarIO CSV export must read db.grades[className][id][sem]');
+
+    const brief = win.LessonLogEngine.openCompanionDocumentBridgeModal('2BAC-LSH-1');
+    assert.equal(brief.classMean, 11.5, 'LessonLogEngine bridge modal must read db.grades and respect 2-exam count');
+
+    // 4. Verify ArchiveDedupEngine & pedagogical-council-pv.js handle st.massar & 10-digit Massar codes
+    const dupCheck = win.ArchiveDedupEngine.detectDuplicateStudentsInClass([
+        { id: '1', name: 'سارة العلمي', massar: 'G134058912' },
+        { id: '2', name: 'سارة العلمي مكررة', massar: 'G134058912' }
+    ]);
+    assert.equal(dupCheck.duplicateCount, 1, 'ArchiveDedupEngine must detect duplicates using st.massar');
+    const pvAudit = win.auditClassMassarCodes('2BAC-LSH-1');
+    assert.equal(pvAudit.valid, 2, 'pedagogical-council-pv must accept both 9-digit and 10-digit Massar codes');
+
+    // 5. Verify zero occurrences of the superseded Ministry name remain across public/, src/, and server.ts
+    const oldMinistry = 'وزارة التربية الوطنية والتعليم الأولي والرياضة';
+    const checkDirs = ['public', 'src'];
+    for (const dir of checkDirs) {
+        for (const f of fs.readdirSync(path.join(ROOT, dir))) {
+            if (!/\.(js|ts|tsx)$/.test(f)) continue;
+            const txt = fs.readFileSync(path.join(ROOT, dir, f), 'utf8');
+            assert.equal(txt.includes(oldMinistry), false, `Superseded Ministry name still present in ${dir}/${f}`);
+        }
+    }
+    assert.equal(fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8').includes(oldMinistry), false);
+});
+
+test('Deep Lesson Log (دفتر النصوص) & StructuredCahier Audit: 12-Track Parity, Week Badges, Title-First Meta, Two-Way Sync, CSV Guard & UI/App Bugs', () => {
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <select id="lessonLogClassSelect"><option value="2BAC-PC-1" selected>2BAC-PC-1</option><option value="1BAC-ARTS-1">1BAC-ARTS-1</option></select>
+        <input id="lessonLogDate" value="2026-11-28" />
+        <select id="lessonLogTimeSlot"><option value="08:00 - 10:00" selected>08:00 - 10:00</option></select>
+        <select id="lessonLogDuration"><option value="2" selected>2</option></select>
+        <select id="lessonLogSessionType"><option value="cours" selected>cours</option><option value="controle">controle</option><option value="homework">homework</option><option value="correction">correction</option><option value="soutien">soutien</option></select>
+        <input id="lessonLogNumber" value="" />
+        <input id="lessonLogTitle" value="" />
+        <textarea id="lessonLogSummary"></textarea>
+        <input id="lessonLogHomework" value="" />
+        <input id="lessonLogHomeworkDueDate" value="" />
+        <input id="lessonLogNotes" value="" />
+        <div id="lessonLogView"><div class="lesson-log-layout"></div></div>
+        <div id="structuredCahierModeBarHost"></div>
+        <div id="structuredCahierSelectorHost"></div>
+        <div id="structuredCahierMatrixHost"></div>
+        <div id="structuredCahierTimelineHost"></div>
+        <div id="lessonLogCurriculumProgressCard"><span id="curriculumProgressClassBadge"></span><div id="curriculumOverallProgressContainer"></div><div id="curriculumLessonsProgressList"></div><span id="curriculumProgressToggleText"></span></div>
+    </body></html>`);
+
+    runPublicScript(sandbox, 'public/core/massar-io.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/structured-cahier-selector.js');
+
+    win.db = {
+        currentSemester: 's1',
+        currentClass: '2BAC-PC-1',
+        classes: { '2BAC-PC-1': [], '1BAC-ARTS-1': [] },
+        lessonLogs: { '2BAC-PC-1': [], '1BAC-ARTS-1': [] },
+        cahierChecklist: {},
+        teacherProfile: { name: 'ذ. إبراهيم', academy: 'الرباط', directorate: 'الصخيرات تمارة', school: 'الثانوية التأهيلية' }
+    };
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+
+    const cur = win.MOROCCAN_SECONDARY_MATH_CURRICULUM;
+    const all12 = ['TCS', '1BAC_EXP', '2BAC_EXP', '1BAC_SM', '2BAC_SM', 'TCL', '1BAC_LSH', '2BAC_LSH', '1BAC_ECO', '2BAC_ECO', '1BAC_ARTS', '2BAC_ARTS'];
+
+    // 1. Validate all 12 tracks x 2 langs x 3 official parts
+    for (const tr of all12) {
+        for (const lang of ['ar', 'fr']) {
+            for (const part of ['startup', 'lessons', 'exams']) {
+                const list = win.StructuredCahier.getStructuredLessonsForTrack(tr, lang, part);
+                assert.ok(Array.isArray(list) && list.length > 0, `Structured list missing for ${tr}/${lang}/${part}`);
+                const seenKeys = new Set();
+                list.forEach(ls => {
+                    (ls.axes || []).forEach(ax => {
+                        (ax.paragraphs || []).forEach(p => {
+                            assert.ok(Array.isArray(p.items) && p.items.length > 0, `Empty paragraph items for ${tr}/${lang}/${part}/${ls.id}`);
+                            p.items.forEach((txt, idx) => {
+                                const k = `${ls.id}::${ax.id}::${p.id}::${idx}`;
+                                assert.equal(seenKeys.has(k), false, `Duplicate structured key ${k}`);
+                                seenKeys.add(k);
+                                assert.equal(txt.includes('الأسبوع الأسبوع'), false, `Double week prefix in ${tr}/${lang}/${part}: ${txt}`);
+                                assert.equal(txt.includes('(Sالأسبوع'), false, `Mixed Arabic/French week prefix in ${tr}/${lang}/${part}: ${txt}`);
+                            });
+                        });
+                    });
+                });
+            }
+        }
+        const exAr = win.StructuredCahier.getStructuredLessonsForTrack(tr, 'ar', 'exams');
+        assert.equal(exAr[0].axes.length, cur[tr].examsPerSemester, `${tr} S1 exam count mismatch`);
+        assert.equal(exAr[1].axes.length, cur[tr].examsPerSemester, `${tr} S2 exam count mismatch`);
+        if (tr === '1BAC_ARTS' || tr === '2BAC_ARTS') {
+            assert.ok(exAr[0].axes[0].paragraphs[0].items[2].includes('(1 س)'), `${tr} must show 1h exam duration`);
+        }
+    }
+
+    // 2. Title-first lesson meta resolution (must not confuse 2BAC_EXP S2 order 8/9/10 with S1 orders)
+    const expLessons = win.StructuredCahier.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'lessons');
+    const complexLesson = expLessons.find(l => l.id === '2bac_ar_s2_01');
+    const diffEqLesson = expLessons.find(l => l.id === '2bac_ar_s2_03');
+    const metaComplex = win.StructuredCahier.getLessonOfficialMeta('2BAC_EXP', complexLesson, '2BAC-PC-1');
+    const metaDiffEq = win.StructuredCahier.getLessonOfficialMeta('2BAC_EXP', diffEqLesson, '2BAC-PC-1');
+    assert.ok(metaComplex.examTarget.includes('جدول 8'), `Complex numbers meta must cite Table 8 (got: ${metaComplex.examTarget})`);
+    assert.equal(metaDiffEq.plannedHours, 6, 'Differential equations plannedHours must be 6h');
+
+    // 3. Smart sessionType inference + Two-Way Matrix Date Sync + Deletion Uncheck + XSS safety
+    win.StructuredCahier.refresh('2BAC-PC-1');
+    win.StructuredCahier.setPart('exams');
+    win.StructuredCahier.selectNextPendingBatch();
+    // Pick only Devoir Libre distribution (item index 0) -> should infer 'homework'
+    const examsS1 = win.StructuredCahier.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'exams')[0];
+    win.StructuredCahier.clearPendingChecks();
+    const hwKey = `${examsS1.id}::${examsS1.axes[0].id}::${examsS1.axes[0].paragraphs[0].id}::0`;
+    win.StructuredCahier.togglePendingItem(hwKey);
+    win.StructuredCahier.saveCheckedSessionDirectly();
+    assert.equal(win.db.lessonLogs['2BAC-PC-1'].length, 1);
+    assert.equal(win.db.lessonLogs['2BAC-PC-1'][0].sessionType, 'homework', 'Part 3 Devoir Libre must infer homework sessionType');
+
+    // Matrix cell toggle & date two-way sync back to db.lessonLogs
+    win.StructuredCahier.setPart('lessons');
+    win.StructuredCahier.setMode('matrix');
+    const l0 = expLessons[0];
+    const itemKey0 = `${l0.id}::${l0.axes[0].id}::${l0.axes[0].paragraphs[0].id}::0`;
+    win.StructuredCahier.toggleMatrixCell('2BAC-PC-1', l0.id, l0.axes[0].id, l0.axes[0].paragraphs[0].id, 0, true);
+    const syncedLessonLog = win.db.lessonLogs['2BAC-PC-1'].find(l => Array.isArray(l.cahierItemIds) && l.cahierItemIds.includes(itemKey0));
+    assert.ok(syncedLessonLog, 'Matrix cell toggle must create linked lessonLog entry');
+    win.StructuredCahier.updateMatrixCellDate('2BAC-PC-1', l0.id, itemKey0, '2026-10-15');
+    assert.equal(syncedLessonLog.date, '2026-10-15', 'updateMatrixCellDate must sync updated date back into db.lessonLogs');
+
+    // Deletion uncheck (mirrors deleteLessonLog in app.js)
+    win.db.lessonLogs['2BAC-PC-1'] = win.db.lessonLogs['2BAC-PC-1'].filter(l => l.id !== syncedLessonLog.id);
+    win.StructuredCahier.uncheckItemsFromDeletedLog('2BAC-PC-1', syncedLessonLog);
+    assert.equal(Boolean(win.db.cahierChecklist['2BAC-PC-1'][itemKey0]), false, 'Deleted log must uncheck item from db.cahierChecklist');
+
+    // Safe JS-in-HTML attribute escaping for hostile class name
+    const hostileClass = "2BAC'x<script>alert(1)</script>";
+    win.db.classes[hostileClass] = [];
+    win.StructuredCahier.refresh(hostileClass);
+    const selectorHtml = win.document.getElementById('structuredCahierSelectorHost').innerHTML;
+    assert.equal(selectorHtml.includes('<script>alert(1)</script>'), false, 'Selector HTML must never emit unescaped script tags');
+    assert.equal(selectorHtml.includes("toggleParallelTarget('2BAC'x"), false, 'Single-quoted JS handlers must escape apostrophes safely');
+
+    // 4. Massar Cahier de Textes CSV export formula guard & S2 month detection
+    const csvCahier = win.MassarIO.buildMassarCahierTextesCsvExport([
+        { sessionNum: '1', date: '2026-03-10', weekNum: 24, timeSlot: '08:00 - 10:00', duration: '2', sessionType: 'rattrapage', number: '=CMD()', title: 'المحور 1', homework: '+HYPERLINK("http://x")' }
+    ], '2BAC-PC-1', { trackCode: '2BAC_EXP', teacherName: 'ذ. قزيبر' });
+    assert.ok(csvCahier.startsWith('\uFEFF'), 'Massar Cahier CSV must include UTF-8 BOM');
+    assert.ok(csvCahier.includes('الأسدس الثاني'), 'March date without explicit semester must infer الأسدس الثاني');
+    assert.ok(csvCahier.includes('حصة استدراكية'), 'rattrapage session type label must be included');
+    assert.ok(csvCahier.includes("'=CMD()"), 'Leading = must be neutralized against CSV formula injection');
+    assert.ok(csvCahier.includes("'+HYPERLINK"), 'Leading + must be neutralized against CSV formula injection');
+
+    // 5. Verify fixes in app.js, index.html, style.css & sw.js
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const cssSrc = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(appSrc.includes("monthFilter.startsWith('-')"), 'app.js month filter must support -MM- format from index.html');
+    assert.ok(appSrc.includes("getElementById('lessonLogFormHeaderTitle')"), 'app.js must update lessonLogFormHeaderTitle');
+    assert.ok(appSrc.includes('totalHoursEl.textContent = String(totalHours);'), 'updateLessonLogStats must not append duplicate س unit');
+    assert.ok(appSrc.includes('renderLessonLogCurriculumProgress(className);'), 'updateLessonLogStats must invoke renderLessonLogCurriculumProgress');
+    assert.ok(appSrc.includes('${escapeHtml(p.lessonTitle)}'), 'renderLessonLogCurriculumProgress must escape p.lessonTitle');
+    assert.ok(appSrc.includes('existingStructuredMeta'), 'saveLessonLog must preserve structured Cahier metadata on edit');
+    assert.ok(appSrc.includes('syncState.axesCompletionPct || syncState.overallProgressPct || 0'), 'renderSchoolYearProgress must read overallProgressPct');
+    assert.ok(appSrc.includes('syncState.totalPlannedLessons || syncState.totalLessonsCount || 0'), 'renderSchoolYearProgress must read totalPlannedLessons');
+    assert.ok(swSrc.includes('/structured-cahier-selector.js?v=4.9.1'), 'sw.js must precache structured-cahier-selector.js');
+    assert.ok(htmlSrc.includes('ll-tools-drawer') && htmlSrc.includes('id="btnOpenCahierPdfModal"') && htmlSrc.includes('id="btnExtraSupportSession"'), 'index.html must organize Lesson Log actions without dropping button IDs');
+    assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-matrix-table thead th'), 'style.css must include complete dark-mode rules for Lesson Log matrix');
+});
+
+test('Lesson Log Evolution: Part 4 Annex, Inspection Readiness, Visas Ledger, Parallel Gap Sync, Pending Homework & Archive Modes', () => {
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <select id="lessonLogClassSelect">
+            <option value="2BAC-PC-1" selected>2BAC-PC-1</option>
+            <option value="2BAC-PC-2">2BAC-PC-2</option>
+        </select>
+        <input id="lessonLogDate" value="2026-11-28" />
+        <select id="lessonLogTimeSlot"><option value="08:00 - 10:00" selected>08:00 - 10:00</option></select>
+        <select id="lessonLogDuration"><option value="2" selected>2</option></select>
+        <select id="lessonLogSessionType"><option value="cours" selected>cours</option><option value="homework">homework</option><option value="controle">controle</option><option value="correction">correction</option><option value="soutien">soutien</option></select>
+        <input id="lessonLogNumber" value="" />
+        <input id="lessonLogTitle" value="" />
+        <textarea id="lessonLogSummary"></textarea>
+        <input id="lessonLogHomework" value="" />
+        <input id="lessonLogHomeworkDueDate" value="" />
+        <input id="lessonLogNotes" value="" />
+        <div id="lessonLogView"><div class="lesson-log-layout"></div></div>
+        <div id="structuredCahierModeBarHost"></div>
+        <div id="structuredCahierSelectorHost"></div>
+        <div id="structuredCahierMatrixHost"></div>
+        <div id="structuredCahierTimelineHost"></div>
+        <div id="structuredCahierInspectionHost"></div>
+    </body></html>`);
+
+    runPublicScript(sandbox, 'public/core/massar-io.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/structured-cahier-selector.js');
+
+    win.db = {
+        currentSemester: 's1',
+        currentClass: '2BAC-PC-1',
+        classes: { '2BAC-PC-1': [], '2BAC-PC-2': [] },
+        lessonLogs: { '2BAC-PC-1': [], '2BAC-PC-2': [] },
+        cahierChecklist: {},
+        cahierVisas: {},
+        teacherProfile: { name: 'ذ. إبراهيم', academy: 'الرباط', directorate: 'الصخيرات تمارة', school: 'الثانوية التأهيلية' }
+    };
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+
+    // 1. Verify Part 4 (annex) exists across all 12 official tracks x ar/fr with unique keys
+    const all12 = ['TCS', '1BAC_EXP', '2BAC_EXP', '1BAC_SM', '2BAC_SM', 'TCL', '1BAC_LSH', '2BAC_LSH', '1BAC_ECO', '2BAC_ECO', '1BAC_ARTS', '2BAC_ARTS'];
+    for (const tr of all12) {
+        for (const lang of ['ar', 'fr']) {
+            const annex = win.StructuredCahier.getStructuredLessonsForTrack(tr, lang, 'annex');
+            assert.ok(Array.isArray(annex) && annex.length >= 1, `Annex missing for ${tr}/${lang}`);
+            const seen = new Set();
+            annex.forEach(ls => {
+                (ls.axes || []).forEach(ax => {
+                    (ax.paragraphs || []).forEach(p => {
+                        assert.ok(Array.isArray(p.items) && p.items.length > 0, `Empty annex items for ${tr}/${lang}`);
+                        p.items.forEach((_, idx) => {
+                            const k = `${ls.id}::${ax.id}::${p.id}::${idx}`;
+                            assert.equal(seen.has(k), false, `Duplicate annex key ${k}`);
+                            seen.add(k);
+                        });
+                    });
+                });
+            });
+        }
+    }
+
+    // 2. Inspection Readiness progression & bounds (0..100)
+    const rLow = win.StructuredCahier.computeInspectionReadiness('2BAC-PC-1');
+    assert.equal(rLow.score, 0, 'Empty class should start at 0% readiness');
+    assert.equal(rLow.checks.length, 6, 'Readiness report must expose 6 compliance checks');
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    win.db.lessonLogs['2BAC-PC-1'] = [
+        { id: 'log_1', date: todayStr, sessionType: 'cours', cahierPart: 'startup', number: 'التقويم التشخيصي', duration: '2', homework: 'تمارين 1 و 2', homeworkCompleted: true, structuredLessonId: '2bac_ar_s1_01', cahierItemIds: ['2bac_ar_s1_01::ax_1::p_1::0'] },
+        { id: 'log_2', date: todayStr, sessionType: 'controle', number: 'الفرض المحروس 1', duration: '2' },
+        { id: 'log_3', date: todayStr, sessionType: 'correction', number: 'تصحيح الفرض المحروس 1', duration: '2' }
+    ];
+    const visa = win.StructuredCahier.addVisa('2BAC-PC-1', {
+        role: 'inspector',
+        officerName: "ذ. المفتش<script>alert('xss')</script>",
+        date: todayStr,
+        notes: "تتبع ممتاز <script>alert(1)</script> ومطابق للمذكرة 155"
+    });
+    assert.ok(visa && visa.id, 'addVisa must store and return created visa');
+
+    const rHigh = win.StructuredCahier.computeInspectionReadiness('2BAC-PC-1');
+    assert.ok(rHigh.score >= 85 && rHigh.score <= 100, `Expected high readiness score (got ${rHigh.score})`);
+
+    // 3. Inspection mode UI & XSS protection in Visas ledger
+    win.StructuredCahier.setMode('inspection');
+    const inspHtml = win.document.getElementById('structuredCahierInspectionHost').innerHTML;
+    assert.equal(inspHtml.includes('<script>alert(1)</script>'), false, 'Visas ledger must neutralize script injection');
+    assert.ok(inspHtml.includes('تتبع ممتاز'), 'Visas ledger must render recorded note text');
+    assert.equal(win.StructuredCahier.deleteVisa('2BAC-PC-1', visa.id), true, 'deleteVisa must delete existing visa');
+    assert.equal(win.StructuredCahier.getVisas('2BAC-PC-1').length, 0, 'Visas list must be empty after delete');
+
+    // 4. Parallel-Class Gap Comparator & One-Click Catch-up Sync
+    const cmp = win.StructuredCahier.getParallelClassComparison('2BAC_EXP', '2BAC-PC-2');
+    assert.equal(cmp.leaderClass, '2BAC-PC-1', 'Leader parallel class must be 2BAC-PC-1');
+    const pc2Gap = cmp.classes.find(c => c.className === '2BAC-PC-2');
+    assert.ok(pc2Gap && pc2Gap.gapCount >= 1, '2BAC-PC-2 must report gap vs leader 2BAC-PC-1');
+    const stagedCount = win.StructuredCahier.syncMissingFromLeader('2BAC-PC-2', '2BAC-PC-1');
+    assert.ok(stagedCount >= 1, 'syncMissingFromLeader must stage missing checklist items for catch-up');
+
+    // 5. Verify new Lesson Log Evolution features in app.js, index.html, style.css, sw.js
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const cssSrc = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(appSrc.includes('function toggleLessonLogHomeworkStatus('), 'app.js must implement toggleLessonLogHomeworkStatus');
+    assert.ok(appSrc.includes('function setLessonLogArchiveViewMode('), 'app.js must implement setLessonLogArchiveViewMode');
+    assert.ok(appSrc.includes('function prepareSmartNextSession('), 'app.js must implement prepareSmartNextSession');
+    assert.ok(appSrc.includes('function shareLessonLogSummary('), 'app.js must implement shareLessonLogSummary');
+    assert.ok(appSrc.includes('window._lessonLogShortcutsBound'), 'app.js must wire keyboard shortcuts for Lesson Log');
+    assert.ok(appSrc.includes('db.cahierVisas'), 'app.js PDF export must print recorded cahierVisas');
+    assert.ok(htmlSrc.includes('id="structuredCahierInspectionHost"') && htmlSrc.includes('id="lessonLogPendingHomeworkBanner"') && htmlSrc.includes('id="lessonLogArchiveViewSwitcher"'), 'index.html must include Inspection host, Pending Homework banner, and Archive switcher');
+    assert.ok(cssSrc.includes('.ll-archive-table') && cssSrc.includes('.sc-inspection-card'), 'style.css must style new table archive and inspection cards');
+    assert.ok(/prof-digital-v4\.9\.[4-9]/.test(swSrc), 'sw.js cache version must be >= v4.9.4');
+});
+
+test('Deep Platform & Commit 01a66b4 Audit: Progress Card Focus-Safe Search, Weighted Semesters, 12-Track Parity (1BAC_ARTS/2BAC_ARTS), Bon de Tirage Profile & Inspection Dossier Visas', () => {
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <select id="lessonLogClassSelect">
+            <option value="2BAC-PC-1" selected>2BAC-PC-1</option>
+            <option value="1BAC-ARTS-1">1BAC-ARTS-1</option>
+            <option value="2BAC-ARTS-1">2BAC-ARTS-1</option>
+        </select>
+        <input id="lessonLogDate" value="2026-11-28" />
+        <div id="lessonLogView"><div class="lesson-log-layout"></div></div>
+        <div id="lessonLogCurriculumProgressCard">
+            <span id="curriculumProgressClassBadge"></span>
+            <span id="curriculumProgressToggleIcon"></span>
+            <span id="curriculumProgressToggleText"></span>
+            <span id="curriculumProgressToggleCountBadge"></span>
+            <button id="btnToggleCurriculumProgressCard" type="button"></button>
+            <div id="curriculumOverallProgressContainer"></div>
+            <div id="curriculumLessonsProgressList"></div>
+        </div>
+        <div id="structuredCahierModeBarHost"></div>
+        <div id="structuredCahierSelectorHost"></div>
+        <div id="structuredCahierMatrixHost"></div>
+        <div id="structuredCahierTimelineHost"></div>
+        <div id="structuredCahierInspectionHost"></div>
+    </body></html>`);
+
+    runPublicScript(sandbox, 'public/core/massar-io.js');
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/core/timetable-engine.js');
+    runPublicScript(sandbox, 'public/core/inspection-dossier-engine.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/structured-cahier-selector.js');
+
+    win.db = {
+        currentSemester: 's1',
+        currentClass: '2BAC-PC-1',
+        classes: { '2BAC-PC-1': [{ id: 's1', name: 'ياسين' }], '1BAC-ARTS-1': [], '2BAC-ARTS-1': [] },
+        grades: { '2BAC-PC-1': { s1: { s1: { f1: 14, f2: 15, f3: 16 } } } },
+        lessonLogs: { '2BAC-PC-1': [], '1BAC-ARTS-1': [], '2BAC-ARTS-1': [] },
+        cahierChecklist: {},
+        cahierVisas: {
+            '2BAC-PC-1': [
+                { id: 'v_1', role: 'inspector', officerName: "ذ. المفتش<script>alert(1)</script>", date: '2026-11-28', notes: 'مطابق للمذكرة 155 و142-08' }
+            ]
+        },
+        teacherProfile: { name: 'ذ. قزيبر', academy: 'الرباط سلا القنيطرة', directorate: 'الصخيرات تمارة', school: 'الثانوية التأهيلية', academicYear: '2026/2027' }
+    };
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+
+    // 1. Focus-safe search on Progress Card (01a66b4 fix) + class-switch state reset
+    win.StructuredCahier.refresh('2BAC-PC-1');
+    win.StructuredCahier.toggleProgressCardExpanded(true);
+    const inputBefore = win.document.getElementById('scProgressCardSearchInput');
+    assert.ok(inputBefore, 'Progress card search input must have id scProgressCardSearchInput');
+    win.StructuredCahier.setProgressCardSearch('الاتصال');
+    const inputAfter = win.document.getElementById('scProgressCardSearchInput');
+    assert.equal(inputBefore, inputAfter, 'setProgressCardSearch must NOT destroy #scProgressCardSearchInput DOM node');
+
+    const clsSel = win.document.getElementById('lessonLogClassSelect');
+    clsSel.value = '1BAC-ARTS-1';
+    win.StructuredCahier.refresh('1BAC-ARTS-1');
+    assert.equal(win.document.getElementById('scProgressCardSearchInput').value, '', 'Switching class must reset stale progressCardSearch');
+
+    // 2. InspectionDossierEngine includes official annualHours & escaped cahierVisas
+    const dossierHtml = win.InspectionDossierEngine.renderOfficialInspectionDossierHtml(win.db);
+    assert.ok(dossierHtml.includes('سجل تأشيرات المراقبة التربوية والإدارية'), 'Inspection dossier HTML must render recorded visas table');
+    assert.equal(dossierHtml.includes('<script>alert(1)</script>'), false, 'Inspection dossier must escape visa officer names');
+    assert.ok(dossierHtml.includes('/102س') || dossierHtml.includes('/68س') || dossierHtml.includes('170س'), 'Inspection dossier must compute stream official annual hours');
+
+    // 3. Verify 12-track parity, Applied Arts in remediation/curriculum/exam-report/resources & Ministry title
+    const curSrc = fs.readFileSync(path.join(ROOT, 'public/secondary-math-curriculum.js'), 'utf8');
+    const remSrc = fs.readFileSync(path.join(ROOT, 'public/math-remediation-ai.js'), 'utf8');
+    const examSrc = fs.readFileSync(path.join(ROOT, 'public/exam-report.js'), 'utf8');
+    const resSrc = fs.readFileSync(path.join(ROOT, 'public/resources.js'), 'utf8');
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const calSrc = fs.readFileSync(path.join(ROOT, 'public/annual-calendar.js'), 'utf8');
+    const latexSrc = fs.readFileSync(path.join(ROOT, 'public/latex-math-engine.js'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(curSrc.includes("'1BAC_ARTS'") && curSrc.includes("'2BAC_ARTS'") && curSrc.includes("جدول 7 (ص 5)") && curSrc.includes("جدول 12 (ص 8)"), 'Curriculum comparison matrix must include all 12 official tracks and Note 142-08 Tables 7 & 12');
+    assert.ok(remSrc.includes("'1bac_arts'") && remSrc.includes("'2bac_arts'"), 'math-remediation-ai.js must define official 1bac_arts & 2bac_arts curricula');
+    assert.ok(examSrc.includes("curricKeyForCriteria === '1BAC_ARTS'") && examSrc.includes("curricKeyForCriteria === '2BAC_ARTS'"), 'exam-report.js must recognize 1BAC_ARTS & 2BAC_ARTS in Note 142-08 p.9 criteria');
+    assert.ok(resSrc.includes("'1BAC_ARTS': '1BAC-ARTS'") && resSrc.includes("'2BAC_ARTS': '2BAC-ARTS'"), 'resources.js must map 1BAC_ARTS & 2BAC_ARTS');
+    assert.ok(appSrc.includes("trackKey === '1BAC_ARTS' || trackKey === '2BAC_ARTS'"), 'app.js buildSpecificationPdfHTML must detect Applied Arts via trackKey');
+    assert.ok(calSrc.includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'), 'annual-calendar.js must use the official Ministry name');
+    assert.equal(latexSrc.includes("'2024/2025'"), false, 'latex-math-engine.js Bon de Tirage must not hardcode 2024/2025');
+    assert.ok(latexSrc.includes('db.teacherProfile') && latexSrc.includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'), 'latex-math-engine.js Bon de Tirage must read db.teacherProfile and include official Ministry header');
+    assert.ok(/prof-digital-v4\.9\.[6-9]/.test(swSrc), 'sw.js cache version must be >= v4.9.6');
+});
+
 
 
 

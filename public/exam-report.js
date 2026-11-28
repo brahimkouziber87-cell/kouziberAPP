@@ -1396,7 +1396,9 @@
             curricKeyForCriteria === 'TCL' ||
             curricKeyForCriteria === '1BAC_LSH' ||
             curricKeyForCriteria === '2BAC_LSH' ||
-            /\b(TCL|TCO|LSH|LET|SH|ART|LITT)\b|آداب|أدبي|أصيل|إنسانية|فنون تطبيقية|الفنون التطبيقية/i.test(upperClsForCriteria)
+            curricKeyForCriteria === '1BAC_ARTS' ||
+            curricKeyForCriteria === '2BAC_ARTS' ||
+            /\b(TCL|TCO|LSH|LET|SH|ARTS?|LITT)\b|آداب|أدبي|أصيل|إنسانية|فنون تطبيقية|الفنون التطبيقية/i.test(upperClsForCriteria)
         );
         const note142CriteriaText = isLitOrArtCriteria
             ? '60% المستوى المهاري 1 (تطبيق مباشر للمعارف الأساسية) · 40% المستوى المهاري 2 (استحضار وتوظيف مكتسبات في وضعيات مألوفة) — وفق المذكرة 142-08 ص 9 (الشعب الأدبية والأصيلة والفنون التطبيقية).'
