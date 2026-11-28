@@ -1559,7 +1559,7 @@
                                 <span style="font-weight: 800; font-size: 1rem;">مركز تطبيق سطح المكتب والأندرويد (Desktop & Android Hub)</span>
                                 <span id="deskModalHeaderVerBadge" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; direction: ltr;">الإصدار v${currentVer}</span>
                             </div>
-                            <div style="font-size: 0.7rem; color: #94a3b8;">منظومة التدبير التربوي لمادة الرياضيات — متوافقة مع الهواتف واللوحات اللمسية (Android) والحواسيب المكتبية</div>
+                            <div style="font-size: 0.7rem; color: #94a3b8;">منظومة التدبير التربوي لمادة الرياضيات — خاصة بالأستاذ إبراهيم قزيبر (Brahim KOUZIBER)</div>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">

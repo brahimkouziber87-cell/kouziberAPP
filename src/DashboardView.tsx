@@ -2146,7 +2146,7 @@ export default function DashboardView() {
         .replace(/'/g, '&#39;');
     const nowObj = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date();
     const domains = getMergedDomainsForClass(clsStats);
-    const teacherName = db?.teacherProfile?.name || 'أستاذ المادة';
+    const teacherName = db?.teacherProfile?.name || 'إبراهيم قزيبر';
     const schoolName = db?.teacherProfile?.school || 'الثانوية التأهيلية';
     const academyName = db?.teacherProfile?.academy || 'الأكاديمية الجهوية للتربية والتكوين';
     const printDate = nowObj.toLocaleDateString('ar-MA');
@@ -2294,7 +2294,7 @@ export default function DashboardView() {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     const nowObj = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date();
-    const teacherName = db?.teacherProfile?.name || 'أستاذ المادة';
+    const teacherName = db?.teacherProfile?.name || 'إبراهيم قزيبر';
     const schoolName = db?.teacherProfile?.school || 'الثانوية التأهيلية';
     const academyName = db?.teacherProfile?.academy || 'الأكاديمية الجهوية للتربية والتكوين';
     const printDate = nowObj.toLocaleDateString('ar-MA');

@@ -1621,7 +1621,7 @@ export default function ReportsEvolutionChart() {
             <div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:2px;">القسم: ${esc(selectedClass)} (${esc(certInfo.badge)})</div>
           </div>
           <div style="text-align:left;line-height:1.5;font-weight:700;">
-            <div>الأستاذ(ة): ${esc(db?.teacherProfile?.name || 'أستاذ المادة')}</div>
+            <div>الأستاذ(ة): ${esc(db?.teacherProfile?.name || 'إبراهيم قزيبر')}</div>
             <div>المادة: الرياضيات</div>
             <div>عدد التلاميذ: ${students.length}</div>
           </div>
@@ -1664,7 +1664,7 @@ export default function ReportsEvolutionChart() {
         </table>
 
         <div style="margin-top:18px;padding-top:8px;border-top:1.5px solid #cbd5e1;text-align:center;font-size:11px;font-weight:800;color:#1e3a8a;">
-          منظومة التدبير التربوي - مادة الرياضيات - ${esc(db?.teacherProfile?.name || 'أستاذ المادة')}
+          منظومة التدبير التربوي - مادة الرياضيات - الأستاذ ${esc(db?.teacherProfile?.name || 'إبراهيم قزيبر')}
         </div>
       </div>
     `;
@@ -1691,7 +1691,7 @@ export default function ReportsEvolutionChart() {
         `• *نسبة المواظبة والحضور:* ${student.attendancePillarScore}% (مجموع الغياب: ${student.totalAbsenceHours} ساعة)\n` +
         `• *الالتزام بسلاسل التمارين المنزلية:* ${student.homeworkPillarScore}%\n\n` +
         `📌 *التوجيه البيداغوجي الموصى به:* ${student.mathPrescription}\n\n` +
-        `مع تحيات: منظومة التدبير التربوي - مادة الرياضيات - ${db?.teacherProfile?.name || 'أستاذ المادة'}`
+        `مع تحيات: منظومة التدبير التربوي - مادة الرياضيات - الأستاذ ${db?.teacherProfile?.name || 'إبراهيم قزيبر'}`
     );
     openWhatsAppSafely(`https://wa.me/?text=${text}`);
   };
@@ -1706,7 +1706,7 @@ export default function ReportsEvolutionChart() {
         (student.deltaTrajectory !== null && student.deltaTrajectory < 0
           ? `- تراجع النتيجة بين الدورتين بمقدار (${student.deltaTrajectory} نقطة).\n`
           : '') +
-        `نهيب بكم الحضور للمؤسسة للتواصل مع الأستاذ وتدارك الأمر لضمان نجاح التلميذ.\n- منظومة التدبير التربوي - مادة الرياضيات - ${db?.teacherProfile?.name || 'أستاذ المادة'}`
+        `نهيب بكم الحضور للمؤسسة للتواصل مع الأستاذ وتدارك الأمر لضمان نجاح التلميذ.\n- منظومة التدبير التربوي - مادة الرياضيات - الأستاذ ${db?.teacherProfile?.name || 'إبراهيم قزيبر'}`
     );
     openWhatsAppSafely(`https://wa.me/?text=${text}`);
   };

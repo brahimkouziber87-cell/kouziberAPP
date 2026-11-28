@@ -746,7 +746,7 @@ export default function AiRemediationView({
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     const nowObj = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date();
-    const teacherName = (db?.teacherProfile?.name) || (db?.profile?.name) || 'أستاذ المادة';
+    const teacherName = (db?.teacherProfile?.name) || (db?.profile?.name) || 'إبراهيم قزيبر';
     const schoolName = (db?.teacherProfile?.school) || (db?.profile?.school) || 'المؤسسة التعليمية';
     const printDate = nowObj.toLocaleDateString('ar-MA');
     const clsName = selectedClass === 'all' ? 'جميع الأقسام' : selectedClass;
@@ -902,7 +902,7 @@ export default function AiRemediationView({
     const nowObj = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date();
     const std = item.student;
     const act = item.activity;
-    const teacherName = (db?.teacherProfile?.name) || (db?.profile?.name) || 'أستاذ مادة الرياضيات';
+    const teacherName = (db?.teacherProfile?.name) || (db?.profile?.name) || 'إبراهيم قزيبر';
     const schoolName = (db?.teacherProfile?.school) || (db?.profile?.school) || 'المؤسسة التعليمية';
     const printDate = nowObj.toLocaleDateString('ar-MA');
     const marksText = [
@@ -1029,7 +1029,7 @@ export default function AiRemediationView({
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     const nowObj = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date();
-    const teacherName = (db?.teacherProfile?.name) || (db?.profile?.name) || 'أستاذ المادة';
+    const teacherName = (db?.teacherProfile?.name) || (db?.profile?.name) || 'إبراهيم قزيبر';
     const schoolName = (db?.teacherProfile?.school) || (db?.profile?.school) || 'المؤسسة التعليمية';
     const printDate = nowObj.toLocaleDateString('ar-MA');
     const clsName = selectedClass === 'all' ? 'جميع الأقسام' : selectedClass;

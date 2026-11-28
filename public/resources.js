@@ -425,9 +425,10 @@
 
                 let html = '';
                 folders.forEach(f => {
+                    const safeId = String(f.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
                     const safeName = (f.name || 'مجلد بدون اسم').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                     html += `
-                        <div class="lib-drive-folder-item" onclick="selectDriveFolderFromPicker('${f.id}')">
+                        <div class="lib-drive-folder-item" onclick="selectDriveFolderFromPicker('${safeId}')">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <span data-lucide="folder" data-size="16" style="color: #2563eb;"></span>
                                 <strong style="font-size: 0.84rem; color: #1e293b;">${safeName}</strong>

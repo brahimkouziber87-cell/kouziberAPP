@@ -187,7 +187,7 @@
             }
           }
           window.db = window.db || JSON.parse(localStorage.getItem('absence_massar_v8_manual') || 'null') || {
-            teacherProfile: { name: '', password: '' },
+            teacherProfile: { name: 'إبراهيم قزيبر', nameFr: 'Brahim KOUZIBER', password: '' },
             absenceThreshold: 10,
             classes: {},
             classConfig: {},
@@ -311,7 +311,12 @@
                 <img id="loginTeacherLogoImg" src="/logo.svg" onerror="this.onerror=null; this.src='/logo.png';" alt="" style="width: 135px; height: 135px; border-radius: 50%; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.45), 0 4px 16px rgba(0,0,0,0.35); border: 3.5px solid #d4af37; display: block; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
             </div>
             <h2 style="color: var(--primary); margin-bottom: 6px; font-size: 1.4rem; font-family: 'Cairo', sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="math-symbol-accent" style="font-size: 1.25em;">∑</span> منظومة التدبير التربوي</h2>
-            <p style="color: var(--math-accent); margin-bottom: 20px; font-size: 0.92rem; font-weight: 700; background: var(--math-accent-light); padding: 4px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;"><span class="math-symbol-accent">π</span> مادة الرياضيات - السلك الثانوي التأهيلي <span class="math-symbol-accent">∞</span></p>
+            <p style="color: var(--math-accent); margin-bottom: 12px; font-size: 0.92rem; font-weight: 700; background: var(--math-accent-light); padding: 4px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;"><span class="math-symbol-accent">π</span> مادة الرياضيات - السلك الثانوي التأهيلي <span class="math-symbol-accent">∞</span></p>
+            <div style="margin: 0 auto 18px auto; font-size: 0.8rem; font-weight: 800; color: #1e3a8a; background: linear-gradient(135deg, #eff6ff, #fefce8); border: 1px solid #bfdbfe; padding: 6px 14px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                <span>منظومة خاصة بالأستاذ: <strong style="color: #0f172a;">إبراهيم قزيبر</strong></span>
+                <span style="color: #93c5fd;">|</span>
+                <span dir="ltr" style="font-weight: 800; color: #1e40af; letter-spacing: 0.2px;">Brahim KOUZIBER</span>
+            </div>
 
             <!-- قسم المزامنة السحابية متعددة الأجهزة (Google Drive) -->
             <div id="loginDriveSyncSection" style="background: linear-gradient(135deg, #f0fdf4, #e0f2fe); border: 1.5px solid #bae6fd; border-radius: 12px; padding: 14px 14px; margin-bottom: 16px; text-align: right; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);">
@@ -371,7 +376,7 @@
 
             <form id="setupForm" onsubmit="event.preventDefault(); handleSetup();" style="display: none;">
                 <p style="margin-bottom: 15px; color: #333; font-weight: bold;">أهلاً بك! يرجى إعداد حسابك أولاً.</p>
-                <input type="text" id="setupName" placeholder="الاسم الكامل" autocomplete="name" style="width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit;">
+                <input type="text" id="setupName" value="إبراهيم قزيبر" placeholder="الاسم الكامل" autocomplete="name" style="width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit;">
                 <input type="text" id="setupUsername" placeholder="اسم المستخدم" autocomplete="username" style="width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit;">
                 <input type="password" id="setupPassword" placeholder="القن السري الجديد" autocomplete="new-password" style="width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit;">
                 <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">حفظ والبدء</button>
@@ -399,7 +404,7 @@
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span data-lucide="user-check" data-size="15" style="color: #2563eb;"></span>
-                    <span style="font-weight: 800; font-size: 0.84rem; color: #0f172a;" id="quickLockTeacherName">الأستاذ: أستاذ المادة</span>
+                    <span style="font-weight: 800; font-size: 0.84rem; color: #0f172a;" id="quickLockTeacherName">الأستاذ: إبراهيم قزيبر</span>
                 </div>
                 <span style="font-size: 0.68rem; font-weight: 800; color: #059669; background: #dcfce7; padding: 2px 7px; border-radius: 4px; border: 1px solid #bbf7d0;">جلسة مؤمنة</span>
             </div>
@@ -470,12 +475,12 @@
                         </div>
                     </div>
 
-                <!-- يسار: الأستاذ: ابراهيم قزيبر، التاريخ، Google Drive، تطبيق المكتب والأندرويد، خروج -->
+                <!-- يسار: الأستاذ: إبراهيم قزيبر، التاريخ، Google Drive، تطبيق المكتب والأندرويد، خروج -->
                 <div class="header-cycle-companions-group">
                     <!-- 1. الأستاذ المسجل حالياً -->
-                    <span id="headerTeacherName" class="header-chip header-chip-teacher" title="الأستاذ المسجل حالياً">
+                    <span id="headerTeacherName" class="header-chip header-chip-teacher" title="منظومة خاصة بالأستاذ إبراهيم قزيبر (Brahim KOUZIBER)">
                         <span class="ui-icon" style="color: #fbbf24; margin: 0;"><span data-lucide="user-check" data-size="12"></span></span>
-                        <span id="headerTeacherNameText">الأستاذ: أستاذ المادة</span>
+                        <span id="headerTeacherNameText">الأستاذ: إبراهيم قزيبر</span>
                     </span>
 
                     <!-- 2. التاريخ والوقت الحي المتزامن مع الهاتف -->

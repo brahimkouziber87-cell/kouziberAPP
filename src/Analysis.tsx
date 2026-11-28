@@ -1914,7 +1914,7 @@ export default function Analysis() {
                 />
               </div>
             </div>
-            <div>الأستاذ(ة): {db?.teacherProfile?.name || 'أستاذ مادة الرياضيات'}</div>
+            <div>الأستاذ(ة): {db?.teacherProfile?.name || 'إبراهيم قزيبر'}</div>
             <div>الموسم الدراسي: {db?.teacherProfile?.academicYear || (() => { const d = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date(); const s = (d.getMonth() + 1) >= 9 ? d.getFullYear() : d.getFullYear() - 1; return `${s}/${s + 1}`; })()}</div>
             <div>القسم: {selectedClass === 'all' ? 'جميع الأقسام المسندة' : selectedClass} · الدورة: {semester === 's1' ? 'الأولى' : semester === 's2' ? 'الثانية' : 'السنوي'}</div>
           </div>

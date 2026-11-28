@@ -1012,7 +1012,7 @@ function extractBackupSummary(data, source = 'gdrive', fallbackDate = null) {
   const totalStudents = classNames.reduce((sum, c) => sum + (Array.isArray(classes[c]) ? classes[c].length : 0), 0);
   const recordsCount = Array.isArray(data.records) ? data.records.length : 0;
   const gradesCount = data.grades ? Object.keys(data.grades).length : 0;
-  const teacherName = (data.teacherProfile && (data.teacherProfile.name || data.teacherProfile.username)) || 'الأستاذ(ة)';
+  const teacherName = (data.teacherProfile && (data.teacherProfile.name || data.teacherProfile.username)) || 'الأستاذ إبراهيم قزيبر';
 
   let timestamp = 0;
   if (data._lastSavedTimestamp) {
@@ -2080,7 +2080,7 @@ window.openGmailInbox = function() {
 };
 window.openGmailComposeForTeacher = function() {
   const summary = getLocalSummary();
-  const teacherName = (window.db && window.db.teacherProfile && window.db.teacherProfile.name) || 'أستاذ المادة';
+  const teacherName = (window.db && window.db.teacherProfile && window.db.teacherProfile.name) || 'إبراهيم قزيبر';
   const subject = `تقرير بيداغوجي - منظومة التدبير التربوي لمادة الرياضيات (${teacherName})`;
   const body = `السلام عليكم ورحمة الله تعالى وبركاته،\n\nمرفق ملخص التتبع البيداغوجي من منظومة التدبير التربوي لمادة الرياضيات (السلك الثانوي التأهيلي):\n- الأستاذ(ة): ${teacherName}\n- عدد الأقسام المسندة: ${summary ? summary.classesCount : 0}\n- إجمالي التلاميذ: ${summary ? summary.totalStudents : 0}\n- عدد الحصص والسجلات: ${summary ? summary.recordsCount : 0}\n- تاريخ آخر تحديث: ${summary ? summary.dateStr : new Date().toLocaleDateString('ar-MA')}\n\nمع خالص التحية والتقدير.`;
   window.openGmail('', subject, body);

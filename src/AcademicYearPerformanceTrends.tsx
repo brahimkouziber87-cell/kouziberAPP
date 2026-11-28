@@ -491,7 +491,7 @@ export default function AcademicYearPerformanceTrends({
     const nowObj = typeof window !== 'undefined' && typeof (window as any).getAppNow === 'function' ? (window as any).getAppNow() : new Date();
     const scopeTitle = selectedClass === 'all' ? `جميع الأقسام المسندة (${classNames.length})` : `القسم: ${selectedClass}`;
     const printDate = nowObj.toLocaleDateString('ar-MA');
-    const teacherName = db?.teacherProfile?.name || 'أستاذ المادة';
+    const teacherName = db?.teacherProfile?.name || 'إبراهيم قزيبر';
     const schoolName = db?.teacherProfile?.school || 'الثانوية التأهيلية';
 
     const milestonesRows = analyticsData.milestones
