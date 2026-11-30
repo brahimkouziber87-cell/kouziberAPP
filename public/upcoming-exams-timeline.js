@@ -132,6 +132,19 @@
                 'دراسة الدوال اللوغاريتمية النبيرية', 'دراسة الدوال الأسية النبيرية', 'حساب الاحتمالات'
             ]
         },
+        'BIOF': {
+            label: 'المسالك الدولية للباكالوريا المغربية (BIOF - خيار فرنسية / إنجليزية / إسبانية)',
+            topics: [
+                'Logique et raisonnements / المنطق والاستدلال',
+                'Limites et continuité / النهايات والاتصال',
+                'Dérivation et étude des fonctions / الاشتقاق ودراسة الدوال',
+                'Suites numériques / المتتاليات العددية',
+                'Fonctions logarithmiques et exponentielles / الدوال اللوغاريتمية والأسية',
+                'Nombres complexes / الأعداد العقدية',
+                'Calcul intégral et équations différentielles / التكامل والمعادلات التفاضلية',
+                'Probabilités et géométrie dans l\'espace / الاحتمالات والهندسة الفضائية'
+            ]
+        },
         all: {
             label: 'محاور الرياضيات المشتركة بالسلك الثانوي التأهيلي',
             topics: [
@@ -549,6 +562,11 @@
             classes = Object.keys(dbObj.classes).filter(Boolean);
         }
         if (levelFilter && levelFilter !== 'all') {
+            if (levelFilter === 'BIOF') {
+                const biofMatches = classes.filter(cls => /biof|دولي|فرنسي|tcsf|1bsef|2bacsmf|2bacpcf|2bacsvtf|[\s\-_]f\b/i.test(String(cls)));
+                if (biofMatches.length > 0) return biofMatches;
+                return classes;
+            }
             classes = classes.filter(cls => {
                 const detected = detectLevelFromClassName(cls);
                 if (detected === levelFilter) return true;

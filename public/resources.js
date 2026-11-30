@@ -2895,7 +2895,14 @@
             }
 
             if (filterLevel !== 'all') {
-                filtered = filtered.filter(item => item.level === filterLevel);
+                if (filterLevel === 'BIOF') {
+                    filtered = filtered.filter(item => {
+                        const lvl = String(item.level || '').toUpperCase();
+                        return lvl.includes('BIOF') || /biof|دولي/i.test(String(item.title || '') + ' ' + String(item.topic || ''));
+                    });
+                } else {
+                    filtered = filtered.filter(item => item.level === filterLevel);
+                }
             }
 
             if (filterTopic !== 'all') {
@@ -9093,6 +9100,13 @@
 
             const levelOptions = [
                 { val: 'عام', label: 'عام / مشترك لجميع المستويات' },
+                { val: 'BIOF', label: 'المسالك الدولية للباكالوريا المغربية (BIOF)' },
+                { val: 'TC-BIOF', label: 'الجذع المشترك العلمي والتكنولوجي - مسلك دولي (TC BIOF)' },
+                { val: '1BAC-SM-BIOF', label: 'الأولى باك علوم رياضية - مسلك دولي (1BAC SM BIOF)' },
+                { val: '1BAC-SE-BIOF', label: 'الأولى باك علوم تجريبية - مسلك دولي (1BAC SE BIOF)' },
+                { val: '2BAC-SM-BIOF', label: 'الثانية باك علوم رياضية - مسلك دولي (2BAC SM BIOF)' },
+                { val: '2BAC-PC-BIOF', label: 'الثانية باك علوم فيزيائية - مسلك دولي (2BAC PC BIOF)' },
+                { val: '2BAC-SVT-BIOF', label: 'الثانية باك علوم الحياة والأرض - مسلك دولي (2BAC SVT BIOF)' },
                 { val: 'TC-SC', label: 'الجذع المشترك العلمي (TCS)' },
                 { val: 'TC-TECH', label: 'الجذع المشترك التكنولوجي (TCT)' },
                 { val: 'TC-LSH', label: 'الجذع المشترك للآداب والعلوم الإنسانية' },
@@ -9485,8 +9499,14 @@
         }
 
         function normalizeCurriculumLevelId(lvlId) {
-            if (!lvlId || lvlId === 'all') return 'all';
+            if (!lvlId || lvlId === 'all' || lvlId === 'BIOF' || lvlId === 'biof') return 'all';
             const map = {
+                'TC-BIOF': 'TCS',
+                '1BAC-SM-BIOF': '1BAC_SM',
+                '1BAC-SE-BIOF': '1BAC_EXP',
+                '2BAC-SM-BIOF': '2BAC_SM',
+                '2BAC-PC-BIOF': '2BAC_EXP',
+                '2BAC-SVT-BIOF': '2BAC_EXP',
                 'TCLSH': 'TCL',
                 '1BACSM': '1BAC_SM',
                 '1BACSE': '1BAC_EXP',
@@ -9504,7 +9524,7 @@
 
         function getCurriculumLevelGroupCode(lvlStr) {
             const s = String(lvlStr || '').toUpperCase();
-            if (!s || s === 'عام' || s === 'ALL') return 'GENERAL';
+            if (!s || s === 'عام' || s === 'ALL' || s === 'BIOF') return 'GENERAL';
             if (s.includes('2BAC') || s.includes('الثانية باك') || s.includes('2 باك')) return '2BAC';
             if (s.includes('1BAC') || s.includes('الأولى باك') || s.includes('1 باك')) return '1BAC';
             if (s.includes('TC') || s.includes('جذع')) return 'TC';
