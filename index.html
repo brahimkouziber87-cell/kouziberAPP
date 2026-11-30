@@ -3750,6 +3750,7 @@
                                 <label style="font-size: 0.76rem; font-weight: 800; color: #334155; display: block; margin-bottom: 3px;">🎓 المستوى الدراسي:</label>
                                 <select id="upcomingExamLevelFilter" onchange="window.onUpcomingExamLevelChange(this.value)" style="width: 100%; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.8rem; font-weight: 700; outline: none; background: #ffffff; color: #1e293b;">
                                     <option value="all">جميع المستويات والمسالك المسندة</option>
+                                    <option value="BIOF">المسالك الدولية للباكالوريا المغربية (BIOF)</option>
                                     <option value="TCS">الجذع المشترك العلمي / التكنولوجي (TCS / TCT)</option>
                                     <option value="TCL">الجذع المشترك للآداب والعلوم الإنسانية (TCL)</option>
                                     <option value="1BAC">الأولى باكالوريا (جميع المسالك - 1BAC)</option>
@@ -5837,6 +5838,7 @@
                             <label style="display: block; font-size: 0.74rem; font-weight: 800; color: #0f766e; margin-bottom: 4px;">المستوى والشعبة:</label>
                             <select id="libLrLevelSelect" onchange="renderLessonLinkedResourcesView()" style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #2dd4bf; font-weight: 800; color: #115e59; background: #f0fdfa; margin-bottom: 0;">
                                 <option value="all">جميع المستويات التأهيلية (TCS • 1BAC • 2BAC)</option>
+                                <option value="BIOF">المسالك الدولية للباكالوريا المغربية (BIOF)</option>
                                 <option value="TCS">الجذع المشترك العلمي والتكنولوجي (TCS / TCT)</option>
                                 <option value="TCL">الجذع المشترك للآداب والعلوم الإنسانية (TCL)</option>
                                 <option value="1BAC_SM">الأولى باك علوم رياضية (1BAC SM)</option>
@@ -6012,8 +6014,17 @@
                                 </label>
                                 <select id="libDriveLevel" style="width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem;">
                                     <option value="عام">عام / مشترك لكافة الأقسام</option>
+                                    <option value="BIOF">المسالك الدولية للباكالوريا المغربية (BIOF)</option>
                                     <optgroup label="الأقسام المسجلة في المنظومة" id="libDriveRegisteredClassesGroup">
                                         <!-- Populated from db.classes -->
+                                    </optgroup>
+                                    <optgroup label="المسالك الدولية للباكالوريا المغربية (BIOF)">
+                                        <option value="2BAC-SM-BIOF">الثانية باك علوم رياضية - مسلك دولي (2BAC SM BIOF)</option>
+                                        <option value="2BAC-PC-BIOF">الثانية باك علوم فيزيائية - مسلك دولي (2BAC PC BIOF)</option>
+                                        <option value="2BAC-SVT-BIOF">الثانية باك علوم الحياة والأرض - مسلك دولي (2BAC SVT BIOF)</option>
+                                        <option value="1BAC-SM-BIOF">الأولى باك علوم رياضية - مسلك دولي (1BAC SM BIOF)</option>
+                                        <option value="1BAC-SE-BIOF">الأولى باك علوم تجريبية - مسلك دولي (1BAC SE BIOF)</option>
+                                        <option value="TC-BIOF">الجذع المشترك العلمي والتكنولوجي - مسلك دولي (TC BIOF)</option>
                                     </optgroup>
                                     <optgroup label="السلك الثانوي التأهيلي بالمغرب">
                                         <option value="2BAC-SM">الثانية باك علوم رياضية (SM)</option>
@@ -6137,6 +6148,15 @@
                             <label>المستوى الدراسي:</label>
                             <select id="libLevel">
                                 <option value="عام">عام / مشترك</option>
+                                <option value="BIOF">المسالك الدولية للباكالوريا المغربية (BIOF)</option>
+                                <optgroup label="المسالك الدولية للباكالوريا المغربية (BIOF)">
+                                    <option value="2BAC-SM-BIOF">الثانية باك علوم رياضية - مسلك دولي (2BAC SM BIOF)</option>
+                                    <option value="2BAC-PC-BIOF">الثانية باك علوم فيزيائية - مسلك دولي (2BAC PC BIOF)</option>
+                                    <option value="2BAC-SVT-BIOF">الثانية باك علوم الحياة والأرض - مسلك دولي (2BAC SVT BIOF)</option>
+                                    <option value="1BAC-SM-BIOF">الأولى باك علوم رياضية - مسلك دولي (1BAC SM BIOF)</option>
+                                    <option value="1BAC-SE-BIOF">الأولى باك علوم تجريبية - مسلك دولي (1BAC SE BIOF)</option>
+                                    <option value="TC-BIOF">الجذع المشترك العلمي والتكنولوجي - مسلك دولي (TC BIOF)</option>
+                                </optgroup>
                                 <optgroup label="السلك الثانوي التأهيلي بالمغرب">
                                     <option value="2BAC-SM">الثانية باك علوم رياضية (SM)</option>
                                     <option value="2BAC-PC">الثانية باك علوم فيزيائية (PC)</option>
@@ -6215,6 +6235,15 @@
                             <label>المستوى الدراسي:</label>
                             <select id="libUrlLevel">
                                 <option value="عام">عام / مشترك</option>
+                                <option value="BIOF">المسالك الدولية للباكالوريا المغربية (BIOF)</option>
+                                <optgroup label="المسالك الدولية للباكالوريا المغربية (BIOF)">
+                                    <option value="2BAC-SM-BIOF">الثانية باك علوم رياضية - مسلك دولي (2BAC SM BIOF)</option>
+                                    <option value="2BAC-PC-BIOF">الثانية باك علوم فيزيائية - مسلك دولي (2BAC PC BIOF)</option>
+                                    <option value="2BAC-SVT-BIOF">الثانية باك علوم الحياة والأرض - مسلك دولي (2BAC SVT BIOF)</option>
+                                    <option value="1BAC-SM-BIOF">الأولى باك علوم رياضية - مسلك دولي (1BAC SM BIOF)</option>
+                                    <option value="1BAC-SE-BIOF">الأولى باك علوم تجريبية - مسلك دولي (1BAC SE BIOF)</option>
+                                    <option value="TC-BIOF">الجذع المشترك العلمي والتكنولوجي - مسلك دولي (TC BIOF)</option>
+                                </optgroup>
                                 <optgroup label="السلك الثانوي التأهيلي بالمغرب">
                                     <option value="2BAC-SM">الثانية باك علوم رياضية (SM)</option>
                                     <option value="2BAC-PC">الثانية باك علوم فيزيائية (PC)</option>
@@ -6319,6 +6348,15 @@
                     <select id="libFilterLevel" onchange="renderLibrary()" style="flex: 1; min-width: 120px; margin-bottom: 0; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
                         <option value="all">كل المستويات</option>
                         <option value="عام">عام / مشترك</option>
+                        <option value="BIOF">المسالك الدولية للباكالوريا المغربية (BIOF)</option>
+                        <optgroup label="المسالك الدولية للباكالوريا المغربية (BIOF)">
+                            <option value="2BAC-SM-BIOF">الثانية باك علوم رياضية - مسلك دولي (2BAC SM BIOF)</option>
+                            <option value="2BAC-PC-BIOF">الثانية باك علوم فيزيائية - مسلك دولي (2BAC PC BIOF)</option>
+                            <option value="2BAC-SVT-BIOF">الثانية باك علوم الحياة والأرض - مسلك دولي (2BAC SVT BIOF)</option>
+                            <option value="1BAC-SM-BIOF">الأولى باك علوم رياضية - مسلك دولي (1BAC SM BIOF)</option>
+                            <option value="1BAC-SE-BIOF">الأولى باك علوم تجريبية - مسلك دولي (1BAC SE BIOF)</option>
+                            <option value="TC-BIOF">الجذع المشترك العلمي والتكنولوجي - مسلك دولي (TC BIOF)</option>
+                        </optgroup>
                         <optgroup label="السلك الثانوي التأهيلي بالمغرب">
                             <option value="2BAC-SM">الثانية باك علوم رياضية</option>
                             <option value="2BAC-PC">الثانية باك علوم فيزيائية</option>

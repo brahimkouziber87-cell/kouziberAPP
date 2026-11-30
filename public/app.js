@@ -1961,6 +1961,14 @@
                 const year = (db && db.teacherProfile && db.teacherProfile.academicYear) || (typeof getCurrentAcademicYear === 'function' ? getCurrentAcademicYear() : '2026 / 2027');
                 if (year) yearText.textContent = year;
             }
+            const cyclePill = document.getElementById('headerCyclePill');
+            if (cyclePill) {
+                const studyLvl = (db && db.teacherProfile && db.teacherProfile.studyLevel) || (db && db.settings && db.settings.studyLevel) || 'ALL';
+                const isBiof = String(studyLvl).toUpperCase().includes('BIOF');
+                cyclePill.title = isBiof
+                    ? `السلك الثانوي التأهيلي • المسالك الدولية للباكالوريا المغربية (BIOF: ${studyLvl})`
+                    : 'السلك التعليمي المعتمد: التعليم الثانوي التأهيلي (مادة الرياضيات)';
+            }
             if (typeof syncBrandLogosUI === 'function') {
                 syncBrandLogosUI();
             }
@@ -3187,9 +3195,14 @@
             db.teacherProfile.academicYear = document.getElementById('settingsAcademicYear').value.trim();
             const cityInput = document.getElementById('settingsCity');
             if (cityInput) db.teacherProfile.city = cityInput.value.trim();
+            const studyLevelSel = document.getElementById('settingsStudyLevel');
+            if (!db.settings) db.settings = {};
+            if (studyLevelSel && studyLevelSel.value) {
+                db.teacherProfile.studyLevel = studyLevelSel.value;
+                db.settings.studyLevel = studyLevelSel.value;
+            }
             const syStartInput = document.getElementById('settingsSchoolYearStart');
             const syEndInput = document.getElementById('settingsSchoolYearEnd');
-            if (!db.settings) db.settings = {};
             if (syStartInput && syStartInput.value) db.settings.schoolYearStart = syStartInput.value;
             if (syEndInput && syEndInput.value) db.settings.schoolYearEnd = syEndInput.value;
             if (prevAcademicYearSetting && db.teacherProfile.academicYear && prevAcademicYearSetting !== db.teacherProfile.academicYear) {
@@ -3383,6 +3396,10 @@
             document.getElementById('settingsAcademy').value = db.teacherProfile.academy || '';
             document.getElementById('settingsDirectorate').value = db.teacherProfile.directorate || '';
             document.getElementById('settingsSchool').value = db.teacherProfile.school || '';
+            const studyLevelField = document.getElementById('settingsStudyLevel');
+            if (studyLevelField) {
+                studyLevelField.value = (db.teacherProfile && db.teacherProfile.studyLevel) || (db.settings && db.settings.studyLevel) || 'ALL';
+            }
             document.getElementById('settingsAcademicYear').value = db.teacherProfile.academicYear || '';
             const cityField = document.getElementById('settingsCity');
             if (cityField) cityField.value = db.teacherProfile.city || '';
@@ -5756,9 +5773,14 @@
             db.teacherProfile.academicYear = document.getElementById('settingsAcademicYear').value.trim();
             const cityField = document.getElementById('settingsCity');
             if (cityField) db.teacherProfile.city = cityField.value.trim();
+            const studyLevelField = document.getElementById('settingsStudyLevel');
+            if (!db.settings) db.settings = {};
+            if (studyLevelField && studyLevelField.value) {
+                db.teacherProfile.studyLevel = studyLevelField.value;
+                db.settings.studyLevel = studyLevelField.value;
+            }
             const syStartField = document.getElementById('settingsSchoolYearStart');
             const syEndField = document.getElementById('settingsSchoolYearEnd');
-            if (!db.settings) db.settings = {};
             if (syStartField && syStartField.value) db.settings.schoolYearStart = syStartField.value;
             if (syEndField && syEndField.value) db.settings.schoolYearEnd = syEndField.value;
 
@@ -49683,7 +49705,7 @@ ${log.notes || 'سير الحصة عادي'}
             const f4Val = parseFloat(document.getElementById('massarCalcF4')?.value);
 
             const is2Exams = (level === 'tc_lit' || level === '1bac_lit' || level === '2bac_lit' || level === '1bac_art' || level === '2bac_art');
-            const isSmLevel = (level === '1bac_sm' || level === '2bac_sm');
+            const isSmLevel = (level === '1bac_sm' || level === '2bac_sm' || level === '1bac_sm_biof' || level === '2bac_sm_biof');
             const f3Wrapper = document.getElementById('massarCalcF3Wrapper');
             if (f3Wrapper) f3Wrapper.style.display = is2Exams ? 'none' : 'block';
             const f4Wrapper = document.getElementById('massarCalcF4Wrapper');
@@ -49691,9 +49713,10 @@ ${log.notes || 'سير الحصة عادي'}
 
             // معاملات المادة حسب السلك الثانوي التأهيلي والمذكرة الوزارية 142-08 (والدليل المرجعي الرسمي)
             const coefMap = {
-                'tc_sci': 4, 'tc_lit': 2,
-                '1bac_sm': 9, '1bac_exp': 7, '1bac_tech': 7, '1bac_eco': 4, '1bac_art': 4, '1bac_lit': 1,
-                '2bac_sm': 9, '2bac_exp': 7, '2bac_pc': 7, '2bac_svt': 7, '2bac_tech': 7, '2bac_eco': 4, '2bac_art': 4, '2bac_lit': 1
+                'biof': 7,
+                'tc_sci': 4, 'tc_sci_biof': 4, 'tc_lit': 2,
+                '1bac_sm': 9, '1bac_sm_biof': 9, '1bac_exp': 7, '1bac_exp_biof': 7, '1bac_tech': 7, '1bac_eco': 4, '1bac_art': 4, '1bac_lit': 1,
+                '2bac_sm': 9, '2bac_sm_biof': 9, '2bac_exp': 7, '2bac_pc': 7, '2bac_pc_biof': 7, '2bac_svt': 7, '2bac_svt_biof': 7, '2bac_tech': 7, '2bac_eco': 4, '2bac_art': 4, '2bac_lit': 1
             };
             const currentCoef = coefMap[level] || 4;
 
