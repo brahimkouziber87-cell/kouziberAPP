@@ -481,8 +481,8 @@
 
                 <!-- يسار: الأستاذ: إبراهيم قزيبر، التاريخ، Google Drive، تطبيق المكتب والأندرويد، خروج -->
                 <div class="header-cycle-companions-group">
-                    <!-- 1. الأستاذ المسجل حالياً -->
-                    <span id="headerTeacherName" class="header-chip header-chip-teacher" title="منظومة خاصة بالأستاذ إبراهيم قزيبر (Brahim KOUZIBER)">
+                    <!-- 1. الأستاذ المسجل حالياً (انقر للانتقال إلى الملف المهني للأستاذ) -->
+                    <span id="headerTeacherName" class="header-chip header-chip-teacher" role="button" tabindex="0" onclick="if(typeof switchTab==='function') switchTab('profile');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(typeof switchTab==='function')switchTab('profile');}" style="cursor: pointer;" title="الأستاذ إبراهيم قزيبر (Brahim KOUZIBER) — انقر للانتقال إلى الملف المهني للأستاذ">
                         <span class="ui-icon" style="color: #fbbf24; margin: 0;"><span data-lucide="user-check" data-size="12"></span></span>
                         <span id="headerTeacherNameText">الأستاذ: إبراهيم قزيبر</span>
                     </span>
@@ -686,10 +686,6 @@
             <span class="nav-tab-icon"><span data-lucide="presentation" data-size="14"></span></span>
             <span class="nav-tab-title">السبورة</span>
         </button>
-        <button class="nav-tab" id="tabSettingsQuick" onclick="openTeacherSettings()" title="إعدادات المنظومة وإدارة البيانات">
-            <span class="nav-tab-icon"><span data-lucide="sliders-horizontal" data-size="14"></span></span>
-            <span class="nav-tab-title">الإعدادات</span>
-        </button>
         <button type="button" class="nav-tab nav-tab-memory-opt" id="btnMemoryOptimizeQuick" onclick="runInteractiveMemoryOptimization(this)" title="تحسين الذاكرة وتفريغ الكاش المؤقت وتسريع المنظومة (Memory Optimization)">
             <span class="nav-tab-icon" id="btnMemoryOptimizeIconWrap"><span data-lucide="zap" data-size="13"></span></span>
             <span class="nav-tab-title" id="btnMemoryOptimizeTitle">الذاكرة</span>
@@ -698,10 +694,6 @@
         <button class="nav-tab" id="tabTutoring" onclick="switchTab('tutoring')" title="إدارة الدعم والدروس الخصوصية والتقوية" style="border: 1px dashed rgba(148, 163, 184, 0.2) !important; background: transparent !important; color: transparent !important; opacity: 0.10 !important; filter: grayscale(100%) !important; box-shadow: none !important;">
             <span class="nav-tab-icon" style="color: rgba(148, 163, 184, 0.18) !important; opacity: 0.18 !important;"><span data-lucide="graduation-cap" data-size="14"></span></span>
             <span class="nav-tab-title" style="color: rgba(100, 116, 139, 0.15) !important; opacity: 0.15 !important;">الدعم</span>
-        </button>
-        <button class="nav-tab" id="tabTeacherProfile" onclick="switchTab('profile')" title="الملف المهني الشخصي للأستاذ، المسار الوظيفي، والإنجازات والشواهد التربوية">
-            <span class="nav-tab-icon"><span data-lucide="user-check" data-size="14"></span></span>
-            <span class="nav-tab-title">الملف المهني</span>
         </button>
     </div>
 

@@ -10527,7 +10527,6 @@
             if(document.getElementById('tabAnnual')) document.getElementById('tabAnnual').classList.toggle('active', isAnnual || isAnalysis);
             if(document.getElementById('tabDistanceTeaching')) document.getElementById('tabDistanceTeaching').classList.toggle('active', isDistanceTeaching);
             if(document.getElementById('tabTeacherProfile')) document.getElementById('tabTeacherProfile').classList.toggle('active', isProfile);
-            if(document.getElementById('tabSettingsQuick')) document.getElementById('tabSettingsQuick').classList.toggle('active', false);
             if(document.getElementById('tabDashboardTab')) document.getElementById('tabDashboardTab').classList.toggle('active', isDashboard);
             if(document.getElementById('tabDashboard')) document.getElementById('tabDashboard').classList.toggle('active', isDashboard);
             if(document.getElementById('headerDashboardBtn')) document.getElementById('headerDashboardBtn').classList.toggle('active', isDashboard);
