@@ -859,8 +859,10 @@
             const detail = e && e.detail;
             if (detail && detail.success) {
                 notifyStudentAutoSave('cloud_synced', { time: detail.timestamp || new Date() });
-            } else if (detail && !detail.success) {
+            } else if (detail && detail.cloud && !detail.success) {
                 notifyStudentAutoSave('local_synced_cloud_failed', { time: new Date(), error: detail.error });
+            } else if (detail && !detail.cloud) {
+                notifyStudentAutoSave('local_synced', { time: lastSuccessfulSaveTime || new Date() });
             }
         });
 
@@ -1672,30 +1674,13 @@
                 }
             }
 
-            // Continuous background sync to Google Drive if authorized
+            // Continuous background sync to Google Drive & differential Firestore when verified OAuth/Firebase session is active
             if (typeof window.autoSyncToGoogleDrive === 'function') {
                 window.autoSyncToGoogleDrive(db);
             }
 
-            const cloudActive = isCloudActive();
-            if (window.syncToFirebase && cloudActive) {
-                window.syncToFirebase(db).then((res) => {
-                    if (res && res.success) {
-                        notifyStudentAutoSave('cloud_synced', { time: res.timestamp || new Date() });
-                    } else {
-                        notifyStudentAutoSave('local_synced_cloud_failed', {
-                            time: lastSuccessfulSaveTime || new Date(),
-                            error: res && res.error
-                        });
-                    }
-                }).catch((e) => {
-                    notifyStudentAutoSave('local_synced_cloud_failed', {
-                        time: lastSuccessfulSaveTime || new Date(),
-                        error: e?.message || String(e)
-                    });
-                });
-            } else if (localSuccess) {
-                notifyStudentAutoSave('local_synced', { time: lastSuccessfulSaveTime });
+            if (localSuccess) {
+                notifyStudentAutoSave('local_synced', { time: lastSuccessfulSaveTime || new Date() });
             }
         }
 
@@ -33400,7 +33385,7 @@ window.isPresentationMode = isPresentationMode;
         function initGoogleApi() {
             if (window.google && window.google.accounts && !gisInited) {
                 tokenClient = google.accounts.oauth2.initTokenClient({
-                    client_id: '198994308173-e380b2dhmmsocm7j4aiv2l5p8sk39mte.apps.googleusercontent.com',
+                    client_id: '198994308173-59hour8oeloles5rqfniuhq02tgtr6cd.apps.googleusercontent.com',
                     scope: 'https://www.googleapis.com/auth/calendar.events',
                     callback: (tokenResponse) => {
                         if (tokenResponse && tokenResponse.access_token) {
@@ -33413,17 +33398,38 @@ window.isPresentationMode = isPresentationMode;
         }
 
         async function syncWithGoogleCalendar() {
-            if (!gisInited) {
-                initGoogleApi();
-            }
-            if (!gisInited) {
-                window.notifySafeToast("لم يتم تحميل مكتبة Google بنجاح. يرجى التأكد من اتصالك بالإنترنت وتحديث الصفحة.");
-                return;
-            }
             if (calendarSyncInProgress) return;
 
             if (!db.events || db.events.length === 0) {
                 window.notifySafeToast("لا توجد أحداث في التقويم لتصديرها.");
+                return;
+            }
+
+            // استخدام التوكن المركزي لـ Google OAuth أولاً عند توفره
+            if (typeof window.getGoogleCalendarAccessToken === 'function') {
+                try {
+                    const existingToken = await window.getGoogleCalendarAccessToken(false);
+                    if (existingToken && (typeof window.isRealOAuthToken !== 'function' || window.isRealOAuthToken(existingToken))) {
+                        performCalendarSync(existingToken);
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            if (!gisInited) {
+                initGoogleApi();
+            }
+            if (!gisInited) {
+                if (typeof window.getGoogleCalendarAccessToken === 'function') {
+                    try {
+                        const tok = await window.getGoogleCalendarAccessToken(true);
+                        if (tok) {
+                            performCalendarSync(tok);
+                            return;
+                        }
+                    } catch (_) {}
+                }
+                window.notifySafeToast("لم يتم تحميل مكتبة Google بنجاح. يرجى التأكد من اتصالك بالإنترنت وتحديث الصفحة.");
                 return;
             }
 
