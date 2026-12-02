@@ -1421,8 +1421,11 @@ test('Gmail Account Linking Lifecycle: confirmGmailQuickSwitch, activateDirectGm
     assert.equal(win.db.teacherProfile.email, 'math.teacher2026@gmail.com', 'teacherProfile.email must update when Gmail is linked');
     assert.equal(dom.window.document.getElementById('teacherEmail').value, 'math.teacher2026@gmail.com');
     assert.ok(win._directGmailUser && win._directGmailUser.email === 'math.teacher2026@gmail.com');
-    assert.equal(dom.window.document.getElementById('headerDriveSyncBadge').classList.contains('synced'), true, 'Header badge must show synced class when Gmail is linked');
-    assert.equal(dom.window.document.getElementById('headerDriveSyncText').textContent, 'Gmail: math.teacher2026 ✓');
+    assert.equal(dom.window.document.getElementById('headerDriveSyncBadge').classList.contains('unverified'), true, 'Header badge must show unverified class for unauthenticated Gmail hint');
+    assert.equal(dom.window.document.getElementById('headerDriveSyncBadge').classList.contains('synced'), false, 'Header badge must NOT claim synced before verification');
+    assert.equal(dom.window.document.getElementById('headerDriveSyncText').textContent, 'Gmail: math.teacher2026 (غير موثّق)');
+    assert.equal(win.localStorage.getItem('gdrive_authenticated'), null, 'Unverified email-only link must NOT set gdrive_authenticated=true to bypass local PIN');
+    assert.equal(win.isCloudSyncActive(), false, 'isCloudSyncActive must be false until real OAuth / Firebase Auth verification');
     assert.equal(dom.window.document.getElementById('backupStatus').innerText, 'تم تسجيل الدخول كـ: math.teacher2026@gmail.com');
     // Unverified direct Gmail link must NOT be treated as a verified Firebase/OAuth user for lock-screen bypass
     assert.equal(win.getVerifiedFirebaseAuthUser(), null);
@@ -4142,8 +4145,8 @@ test('Note 142-08 Applied Arts Parity, Lightweight Lucide Icons, Smooth switchTa
     assert.ok(styleSrc.includes('content-visibility: auto;') && styleSrc.includes('content-visibility: visible !important;'), 'lesson-log-card-item must use content-visibility: auto with print reset');
 
     const swSrc = readRel('public/sw.js');
-    assert.ok(/prof-digital-v4\.9\.[78]/.test(swSrc), 'sw.js cache version must be >= prof-digital-v4.9.7');
-    assert.ok(/prof-digital-v4\.9\.[78]/.test(indexHtmlSrc) && /BASE_VERSION_NUM = 4\.9[78]/.test(indexHtmlSrc), 'index.html must sync BASE_VERSION_NUM >= 4.97 & matching cache key');
+    assert.ok(/prof-digital-v4\.9\.[7-9]/.test(swSrc), 'sw.js cache version must be >= prof-digital-v4.9.7');
+    assert.ok(/prof-digital-v4\.9\.[7-9]/.test(indexHtmlSrc) && /BASE_VERSION_NUM = 4\.9[7-9]/.test(indexHtmlSrc), 'index.html must sync BASE_VERSION_NUM >= 4.97 & matching cache key');
 
     // 6. Global Ministry Branding integrity (zero deprecated name)
     const walkDirs = ['public', 'src'];
@@ -4246,11 +4249,87 @@ test('Review & BIOF Audit: Responsive Header CSS, Accurate BIOF Note 142-08 Calc
     const calSrc = readRel('public/annual-calendar.js');
     assert.ok(calSrc.includes("'2bsmf'") && calSrc.includes("'2bpcf'"), 'annual-calendar.js MOROCCAN_LEVELS_META.biof keywords must include common abbreviations');
 
-    // 6. Cache & query strings synced at prof-digital-v4.9.8 & 0 missing icons
+    // 6. Cache & query strings synced at >= v4.9.8 & 0 missing icons
     const swSrc = readRel('public/sw.js');
     const indexHtmlSrc = readRel('index.html');
-    assert.ok(swSrc.includes('prof-digital-v4.9.8') && swSrc.includes('/resources.js?v=4.9.8') && swSrc.includes('/upcoming-exams-timeline.js?v=4.9.8'), 'sw.js must bump to v4.9.8 for all updated assets');
-    assert.ok(indexHtmlSrc.includes('prof-digital-v4.9.8') && indexHtmlSrc.includes('BASE_VERSION_NUM = 4.98') && indexHtmlSrc.includes('/resources.js?v=4.9.8'), 'index.html must bump to v4.9.8 & 4.98');
+    assert.ok(/prof-digital-v4\.9\.[89]/.test(swSrc) && swSrc.includes('/resources.js?v=4.9.8') && swSrc.includes('/upcoming-exams-timeline.js?v=4.9.8'), 'sw.js must include v4.9.8+ updated assets');
+    assert.ok(/prof-digital-v4\.9\.[89]/.test(indexHtmlSrc) && /BASE_VERSION_NUM = 4\.9[89]/.test(indexHtmlSrc) && indexHtmlSrc.includes('/resources.js?v=4.9.8'), 'index.html must bump to >= v4.9.8 & 4.98');
+});
+
+test('Gmail Linking & Cloud Sync Audit Fixes: closes PIN bypass, prevents unverified Firestore writes/double-writes, unifies OAuth client_id & bumps Cache v4.9.9', async () => {
+    const readRel = (relPath) => fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    const fbSrc = readRel('public/firebase-setup.js');
+    const appSrc = readRel('public/app.js');
+    const styleSrc = readRel('public/style.css');
+    const swSrc = readRel('public/sw.js');
+    const indexSrc = readRel('index.html');
+
+    // 1. Stale v4.8.2 cache purge block must be removed so fresh devices keep v4.9.9 cache
+    assert.equal(fbSrc.includes('prof_digital_sw_cache_migrated_v4_8_2'), false, 'firebase-setup.js must not purge modern SW caches with legacy v4.8.2 migration');
+
+    // 2. GIS OAuth timeout >= 90000ms and user-cancelled popup must not silently forge direct session
+    assert.ok(fbSrc.includes('}, 90000);'), 'GIS fallback timeout must be 90s to give teachers enough time to sign in');
+    assert.ok(fbSrc.includes('if (isUserCancelled) {\n          safeResolve(null);') || fbSrc.includes('if (isUserCancelled) {\r\n          safeResolve(null);'), 'Cancelled Google popup must resolve null cleanly');
+
+    // 3. CLOUD_SYNC_DATA_FOLDERS must include lessonLogs, cahierChecklist, cahierVisas, gradesS1, gradesS2
+    for (const key of ["'lessonLogs'", "'cahierChecklist'", "'cahierVisas'", "'gradesS1'", "'gradesS2'"]) {
+        assert.ok(fbSrc.includes(key), `CLOUD_SYNC_DATA_FOLDERS / slices must cover ${key}`);
+    }
+
+    // 4. syncToFirebase must gate on auth.currentUser (returns auth_required cleanly without invoking setDoc)
+    const syncStart = fbSrc.indexOf('window.syncToFirebase = async');
+    const syncEnd = fbSrc.indexOf('let _isRestoringFromFirestore', syncStart);
+    assert.ok(syncStart !== -1 && syncEnd !== -1);
+    let setDocCalled = false;
+    {
+        const { sandbox, win } = createDomSandbox();
+        sandbox.auth = { currentUser: null };
+        sandbox.CustomEvent = win.CustomEvent;
+        sandbox.setDoc = () => { setDocCalled = true; };
+        sandbox.OperationType = { WRITE: 'write' };
+        sandbox.handleFirestoreError = () => ({ error: 'unexpected' });
+        vm.runInContext(fbSrc.slice(syncStart, syncEnd), sandbox, { filename: 'sync-gate.vm.js' });
+        const res = await win.syncToFirebase({ classes: { '2BAC-PC-1': [] } });
+        assert.equal(setDocCalled, false, 'Unauthenticated syncToFirebase must never hit Firestore setDoc');
+        assert.equal(res.cloud, false);
+        assert.equal(res.reason, 'auth_required');
+    }
+
+    // 5. app.js: no stale Calendar OAuth client_id, no double write in performDBSave, and checkAuth() does not bypass local PIN on unverified email
+    assert.equal(appSrc.includes('198994308173-e380b2dhmmsocm7j4aiv2l5p8sk39mte'), false, 'Stale Calendar OAuth client_id must be replaced with unified project OAuth client_id');
+    assert.ok(appSrc.includes("client_id: '198994308173-59hour8oeloles5rqfniuhq02tgtr6cd.apps.googleusercontent.com'"), 'Calendar OAuth client_id must match firebase-applet-config.json');
+
+    const saveStart = appSrc.indexOf('function performDBSave()');
+    const saveEnd = appSrc.indexOf("window.addEventListener('beforeunload'", saveStart);
+    const saveBlock = appSrc.slice(saveStart, saveEnd);
+    assert.ok(saveBlock.includes('window.autoSyncToGoogleDrive(db)'), 'performDBSave must delegate cloud sync to autoSyncToGoogleDrive');
+    assert.equal(saveBlock.includes('window.syncToFirebase(db)'), false, 'performDBSave must NOT trigger redundant immediate syncToFirebase alongside autoSyncToGoogleDrive');
+
+    // Verify checkAuth keeps loginScreen visible after unverified direct email link when PIN is set
+    const checkAuthStart = appSrc.indexOf('function checkAuth()');
+    const checkAuthEnd = appSrc.indexOf('async function handleSetup()', checkAuthStart);
+    {
+        const { dom, win, sandbox } = createDomSandbox(`<!DOCTYPE html><html><body>
+            <div id="loginScreen" style="display:none;">
+                <form id="setupForm"></form>
+                <form id="loginForm"></form>
+                <input id="loginUsername" value="" />
+            </div>
+        </body></html>`);
+        sandbox.db = { teacherProfile: { name: 'ذ. قزيبر', email: 'prof@gmail.com', password: 'pbkdf2$100000$salt$hash' } };
+        sandbox.updateTeacherNameInHeader = () => {};
+        sandbox.prefillLoginScreenUsername = () => {};
+        win.localStorage.setItem('gdrive_last_email', 'prof@gmail.com');
+        // Unverified Gmail link does NOT set gdrive_authenticated='true'
+        vm.runInContext(appSrc.slice(checkAuthStart, checkAuthEnd), sandbox, { filename: 'check-auth-pin.vm.js' });
+        sandbox.checkAuth();
+        assert.equal(dom.window.document.getElementById('loginScreen').style.display, 'flex', 'checkAuth must keep PIN login screen visible when only email hint exists');
+    }
+
+    // 6. Honest amber badge CSS + cache v4.9.9 sync across sw.js & index.html
+    assert.ok(styleSrc.includes('.header-chip-drive.unverified'), 'style.css must style .header-chip-drive.unverified clearly');
+    assert.ok(swSrc.includes('prof-digital-v4.9.9') && swSrc.includes('/firebase-setup.js?v=4.9.9'), 'sw.js must bump to prof-digital-v4.9.9 & firebase-setup.js?v=4.9.9');
+    assert.ok(indexSrc.includes('prof-digital-v4.9.9') && indexSrc.includes('BASE_VERSION_NUM = 4.99') && indexSrc.includes('/firebase-setup.js?v=4.9.9'), 'index.html must sync v4.9.9');
 });
 
 

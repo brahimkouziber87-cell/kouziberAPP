@@ -1,5 +1,5 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v4.9.8';
+const CACHE_NAME = 'prof-digital-v4.9.9';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -13,8 +13,8 @@ const STATIC_ASSETS = [
   '/core/behavior-homework-engine.js?v=4.8.0',
   '/core/archive-dedup-engine.js?v=4.8.0',
   '/core/inspection-dossier-engine.js?v=4.8.0',
-  '/style.css?v=4.9.8',
-  '/app.js?v=4.9.8',
+  '/style.css?v=4.9.9',
+  '/app.js?v=4.9.9',
   '/manifest.json',
   '/logo.svg',
   '/logo.png',
@@ -73,7 +73,7 @@ const STATIC_ASSETS = [
   '/camera-notes-scanner.js?v=4.8.0',
   '/student-remediation-plan.js?v=4.8.0',
   '/admin-comprehensive-pdf.js?v=3.9',
-  '/firebase-setup.js?v=4.6'
+  '/firebase-setup.js?v=4.9.9'
 ];
 
 self.addEventListener('install', (event) => {

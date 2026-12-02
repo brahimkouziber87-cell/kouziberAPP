@@ -96,9 +96,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Harmattan:wght@400;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=4.9.8">
+    <link rel="stylesheet" href="/style.css?v=4.9.9">
 
-    <script type="module" src="/firebase-setup.js?v=4.6"></script>
+    <script type="module" src="/firebase-setup.js?v=4.9.9"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <script>
@@ -119,8 +119,8 @@
           } catch (err) {}
         });
 
-        var BASE_VERSION_NUM = 4.98;
-        var BASE_BUILD_VERSION = '2026.12.02.v4.9.8';
+        var BASE_VERSION_NUM = 4.99;
+        var BASE_BUILD_VERSION = '2026.12.02.v4.9.9';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -141,7 +141,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v4.9.8') {
+                if (key !== 'prof-digital-v4.9.9') {
                   return caches.delete(key);
                 }
               }));
@@ -9290,7 +9290,7 @@ f(x) = x - 1 + ln(x) / x
 
     <script defer src="/secondary-math-curriculum.js?v=4.8.0"></script>
     <script defer src="/latex-math-engine.js?v=4.8.0"></script>
-    <script defer src="/app.js?v=4.9.8"></script>
+    <script defer src="/app.js?v=4.9.9"></script>
     <script defer src="/structured-cahier-selector.js?v=4.9.1"></script>
     <div id="root-pwa-install"></div>
     <script defer src="/resources.js?v=4.9.8"></script>

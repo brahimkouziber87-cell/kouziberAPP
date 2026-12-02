@@ -18,34 +18,6 @@ const auth = getAuth(app);
 setLogLevel('silent');
 const dbFirestore = initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, firebaseConfig.firestoreDatabaseId);
 
-// Purge stale Service Worker caches once on v4.8.2 upgrade so old cached scripts never persist
-try {
-  const SW_CACHE_MIGRATION_KEY = 'prof_digital_sw_cache_migrated_v4_8_2';
-  if (typeof localStorage !== 'undefined' && localStorage.getItem(SW_CACHE_MIGRATION_KEY) !== '1') {
-    localStorage.setItem(SW_CACHE_MIGRATION_KEY, '1');
-    localStorage.removeItem('cloud_sync_error_logs_v1');
-    if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
-      caches.keys().then((keys) => {
-        keys.forEach((k) => {
-          if (k !== 'prof-digital-v4.8.2') {
-            caches.delete(k).catch(() => {});
-          }
-        });
-      }).catch(() => {});
-    }
-    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((reg) => {
-          try { reg.update(); } catch (_) {}
-          if (reg.active) {
-            try { reg.active.postMessage({ type: 'CLEAR_ALL_CACHES' }); } catch (_) {}
-          }
-        });
-      }).catch(() => {});
-    }
-  }
-} catch (_) {}
-
 const OperationType = {
   CREATE: 'create',
   UPDATE: 'update',
@@ -223,7 +195,7 @@ function getEffectiveUser() {
 window.getEffectiveUser = getEffectiveUser;
 window.getVerifiedFirebaseAuthUser = () => getVerifiedCloudUser();
 window.getGoogleCurrentUser = () => getEffectiveUser();
-window.isCloudSyncActive = () => !!(getVerifiedCloudUser() || getEffectiveUser());
+window.isCloudSyncActive = () => !!getVerifiedCloudUser();
 window.isCloudSyncVerified = () => !!getVerifiedCloudUser();
 window.getCloudUserEmail = () => {
     const u = getVerifiedCloudUser() || getEffectiveUser();
@@ -235,12 +207,12 @@ const MAX_FIRESTORE_DOC_PAYLOAD_SIZE = 600000; // 600KB
 const FIRESTORE_DIFF_HASH_CACHE_KEY = 'firestore_diff_hashes_v1';
 
 const DIFFERENTIAL_SLICE_DEFS = [
-    { id: 'classes_profile', keys: ['classes', 'classOrder', 'teacherProfile', 'settings', 'disabledDates', 'holidays', 'teacherTimetable', 'timetable', 'cloudSyncConfig'] },
+    { id: 'classes_profile', keys: ['classes', 'classOrder', 'teacherProfile', 'settings', 'disabledDates', 'holidays', 'events', 'teacherTimetable', 'timetable', 'cloudSyncConfig'] },
     { id: 'records', keys: ['records'] },
     { id: 'grades_s1', keys: ['grades', 'gradesS1', 'examConfigs', 'gradeScales'] },
     { id: 'grades_s2', keys: ['gradesS2'] },
     { id: 'behaviors_notes', keys: ['behaviors', 'notes', 'attendanceArchive', 'behaviorLogs'] },
-    { id: 'textbook_curriculum', keys: ['textbook', 'curriculum', 'lessonNotes', 'axisParagraphNotes', 'lessonLogs'] },
+    { id: 'textbook_curriculum', keys: ['textbook', 'curriculum', 'lessonNotes', 'axisParagraphNotes', 'lessonLogs', 'cahierChecklist', 'cahierVisas'] },
     { id: 'library_resources', keys: ['library', 'libraryDriveFolders', 'sharedResources'] },
     { id: 'tutoring_data', keys: ['tutoring', 'tutoringStudents', 'tutoringSessions', 'tutoringGroups', 'tutoringPayments'] }
 ];
@@ -502,8 +474,9 @@ async function readSingleFirestoreUserSlot(targetUid) {
  * استرجاع بيانات المستخدم الكاملة من Firestore مع دعم التوافق بين الربط الرسمي والربط المباشر بـ Gmail
  */
 async function fetchFirestoreAppData(user) {
-    const targetUser = user || getEffectiveUser();
-    if (!targetUser || !targetUser.uid) return null;
+    const verifiedUser = (auth && auth.currentUser) ? auth.currentUser : null;
+    if (!verifiedUser || !verifiedUser.uid) return null;
+    const targetUser = (user && user.uid && user.uid === verifiedUser.uid) ? user : verifiedUser;
 
     const candidateUids = [targetUser.uid];
     if (targetUser.email) {
@@ -728,7 +701,7 @@ async function executeFirestoreUserWrite(user, filteredObj, rawLength, nowIso) {
 window.getCloudDifferentialSyncStats = () => window.__lastFirestoreDiffStats || null;
 
 window.syncToFirebase = async (data, preSerialized) => {
-    const user = getEffectiveUser();
+    const user = (auth && auth.currentUser) ? auth.currentUser : null;
     if (user && user.uid) {
         const userDocPath = `users/${user.uid}`;
         try {
@@ -771,7 +744,7 @@ window.syncToFirebase = async (data, preSerialized) => {
             return errResult;
         }
     }
-    return { success: true, cloud: false, reason: 'no_user' };
+    return { success: false, cloud: false, reason: 'auth_required', needsOfficialAuth: true };
 };
 
 let _isRestoringFromFirestore = false;
@@ -862,7 +835,7 @@ function updateCachedDriveToken(token) {
     updateDriveSyncHeaderBadge('synced', 'Firestore: موثّق ✓');
   } else if (effUser && effUser.email) {
     const shortName = effUser.email.split('@')[0];
-    updateDriveSyncHeaderBadge('synced', `Gmail: ${shortName} ✓`);
+    updateDriveSyncHeaderBadge('unverified', `Gmail: ${shortName} (غير موثّق)`);
   } else {
     updateDriveSyncHeaderBadge('disconnected');
   }
@@ -892,11 +865,15 @@ function updateDriveSyncHeaderBadge(state, text = '') {
   const textEl = document.getElementById('headerDriveSyncText');
   if (!badge) return;
 
-  badge.classList.remove('synced', 'update-available', 'saving');
+  badge.classList.remove('synced', 'update-available', 'saving', 'unverified');
   if (state === 'synced') {
     badge.classList.add('synced');
     if (textEl) textEl.textContent = text || 'Google Drive: متزامن ✓';
     badge.title = 'حساب Gmail / Google Drive متصل ونشط للمزامنة';
+  } else if (state === 'unverified') {
+    badge.classList.add('unverified');
+    if (textEl) textEl.textContent = text || 'Gmail: غير موثّق';
+    badge.title = 'تم حفظ البريد محلياً فقط — انقر لتوثيق حساب Google وتفعيل المزامنة السحابية الفعلية';
   } else if (state === 'update-available') {
     badge.classList.add('update-available');
     if (textEl) textEl.textContent = text || '🔔 تحديث جديد في Drive!';
@@ -948,7 +925,7 @@ function syncBackupUI(user) {
       window.syncLibraryDriveUIState();
   }
 
-  // Update header pill based on verified OAuth / Firebase Auth or active linked Gmail account
+  // Update header pill based on verified OAuth / Firebase Auth or local Gmail hint
   const verifiedUser = getVerifiedCloudUser();
   if (verifiedUser && isRealOAuthToken(cachedAccessToken)) {
     updateDriveSyncHeaderBadge('synced', 'Google Drive: متزامن ✓');
@@ -956,7 +933,7 @@ function syncBackupUI(user) {
     updateDriveSyncHeaderBadge('synced', 'Firestore: موثّق ✓');
   } else if (user && user.email) {
     const shortName = user.email.split('@')[0];
-    updateDriveSyncHeaderBadge('synced', `Gmail: ${shortName} ✓`);
+    updateDriveSyncHeaderBadge('unverified', `Gmail: ${shortName} (غير موثّق)`);
   } else {
     updateDriveSyncHeaderBadge('disconnected');
   }
@@ -1145,7 +1122,14 @@ window.checkForDriveUpdates = async (options = {}) => {
   const isLocalEmpty = !localSummary || localSummary.classesCount === 0;
   const badgeConnectedLabel = isRealOAuthToken(token)
     ? 'Google Drive: متزامن ✓'
-    : (user && user.email ? `Gmail: ${user.email.split('@')[0]} ✓` : 'السحابة: متزامن ✓');
+    : (auth && auth.currentUser ? 'Firestore: موثّق ✓' : '');
+  const badgeDisconnectedOrUnverified = () => {
+    if (user && user.email) {
+      updateDriveSyncHeaderBadge('unverified', `Gmail: ${user.email.split('@')[0]} (غير موثّق)`);
+    } else {
+      updateDriveSyncHeaderBadge('disconnected');
+    }
+  };
 
   // Case A: Cloud has data and local is completely empty (New device or fresh browser!)
   if (cloudSummary && cloudSummary.classesCount > 0 && isLocalEmpty) {
@@ -1163,7 +1147,8 @@ window.checkForDriveUpdates = async (options = {}) => {
 
   // Case C: Local is NEWER than Cloud
   if (cloudSummary && localSummary && (localSummary.timestamp - cloudSummary.timestamp > 8000)) {
-    updateDriveSyncHeaderBadge('synced', badgeConnectedLabel);
+    if (badgeConnectedLabel) updateDriveSyncHeaderBadge('synced', badgeConnectedLabel);
+    else badgeDisconnectedOrUnverified();
     if (interactive) {
       if (typeof window.showAppToast === 'function') {
         window.showAppToast('⏫ بيانات هذا الجهاز أحدث من النسخة السحابية. جاري رفع التحديث تلقائياً...', 'info');
@@ -1175,7 +1160,8 @@ window.checkForDriveUpdates = async (options = {}) => {
 
   // Case D: In sync
   if (cloudSummary) {
-    updateDriveSyncHeaderBadge('synced', badgeConnectedLabel);
+    if (badgeConnectedLabel) updateDriveSyncHeaderBadge('synced', badgeConnectedLabel);
+    else badgeDisconnectedOrUnverified();
     if (interactive) {
       if (typeof window.showAppToast === 'function') {
         window.showAppToast('✅ بياناتك على هذا الجهاز متطابقة تماماً مع آخر تحديث سحابي (' + cloudSummary.dateStr + ').', 'success');
@@ -1185,7 +1171,8 @@ window.checkForDriveUpdates = async (options = {}) => {
   }
 
   // Case E: No cloud backup found yet
-  updateDriveSyncHeaderBadge('synced', badgeConnectedLabel);
+  if (badgeConnectedLabel) updateDriveSyncHeaderBadge('synced', badgeConnectedLabel);
+  else badgeDisconnectedOrUnverified();
   if (interactive) {
     if (!isLocalEmpty) {
       if (typeof window.showAppToast === 'function') {
@@ -1241,8 +1228,9 @@ let driveAutoSyncTimer = null;
 let isDriveSyncing = false;
 
 window.autoSyncToGoogleDrive = (data) => {
-  const user = getEffectiveUser();
-  if (!cachedAccessToken && !user) return;
+  const user = (auth && auth.currentUser) ? auth.currentUser : null;
+  const hasToken = isRealOAuthToken(cachedAccessToken);
+  if (!hasToken && !user) return;
   if (driveAutoSyncTimer) clearTimeout(driveAutoSyncTimer);
 
   driveAutoSyncTimer = setTimeout(async () => {
@@ -1303,16 +1291,27 @@ window.autoSyncToGoogleDrive = (data) => {
         window.markFirestorePayloadSynced(serialized, { bumpHourlyCounter: false, trigger: 'auto_sync' });
       }
 
-      if ((firestoreSynced || driveUploaded) && typeof window.markAutoSyncedModulesTimestamp === 'function') {
-        window.markAutoSyncedModulesTimestamp(payloadObj._lastSavedAt);
+      if (driveUploaded || firestoreSynced) {
+        if (typeof window.markAutoSyncedModulesTimestamp === 'function') {
+          window.markAutoSyncedModulesTimestamp(payloadObj._lastSavedAt);
+        }
+        localStorage.setItem('absence_massar_v8_last_saved_time', payloadObj._lastSavedAt);
+        const badgeText = driveUploaded
+          ? 'Google Drive: متزامن ✓'
+          : 'Firestore: موثّق ✓';
+        updateDriveSyncHeaderBadge('synced', badgeText);
+        window.dispatchEvent(new CustomEvent('gdriveSyncSuccess', { detail: { timestamp: new Date() } }));
+      } else {
+        if (typeof window.markFirestoreSyncPending === 'function') {
+          window.markFirestoreSyncPending('sync_unconfirmed');
+        }
+        const hintUser = getEffectiveUser();
+        if (hintUser && hintUser.email) {
+          updateDriveSyncHeaderBadge('unverified', `Gmail: ${hintUser.email.split('@')[0]} (غير موثّق)`);
+        } else {
+          updateDriveSyncHeaderBadge('disconnected');
+        }
       }
-
-      localStorage.setItem('absence_massar_v8_last_saved_time', payloadObj._lastSavedAt);
-      const badgeText = isRealOAuthToken(cachedAccessToken)
-        ? 'Google Drive: متزامن ✓'
-        : (user && user.email ? `Gmail: ${user.email.split('@')[0]} ✓` : 'السحابة: متزامن ✓');
-      updateDriveSyncHeaderBadge('synced', badgeText);
-      window.dispatchEvent(new CustomEvent('gdriveSyncSuccess', { detail: { timestamp: new Date() } }));
     } catch (err) {
       console.warn("Silent Drive auto-sync failed:", err?.message || String(err));
       if (typeof window.markFirestoreSyncPending === 'function') {
@@ -1326,7 +1325,14 @@ window.autoSyncToGoogleDrive = (data) => {
           error: err
         });
       }
-      updateDriveSyncHeaderBadge('synced', 'السحابة متصلة');
+      const hintUser = getEffectiveUser();
+      if (hintUser && hintUser.email && !(auth && auth.currentUser)) {
+        updateDriveSyncHeaderBadge('unverified', `Gmail: ${hintUser.email.split('@')[0]} (غير موثّق)`);
+      } else if (auth && auth.currentUser) {
+        updateDriveSyncHeaderBadge('synced', 'Firestore: موثّق ✓');
+      } else {
+        updateDriveSyncHeaderBadge('disconnected');
+      }
     } finally {
       isDriveSyncing = false;
     }
@@ -1966,10 +1972,9 @@ function activateDirectGmailSession(email, skipUpdateCheck = false, displayName 
   );
 
   localStorage.setItem('gdrive_last_email', cleanEmail);
-  localStorage.setItem('gdrive_authenticated', 'true');
   saveEmailToGmailHistory(cleanEmail);
   try {
-    // Clear any stale auth/session-not-verified or unauthorized-domain error logs upon successful Gmail link
+    // Clear any stale auth/session-not-verified or unauthorized-domain error logs upon successful verified link
     const rawLogs = localStorage.getItem('cloud_sync_error_logs_v1');
     if (rawLogs) {
       const parsedLogs = JSON.parse(rawLogs);
@@ -1981,7 +1986,11 @@ function activateDirectGmailSession(email, skipUpdateCheck = false, displayName 
   } catch (_) {}
 
   if (hasVerifiedAuth) {
+    localStorage.setItem('gdrive_authenticated', 'true');
     localStorage.setItem('userLoggedIn', 'true');
+  } else {
+    // لا يجوز تجاوز القن السري المحلي عبر ربط نصي غير موثّق بالبريد فقط
+    localStorage.removeItem('gdrive_authenticated');
   }
 
   // Sync email with teacherProfile and persist when explicitly linked
@@ -2016,12 +2025,13 @@ function activateDirectGmailSession(email, skipUpdateCheck = false, displayName 
   if (typeof window.syncLibraryDriveUIState === 'function') {
     window.syncLibraryDriveUIState();
   }
-  updateDriveSyncHeaderBadge(
-    'synced',
-    realToken
-      ? 'Google Drive: متزامن ✓'
-      : (hasVerifiedAuth ? 'Firestore: موثّق ✓' : `Gmail: ${username} ✓`)
-  );
+  if (realToken) {
+    updateDriveSyncHeaderBadge('synced', 'Google Drive: متزامن ✓');
+  } else if (hasVerifiedAuth) {
+    updateDriveSyncHeaderBadge('synced', 'Firestore: موثّق ✓');
+  } else {
+    updateDriveSyncHeaderBadge('unverified', `Gmail: ${username} (غير موثّق)`);
+  }
 
   // Update email and username inputs on login screen if present
   const emailInput = document.getElementById('loginDriveEmailInput');
@@ -2376,21 +2386,26 @@ window.handleGoogleSignInOfficial = (options = {}) => {
         const errCode = String(popupErr?.code || '');
         console.warn('Primary Firebase signInWithPopup notice:', errCode, popupErr?.message || popupErr);
 
-        // إذا كان النطاق الحالي نطاق معاينة سحابي أو تم إغلاق/حظر النافذة المنبثقة ولا يشترط إعادة مصادقة قفل الشاشة، نفعل الربط المباشر أو نافذة التبديل بدون تعليق
-        const isPopupBlockedOrClosed =
-          errCode === 'auth/popup-blocked' ||
-          errCode === 'auth/unauthorized-domain' ||
-          errCode === 'auth/operation-not-supported-in-this-environment' ||
+        const isUserCancelled =
           errCode === 'auth/popup-closed-by-user' ||
           errCode === 'auth/cancelled-popup-request';
 
-        if (isPopupBlockedOrClosed && !strictReauth) {
+        if (isUserCancelled) {
+          safeResolve(null);
+          return;
+        }
+
+        const isHardPopupBlocked =
+          errCode === 'auth/popup-blocked' ||
+          errCode === 'auth/operation-not-supported-in-this-environment';
+
+        if (isHardPopupBlocked && !strictReauth) {
           safeResolve(handleFallbackWhenPopupBlocked());
           return;
         }
 
         // 2. المحاولة الثانية: مصادقة Firebase Google الأساسية (بدون نطاقات Drive الحساسة في حال رفضها من شاشة OAuth)
-        if (!isPopupBlockedOrClosed) {
+        if (!isHardPopupBlocked && errCode !== 'auth/unauthorized-domain') {
           try {
             const basicResult = await signInWithPopup(auth, basicGoogleProvider);
             if (basicResult && basicResult.user) {
@@ -2407,13 +2422,13 @@ window.handleGoogleSignInOfficial = (options = {}) => {
           }
         }
 
-        // 3. المحاولة الثالثة: Google Identity Services (GIS) مع مهلة أمان لمنع التعليق عند حظر المتصفح للنافذة
+        // 3. المحاولة الثالثة: Google Identity Services (GIS) مع مهلة 90 ثانية لإتمام اختيار الحساب والأذونات
         const gisReady = await ensureGisClientLoaded(2000);
         if (gisReady && window.google && window.google.accounts && window.google.accounts.oauth2) {
           try {
             const gisSafetyTimer = setTimeout(() => {
               safeResolve(handleFallbackWhenPopupBlocked());
-            }, 6000);
+            }, 90000);
 
             const client = window.google.accounts.oauth2.initTokenClient({
               client_id: GOOGLE_CLIENT_ID,
@@ -3118,7 +3133,7 @@ window.runHourlyFirestoreBackupCycle = async (trigger = 'hourly_watchdog', force
     return { skipped: true, reason: 'offline' };
   }
 
-  const user = getEffectiveUser();
+  const user = (auth && auth.currentUser) ? auth.currentUser : null;
   if (!user || !user.uid) {
     return { skipped: true, reason: 'no_verified_firebase_session' };
   }
@@ -3137,7 +3152,7 @@ window.runHourlyFirestoreBackupCycle = async (trigger = 'hourly_watchdog', force
 
       const badgeLabel = isRealOAuthToken(cachedAccessToken)
         ? 'Google Drive: متزامن ✓'
-        : (user.email ? `Gmail: ${user.email.split('@')[0]} ✓` : 'Firestore: محفوظ ✓');
+        : 'Firestore: موثّق ✓';
       updateDriveSyncHeaderBadge('synced', badgeLabel);
       window.dispatchEvent(new CustomEvent('firestoreHourlyBackupCompleted', { detail: { trigger, at: new Date(doneAt).toISOString() } }));
       return { success: true, trigger, at: doneAt };
@@ -3189,7 +3204,7 @@ window.runBackgroundCloudSyncCycle = async (trigger = 'periodic') => {
     return { skipped: true, reason: 'offline' };
   }
 
-  const user = getEffectiveUser();
+  const user = (auth && auth.currentUser) ? auth.currentUser : null;
   if (!user || !user.uid) {
     return { skipped: true, reason: 'no_verified_firebase_session' };
   }
@@ -3214,7 +3229,7 @@ window.runBackgroundCloudSyncCycle = async (trigger = 'periodic') => {
       window.markFirestorePayloadSynced(canonical, { bumpHourlyCounter: hourlyDue, trigger });
       const badgeLabel = isRealOAuthToken(cachedAccessToken)
         ? 'Google Drive: متزامن ✓'
-        : (user.email ? `Gmail: ${user.email.split('@')[0]} ✓` : 'السحابة: متزامن ✓');
+        : 'Firestore: موثّق ✓';
       updateDriveSyncHeaderBadge('synced', badgeLabel);
       window.dispatchEvent(new CustomEvent('firestoreBackgroundSyncCompleted', { detail: { trigger, at: new Date().toISOString() } }));
       return { success: true, trigger };
@@ -3337,7 +3352,7 @@ const CLOUD_SYNC_DATA_FOLDERS = [
     bg: '#ecfdf5',
     border: '#a7f3d0',
     description: 'يشمل نقط الفروض المحروسة، الأنشطة المندمجة، الأوزان، وجداول تقييم المكتسبات.',
-    dbKeys: ['grades', 'examConfigs', 'competencyTables', 'gradeScales']
+    dbKeys: ['grades', 'gradesS1', 'gradesS2', 'examConfigs', 'competencyTables', 'gradeScales']
   },
   {
     id: 'textbook_curriculum',
@@ -3348,7 +3363,7 @@ const CLOUD_SYNC_DATA_FOLDERS = [
     bg: '#f5f3ff',
     border: '#ddd6fe',
     description: 'يشمل حصص دفتر النصوص الرقمي، التدرج السنوي للمقرر، وملاحظات فقرات المحاور.',
-    dbKeys: ['textbook', 'curriculum', 'lessonNotes', 'axisParagraphNotes', 'timetable']
+    dbKeys: ['textbook', 'curriculum', 'lessonNotes', 'axisParagraphNotes', 'lessonLogs', 'cahierChecklist', 'cahierVisas', 'timetable']
   },
   {
     id: 'library_resources',

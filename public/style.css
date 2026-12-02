@@ -8817,6 +8817,12 @@ body.presentation-mode {
     border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
+.header-chip-drive.unverified {
+    color: #fde68a;
+    background: rgba(217, 119, 6, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+}
+
 .header-chip-drive.saving {
     color: #bae6fd;
     background: rgba(2, 132, 199, 0.25);
