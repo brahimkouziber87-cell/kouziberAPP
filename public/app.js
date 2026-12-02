@@ -6156,6 +6156,7 @@
             const numericCount = parseInt(count, 10) || 3;
             db.classConfig[className] = numericCount;
             saveDB();
+            refreshClassDropdown(true);
             updateExamCountUI();
             renderStudents();
         }
@@ -13244,7 +13245,8 @@
                     const opt = document.createElement('option');
                     opt.value = c;
                     const count = getExamsCountForClass(c);
-                    opt.textContent = c + ' (' + (count === 2 ? 'فرضان' : '3 فروض') + ') - ' + db.classes[c].length + ' تلميذ';
+                    const examsLabel = count === 1 ? 'فرض واحد' : count === 2 ? 'فرضان' : `${count} فروض`;
+                    opt.textContent = c + ' (' + examsLabel + ') - ' + db.classes[c].length + ' تلميذ';
                     select.appendChild(opt);
                 }
                 if (preserveSelected && prevSelected && db.classes && db.classes[prevSelected]) {
@@ -17575,11 +17577,73 @@
                 progElement.style.cssText = `min-width: 62px; font-size: 0.76rem; font-weight: 900; background: ${prog.bg} !important; color: ${prog.color} !important; border: 1.5px solid ${prog.border} !important; direction: ltr;`;
                 progElement.title = prog.hasEnoughData ? `${prog.label} (${prog.sequenceText})` : prog.label;
             }
+            const annualAvgElement = document.getElementById(`annual_avg_${studentId}`);
+            if (annualAvgElement && typeof calculateStudentAnnualData === 'function') {
+                const annualData = calculateStudentAnnualData(className, studentId);
+                const annualCond = getGradeConditionalStyle(annualData.annualAvg);
+                annualAvgElement.textContent = annualData.annualAvg !== null ? annualData.annualAvg.toFixed(2) : '-';
+                annualAvgElement.className = `grade-avg ${annualCond.cls}`;
+                annualAvgElement.style.cssText = `${annualCond.cssText} border-style: dashed !important;`;
+            }
+            refreshGradesClassSummaryBar(className, sem);
             if (typeof updateGradesComparisonChart === 'function') updateGradesComparisonChart();
             if (activeTab === 'annual' && typeof updateAnnualPerformanceDashboardLive === 'function') {
                 updateAnnualPerformanceDashboardLive();
             }
             window.dispatchEvent(new CustomEvent('annualClassChanged', { detail: { className } }));
+        }
+
+        function refreshGradesClassSummaryBar(className, semester) {
+            if (!className || !db.classes || !Array.isArray(db.classes[className])) return;
+            const students = db.classes[className];
+            const activeSem = semester || window.activeSemester || 's1';
+            const examCount = getExamsCountForClass(className);
+            let excellentCount = 0;
+            let mediumCount = 0;
+            let strugglingCount = 0;
+            let totalWithGrades = 0;
+            let sumOfAvgs = 0;
+            let progressingUpCount = 0;
+            let progressingDownCount = 0;
+
+            students.forEach(s => {
+                const g = getStudentGradesBySemester(className, s.id, activeSem);
+                const a = calculateSemesterAvg(g, examCount);
+                if (a !== null && !isNaN(a)) {
+                    totalWithGrades++;
+                    sumOfAvgs += a;
+                    if (a >= 14) excellentCount++;
+                    else if (a >= 10) mediumCount++;
+                    else strugglingCount++;
+                }
+                if (typeof calculateStudentProgressionIndex === 'function') {
+                    const pr = calculateStudentProgressionIndex(className, s.id, activeSem);
+                    if (pr.hasEnoughData) {
+                        if (pr.level === 'strong_up' || pr.level === 'steady_up') progressingUpCount++;
+                        else if (pr.level === 'sharp_down' || pr.level === 'slight_down') progressingDownCount++;
+                    }
+                }
+            });
+
+            const classMean = totalWithGrades > 0 ? (sumOfAvgs / totalWithGrades).toFixed(2) : '-';
+            const excPct = totalWithGrades > 0 ? ((excellentCount / totalWithGrades) * 100).toFixed(0) : '0';
+            const medPct = totalWithGrades > 0 ? ((mediumCount / totalWithGrades) * 100).toFixed(0) : '0';
+            const strPct = totalWithGrades > 0 ? ((strugglingCount / totalWithGrades) * 100).toFixed(0) : '0';
+
+            const meanEl = document.getElementById('gradesClassMeanValue');
+            if (meanEl) meanEl.textContent = `${classMean} / 20`;
+            const gradedEl = document.getElementById('gradesClassGradedCountValue');
+            if (gradedEl) gradedEl.textContent = `(مُقيَّمون: ${totalWithGrades} من أصل ${students.length})`;
+            const excEl = document.getElementById('gradesLegendExcellent');
+            if (excEl) excEl.innerHTML = `🟢 متفوقون (≥14): <strong>${excellentCount}</strong> (${excPct}%)`;
+            const medEl = document.getElementById('gradesLegendMedium');
+            if (medEl) medEl.innerHTML = `🟡 متوسطون (10 - 13.99): <strong>${mediumCount}</strong> (${medPct}%)`;
+            const strEl = document.getElementById('gradesLegendStruggling');
+            if (strEl) strEl.innerHTML = `🔴 متعثرون (&lt;10): <strong>${strugglingCount}</strong> (${strPct}%)`;
+            const upEl = document.getElementById('gradesLegendProgUp');
+            if (upEl) upEl.innerHTML = `↗ في تطور تصاعدي: <strong>${progressingUpCount}</strong>`;
+            const downEl = document.getElementById('gradesLegendProgDown');
+            if (downEl) downEl.innerHTML = `↘ في تراجع: <strong>${progressingDownCount}</strong>`;
         }
 
 
@@ -18013,28 +18077,28 @@
                             <span>التنسيق الشرطي ومؤشر التطور (${activeSem === 's2' ? 'الدورة 2' : 'الدورة 1'}):</span>
                         </span>
                         <div class="grades-legend-items">
-                            <span class="grades-legend-pill pill-excellent" title="معدل 14 فما فوق من 20 (تفوق وامتياز)">
+                            <span id="gradesLegendExcellent" class="grades-legend-pill pill-excellent" title="معدل 14 فما فوق من 20 (تفوق وامتياز)">
                                 🟢 متفوقون (≥14): <strong>${excellentCount}</strong> (${excPct}%)
                             </span>
-                            <span class="grades-legend-pill pill-medium" title="معدل من 10 إلى 13.99 من 20 (مستوفٍ للعتبة)">
+                            <span id="gradesLegendMedium" class="grades-legend-pill pill-medium" title="معدل من 10 إلى 13.99 من 20 (مستوفٍ للعتبة)">
                                 🟡 متوسطون (10 - 13.99): <strong>${mediumCount}</strong> (${medPct}%)
                             </span>
-                            <span class="grades-legend-pill pill-struggling" title="معدل أقل من 10 من 20 (تعثر دراسي)">
+                            <span id="gradesLegendStruggling" class="grades-legend-pill pill-struggling" title="معدل أقل من 10 من 20 (تعثر دراسي)">
                                 🔴 متعثرون (&lt;10): <strong>${strugglingCount}</strong> (${strPct}%)
                             </span>
-                            <span class="grades-legend-pill" style="background:#dcfce7; color:#15803d; border:1px solid #86efac;" title="تلاميذ في منحى تصاعدي إيجابي بين الفروض (Indice de Progression > 0)">
+                            <span id="gradesLegendProgUp" class="grades-legend-pill" style="background:#dcfce7; color:#15803d; border:1px solid #86efac;" title="تلاميذ في منحى تصاعدي إيجابي بين الفروض (Indice de Progression > 0)">
                                 ↗ في تطور تصاعدي: <strong>${progressingUpCount}</strong>
                             </span>
-                            <span class="grades-legend-pill" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;" title="تلاميذ في منحى تنازلي بين الفروض يحتاجون يقظة ودعماً">
+                            <span id="gradesLegendProgDown" class="grades-legend-pill" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;" title="تلاميذ في منحى تنازلي بين الفروض يحتاجون يقظة ودعماً">
                                 ↘ في تراجع: <strong>${progressingDownCount}</strong>
                             </span>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <span style="font-size: 0.82rem; font-weight: 800; color: #334155; background: #f8fafc; padding: 4px 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
-                            معدل القسم: <strong style="color: #1e3a8a; font-size: 0.95rem;">${classMean} / 20</strong>
+                            معدل القسم: <strong id="gradesClassMeanValue" style="color: #1e3a8a; font-size: 0.95rem;">${classMean} / 20</strong>
                         </span>
-                        <span style="font-size: 0.76rem; color: #64748b; font-weight: 700;">
+                        <span id="gradesClassGradedCountValue" style="font-size: 0.76rem; color: #64748b; font-weight: 700;">
                             (مُقيَّمون: ${totalWithGrades} من أصل ${students.length})
                         </span>
                     </div>
@@ -18259,7 +18323,7 @@
                         </div>
                         <div class="grade-box" title="المعدل السنوي العام ومؤشر التطور" onclick="switchTab('annual'); selectStudentForAnnualChart('${std.id}');" style="cursor: pointer;">
                             <label>المعدل السنوي</label>
-                            <div class="grade-avg ${annualCond.cls}" style="${annualCond.cssText} border-style: dashed !important;" title="المعدل السنوي">${annualAvgText}</div>
+                            <div class="grade-avg ${annualCond.cls}" id="annual_avg_${std.id}" style="${annualCond.cssText} border-style: dashed !important;" title="المعدل السنوي">${annualAvgText}</div>
                         </div>
                     `;
 
@@ -35076,7 +35140,7 @@ window.isPresentationMode = isPresentationMode;
                 existCustom.value = currentVal;
                 existCustom.textContent = `⏱️ ${currentVal} (توقيت مخصص)`;
                 existCustom.selected = true;
-                select.insertBefore(existCustom, customOpt);
+                select.appendChild(existCustom);
                 found = true;
             } else if (currentVal === 'custom') {
                 customOpt.selected = true;
@@ -43633,10 +43697,10 @@ window.isPresentationMode = isPresentationMode;
                 if (missingLogs.length > 0) {
                     if (!badge) {
                         badge = document.createElement('span');
-                        badge.className = 'lesson-log-badge';
+                        badge.className = 'nav-tab-badge lesson-log-badge';
                         tabBtn.appendChild(badge);
                     }
-                    badge.style.cssText = 'background: #ef4444; color: white; border-radius: 10px; padding: 1px 7px; font-size: 0.72rem; font-weight: bold; margin-right: 6px; box-shadow: 0 1px 3px rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; justify-content: center;';
+                    badge.style.cssText = 'position: absolute; top: -5px; left: -5px; right: auto; width: auto; max-width: fit-content; background: #ef4444; color: #ffffff; border-radius: 999px; min-width: 17px; height: 17px; padding: 0 5px; font-size: 0.63rem; font-weight: 800; line-height: 17px; border: 1.5px solid #ffffff; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.45); display: inline-flex; align-items: center; justify-content: center; z-index: 4; pointer-events: none;';
                     badge.textContent = missingLogs.length;
                     badge.title = `توجد ${missingLogs.length} حصص تم تسجيل حضورها بدون ملخص في دفتر النصوص`;
                 } else if (badge) {
@@ -52633,17 +52697,55 @@ ${log.notes || 'سير الحصة عادي'}
                     return { dayName: todayAr, total: 0, morningCount: 0, afternoonCount: 0, classes: [] };
                 }
                 const row = db.timetable[todayAr] || (todayAr === 'الإثنين' ? db.timetable['الاثنين'] : null) || {};
-                const morningSlots = ['m1', 'm2', 'm3', 'm4', '08:30 - 09:30', '09:30 - 10:30', '10:30 - 11:30', '11:30 - 12:30'];
                 let morningCount = 0;
                 let afternoonCount = 0;
                 const classes = [];
+                const isValidClassValue = (v) => {
+                    const s = String(v || '').trim();
+                    if (!s || /^\d+(\.\d+)?$/.test(s)) return '';
+                    return s;
+                };
+
+                const structuredSlots = [
+                    { period: 'morning', keys: ['m1_class', 'morningClass1', 'morningClass', 'm1'] },
+                    { period: 'morning', keys: ['m2_class', 'morningClass2', 'm2'] },
+                    { period: 'morning', keys: ['m3_class', 'morningClass3', 'm3'] },
+                    { period: 'morning', keys: ['m4_class', 'morningClass4', 'm4'] },
+                    { period: 'afternoon', keys: ['e1_class', 'eveningClass1', 'eveningClass', 'e1'] },
+                    { period: 'afternoon', keys: ['e2_class', 'eveningClass2', 'e2'] },
+                    { period: 'afternoon', keys: ['e3_class', 'eveningClass3', 'e3'] },
+                    { period: 'afternoon', keys: ['e4_class', 'eveningClass4', 'e4'] }
+                ];
+
+                const handledKeys = new Set();
+                structuredSlots.forEach(slot => {
+                    let foundCls = '';
+                    slot.keys.forEach(k => {
+                        handledKeys.add(k);
+                        if (!foundCls && row[k] !== undefined) {
+                            const raw = row[k];
+                            const candidate = (typeof raw === 'object' && raw !== null)
+                                ? (raw.className || raw.class || '')
+                                : raw;
+                            foundCls = isValidClassValue(candidate);
+                        }
+                    });
+                    if (foundCls) {
+                        if (!classes.includes(foundCls)) classes.push(foundCls);
+                        if (slot.period === 'morning') morningCount++;
+                        else afternoonCount++;
+                    }
+                });
 
                 Object.keys(row).forEach(slotKey => {
+                    if (handledKeys.has(slotKey)) return;
+                    if (/_(?:hrs|hours|time|room|note)$/i.test(slotKey) || /(?:Hours|Time|Room|Note)\d*$/.test(slotKey)) return;
                     const val = row[slotKey];
-                    const clsName = (typeof val === 'object' && val !== null) ? (val.className || val.class || '') : String(val || '').trim();
+                    const candidate = (typeof val === 'object' && val !== null) ? (val.className || val.class || '') : val;
+                    const clsName = isValidClassValue(candidate);
                     if (!clsName) return;
                     if (!classes.includes(clsName)) classes.push(clsName);
-                    if (morningSlots.includes(slotKey) || slotKey.startsWith('m') || slotKey.startsWith('08') || slotKey.startsWith('09') || slotKey.startsWith('10') || slotKey.startsWith('11')) {
+                    if (slotKey.startsWith('08') || slotKey.startsWith('09') || slotKey.startsWith('10') || slotKey.startsWith('11')) {
                         morningCount++;
                     } else {
                         afternoonCount++;
@@ -62667,3 +62769,45 @@ ${log.notes || 'سير الحصة عادي'}
         window.printHtmlViaIframe = printHtmlViaHiddenIframe;
         window.openUniversalPdfModal = openUniversalPdfPreviewModal;
         window.saveToLocalStorage = saveDB;
+
+        function applyAppDarkModeState(enabled) {
+            const isDark = !!enabled;
+            if (document.body) {
+                document.body.classList.toggle('dark-mode', isDark);
+            }
+            const btn = document.getElementById('headerDarkModeBtn');
+            if (btn) {
+                btn.title = isDark ? 'تبديل إلى الوضع النهاري' : 'تبديل إلى الوضع الليلي المريح للعين';
+                btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                btn.style.borderColor = isDark ? 'rgba(250, 204, 21, 0.65)' : 'rgba(148, 163, 184, 0.45)';
+                btn.style.color = isDark ? '#facc15' : '#e2e8f0';
+                btn.innerHTML = `<span class="ui-icon" style="color: ${isDark ? '#facc15' : '#cbd5e1'}; margin: 0;"><span data-lucide="${isDark ? 'sun' : 'moon'}" data-size="11"></span></span>`;
+                if (typeof window.renderLucide === 'function') window.renderLucide();
+            }
+        }
+
+        function toggleAppDarkMode() {
+            const nextDark = !(document.body && document.body.classList.contains('dark-mode'));
+            applyAppDarkModeState(nextDark);
+            try {
+                localStorage.setItem('prof_digital_dark_mode', nextDark ? '1' : '0');
+            } catch (e) {}
+            if (typeof showAppToast === 'function') {
+                showAppToast(nextDark ? 'تم تفعيل الوضع الليلي 🌙' : 'تم تفعيل الوضع النهاري ☀️', 'info');
+            }
+        }
+        window.toggleAppDarkMode = toggleAppDarkMode;
+
+        (function initSavedDarkModeOnReady() {
+            const syncSaved = () => {
+                try {
+                    const saved = localStorage.getItem('prof_digital_dark_mode');
+                    applyAppDarkModeState(saved === '1');
+                } catch (e) {}
+            };
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', syncSaved, { once: true });
+            } else {
+                syncSaved();
+            }
+        })();

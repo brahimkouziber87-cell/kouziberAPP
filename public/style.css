@@ -530,6 +530,7 @@
         }
 
         #headerCommandPaletteBtn,
+        #headerDarkModeBtn,
         #headerQuickLockBtn,
         #headerAdminComprehensivePdfBtn {
             padding: 0 4px !important;
@@ -2680,9 +2681,9 @@ body:has(#distanceTeachingView[style*="display:block"]) #floatingVoiceSearchBtn 
         }
 
         .home-view-btn.active {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            background: linear-gradient(135deg, #1e3a8a, #2563eb) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
         }
 
         /* Modal for Full Cluster Details */
@@ -7410,6 +7411,9 @@ body.presentation-mode {
     align-items: center;
     justify-content: center;
     padding: 15px;
+}
+.tt-sync-modal-backdrop.active {
+    display: flex;
 }
 .tt-sync-modal-card {
     background: #ffffff;
@@ -14652,5 +14656,123 @@ body.dark-mode #lessonLogView .sc-note142-pill strong {
         position: static;
     }
 }
+
+/* =========================================================================
+   Live QA Polish: Nav Badge Positioning, FAB Clearance, Responsive Toolbars & Global Dark Mode
+   ========================================================================= */
+.nav-tab .lesson-log-badge {
+    position: absolute !important;
+    top: -5px !important;
+    left: -5px !important;
+    right: auto !important;
+    width: auto !important;
+    min-width: 17px !important;
+    max-width: fit-content !important;
+    height: 17px !important;
+    padding: 0 4px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    font-size: 0.63rem !important;
+    font-weight: 800 !important;
+    line-height: 17px !important;
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffffff !important;
+    box-shadow: 0 2px 5px rgba(239, 68, 68, 0.45) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 4 !important;
+    pointer-events: none !important;
+}
+
+.container {
+    padding-bottom: 68px;
+}
+
+#calendarActionsToolbar {
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)) !important;
+}
+
+@media (max-width: 1180px) {
+    .header-top-row,
+    .header-bottom-row {
+        flex-wrap: wrap !important;
+        height: auto !important;
+        min-height: 0 !important;
+        gap: 6px !important;
+    }
+    .nav-tabs {
+        flex-wrap: wrap !important;
+        height: auto !important;
+        padding: 5px 8px !important;
+    }
+    .nav-tab {
+        flex: 1 1 92px !important;
+    }
+    #calendarMainSubnavBar {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+body.dark-mode {
+    --bg: #0b1120;
+    --card-bg: #111827;
+    --text: #e2e8f0;
+    --text-light: #94a3b8;
+    --border: #334155;
+    background-color: #0b1120 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .nav-tabs,
+body.dark-mode .nav-tabs.is-sticky {
+    background: rgba(15, 23, 42, 0.96) !important;
+    border-bottom-color: #334155 !important;
+}
+
+body.dark-mode .nav-tab {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+    box-shadow: none !important;
+}
+
+body.dark-mode .nav-tab:hover {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 100%) !important;
+    color: #ffffff !important;
+    border-color: #60a5fa !important;
+}
+
+body.dark-mode .nav-tab.active {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border-color: #60a5fa !important;
+}
+
+body.dark-mode .card,
+body.dark-mode .student-item,
+body.dark-mode .home-icons-hero,
+body.dark-mode .grades-kpi-legend-bar,
+body.dark-mode #calendarMainSubnavBar,
+body.dark-mode #calendarActionsToolbar {
+    background: #111827 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .home-icons-hero-desc,
+body.dark-mode .student-meta {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+}
+
 
 

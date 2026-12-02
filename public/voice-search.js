@@ -980,15 +980,15 @@
 
         btn.style.cssText = `
             position: fixed;
-            bottom: 24px;
-            right: 24px;
-            width: 48px;
-            height: 48px;
+            bottom: 16px;
+            left: 16px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: #ffffff;
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;

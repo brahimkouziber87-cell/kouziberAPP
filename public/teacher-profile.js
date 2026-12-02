@@ -146,8 +146,15 @@
         });
 
         let completedLessonsCount = 0;
-        if (Array.isArray(db.lessonLog)) {
-            completedLessonsCount = db.lessonLog.filter(l => l.completed !== false).length;
+        if (db.lessonLogs && typeof db.lessonLogs === 'object' && !Array.isArray(db.lessonLogs)) {
+            classNames.forEach(cls => {
+                const logs = db.lessonLogs[cls];
+                if (Array.isArray(logs)) {
+                    completedLessonsCount += logs.filter(l => l && l.completed !== false).length;
+                }
+            });
+        } else if (Array.isArray(db.lessonLog)) {
+            completedLessonsCount = db.lessonLog.filter(l => l && l.completed !== false).length;
         }
 
         let totalExamsCount = 0;

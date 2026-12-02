@@ -4850,8 +4850,30 @@ test('Comprehensive All-Tabs Audit v5.0.2: Note 142-08 40/45/15 & ARTS/TECH Pari
     assert.ok(tutSrc.includes("inferredLevel = '2BAC-ARTS'") && tutSrc.includes("inferredLevel = '1BAC-ARTS'") && tutSrc.includes("inferredLevel = '1BAC-STE'"), 'tutoring-advanced must infer ARTS & 1BAC-STE tracks');
     assert.ok(appSrc.includes('المستوى الثالث: استدلال وتوليف ووضعيات مركبة (15%)'), 'app.js specification PDF table must use exact 15% Note 142-08 skill label');
     assert.ok(appSrc.includes('${escapeHtml(student.name)}') && appSrc.includes('${escapeHtml(s.name)}'), 'app.js alerts, dashboard & summons must escape student names');
-    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.2'"), 'sw.js CACHE_NAME must be prof-digital-v5.0.2');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[2-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.2');
     assert.equal(appSrc.includes('التعليم الأولي والرياضة') || indexHtml.includes('التعليم الأولي والرياضة') || remViewSrc.includes('التعليم الأولي والرياضة'), false, 'Official Ministry name must be preserved everywhere');
+});
+
+test('Live 14-Tab QA Fixes v5.0.3: insertBefore fix, ttSync modal CSS, teacher-profile lessonLogs, DashboardView null averages, weather slot filter, live grade KPIs/4-exams & Dark Mode toggle', () => {
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const styleSrc = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const profileSrc = fs.readFileSync(path.join(ROOT, 'public/teacher-profile.js'), 'utf8');
+    const dashSrc = fs.readFileSync(path.join(ROOT, 'src/DashboardView.tsx'), 'utf8');
+    const voiceSrc = fs.readFileSync(path.join(ROOT, 'public/voice-search.js'), 'utf8');
+    const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.equal(appSrc.includes('select.insertBefore(existCustom, customOpt)'), false, 'updateLessonLogTimeSlotOptions must not call insertBefore on unmounted customOpt');
+    assert.ok(styleSrc.includes('.tt-sync-modal-backdrop.active') && styleSrc.includes('display: flex;'), 'timetableCalendarSyncModal must become flex when .active is added');
+    assert.ok(profileSrc.includes('db.lessonLogs && typeof db.lessonLogs === \'object\''), 'teacher-profile must aggregate completed sessions from canonical db.lessonLogs[cls]');
+    assert.equal(dashSrc.includes('const baseAvgNum = semesterAvg !== null ? semesterAvg : 11.5;'), false, 'DashboardView must not fabricate 11.5 baseline when semesterAvg is null');
+    assert.ok(dashSrc.includes('domainAvg: number | null;') && dashSrc.includes("levelBadge = 'في انتظار رصد النقط'"), 'DashboardView must use null domainAvg and honest ungraded badge when no grades exist');
+    assert.ok(appSrc.includes('function refreshGradesClassSummaryBar') && appSrc.includes('id="annual_avg_${std.id}"'), 'updateGrade must refresh class summary bar and student annual average live');
+    assert.ok(appSrc.includes("const examsLabel = count === 1 ? 'فرض واحد' : count === 2 ? 'فرضان' : `${count} فروض`;"), 'refreshClassDropdown must display 4 فروض for Sciences Maths classes');
+    assert.ok(appSrc.includes('_(?:hrs|hours|time|room|note)$') && appSrc.includes('structuredSlots'), 'getTodayScheduledSessionsForWeather must ignore numeric duration keys in db.timetable');
+    assert.ok(appSrc.includes("badge.className = 'nav-tab-badge lesson-log-badge';") && styleSrc.includes('.nav-tab .lesson-log-badge'), 'lesson-log-badge must be absolutely positioned so tab label stays visible');
+    assert.ok(voiceSrc.includes('left: 16px;') && htmlSrc.includes('id="headerDarkModeBtn"') && appSrc.includes('function toggleAppDarkMode()'), 'voice FAB clearance and Dark Mode toggle button must be wired');
+    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.3'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.3');
 });
 
 
