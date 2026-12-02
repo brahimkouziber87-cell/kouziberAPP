@@ -4612,10 +4612,249 @@ test('Deep Audit of Merged Manthoma Studio v5.0.0: Zero Phantom Axis, Preview Co
     const camSrc = fs.readFileSync(path.join(ROOT, 'public/camera-notes-scanner.js'), 'utf8');
     assert.ok(examSrc.includes("up.includes('STE') || up.includes('STM')") && examSrc.includes('coef = 7'), 'exam-report.js STE/STM fallback must use coef = 7');
     assert.ok(cssSrc.includes('body.dark-mode #handwrittenCameraScannerModal .cms-modal-shell'), 'style.css must style #handwrittenCameraScannerModal in Dark Mode');
-    assert.ok(swSrc.includes('prof-digital-v5.0.0'), 'sw.js cache version must be bumped to v5.0.0');
+    assert.ok(/prof-digital-v5\.0\.\d+/.test(swSrc), 'sw.js cache version must be bumped to v5.0.x');
     assert.ok(lucideSrc.includes('"filesearch"'), 'lucide-icons.js must include filesearch icon for Lesson Importer button');
     assert.equal(scSrc.includes('التعليم الأولي والرياضة') || camSrc.includes('التعليم الأولي والرياضة'), false, 'Merged modules must keep official Ministry name');
 });
+
+test('Cahier de Textes Deep Pedagogical Audit, Bug Fixes & UI/UX Upgrade v5.0.1: Note 142-08 taxonomy, 2BAC_TECH annex, track-aware hours, sticky selector footer, search, sessionNum collision fix, print slip XSS escaping & Dark Mode CSS', () => {
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const { win, sandbox } = createDomSandbox(indexHtml);
+    const doc = win.document;
+
+    runPublicScript(sandbox, 'public/modals-templates.js');
+    win.mountExtractedModals();
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/core/absence-manager.js');
+    runPublicScript(sandbox, 'public/core/lesson-log-engine.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/ministerial-decrees-library.js');
+    runPublicScript(sandbox, 'public/app.js');
+    runPublicScript(sandbox, 'public/structured-cahier-selector.js');
+
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+
+    // 1. Exact Note 142-08 Skill-Level Breakdown in Part 1 Startup (AR & FR)
+    const expStartupAr = JSON.stringify(win.StructuredCahier.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'startup'));
+    const expStartupFr = JSON.stringify(win.StructuredCahier.getStructuredLessonsForTrack('2BAC_EXP', 'fr', 'startup'));
+    const lshStartupAr = JSON.stringify(win.StructuredCahier.getStructuredLessonsForTrack('2BAC_LSH', 'ar', 'startup'));
+    const artsStartupFr = JSON.stringify(win.StructuredCahier.getStructuredLessonsForTrack('1BAC_ARTS', 'fr', 'startup'));
+    assert.ok(expStartupAr.includes('40%') && expStartupAr.includes('45%') && expStartupAr.includes('15%'), '2BAC_EXP AR Part 1 must use 40%/45%/15% Note 142-08 taxonomy');
+    assert.ok(expStartupFr.includes('40%') && expStartupFr.includes('45%') && expStartupFr.includes('15%'), '2BAC_EXP FR Part 1 must use 40%/45%/15% Note 142-08 taxonomy');
+    assert.equal(expStartupFr.includes('45%-55%'), false, 'Outdated 45%-55% Note 142-08 ratios must be removed');
+    assert.ok(lshStartupAr.includes('60%') && lshStartupAr.includes('40%') && !lshStartupAr.includes('15%'), '2BAC_LSH AR Part 1 must use 60%/40% Note 142-08 taxonomy');
+    assert.ok(artsStartupFr.includes('60%') && artsStartupFr.includes('40%') && !artsStartupFr.includes('15%'), '1BAC_ARTS FR Part 1 must use 60%/40% Note 142-08 taxonomy');
+
+    // 2. 2BAC_TECH Part 4 Annex must include 2BAC National Exam prep
+    const techAnnex = JSON.stringify(win.StructuredCahier.getStructuredLessonsForTrack('2BAC_TECH', 'ar', 'annex'));
+    assert.ok(techAnnex.includes('للامتحان الوطني'), '2BAC_TECH Part 4 Annex must include National Exam preparation');
+
+    // 3. Track-aware default duration (1h for 1BAC-LSH vs 2h for 2BAC-PC when log.duration missing)
+    win.db.classes = {
+        '1BAC-LSH-1': [{ id: 'lsh1', name: 'تلميذ 1' }],
+        '2BAC-PC-1': [{ id: 'pc1', name: 'تلميذ 2' }]
+    };
+    win.db.lessonLogs = {
+        '1BAC-LSH-1': [
+            { id: 101, sessionNum: 1, date: '2026-09-14', number: 'مبادئ في المنطق', summary: 'تذكير', sessionType: 'cours' },
+            { id: 105, sessionNum: 5, date: '2026-09-21', number: 'المتتاليات العددية', summary: 'حصة 5', sessionType: 'controle' }
+        ],
+        '2BAC-PC-1': [
+            { id: 201, sessionNum: 1, date: '2026-09-14', number: 'النهايات و الاتصال', summary: 'تذكير', sessionType: 'cours' }
+        ]
+    };
+
+    const lshReadiness = win.StructuredCahier.computeInspectionReadiness('1BAC-LSH-1');
+    const pcReadiness = win.StructuredCahier.computeInspectionReadiness('2BAC-PC-1');
+    assert.equal(lshReadiness.stats.totalHours, 2, '1BAC-LSH (2h/week) with 2 logs missing duration must total 2h (1h each)');
+    assert.equal(pcReadiness.stats.totalHours, 2, '2BAC-PC (5h/week) with 1 log missing duration must total 2h');
+    assert.ok(lshReadiness.note142Tracker && lshReadiness.note142Tracker.examLogsCount === 1, 'computeInspectionReadiness must expose note142Tracker');
+
+    // 4. updateLessonLogStats must avoid sessionNum collisions after gaps & update #llTrackSpecPill
+    const clsSel = doc.getElementById('lessonLogClassSelect');
+    clsSel.innerHTML = '<option value="1BAC-LSH-1" selected>1BAC-LSH-1</option><option value="2BAC-PC-1">2BAC-PC-1</option>';
+    clsSel.value = '1BAC-LSH-1';
+    win.updateLessonLogStats('1BAC-LSH-1');
+    assert.equal(doc.getElementById('lessonLogSessionNum').value, '6', 'Next session number after sessions #1 & #5 must be #6 (no collision)');
+    const trackPillText = doc.getElementById('llTrackSpecPill')?.textContent || '';
+    assert.ok(trackPillText.includes('2 س/أسبوع') && trackPillText.includes('2 فروض × 1س'), `llTrackSpecPill must display 1BAC-LSH official specs (got: ${trackPillText})`);
+
+    // 5. Selector View UI: Sticky Footer Bar + Instant Filter Search (#scSelectorTreeSearch)
+    win.StructuredCahier.refresh('2BAC-PC-1');
+    const selectorHost = doc.getElementById('structuredCahierSelectorHost');
+    assert.ok(selectorHost.querySelector('.sc-selector-footer-bar'), 'Selector panel must render sticky .sc-selector-footer-bar');
+    assert.ok(doc.getElementById('scSelectorTreeSearch'), 'Selector panel must render #scSelectorTreeSearch');
+    const fullParaCount = selectorHost.querySelectorAll('.sc-para-block').length;
+    win.StructuredCahier.setSelectorSearch('مبرهنة');
+    const narrowedParaCount = selectorHost.querySelectorAll('.sc-para-block').length;
+    assert.ok(narrowedParaCount > 0 && narrowedParaCount <= fullParaCount, 'setSelectorSearch must filter visible paragraphs cleanly');
+    win.StructuredCahier.setSelectorSearch('');
+
+    // 6. Matrix & Inspection View semantic hooks
+    win.StructuredCahier.setMode('matrix');
+    const matrixHost = doc.getElementById('structuredCahierMatrixHost');
+    assert.ok(matrixHost.querySelector('.sc-matrix-lesson-row') && matrixHost.querySelector('.sc-matrix-axis-row'), 'Matrix must render .sc-matrix-lesson-row and .sc-matrix-axis-row');
+    win.StructuredCahier.setMode('inspection');
+    const inspHost = doc.getElementById('structuredCahierInspectionHost');
+    assert.ok(inspHost.querySelector('.sc-ref-spec-card') && inspHost.querySelector('.sc-note142-tracker'), 'Inspection view must render .sc-ref-spec-card and .sc-note142-tracker');
+
+    // 7. printSingleSessionSlip XSS Escaping on sessionNum, timeSlot, duration
+    let capturedSlipHtml = '';
+    win.openCustomPrintPreviewModal = (html) => { capturedSlipHtml = String(html || ''); };
+    win.printSingleSessionSlip('1BAC-LSH-1', {
+        id: 'xss_slip',
+        sessionNum: '<img src=x onerror=alert(1)>',
+        sessionType: 'cours',
+        date: '2026-10-12',
+        timeSlot: '<script>evil()</script>',
+        duration: '1<svg onload=alert(2)>',
+        number: 'الحساب العددي',
+        summary: 'نشاط تطبيقي'
+    });
+    assert.equal(capturedSlipHtml.includes('<img src=x') || capturedSlipHtml.includes('<script>evil()') || capturedSlipHtml.includes('<svg onload='), false, 'printSingleSessionSlip must escape raw HTML in sessionNum, timeSlot, and duration');
+    assert.ok(capturedSlipHtml.includes('&lt;script&gt;evil()&lt;/script&gt;'), 'printSingleSessionSlip must HTML-encode dangerous strings');
+
+    // 8. Static quality & Dark Mode CSS & SW checks
+    const scSrc = fs.readFileSync(path.join(ROOT, 'public/structured-cahier-selector.js'), 'utf8');
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const cssSrc = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    assert.equal(/\bfunction\s+slug\s*\(/.test(scSrc), false, 'Unused helper function slug() must be removed from structured-cahier-selector.js');
+    assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-ref-spec-card'), 'style.css must define Dark Mode rule for .sc-ref-spec-card');
+    assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-selector-footer-bar'), 'style.css must define Dark Mode rule for .sc-selector-footer-bar');
+    assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-matrix-lesson-row'), 'style.css must define Dark Mode rule for .sc-matrix-lesson-row');
+    assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .ll-card-summary-box'), 'style.css must define Dark Mode rule for .ll-card-summary-box');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.\d+'/.test(swSrc), 'sw.js CACHE_NAME must be prof-digital-v5.0.x');
+    assert.equal(
+        scSrc.includes('التعليم الأولي والرياضة') || appSrc.includes('التعليم الأولي والرياضة') || indexHtml.includes('التعليم الأولي والرياضة'),
+        false,
+        'All updated Cahier files must preserve the official Ministry name'
+    );
+});
+
+test('Comprehensive All-Tabs Audit v5.0.2: Note 142-08 40/45/15 & ARTS/TECH Parity, AiRemediation XSS Sanitizer, Timetable/Alerts/Tutoring/Summons Escaping & Zero Broken Handlers', () => {
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <div id="ttSyncLiveSessionsPreviewContainer"></div>
+        <select id="scheduleIndivStudentSelect"></select>
+        <input id="scheduleGroupNameInput" value="فوج التميز" />
+        <input type="radio" name="scheduleSlotType" value="individual" />
+        <input type="radio" name="scheduleSlotType" value="group" />
+    </body></html>`);
+    const doc = win.document;
+
+    win.db = {
+        currentSemester: 's1',
+        classes: {
+            '1BAC-ARTS-1': [{ id: 'a1', name: 'سلمى الفنون', massar: 'R101' }],
+            '2BAC-STE-1': [{ id: 't1', name: 'يوسف التقني', massar: 'R202' }],
+            '2BAC-PC-1': [{ id: 'p1', name: '<script>alert(1)</script>تلميذ', massar: 'R303' }]
+        },
+        grades: {},
+        records: [],
+        timetable: {},
+        academicMilestones: [
+            { id: 'ex1', category: 'exam', title: 'الفرض المحروس 1', targetLevels: '2BAC-PC-1', startDate: '2026-10-15' }
+        ],
+        tutoring: {
+            students: [{ id: 'st"x', name: '<img src=x onerror=alert(9)>أمين', group: 'G1<script>' }],
+            groups: [],
+            scheduleSlots: []
+        }
+    };
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/ministerial-decrees-library.js');
+    runPublicScript(sandbox, 'public/student-remediation-plan.js');
+    runPublicScript(sandbox, 'public/timetable-sync.js');
+    runPublicScript(sandbox, 'public/smart-exam-alerts.js');
+    runPublicScript(sandbox, 'public/tutoring-advanced.js');
+
+    // 1. Remediation plan treats 1BAC-ARTS-1 as Arts/Literary track (not scientific spatial geometry)
+    const artsRec = win.buildStudentDiagnosticAndStatisticalRecord('1BAC-ARTS-1', 'a1');
+    const artsPlan = win.buildLocalPersonalizedRemediationPlan(artsRec);
+    assert.ok(
+        JSON.stringify(artsPlan).includes('المعلم في المستوى والتمثيل المبياني'),
+        '1BAC-ARTS remediation plan must align with Literary/Arts curriculum domains'
+    );
+
+    // 2. Ministerial decrees library classifies 2BAC-STE-1 (2BAC_TECH) as certificative 2BAC National Exam track
+    const techLegal = win.resolveLessonLegalReference('2BAC-STE-1', { number: 'الدوال اللوغاريتمية' }, 'cours');
+    assert.ok(
+        JSON.stringify(techLegal).includes('الامتحان الوطني') || techLegal.isCertificative || (techLegal.secondaryText && techLegal.secondaryText.includes('الوطني')),
+        '2BAC-STE-1 legal reference must reflect certificative 2BAC National Exam scope'
+    );
+
+    // 3. Timetable sync live preview escapes XSS payloads in className, room & homework title
+    const daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const todayName = daysAr[new Date().getDay()];
+    win.db.timetable[todayName] = {
+        m1_class: "2BAC<script>x()</script>'1",
+        m1_time: '08:00',
+        m1_hrs: '2',
+        m1_room: '<img src=x>',
+        m1_note: ''
+    };
+    win.db.homeworkAgenda = {
+        [`2BAC<script>x()</script>'1_${new Date().toISOString().slice(0, 10)}`]: [{ title: '<svg onload=alert(1)>واجب' }]
+    };
+    if (typeof win.renderTtSyncLivePreview === 'function') {
+        win.renderTtSyncLivePreview();
+    } else if (typeof win.openTimetableCalendarSyncModal === 'function') {
+        win.switchTtSyncModalTab?.('preview');
+    }
+    const ttHtml = doc.getElementById('ttSyncLiveSessionsPreviewContainer').innerHTML;
+    assert.equal(ttHtml.includes('<script>x()') || ttHtml.includes('<img src=x>') || ttHtml.includes('<svg onload='), false, 'timetable-sync must escape hostile className, room, and homework titles');
+
+    // 4. Smart exam alerts printable sheet escapes hostile student name
+    let capturedAlertHtml = '';
+    win.db.records = [
+        { className: '2BAC-PC-1', studentId: 'p1', date: '2026-10-05', status: 'غائب', hours: 2 },
+        { className: '2BAC-PC-1', studentId: 'p1', date: '2026-10-06', status: 'غائب', hours: 2 },
+        { className: '2BAC-PC-1', studentId: 'p1', date: '2026-10-07', status: 'غائب', hours: 2 }
+    ];
+    win.openCustomPrintPreviewModal = (html) => { capturedAlertHtml = String(html || ''); };
+    if (typeof win.printExamAlertReport === 'function') {
+        win.printExamAlertReport('ex1');
+        assert.equal(capturedAlertHtml.includes('<script>alert(1)</script>'), false, 'smart-exam-alerts print must escape hostile student name');
+        assert.ok(capturedAlertHtml.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), 'smart-exam-alerts print must HTML-encode dangerous characters');
+    }
+
+    // 5. Tutoring schedule modal student dropdown escapes HTML attributes and text
+    if (typeof win.openAddScheduleSlotModal === 'function') {
+        win.openAddScheduleSlotModal();
+        const optsHtml = doc.getElementById('scheduleIndivStudentSelect').innerHTML;
+        assert.equal(optsHtml.includes('<img src=x') || optsHtml.includes('<script>'), false, 'tutoring-advanced dropdown options must escape hostile student names and groups');
+    }
+
+    // 6. Static parity & security checks across React TSX modules, public JS & SW v5.0.2
+    const examModalSrc = fs.readFileSync(path.join(ROOT, 'src/ExamFrameworkModal.tsx'), 'utf8');
+    const remViewSrc = fs.readFileSync(path.join(ROOT, 'src/AiRemediationView.tsx'), 'utf8');
+    const annualCompSrc = fs.readFileSync(path.join(ROOT, 'src/AnnualRechartsComparison.tsx'), 'utf8');
+    const trendsSrc = fs.readFileSync(path.join(ROOT, 'src/AcademicYearPerformanceTrends.tsx'), 'utf8');
+    const aiCompSrc = fs.readFileSync(path.join(ROOT, 'src/AiComparativePerformanceModal.tsx'), 'utf8');
+    const examRepSrc = fs.readFileSync(path.join(ROOT, 'public/exam-report.js'), 'utf8');
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const tutSrc = fs.readFileSync(path.join(ROOT, 'public/tutoring-advanced.js'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(examModalSrc.includes('المذكرة 142-08: 40%-45%') && examModalSrc.includes('المذكرة 142-08: ~60%') && examModalSrc.includes('المذكرة 142-08: 10%-20%'), 'ExamFrameworkModal must display clear Note 142-08 skill breakdown targets');
+    assert.ok(remViewSrc.includes('function sanitizeAiReportHtml') && remViewSrc.includes('sanitizeAiReportHtml(aiGeminiReportHtml)'), 'AiRemediationView must sanitize Gemini HTML output before dangerouslySetInnerHTML');
+    assert.ok(remViewSrc.includes('ARTS') && annualCompSrc.includes('ARTS') && trendsSrc.includes('ARTS') && aiCompSrc.includes('ARTS'), 'All React analytics & remediation views must include Applied Arts (ARTS) track parity');
+    assert.ok(examRepSrc.includes("upCls.includes('ART')") && examRepSrc.includes('fallbackCoef = 9'), 'exam-report companion payload fallback must apply full Note 142-08 coefficients');
+    assert.ok(tutSrc.includes("inferredLevel = '2BAC-ARTS'") && tutSrc.includes("inferredLevel = '1BAC-ARTS'") && tutSrc.includes("inferredLevel = '1BAC-STE'"), 'tutoring-advanced must infer ARTS & 1BAC-STE tracks');
+    assert.ok(appSrc.includes('المستوى الثالث: استدلال وتوليف ووضعيات مركبة (15%)'), 'app.js specification PDF table must use exact 15% Note 142-08 skill label');
+    assert.ok(appSrc.includes('${escapeHtml(student.name)}') && appSrc.includes('${escapeHtml(s.name)}'), 'app.js alerts, dashboard & summons must escape student names');
+    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.2'"), 'sw.js CACHE_NAME must be prof-digital-v5.0.2');
+    assert.equal(appSrc.includes('التعليم الأولي والرياضة') || indexHtml.includes('التعليم الأولي والرياضة') || remViewSrc.includes('التعليم الأولي والرياضة'), false, 'Official Ministry name must be preserved everywhere');
+});
+
+
 
 
 

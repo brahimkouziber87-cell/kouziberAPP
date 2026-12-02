@@ -14406,3 +14406,251 @@ body.dark-mode #handwrittenCameraScannerModal #btnScannerPreviewModeCard:not([st
     color: #cbd5e1 !important;
 }
 
+/* =========================================================================
+   Cahier de Textes (دفتر النصوص) v5.0.1 — UI Polish, Dark Mode & Mobile UX
+   ========================================================================= */
+.ll-track-spec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.lesson-log-card-item {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.lesson-log-card-item:hover {
+    border-color: #93c5fd !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.09);
+}
+.sc-selector-footer-bar {
+    position: sticky;
+    bottom: 8px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-top: 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid #93c5fd;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+.sc-selector-footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+}
+.sc-footer-count-pill {
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 900;
+}
+.sc-selector-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.sc-matrix-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+.sc-note142-tracker {
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+    border: 1px solid #fde68a;
+    border-right: 4px solid #d97706;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    color: #78350f;
+}
+.sc-note142-pills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 8px;
+}
+.sc-note142-pill {
+    background: #ffffff;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+}
+.sc-note142-pill strong {
+    color: #92400e;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+/* Dark Mode Parity for Upgraded Cahier Components */
+body.dark-mode #lessonLogView .ll-track-spec-pill {
+    background: #064e3b !important;
+    color: #a7f3d0 !important;
+    border-color: #059669 !important;
+}
+body.dark-mode #lessonLogView .lesson-log-card-item {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .lesson-log-card-item:hover {
+    border-color: #60a5fa !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.5) !important;
+}
+body.dark-mode #lessonLogView .ll-empty-state,
+body.dark-mode #lessonLogView .ll-card-summary-box,
+body.dark-mode #lessonLogView .ll-card-summary-details,
+body.dark-mode #lessonLogView .ll-card-notes-box,
+body.dark-mode #lessonLogView .ll-card-meta-pill,
+body.dark-mode #lessonLogView .ll-card-progress-box {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .ll-card-summary-box div,
+body.dark-mode #lessonLogView .ll-card-summary-details div,
+body.dark-mode #lessonLogView .ll-card-summary-details summary,
+body.dark-mode #lessonLogView .ll-card-notes-box div,
+body.dark-mode #lessonLogView .ll-card-progress-box span,
+body.dark-mode #lessonLogView .ll-card-progress-box b {
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .ll-card-hw-box {
+    background: rgba(180, 83, 9, 0.2) !important;
+    border-color: #92400e !important;
+    color: #fde68a !important;
+}
+body.dark-mode #lessonLogView .ll-card-hw-box div {
+    color: #fef3c7 !important;
+}
+body.dark-mode #lessonLogView .ll-lesson-filter-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+    border-color: #3b82f6 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .ll-lesson-filter-banner div,
+body.dark-mode #lessonLogView .ll-lesson-filter-banner strong {
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-quick-toolbar {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-selector-footer-bar {
+    background: rgba(15, 23, 42, 0.96) !important;
+    border-color: #3b82f6 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-selector-footer-meta,
+body.dark-mode #lessonLogView .sc-selector-footer-meta strong {
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-footer-count-pill {
+    background: #1e3a8a !important;
+    color: #dbeafe !important;
+}
+body.dark-mode #lessonLogView .sc-matrix-class-progress-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-matrix-class-progress-card div {
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-matrix-lesson-row {
+    background: rgba(153, 27, 27, 0.28) !important;
+    border-color: #991b1b !important;
+}
+body.dark-mode #lessonLogView .sc-matrix-lesson-row div {
+    color: #fecaca !important;
+}
+body.dark-mode #lessonLogView .sc-matrix-axis-row {
+    background: rgba(180, 83, 9, 0.22) !important;
+    border-color: #92400e !important;
+}
+body.dark-mode #lessonLogView .sc-matrix-axis-row td {
+    color: #fde68a !important;
+}
+body.dark-mode #lessonLogView .sc-ref-spec-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-ref-spec-card strong,
+body.dark-mode #lessonLogView .sc-ref-spec-card div {
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-ref-spec-tile {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+body.dark-mode #lessonLogView .sc-note142-tracker {
+    background: rgba(180, 83, 9, 0.18) !important;
+    border-color: #b45309 !important;
+    color: #fde68a !important;
+}
+body.dark-mode #lessonLogView .sc-note142-pill {
+    background: #0f172a !important;
+    border-color: #78350f !important;
+    color: #cbd5e1 !important;
+}
+body.dark-mode #lessonLogView .sc-note142-pill strong {
+    color: #fbbf24 !important;
+}
+
+@media (max-width: 768px) {
+    #lessonLogView .sc-mode-tabs {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+    }
+    #lessonLogView .ll-kpi-item {
+        border-right: none !important;
+        padding-right: 0 !important;
+        border-top: 1px dashed #e2e8f0;
+        padding-top: 8px;
+    }
+    body.dark-mode #lessonLogView .ll-kpi-item {
+        border-top-color: #334155 !important;
+    }
+    #lessonLogView .sc-selector-footer-bar {
+        position: static;
+    }
+}
+
+

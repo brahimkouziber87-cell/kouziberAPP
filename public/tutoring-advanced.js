@@ -33,6 +33,16 @@
 
     // Global Selection Store for Batch Operations
     window.selectedTutoringStudentIds = new Set();
+
+    function escTut(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
     window.currentBatchReportLayout = 'one_per_page';
 
     window.getSelectedTutoringStudentIds = function () {
@@ -2384,7 +2394,7 @@
                 opts += '<optgroup label="تلاميذ الدعم والدروس الخصوصية المسجلون">';
                 tutStudents.forEach(s => {
                     const grp = s.group ? ` [${s.group}]` : '';
-                    opts += `<option value="${s.id}">${s.name}${grp}</option>`;
+                    opts += `<option value="${escTut(s.id)}">${escTut(s.name)}${escTut(grp)}</option>`;
                 });
                 opts += '</optgroup>';
             }
@@ -6806,11 +6816,14 @@
             else if (upperCls.includes('SVT')) inferredLevel = '2BAC-SVT';
             else if (upperCls.includes('ECO')) inferredLevel = '2BAC-ECO';
             else if (upperCls.includes('STE') || upperCls.includes('STM')) inferredLevel = '2BAC-STE';
+            else if (/\b2?B?ARTS?\b/i.test(upperCls) || upperCls.includes('فنون')) inferredLevel = '2BAC-ARTS';
             else if (/\b(?:LSH|SH|LET|LIT)\b/i.test(upperCls) || upperCls.includes('آداب') || upperCls.includes('اداب') || upperCls.includes('إنسانية') || upperCls.includes('انسانية')) inferredLevel = '2BAC-LSH';
             else inferredLevel = '2BAC-PC';
         } else if (upperCls.includes('1BAC') || upperCls.includes('1 BAC')) {
             if (upperCls.includes('SM')) inferredLevel = '1BAC-SM';
             else if (upperCls.includes('ECO')) inferredLevel = '1BAC-ECO';
+            else if (upperCls.includes('STE') || upperCls.includes('STM')) inferredLevel = '1BAC-STE';
+            else if (/\b1?B?ARTS?\b/i.test(upperCls) || upperCls.includes('فنون')) inferredLevel = '1BAC-ARTS';
             else if (/\b(?:LSH|SH|LET|LIT)\b/i.test(upperCls) || upperCls.includes('آداب') || upperCls.includes('اداب') || upperCls.includes('إنسانية') || upperCls.includes('انسانية')) inferredLevel = '1BAC-LSH';
             else inferredLevel = '1BAC-EX';
         } else if (upperCls.includes('TCL') || upperCls.includes('آداب') || upperCls.includes('اداب') || upperCls.includes('إنسانية') || upperCls.includes('انسانية')) {

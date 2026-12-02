@@ -3819,9 +3819,20 @@
         const examKey = `f${examNum}`;
         const { marks, absents, totalStudents } = extractExamMarksFromDB(className, semester, examKey);
         const stats = computeExamStats(marks, totalStudents, absents.length);
-        const streamCfg = (window.GradesCalculator && typeof window.GradesCalculator.getStreamOfficialConfig === 'function')
+        let streamCfg = (window.GradesCalculator && typeof window.GradesCalculator.getStreamOfficialConfig === 'function')
             ? window.GradesCalculator.getStreamOfficialConfig(className)
-            : { coefficient: 1, examsPerSemester: 3, label: className };
+            : null;
+        if (!streamCfg) {
+            const upCls = String(className || '').toUpperCase();
+            let fallbackCoef = 4, fallbackExams = 3;
+            if (upCls.includes('SM') || String(className || '').includes('رياضية')) { fallbackCoef = 9; fallbackExams = 4; }
+            else if (upCls.includes('STE') || upCls.includes('STM') || String(className || '').includes('تكنولوجية') || upCls.includes('PC') || upCls.includes('SVT') || upCls.includes('EXP') || String(className || '').includes('تجريبية')) { fallbackCoef = 7; fallbackExams = 3; }
+            else if (upCls.includes('ECO') || upCls.includes('SGC') || String(className || '').includes('اقتصاد') || String(className || '').includes('تدبير')) { fallbackCoef = 4; fallbackExams = 3; }
+            else if (upCls.includes('ART') || String(className || '').includes('فنون')) { fallbackCoef = 4; fallbackExams = 2; }
+            else if (upCls.includes('LSH') || String(className || '').includes('آداب') || String(className || '').includes('إنسانية')) { fallbackCoef = 1; fallbackExams = 2; }
+            else if (upCls.includes('TCL') || upCls.includes('TCO')) { fallbackCoef = 2; fallbackExams = 2; }
+            streamCfg = { coefficient: fallbackCoef, examsPerSemester: fallbackExams, label: className };
+        }
 
         return {
             protocol: 'PEDAGOGICAL_COMPANION_BRIDGE_V1',

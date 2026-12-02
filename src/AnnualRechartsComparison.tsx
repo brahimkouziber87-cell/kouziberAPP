@@ -246,10 +246,12 @@ export const AnnualRechartsComparison: React.FC<{
           upper.includes('TCL') ||
           upper.includes('TCO') ||
           upper.includes('LSH') ||
+          /\b[12]?B?ARTS?\b/.test(upper) ||
           /(?:^|[^A-Z])SH(?:$|[^A-Z])/.test(upper) ||
           String(cName).includes('آداب') ||
           String(cName).includes('اداب') ||
           String(cName).includes('إنسانية') ||
+          String(cName).includes('فنون') ||
           String(cName).includes('أصيل')
         ) {
           count = 2;

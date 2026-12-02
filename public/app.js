@@ -18662,7 +18662,7 @@
                                 </div>
                                 <div class="alert-item-info">
                                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <span class="alert-item-name">${s.name}</span>
+                                        <span class="alert-item-name">${escapeHtml(s.name)}</span>
                                         <span class="alert-item-badge" style="background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};">
                                             ${labelText}
                                         </span>
@@ -18672,7 +18672,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('hw', '${s.id}', '${className}', '${escapeQuotes(s.name)}')" title="إخفاء تنبيه هذا التلميذ">
+                            <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('hw', '${escapeQuotes(s.id)}', '${escapeQuotes(className)}', '${escapeQuotes(s.name)}')" title="إخفاء تنبيه هذا التلميذ">
                                 <span>${lucideIcon('eyeoff', {size: 11})}</span> إخفاء
                             </button>
                         `;
@@ -18685,7 +18685,7 @@
                     listEl.innerHTML = `
                         <div style="text-align: center; padding: 12px; color: #15803d; font-size: 0.85rem; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
                             <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الواجبات لهذا القسم (${hiddenCount} تنبيهات مخفية).</span>
-                            <button type="button" onclick="restoreHiddenAlerts('hw', '${className}')" style="background: none; border: none; color: #166534; font-weight: bold; text-decoration: underline; cursor: pointer;">
+                            <button type="button" onclick="restoreHiddenAlerts('hw', '${escapeQuotes(className)}')" style="background: none; border: none; color: #166534; font-weight: bold; text-decoration: underline; cursor: pointer;">
                                 إعادة إظهار الكل ${lucideIcon('refreshcw', {size: 11})}
                             </button>
                         </div>
@@ -25888,9 +25888,9 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         </p>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                             ${potentialStudents.slice(0, 10).map(s => `
-                                <div onclick="selectStudentForAnnualChart('${s.id}')" style="background: #ffffff; border: 1.5px solid #86efac; border-radius: 9px; padding: 7px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.04);" title="انقر لعرض مسار التلميذ بالرسم البياني" onmouseover="this.style.borderColor='#16a34a'; this.style.transform='translateY(-1px)';" onmouseout="this.style.borderColor='#86efac'; this.style.transform='none';">
-                                    <strong style="color: #0f172a;">${s.name}</strong>
-                                    <span style="color: #15803d; font-weight: 900;" title="أفضل فرض">⭐ ${s.bestMark.toFixed(2)} (${s.bestExamTitle})</span>
+                                <div onclick="selectStudentForAnnualChart('${escapeQuotes(s.id)}')" style="background: #ffffff; border: 1.5px solid #86efac; border-radius: 9px; padding: 7px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.04);" title="انقر لعرض مسار التلميذ بالرسم البياني" onmouseover="this.style.borderColor='#16a34a'; this.style.transform='translateY(-1px)';" onmouseout="this.style.borderColor='#86efac'; this.style.transform='none';">
+                                    <strong style="color: #0f172a;">${escapeHtml(s.name)}</strong>
+                                    <span style="color: #15803d; font-weight: 900;" title="أفضل فرض">⭐ ${s.bestMark.toFixed(2)} (${escapeHtml(s.bestExamTitle)})</span>
                                     <span style="color: #64748b;">| سنوي: <strong>${s.annualAvg !== null ? s.annualAvg.toFixed(2) : '-'}</strong></span>
                                     <span style="color: #ea580c; font-weight: 900; font-size: 0.74rem; background: #fff7ed; padding: 2px 6px; border-radius: 5px; border: 1px solid #fed7aa;">فارق: +${s.potentialGap.toFixed(2)}</span>
                                 </div>
@@ -35437,7 +35437,41 @@ window.isPresentationMode = isPresentationMode;
             if (window.renderLucide) window.renderLucide();
         }
 
+        function getDefaultSessionHoursForClass(className) {
+            if (className && typeof window.getCurriculumLevelForClass === 'function') {
+                const lvl = window.getCurriculumLevelForClass(className);
+                const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
+                const track = lvl && cur[lvl] ? cur[lvl] : null;
+                if (track && Number(track.weeklyHours) > 0) {
+                    return Number(track.weeklyHours) <= 3 ? 1 : 2;
+                }
+                if (['TCL', 'TCLSH', '1BAC_LSH', '2BAC_LSH', '1BAC_ARTS', '2BAC_ARTS'].includes(lvl)) {
+                    return 1;
+                }
+            }
+            return 2;
+        }
+
+        function parseLessonLogDurationHours(logOrVal, className) {
+            const raw = (logOrVal && typeof logOrVal === 'object') ? (logOrVal.duration ?? logOrVal.hours) : logOrVal;
+            if (raw !== null && raw !== undefined && raw !== '') {
+                const parsed = parseFloat(String(raw).replace(/[^\d.]/g, ''));
+                if (Number.isFinite(parsed) && parsed > 0) return parsed;
+            }
+            return getDefaultSessionHoursForClass(className);
+        }
+
         function onLessonLogClassSelectChanged(className) {
+            if (!window._editingLessonLog && className) {
+                const defaultDur = String(getDefaultSessionHoursForClass(className));
+                const durSel = document.getElementById('lessonLogDuration');
+                if (durSel && durSel.value !== defaultDur) {
+                    durSel.value = defaultDur;
+                    if (typeof updateLessonLogTimeSlotOptions === 'function') {
+                        updateLessonLogTimeSlotOptions(defaultDur);
+                    }
+                }
+            }
             if (typeof renderLessonLogs === 'function') {
                 renderLessonLogs();
             }
@@ -35500,44 +35534,67 @@ window.isPresentationMode = isPresentationMode;
             const lastDateEl = document.getElementById('statClassLastDate');
             const lastLessonEl = document.getElementById('statClassLastLesson');
             const nextSessionBadge = document.getElementById('lessonLogSessionAutoBadge') || document.getElementById('lessonLogNextSessionBadge');
+            const trackSpecPill = document.getElementById('llTrackSpecPill');
+
+            if (trackSpecPill) {
+                const lvl = (typeof window.getCurriculumLevelForClass === 'function') ? window.getCurriculumLevelForClass(className) : '';
+                const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
+                const track = lvl && cur[lvl] ? cur[lvl] : null;
+                if (track) {
+                    const exCount = Number(track.examsPerSemester) || 3;
+                    const exDur = Number(track.examDuration) || 2;
+                    trackSpecPill.textContent = `${track.shortName || lvl} · ${track.weeklyHours || 5} س/أسبوع · المعامل ${track.coefficient || 4} · ${exCount} فروض × ${exDur}س`;
+                    trackSpecPill.style.display = 'inline-flex';
+                } else {
+                    trackSpecPill.style.display = 'none';
+                }
+            }
 
             if (totalSessionsEl) totalSessionsEl.textContent = logs.length;
 
             let totalHours = 0;
             let extraSupportCount = 0;
             let extraSupportHours = 0;
+            let maxSessionNum = logs.length;
 
             logs.forEach(l => {
-                const dur = parseFloat(l.duration);
-                const actualH = (!isNaN(dur) ? dur : 2);
+                if (!l) return;
+                const actualH = parseLessonLogDurationHours(l, className);
                 totalHours += actualH;
+                const parsedNum = parseInt(l.sessionNum, 10);
+                if (Number.isFinite(parsedNum) && parsedNum > maxSessionNum) {
+                    maxSessionNum = parsedNum;
+                }
                 if (l.isExtraSession || l.isRemedial || l.outOfSchedule || l.sessionType === 'soutien' || l.sessionType === 'rattrapage') {
                     extraSupportCount++;
                     extraSupportHours += actualH;
                 }
             });
+            totalHours = Math.round(totalHours * 10) / 10;
+            const roundedExtraHours = Math.round(extraSupportHours * 10) / 10;
             if (totalHoursEl) totalHoursEl.textContent = String(totalHours);
-            if (extraSupportEl) extraSupportEl.textContent = `${extraSupportCount} (${extraSupportHours}س)`;
+            if (extraSupportEl) extraSupportEl.textContent = `${extraSupportCount} (${roundedExtraHours}س)`;
 
             if (logs.length > 0) {
                 // sort chronologically to find latest
                 const sorted = [...logs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
                 if (lastDateEl) lastDateEl.textContent = sorted[0].date || '-';
-                if (lastLessonEl) lastLessonEl.textContent = sorted[0].number || sorted[0].title || 'درس مسجل';
+                if (lastLessonEl) lastDateEl.textContent = sorted[0].number || sorted[0].title || 'درس مسجل';
             } else {
                 if (lastDateEl) lastDateEl.textContent = 'لا توجد حصص';
                 if (lastLessonEl) lastLessonEl.textContent = 'لا يوجد';
             }
 
+            const nextNum = maxSessionNum + 1;
             if (nextSessionBadge) {
-                nextSessionBadge.textContent = `الحصة القادمة رقم: ${logs.length + 1}`;
+                nextSessionBadge.textContent = `الحصة القادمة رقم: ${nextNum}`;
             }
 
             // Auto suggest next session number in form if not editing
             if (!window._editingLessonLog) {
                 const sessionNumInput = document.getElementById('lessonLogSessionNum');
                 if (sessionNumInput) {
-                    sessionNumInput.value = logs.length + 1;
+                    sessionNumInput.value = nextNum;
                 }
             }
 
@@ -39908,7 +39965,7 @@ window.isPresentationMode = isPresentationMode;
 
             if (logs.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; color: var(--text-muted); padding: 40px 20px; background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
+                    <div class="ll-empty-state" style="text-align: center; color: var(--text-muted); padding: 40px 20px; background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
                         <span style="font-size: 2.2rem; display: block; margin-bottom: 8px;">📖</span>
                         <div style="font-size: 1rem; font-weight: 800; color: #334155; margin-bottom: 4px;">دفتر نصوص هذا القسم فارغ حالياً</div>
                         <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 14px;">ابدأ بتسجيل أول حصة دراسية باستخدام النموذج أعلاه لتوثيق أنشطة هذا القسم</div>
@@ -39964,7 +40021,7 @@ window.isPresentationMode = isPresentationMode;
 
             if (filteredLogs.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; color: var(--text-muted); padding: 30px 20px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px;">
+                    <div class="ll-empty-state" style="text-align: center; color: var(--text-muted); padding: 30px 20px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px;">
                         <span style="font-size: 1.8rem; display: block; margin-bottom: 6px;">🔍</span>
                         <div style="font-weight: 700; color: #475569; font-size: 0.9rem;">لا توجد حصص تطابق معايير البحث أو التصفية الحالية</div>
                         <button type="button" onclick="document.getElementById('lessonLogSearchInput').value=''; document.getElementById('lessonLogMonthFilter').value=''; document.getElementById('lessonLogTypeFilter').value=''; if(document.getElementById('lessonLogLessonFilter')) document.getElementById('lessonLogLessonFilter').value='all'; renderLessonLogs();" style="margin-top: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
@@ -39989,6 +40046,7 @@ window.isPresentationMode = isPresentationMode;
             if (lessonFilter !== 'all' && sequenceInfo.lessonsMap[lessonFilter]) {
                 const lData = sequenceInfo.lessonsMap[lessonFilter];
                 const bannerDiv = document.createElement('div');
+                bannerDiv.className = 'll-lesson-filter-banner';
                 bannerDiv.style = "background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 1.5px solid #93c5fd; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 6px rgba(37,99,235,0.08);";
                 bannerDiv.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -40021,16 +40079,13 @@ window.isPresentationMode = isPresentationMode;
             }
 
             function buildSingleLessonLogCard(log, index) {
+                const sessionTypeKey = log.sessionType || 'cours';
+                const typeConfig = LESSON_LOG_TYPES[sessionTypeKey] || LESSON_LOG_TYPES.cours;
                 const div = document.createElement('div');
                 div.id = 'lessonCard_' + log.id;
                 div.dataset.logId = log.id;
                 div.className = 'lesson-log-card-item';
-                div.style = "background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 16px; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: border-color 0.2s, box-shadow 0.2s;";
-                div.onmouseover = () => { div.style.borderColor = '#93c5fd'; div.style.boxShadow = '0 4px 12px rgba(37,99,235,0.08)'; };
-                div.onmouseout = () => { div.style.borderColor = '#e2e8f0'; div.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)'; };
-
-                const sessionTypeKey = log.sessionType || 'cours';
-                const typeConfig = LESSON_LOG_TYPES[sessionTypeKey] || LESSON_LOG_TYPES.cours;
+                div.style.borderRight = `4px solid ${typeConfig.border || '#cbd5e1'}`;
                 // Calculate accurate session attendance indicators using O(1) indexed map
                 let sessionAttBadgeHtml = '';
                 const _rawClsList = (db.classes && db.classes[className]) ? db.classes[className] : [];
@@ -40079,10 +40134,10 @@ window.isPresentationMode = isPresentationMode;
                             </span>
 
                             <!-- Duration & Slot Badge -->
-                            <span style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                            <span class="ll-card-meta-pill" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                 <span data-lucide="clock" data-size="12"></span>
                                 <span>${escapeHtml(log.timeSlot || '08:00 - 10:00')}</span>
-                                <span style="color: #0284c7; font-weight: 800;">(${escapeHtml(log.duration || '2')} س)</span>
+                                <span style="color: #0284c7; font-weight: 800;">(${escapeHtml(log.duration || getDefaultSessionHoursForClass(className))} س)</span>
                             </span>
                             ${sessionAttBadgeHtml}
 
@@ -40105,7 +40160,7 @@ window.isPresentationMode = isPresentationMode;
 
                         <!-- Date & Action Controls -->
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <span style="font-size: 0.82rem; font-weight: 800; color: #334155; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                            <span class="ll-card-meta-pill" style="font-size: 0.82rem; font-weight: 800; color: #334155; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
                                 <span data-lucide="calendar" data-size="12"></span>
                                 <span>${dayName ? dayName + ' ' : ''}${escapeHtml(log.date)}</span>
                             </span>
@@ -40174,7 +40229,7 @@ window.isPresentationMode = isPresentationMode;
 
                     <!-- Visual Progress Bar for Lesson (نسبة إنجاز المحاور المحددة في التوزيع السنوي لهذا الدرس) -->
                     ${(lessonProg && (log.number || log.title)) ? `
-                        <div style="background: linear-gradient(135deg, #f8fafc, ${lessonProg.bg}); border: 1px solid ${lessonProg.color}33; border-radius: 9px; padding: 7px 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                        <div class="ll-card-progress-box" style="background: linear-gradient(135deg, #f8fafc, ${lessonProg.bg}); border: 1px solid ${lessonProg.color}33; border-radius: 9px; padding: 7px 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-wrap: wrap; gap: 6px; font-size: 0.78rem;">
                                 <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; color: #1e3a8a;">
                                     <span data-lucide="compass" data-size="14" style="color: ${lessonProg.color};"></span>
@@ -40201,14 +40256,14 @@ window.isPresentationMode = isPresentationMode;
 
                     <!-- Session Content / Summary Box -->
                     ${(log.summary && (!log.axes || !Array.isArray(log.axes) || !log.axes.some(a => a && typeof a === 'object' && Array.isArray(a.paragraphs) && a.paragraphs.some(p => p.content)))) ? `
-                    <div style="font-size: 0.88rem; color: #334155; white-space: pre-wrap; line-height: 1.6; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 8px;">
+                    <div class="ll-card-summary-box" style="font-size: 0.88rem; color: #334155; white-space: pre-wrap; line-height: 1.6; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 8px;">
                         <div style="font-weight: 800; color: #1e3a8a; margin-bottom: 4px; font-size: 0.78rem; display: flex; align-items: center; gap: 5px;">
                             <span data-lucide="align-right" data-size="13"></span>
                             <span>الأنشطة ومحتوى الحصة المنجزة:</span>
                         </div>
                         <div>${(window.renderMathInText ? window.renderMathInText(cleanPedagogicalLogText(log.summary)) : escapeHtml(cleanPedagogicalLogText(log.summary)))}</div>
                     </div>` : (log.summary ? `
-                    <details style="margin-bottom: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 12px; font-size: 0.82rem;">
+                    <details class="ll-card-summary-details" style="margin-bottom: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 12px; font-size: 0.82rem;">
                         <summary style="font-weight: 800; color: #1e3a8a; cursor: pointer; user-select: none;">
                             عرض الملخص الإجمالي التجميعي للحصة 📋
                         </summary>
@@ -40221,7 +40276,7 @@ window.isPresentationMode = isPresentationMode;
                     ${(log.homework || log.notes) ? `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 8px;">
                         ${log.homework ? `
-                        <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; color: #92400e;">
+                        <div class="ll-card-hw-box" style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; color: #92400e;">
                             <div style="font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 4px;">
                                 <span style="display:inline-flex; align-items:center; gap:5px;">
                                     <span data-lucide="book-marked" data-size="13"></span>
@@ -40234,7 +40289,7 @@ window.isPresentationMode = isPresentationMode;
                             <div style="white-space: pre-wrap; color: #78350f;">${(window.renderMathInText ? window.renderMathInText(log.homework) : escapeHtml(log.homework))}</div>
                         </div>` : ''}
                         ${log.notes ? `
-                        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; color: #334155;">
+                        <div class="ll-card-notes-box" style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; color: #334155;">
                             <div style="font-weight: 800; display: flex; align-items: center; gap: 5px; margin-bottom: 2px;">
                                 <span data-lucide="message-square" data-size="13"></span>
                                 <span>ملاحظات وتتبع الحصة:</span>
@@ -40246,10 +40301,7 @@ window.isPresentationMode = isPresentationMode;
                 return div;
             }
 
-            const totalFilteredHours = filteredLogs.reduce((acc, l) => {
-                const d = parseFloat(String((l && l.duration) || '2').replace(/[^\d.]/g, ''));
-                return acc + (Number.isFinite(d) && d > 0 ? d : 2);
-            }, 0);
+            const totalFilteredHours = filteredLogs.reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
             if (filteredBadge) {
                 filteredBadge.textContent = `${filteredLogs.length} حصة · ${Math.round(totalFilteredHours * 10) / 10} س`;
             }
@@ -40327,8 +40379,7 @@ window.isPresentationMode = isPresentationMode;
                         groups.push(groupMap[key]);
                     }
                     groupMap[key].items.push({ log, idx });
-                    const d = parseFloat(String(log.duration || '2').replace(/[^\d.]/g, ''));
-                    groupMap[key].hours += Number.isFinite(d) && d > 0 ? d : 2;
+                    groupMap[key].hours += parseLessonLogDurationHours(log, className);
                 });
                 groups.forEach(g => {
                     const det = document.createElement('details');
@@ -40488,7 +40539,7 @@ window.isPresentationMode = isPresentationMode;
         function editLessonLog(className, id) {
             if (isPresentationMode()) return window.notifySafeToast("وضع العرض مفعل. لا يمكن التعديل.");
             const logs = (db.lessonLogs && db.lessonLogs[className]) ? db.lessonLogs[className] : [];
-            const log = logs.find(l => l.id === id);
+            const log = logs.find(l => l && String(l.id) === String(id));
             if (!log) return;
 
             window._editingLessonLog = { className, logId: id };
@@ -40716,8 +40767,10 @@ window.isPresentationMode = isPresentationMode;
             let existingHomeworkCompleted = false;
             let existingHomeworkDueDate = '';
             let existingStructuredMeta = null;
-            if (window._editingLessonLog && db.lessonLogs && db.lessonLogs[className]) {
-                const ex = db.lessonLogs[className].find(l => l.id === window._editingLessonLog.logId);
+            if (window._editingLessonLog && db.lessonLogs) {
+                const editSrcClass = window._editingLessonLog.className || className;
+                const exList = db.lessonLogs[editSrcClass] || [];
+                const ex = exList.find(l => l && String(l.id) === String(window._editingLessonLog.logId));
                 if (ex) {
                     existingLinkedId = ex.linkedCalendarEventId || '';
                     existingLinkedTitle = ex.linkedCalendarEventTitle || '';
@@ -40788,13 +40841,25 @@ window.isPresentationMode = isPresentationMode;
                 sessionRecord.legalReference = window.resolveLessonLegalReference(className, sessionRecord, sessionType);
             }
 
-            if (window._editingLessonLog && window._editingLessonLog.className === className) {
-                const idx = db.lessonLogs[className].findIndex(l => l.id === window._editingLessonLog.logId);
-                if (idx !== -1) {
-                    sessionRecord.id = window._editingLessonLog.logId;
-                    db.lessonLogs[className][idx] = sessionRecord;
+            if (window._editingLessonLog) {
+                const oldClass = window._editingLessonLog.className || className;
+                const editId = window._editingLessonLog.logId;
+                sessionRecord.id = editId;
+                if (oldClass === className) {
+                    const idx = db.lessonLogs[className].findIndex(l => l && String(l.id) === String(editId));
+                    if (idx !== -1) {
+                        db.lessonLogs[className][idx] = sessionRecord;
+                    } else {
+                        db.lessonLogs[className].push(sessionRecord);
+                    }
                 } else {
-                    sessionRecord.id = Date.now().toString();
+                    if (db.lessonLogs[oldClass]) {
+                        const oldRec = db.lessonLogs[oldClass].find(l => l && String(l.id) === String(editId));
+                        db.lessonLogs[oldClass] = db.lessonLogs[oldClass].filter(l => !l || String(l.id) !== String(editId));
+                        if (oldRec && window.StructuredCahier && typeof window.StructuredCahier.uncheckItemsFromDeletedLog === 'function') {
+                            window.StructuredCahier.uncheckItemsFromDeletedLog(oldClass, oldRec);
+                        }
+                    }
                     db.lessonLogs[className].push(sessionRecord);
                 }
                 cancelEditLessonLog();
@@ -40803,11 +40868,14 @@ window.isPresentationMode = isPresentationMode;
                 db.lessonLogs[className].push(sessionRecord);
 
                 // Clear specific inputs for next lesson
-                document.getElementById('lessonLogSummary').value = '';
-                document.getElementById('lessonLogHomework').value = '';
+                const sumEl = document.getElementById('lessonLogSummary');
+                if (sumEl) sumEl.value = '';
+                const hwEl = document.getElementById('lessonLogHomework');
+                if (hwEl) hwEl.value = '';
                 const hwDueInput = document.getElementById('lessonLogHomeworkDueDate');
                 if (hwDueInput) hwDueInput.value = '';
-                document.getElementById('lessonLogNotes').value = '';
+                const notesEl = document.getElementById('lessonLogNotes');
+                if (notesEl) notesEl.value = '';
                 if (typeof setLessonLogAxesFields === 'function') {
                     setLessonLogAxesFields([]);
                 }
@@ -41113,10 +41181,10 @@ window.isPresentationMode = isPresentationMode;
                 : Math.round((levelObj.totalOfficialHours || streamCfg.annualHours || 170) / 2);
 
             const safeLogs = Array.isArray(logs) ? logs : [];
-            const completedHours = safeLogs.reduce((acc, l) => acc + (parseFloat(l?.duration) || 2), 0);
+            const completedHours = safeLogs.reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
             const lessonOnlyHours = safeLogs
                 .filter(l => l && l.sessionType !== 'controle' && l.sessionType !== 'correction' && l.sessionType !== 'soutien' && l.sessionType !== 'rattrapage')
-                .reduce((acc, l) => acc + (parseFloat(l?.duration) || 2), 0);
+                .reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
             const evalAndSupportLoggedHours = Math.max(0, +(completedHours - lessonOnlyHours).toFixed(1));
 
             // Match each official curriculum lesson against logged sessions
@@ -41126,7 +41194,7 @@ window.isPresentationMode = isPresentationMode;
                     const normLog = normalizeLessonTitle(cleanPedagogicalLogText(l?.number || l?.title || '', true));
                     return normOl && normLog && (normOl === normLog || normOl.includes(normLog) || normLog.includes(normOl));
                 });
-                const loggedH = matched.reduce((acc, l) => acc + (parseFloat(l?.duration) || 2), 0);
+                const loggedH = matched.reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
                 const plannedH = Number(ol.hours || ol.plannedHours) || 6;
                 const state = loggedH >= plannedH ? 'completed' : (loggedH > 0 ? 'in_progress' : 'pending');
                 return {
@@ -41251,7 +41319,7 @@ window.isPresentationMode = isPresentationMode;
             const logs = (db.lessonLogs && db.lessonLogs[className]) ? db.lessonLogs[className] : [];
             const log = (idOrLogObj && typeof idOrLogObj === 'object')
                 ? idOrLogObj
-                : logs.find(l => l.id === idOrLogObj);
+                : logs.find(l => l && String(l.id) === String(idOrLogObj));
             if (!log) {
                 if (typeof showAppToast === 'function') showAppToast('لم يتم العثور على بيانات هذه الحصة للطباعة.', 'warning');
                 return;
@@ -41274,10 +41342,10 @@ window.isPresentationMode = isPresentationMode;
                 ${buildOfficialMoroccanHeader("بطاقة تدوين وتوثيق حصة بيداغوجية (دفتر النصوص)", className || 'القسم', log.date || formatLocalDate(), { optHeader: true, lessonTitle: lessonRawTitle, sessionType: log.sessionType || 'cours' })}
 
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; font-size: 0.85rem;">
-                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>رقم الحصة:</strong> #${log.sessionNum || "-"}</div>
-                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>طبيعة الحصة:</strong> ${typeInfo.label || typeInfo.name || "حصة"}</div>
-                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>التاريخ واليوم:</strong> ${dayName} ${log.date || formatLocalDate()}</div>
-                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>التوقيت والمدة:</strong> ${log.timeSlot || "-"} (${log.duration || "2"} س)</div>
+                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>رقم الحصة:</strong> #${escapeHtml(log.sessionNum || "-")}</div>
+                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>طبيعة الحصة:</strong> ${escapeHtml(typeInfo.label || typeInfo.name || "حصة")}</div>
+                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>التاريخ واليوم:</strong> ${escapeHtml(dayName)} ${escapeHtml(log.date || formatLocalDate())}</div>
+                    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;"><strong>التوقيت والمدة:</strong> ${escapeHtml(log.timeSlot || "-")} (${escapeHtml(log.duration || getDefaultSessionHoursForClass(className))} س)</div>
                     <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; grid-column: span 2;">
                         <div style="display: flex; align-items: center; gap: 6px;">${customSvgHtml}<strong>عنوان الدرس:</strong> ${escapeHtml(lessonRawTitle)}</div>
                         ${axesColHtml}
@@ -41556,9 +41624,9 @@ window.isPresentationMode = isPresentationMode;
 
             let totalHours = 0;
             logs.forEach(l => {
-                const d = parseFloat(l.duration);
-                totalHours += (!isNaN(d) ? d : 2);
+                totalHours += parseLessonLogDurationHours(l, className);
             });
+            totalHours = Math.round(totalHours * 10) / 10;
 
             const startDate = logs.length > 0 ? logs[0].date : '-';
             const endDate = logs.length > 0 ? logs[logs.length - 1].date : '-';
@@ -41787,8 +41855,7 @@ window.isPresentationMode = isPresentationMode;
                         lessonBuckets.push(bucketMap[norm]);
                     }
                     bucketMap[norm].logs.push(log);
-                    const d = parseFloat(log.duration);
-                    bucketMap[norm].totalHours += (!isNaN(d) ? d : 2);
+                    bucketMap[norm].totalHours += parseLessonLogDurationHours(log, className);
                 });
 
                 lessonBuckets.forEach((bucket, bIdx) => {
@@ -48760,13 +48827,13 @@ ${log.notes || 'سير الحصة عادي'}
                 exercisesHtml = parsedWeights.items.map((it, idx) => {
                     const skillLabel = isLitOrArt
                         ? (idx === 0 ? 'المستوى الأول: تطبيق مباشر للمعارف (60%)' : 'المستوى الثاني: استحضار وتطبيق في وضعية مألوفة (40%)')
-                        : (idx === 0 ? 'المستوى الأول: تطبيق مباشر للمعارف (40%)' : (idx === parsedWeights.items.length - 1 && parsedWeights.items.length >= 3 ? 'المستوى 2 و3: استدلال وتوليف (10%-20%)' : 'المستوى الثاني: استحضار وتطبيق في وضعية مألوفة (45%)'));
+                        : (idx === 0 ? 'المستوى الأول: تطبيق مباشر للمعارف (40%)' : (idx === parsedWeights.items.length - 1 && parsedWeights.items.length >= 3 ? 'المستوى الثالث: استدلال وتوليف ووضعيات مركبة (15%)' : 'المستوى الثاني: استحضار وتطبيق في وضعية مألوفة (45%)'));
                     const skillColor = idx === 0 ? '#15803d' : (idx === parsedWeights.items.length - 1 && !isLitOrArt && parsedWeights.items.length >= 3 ? '#7c3aed' : '#0284c7');
                     return `
                         <tr style="background: ${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                            <td style="padding: 7px; border: 1px solid #cbd5e1; font-weight: 800;">التمرين ${it.index}</td>
+                            <td style="padding: 7px; border: 1px solid #cbd5e1; font-weight: 800;">التمرين ${escapeHtml(it.index)}</td>
                             <td style="padding: 7px 10px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700;">
-                                ${it.topic} ${it.weightPct ? `<span style="color:#1d4ed8; font-weight:800;">(نسبة الأهمية الرسمية بالمذكرة 142-08: ${it.weightPct}%)</span>` : ''}
+                                ${escapeHtml(it.topic)} ${it.weightPct ? `<span style="color:#1d4ed8; font-weight:800;">(نسبة الأهمية الرسمية بالمذكرة 142-08: ${escapeHtml(it.weightPct)}%)</span>` : ''}
                             </td>
                             <td style="padding: 7px; border: 1px solid #cbd5e1; font-weight: 700; color: ${skillColor};">${skillLabel}</td>
                             <td style="padding: 7px; border: 1px solid #cbd5e1; font-weight: 900; color: #1e3a8a;">${it.points20.toFixed(1)} ن</td>
@@ -53618,16 +53685,16 @@ ${log.notes || 'سير الحصة عادي'}
                                     <div class="dash-card-header">
                                         <div style="display: flex; align-items: center; gap: 10px;">
                                             <div class="dash-avatar ${s.gender === 'F' ? 'avatar-f' : 'avatar-m'}" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة">
-                                                ${s.name.trim().charAt(0) || 'ت'}
+                                                ${escapeHtml((s.name || '').trim().charAt(0) || 'ت')}
                                             </div>
                                             <div>
-                                                <div class="dash-card-name" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة وسجل التلميذ">${s.name}</div>
+                                                <div class="dash-card-name" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة وسجل التلميذ">${escapeHtml(s.name)}</div>
                                                 <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
                                                     <span class="dash-class-tag" style="background: ${sClsTheme ? sClsTheme.bg : '#f1f5f9'}; color: ${sClsTheme ? sClsTheme.text : '#1e293b'}; border: 1.5px solid ${sClsTheme ? sClsTheme.border : '#cbd5e1'}; border-right: 3.5px solid ${sClsTheme ? sClsTheme.solid : '#64748b'}; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                                         <span style="width: 7px; height: 7px; border-radius: 50%; background: ${sClsTheme ? sClsTheme.solid : '#64748b'}; display: inline-block;"></span>
-                                                        ${s.className}
+                                                        ${escapeHtml(s.className)}
                                                     </span>
-                                                    ${s.id ? `<span style="font-size: 0.72rem; color: #475569; font-family: monospace; font-weight: 700;">#${s.id}</span>` : ''}
+                                                    ${s.id ? `<span style="font-size: 0.72rem; color: #475569; font-family: monospace; font-weight: 700;">#${escapeHtml(s.id)}</span>` : ''}
                                                     ${_isDashboardFocusMode ? `<span style="font-size: 0.68rem; background: #e0e7ff; color: #3730a3; padding: 1px 7px; border-radius: 999px; font-weight: 800; border: 1px solid #c7d2fe; display: inline-flex; align-items: center; gap: 3px;"><span data-lucide="target" data-size="10"></span> تركيز</span>` : ''}
                                                 </div>
                                             </div>
@@ -53723,13 +53790,13 @@ ${log.notes || 'سير الحصة عادي'}
                                 <tr>
                                     <td style="text-align: center; color: #64748b; font-weight: 700;">${idx + 1}</td>
                                     <td>
-                                        <div style="font-weight: 800; color: #0f172a; cursor: pointer;" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="انقر لفتح البطاقة السريعة">${s.name}</div>
-                                        ${s.id ? `<div style="font-size: 0.72rem; color: #64748b; font-family: monospace;">#${s.id}</div>` : ''}
+                                        <div style="font-weight: 800; color: #0f172a; cursor: pointer;" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="انقر لفتح البطاقة السريعة">${escapeHtml(s.name)}</div>
+                                        ${s.id ? `<div style="font-size: 0.72rem; color: #64748b; font-family: monospace;">#${escapeHtml(s.id)}</div>` : ''}
                                     </td>
                                     <td>
                                         <span class="dash-class-tag" style="background: ${sClsTheme ? sClsTheme.bg : '#f1f5f9'}; color: ${sClsTheme ? sClsTheme.text : '#475569'}; border: 1px solid ${sClsTheme ? sClsTheme.border : '#cbd5e1'}; border-right: 3px solid ${sClsTheme ? sClsTheme.solid : '#94a3b8'}; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                             <span style="width: 6px; height: 6px; border-radius: 50%; background: ${sClsTheme ? sClsTheme.solid : '#64748b'}; display: inline-block;"></span>
-                                            ${s.className}
+                                            ${escapeHtml(s.className)}
                                         </span>
                                     </td>
                                     <td>
@@ -56837,22 +56904,22 @@ ${log.notes || 'سير الحصة عادي'}
                                 ${typeof getDualLogosHTML === 'function' ? getDualLogosHTML({ size: 36 }) : ''}
                             </div>
                             <div>السلك: الثانوي التأهيلي</div>
-                            <div>المادة: <strong style="color: #1e3a8a;">${subject}</strong></div>
-                            <div>الأستاذ(ة): <strong>${teacherName}</strong></div>
-                            <div>التاريخ: ${today}</div>
+                            <div>المادة: <strong style="color: #1e3a8a;">${escapeHtml(subject)}</strong></div>
+                            <div>الأستاذ(ة): <strong>${escapeHtml(teacherName)}</strong></div>
+                            <div>التاريخ: ${escapeHtml(today)}</div>
                         </div>
                     </div>
 
                     <div style="font-size: 0.85rem; margin-bottom: 12px;">
-                        إلى السيد(ة) ولي أمر التلميذ(ة): <strong style="color: #0f172a; text-decoration: underline;">${student.name}</strong><br>
-                        القسم: <strong>${className}</strong> &nbsp;|&nbsp; رقم مسار: <strong>${student.id || '-'}</strong>
+                        إلى السيد(ة) ولي أمر التلميذ(ة): <strong style="color: #0f172a; text-decoration: underline;">${escapeHtml(student.name)}</strong><br>
+                        القسم: <strong>${escapeHtml(className)}</strong> &nbsp;|&nbsp; رقم مسار: <strong>${escapeHtml(student.id || '-')}</strong>
                     </div>
 
                     <div style="font-size: 0.82rem; margin-bottom: 12px; text-align: justify; line-height: 1.6;">
                         يشرفنا إخباركم بأنه قد تم تسجيل الصعوبات التالية المتعلقة بمواظبة وانضباط ابنكم(تكم):
                         <ul style="margin: 8px 0; padding-right: 20px; font-weight: 600;">
-                            ${atRiskData.totalAbsent > 0 ? `<li>تراكم ساعات الغياب: <strong>${atRiskData.totalAbsent} ساعة</strong> (منها ${atRiskData.unjustifiedHours} س غير مبررة) - آخر غياب: ${atRiskData.lastAbsentDate || 'مؤخراً'}</li>` : ''}
-                            ${atRiskData.isBadBehavior ? `<li>الملاحظة السلوكية داخل الفصل: <strong>${atRiskData.behaviorStatus}</strong> ${atRiskData.behaviorNote ? `(${atRiskData.behaviorNote})` : ''}</li>` : ''}
+                            ${atRiskData.totalAbsent > 0 ? `<li>تراكم ساعات الغياب: <strong>${atRiskData.totalAbsent} ساعة</strong> (منها ${atRiskData.unjustifiedHours} س غير مبررة) - آخر غياب: ${escapeHtml(atRiskData.lastAbsentDate || 'مؤخراً')}</li>` : ''}
+                            ${atRiskData.isBadBehavior ? `<li>الملاحظة السلوكية داخل الفصل: <strong>${escapeHtml(atRiskData.behaviorStatus)}</strong> ${atRiskData.behaviorNote ? `(${escapeHtml(atRiskData.behaviorNote)})` : ''}</li>` : ''}
                             ${atRiskData.missedHw > 0 ? `<li>إهمال متكرر لإنجاز الواجبات المنزلية (${atRiskData.missedHw} مرات)</li>` : ''}
                             ${atRiskData.lateCount > 0 ? `<li>تأخرات متكررة عن موعد الحصة (${atRiskData.lateCount} مرات)</li>` : ''}
                         </ul>
@@ -56862,7 +56929,7 @@ ${log.notes || 'سير الحصة عادي'}
                     <div style="display: flex; justify-content: space-between; margin-top: 25px; padding-top: 15px; border-top: 1px dashed #cbd5e1;">
                         <div style="text-align: center; width: 45%;">
                             <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 40px;">توقيع أستاذ المادة</div>
-                            <div style="font-size: 0.75rem; color: #64748b;">${teacherName}</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">${escapeHtml(teacherName)}</div>
                         </div>
                         <div style="text-align: center; width: 45%;">
                             <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 40px;">تأشيرة وخاتم الإدارة التربوية</div>
@@ -56897,7 +56964,7 @@ ${log.notes || 'سير الحصة عادي'}
                 <html dir="rtl" lang="ar">
                 <head>
                     <meta charset="UTF-8">
-                    <title>استدعاء ولي أمر - ${_dashboardSelectedStudent?.student?.name || 'تلميذ'}</title>
+                    <title>استدعاء ولي أمر - ${escapeHtml(_dashboardSelectedStudent?.student?.name || 'تلميذ')}</title>
                     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                     <style>
                         body { font-family: 'Cairo', sans-serif; padding: 20px; background: #fff; direction: rtl; }
@@ -60693,7 +60760,7 @@ ${log.notes || 'سير الحصة عادي'}
                         }).filter(Boolean).join(' | ')
                         : cleanPedagogicalLogText(log.summary || '', true);
                     const cleanTitle = cleanPedagogicalLogText(log.number || log.title || 'درس مبرمج', true);
-                    const dur = parseFloat(log.duration) || 2;
+                    const dur = parseLessonLogDurationHours(log, cls);
                     const typeInfo = (typeof LESSON_LOG_TYPES !== 'undefined' && LESSON_LOG_TYPES[log.sessionType])
                         ? (LESSON_LOG_TYPES[log.sessionType].label || log.sessionType)
                         : (log.sessionType || 'حصة');

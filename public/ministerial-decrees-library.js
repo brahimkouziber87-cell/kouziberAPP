@@ -401,7 +401,7 @@
         const isSupportSession = isRemedialFlag || sessionType === 'soutien' || sessionType === 'rattrapage' || sessionType === 'examen_prep' || /حصه دعم|دعم تربوي|دعم واستدراك|استدراكيه|تحضير للامتحان/.test(normTitle);
 
         const isCertificative1Bac = (!isAppliedArts && levelKey === '1BAC_LSH');
-        const isCertificative2Bac = (!isAppliedArts && (levelKey === '2BAC_EXP' || levelKey === '2BAC_SM' || levelKey === '2BAC_ECO'));
+        const isCertificative2Bac = (!isAppliedArts && (levelKey === '2BAC_EXP' || levelKey === '2BAC_SM' || levelKey === '2BAC_ECO' || levelKey === '2BAC_TECH'));
 
         let decreeId = 'note_orientations_2007';
         let decreeNumber = 'التوجيهات التربوية الرسمية (نونبر 2007) + المذكرة الوزارية رقم 155';

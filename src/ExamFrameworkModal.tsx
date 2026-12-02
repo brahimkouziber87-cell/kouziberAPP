@@ -1083,7 +1083,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
 
             <div className="p-4 rounded-xl border border-sky-200 bg-sky-50 text-sky-950">
               <span className="text-[11px] font-bold block text-sky-700">
-                تطبيق مباشر للمعارف ({isLiteraryPreset ? 'المذكرة 142-08: ~60%' : '40%-45%'}):
+                تطبيق مباشر للمعارف ({isLiteraryPreset ? 'المذكرة 142-08: ~60%' : 'المذكرة 142-08: 40%-45%'}):
               </span>
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xl font-black font-mono">{skillTotals.direct} ن</span>
@@ -1095,7 +1095,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
 
             <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950">
               <span className="text-[11px] font-bold block text-emerald-700">
-                حل وضعيات مألوفة ({isLiteraryPreset ? 'المذكرة 142-08: ~40%' : '40%-45%'}):
+                حل وضعيات مألوفة ({isLiteraryPreset ? 'المذكرة 142-08: ~40%' : 'المذكرة 142-08: 40%-45%'}):
               </span>
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xl font-black font-mono">{skillTotals.familiar} ن</span>
