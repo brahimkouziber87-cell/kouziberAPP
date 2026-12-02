@@ -5742,7 +5742,7 @@
         'biof': {
             label: '🌍 المسالك الدولية للباكالوريا المغربية (BIOF - خيار فرنسية / إنجليزية / إسبانية)',
             shortName: 'المسالك الدولية (BIOF)',
-            keywords: ['biof', 'دولي', 'فرنسي', 'tcsf', '1bsef', '2bacsmf', '2bacpcf', '2bacsvtf'],
+            keywords: ['biof', 'دولي', 'فرنسي', 'français', 'international', 'tcsf', '1bsef', '1bsmf', '2bsmf', '2bpcf', '2bsvtf', '2bacsmf', '2bacpcf', '2bacsvtf', 'pcf', 'smf', 'svtf', 'sef'],
             suggestedTopics: ['فروض المراقبة المستمرة للمسالك الدولية (BIOF)', 'التقويم التشخيصي والدعم اللغوي والعلمي (BIOF)', 'الاستعداد للامتحانات الإشهادية للمسالك الدولية (BIOF)', 'أولمبياد الرياضيات باللغة الأجنبية']
         },
         'tcs': {

@@ -10549,6 +10549,7 @@
             if(document.getElementById('tabAnnual')) document.getElementById('tabAnnual').classList.toggle('active', isAnnual || isAnalysis);
             if(document.getElementById('tabDistanceTeaching')) document.getElementById('tabDistanceTeaching').classList.toggle('active', isDistanceTeaching);
             if(document.getElementById('tabTeacherProfile')) document.getElementById('tabTeacherProfile').classList.toggle('active', isProfile);
+            if(document.getElementById('headerTeacherName')) document.getElementById('headerTeacherName').classList.toggle('active', isProfile);
             if(document.getElementById('tabDashboardTab')) document.getElementById('tabDashboardTab').classList.toggle('active', isDashboard);
             if(document.getElementById('tabDashboard')) document.getElementById('tabDashboard').classList.toggle('active', isDashboard);
             if(document.getElementById('headerDashboardBtn')) document.getElementById('headerDashboardBtn').classList.toggle('active', isDashboard);
@@ -49713,7 +49714,6 @@ ${log.notes || 'سير الحصة عادي'}
 
             // معاملات المادة حسب السلك الثانوي التأهيلي والمذكرة الوزارية 142-08 (والدليل المرجعي الرسمي)
             const coefMap = {
-                'biof': 7,
                 'tc_sci': 4, 'tc_sci_biof': 4, 'tc_lit': 2,
                 '1bac_sm': 9, '1bac_sm_biof': 9, '1bac_exp': 7, '1bac_exp_biof': 7, '1bac_tech': 7, '1bac_eco': 4, '1bac_art': 4, '1bac_lit': 1,
                 '2bac_sm': 9, '2bac_sm_biof': 9, '2bac_exp': 7, '2bac_pc': 7, '2bac_pc_biof': 7, '2bac_svt': 7, '2bac_svt_biof': 7, '2bac_tech': 7, '2bac_eco': 4, '2bac_art': 4, '2bac_lit': 1

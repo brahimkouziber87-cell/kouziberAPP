@@ -4142,8 +4142,8 @@ test('Note 142-08 Applied Arts Parity, Lightweight Lucide Icons, Smooth switchTa
     assert.ok(styleSrc.includes('content-visibility: auto;') && styleSrc.includes('content-visibility: visible !important;'), 'lesson-log-card-item must use content-visibility: auto with print reset');
 
     const swSrc = readRel('public/sw.js');
-    assert.ok(swSrc.includes("prof-digital-v4.9.7"), 'sw.js must use prof-digital-v4.9.7');
-    assert.ok(indexHtmlSrc.includes('prof-digital-v4.9.7') && indexHtmlSrc.includes('BASE_VERSION_NUM = 4.97'), 'index.html must sync BASE_VERSION_NUM 4.97 & prof-digital-v4.9.7');
+    assert.ok(/prof-digital-v4\.9\.[78]/.test(swSrc), 'sw.js cache version must be >= prof-digital-v4.9.7');
+    assert.ok(/prof-digital-v4\.9\.[78]/.test(indexHtmlSrc) && /BASE_VERSION_NUM = 4\.9[78]/.test(indexHtmlSrc), 'index.html must sync BASE_VERSION_NUM >= 4.97 & matching cache key');
 
     // 6. Global Ministry Branding integrity (zero deprecated name)
     const walkDirs = ['public', 'src'];
@@ -4161,6 +4161,96 @@ test('Note 142-08 Applied Arts Parity, Lightweight Lucide Icons, Smooth switchTa
     };
     walkDirs.forEach((d) => scanDir(path.join(ROOT, d)));
     assert.deepEqual(badBrandingHits, [], 'Deprecated Ministry name must not appear anywhere in index.html, public/, or src/');
+});
+
+test('Review & BIOF Audit: Responsive Header CSS, Accurate BIOF Note 142-08 Calc, Strictly Filtered BIOF Curriculum & Classes, 12-Track StudyLevel & Cache v4.9.8', () => {
+    const readRel = (relPath) => fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+
+    // 1. Responsive CSS fixes (no DevTools pixel locks breaking mobile/wide viewports + active header chip)
+    const styleSrc = readRel('public/style.css');
+    for (const badRule of ['624.5px', '541.667px', '126.969px', '13.12px', 'height: 63px !important', 'height: 55px !important', 'width: 1270px;']) {
+        assert.equal(styleSrc.includes(badRule), false, `style.css must not hardcode "${badRule}"`);
+    }
+    assert.ok(styleSrc.includes('.header-chip-teacher.active'), 'style.css must highlight #headerTeacherName when active');
+    assert.ok(styleSrc.includes('max-width: 1740px;'), '.nav-tabs must align up to 1740px container width');
+
+    // 2. #settingsStudyLevel has 1BAC-ARTS, 2BAC-ARTS & 6 BIOF options; #massarCalcLevelSelect drops ambiguous "biof"
+    const modalsSrc = readRel('public/modals-templates.js');
+    assert.ok(modalsSrc.includes('value=\\"1BAC-ARTS\\"') && modalsSrc.includes('value=\\"2BAC-ARTS\\"'), '#settingsStudyLevel must include 1BAC-ARTS and 2BAC-ARTS');
+    assert.ok(modalsSrc.includes('value=\\"2BAC-SM-BIOF\\"') && modalsSrc.includes('value=\\"TC-BIOF\\"'), '#settingsStudyLevel must include BIOF tracks');
+    assert.equal(modalsSrc.includes('<option value=\\"biof\\">'), false, '#massarCalcLevelSelect must not expose ambiguous single biof coef option');
+
+    // 3. runMassarInteractiveCalc handles 1bac_sm_biof (4 exams, coef 9) & 2bac_pc_biof (3 exams, coef 7) & switchTab toggles #headerTeacherName
+    const appSrc = readRel('public/app.js');
+    assert.ok(appSrc.includes("document.getElementById('headerTeacherName').classList.toggle('active', isProfile)"), 'switchTab must toggle .active on #headerTeacherName');
+    const calcStart = appSrc.indexOf('function runMassarInteractiveCalc()');
+    const calcEnd = appSrc.indexOf('window.openMassarCoefficientsModal = openMassarCoefficientsModal;', calcStart);
+    const calcFnCode = appSrc.slice(calcStart, calcEnd) + '\nwindow.runMassarInteractiveCalc = runMassarInteractiveCalc;';
+    {
+        const { dom, win, sandbox } = createDomSandbox(`<!DOCTYPE html><html><body>
+            <select id="massarCalcLevelSelect"><option value="1bac_sm_biof" selected>1bac_sm_biof</option></select>
+            <input id="massarCalcF1" value="16" />
+            <input id="massarCalcF2" value="14" />
+            <input id="massarCalcF3" value="18" />
+            <input id="massarCalcF4" value="12" />
+            <div id="massarCalcF3Wrapper" style="display:none;"></div>
+            <div id="massarCalcF4Wrapper" style="display:none;"></div>
+            <span id="massarCalcAvgBadge"></span>
+            <span id="massarCalcApprecBadge"></span>
+            <span id="massarCalcThresholdBadge"></span>
+        </body></html>`);
+        vm.runInContext(calcFnCode, sandbox, { filename: 'biof-calc.vm.js' });
+        win.runMassarInteractiveCalc();
+        assert.equal(dom.window.document.getElementById('massarCalcF4Wrapper').style.display, 'block', '1bac_sm_biof must display F4 input');
+        assert.ok(dom.window.document.getElementById('massarCalcAvgBadge').textContent.includes('15.00'), '1bac_sm_biof average of 16,14,18,12 must equal 15.00');
+        assert.ok(dom.window.document.getElementById('massarCalcAvgBadge').textContent.includes('بمعامل 9'), '1bac_sm_biof must use coef 9');
+    }
+
+    // 4. resources.js getAllCurriculumLessonsList('BIOF', ...) includes only scientific BIOF tracks (no Lit / Eco / Arts)
+    {
+        const { win, sandbox } = createDomSandbox();
+        runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+        runPublicScript(sandbox, 'public/resources.js');
+        const biofLessons = win.getAllCurriculumLessonsList('BIOF', 'all', '');
+        assert.ok(biofLessons.length > 0, 'BIOF curriculum lesson list should not be empty');
+        const levelsReturned = new Set(biofLessons.map(l => l.levelId));
+        for (const disallowed of ['TCL', '1BAC_LSH', '2BAC_LSH', '1BAC_ARTS', '2BAC_ARTS', '1BAC_ECO', '2BAC_ECO']) {
+            assert.equal(levelsReturned.has(disallowed), false, `BIOF filter must exclude non-BIOF track ${disallowed}`);
+        }
+        for (const allowed of ['TCS', '1BAC_SM', '1BAC_EXP', '2BAC_SM', '2BAC_EXP']) {
+            assert.ok(levelsReturned.has(allowed), `BIOF filter must include scientific track ${allowed}`);
+        }
+    }
+
+    // 5. upcoming-exams-timeline.js BIOF class matching & strict empty return + annual-calendar.js keywords
+    const upSrc = readRel('public/upcoming-exams-timeline.js');
+    const getAvailStart = upSrc.indexOf('function getAvailableClasses(levelFilter)');
+    const getAvailEnd = upSrc.indexOf('/**\n     * تحديث قوائم الأقسام', getAvailStart) !== -1
+        ? upSrc.indexOf('/**\n     * تحديث قوائم الأقسام', getAvailStart)
+        : upSrc.indexOf('/**\r\n     * تحديث قوائم الأقسام', getAvailStart);
+    assert.ok(getAvailStart !== -1 && getAvailEnd !== -1);
+    const getAvailCode = upSrc.slice(getAvailStart, getAvailEnd) + '\nwindow.getAvailableClasses = getAvailableClasses;';
+    {
+        const { win, sandbox } = createDomSandbox('<!DOCTYPE html><html><body></body></html>', {
+            db: { classes: { '2BAC-PCF-1': [], '2BSMF-2': [], '1BAC-SMF': [], 'TCSF-1': [], '2BAC-LSH-1': [] } }
+        });
+        vm.runInContext(getAvailCode, sandbox, { filename: 'upcoming-biof.vm.js' });
+        const matched = win.getAvailableClasses('BIOF');
+        assert.deepEqual(matched, ['2BAC-PCF-1', '2BSMF-2', '1BAC-SMF', 'TCSF-1'], 'BIOF filter must match Moroccan international class codes and exclude 2BAC-LSH-1');
+
+        sandbox.db.classes = { '2BAC-LSH-1': [], 'TCS-1': [] };
+        win.db = sandbox.db;
+        assert.deepEqual(win.getAvailableClasses('BIOF'), [], 'BIOF filter must return empty array when no BIOF classes exist rather than all classes');
+    }
+
+    const calSrc = readRel('public/annual-calendar.js');
+    assert.ok(calSrc.includes("'2bsmf'") && calSrc.includes("'2bpcf'"), 'annual-calendar.js MOROCCAN_LEVELS_META.biof keywords must include common abbreviations');
+
+    // 6. Cache & query strings synced at prof-digital-v4.9.8 & 0 missing icons
+    const swSrc = readRel('public/sw.js');
+    const indexHtmlSrc = readRel('index.html');
+    assert.ok(swSrc.includes('prof-digital-v4.9.8') && swSrc.includes('/resources.js?v=4.9.8') && swSrc.includes('/upcoming-exams-timeline.js?v=4.9.8'), 'sw.js must bump to v4.9.8 for all updated assets');
+    assert.ok(indexHtmlSrc.includes('prof-digital-v4.9.8') && indexHtmlSrc.includes('BASE_VERSION_NUM = 4.98') && indexHtmlSrc.includes('/resources.js?v=4.9.8'), 'index.html must bump to v4.9.8 & 4.98');
 });
 
 

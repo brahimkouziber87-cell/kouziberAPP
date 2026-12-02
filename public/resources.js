@@ -9541,12 +9541,15 @@
 
         function getAllCurriculumLessonsList(levelFilter, semesterFilter, searchTerm) {
             const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
+            const isBiofFilter = String(levelFilter || '').toUpperCase() === 'BIOF';
+            const BIOF_CURRICULUM_TRACKS = new Set(['TCS', '1BAC_SM', '1BAC_EXP', '2BAC_SM', '2BAC_EXP']);
             const normLvl = normalizeCurriculumLevelId(levelFilter || 'all');
             const normSem = semesterFilter || 'all';
             const normSearch = normalizeMathAxisText(searchTerm || '');
             const lessonsList = [];
 
             Object.keys(cur).forEach(lvlId => {
+                if (isBiofFilter && !BIOF_CURRICULUM_TRACKS.has(lvlId)) return;
                 if (normLvl !== 'all' && lvlId !== normLvl) return;
                 const lvlObj = cur[lvlId];
                 if (!lvlObj || !lvlObj.semesters) return;
