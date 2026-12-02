@@ -3838,7 +3838,7 @@ test('Deep Lesson Log (دفتر النصوص) & StructuredCahier Audit: 12-Track
     assert.ok(appSrc.includes('existingStructuredMeta'), 'saveLessonLog must preserve structured Cahier metadata on edit');
     assert.ok(appSrc.includes('syncState.axesCompletionPct || syncState.overallProgressPct || 0'), 'renderSchoolYearProgress must read overallProgressPct');
     assert.ok(appSrc.includes('syncState.totalPlannedLessons || syncState.totalLessonsCount || 0'), 'renderSchoolYearProgress must read totalPlannedLessons');
-    assert.ok(swSrc.includes('/structured-cahier-selector.js?v=4.9.1'), 'sw.js must precache structured-cahier-selector.js');
+    assert.ok(/\/structured-cahier-selector\.js\?v=(?:4\.9\.\d+|5\.\d+\.\d+)/.test(swSrc), 'sw.js must precache structured-cahier-selector.js');
     assert.ok(htmlSrc.includes('ll-tools-drawer') && htmlSrc.includes('id="btnOpenCahierPdfModal"') && htmlSrc.includes('id="btnExtraSupportSession"'), 'index.html must organize Lesson Log actions without dropping button IDs');
     assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-matrix-table thead th'), 'style.css must include complete dark-mode rules for Lesson Log matrix');
 });
@@ -3958,7 +3958,7 @@ test('Lesson Log Evolution: Part 4 Annex, Inspection Readiness, Visas Ledger, Pa
     assert.ok(appSrc.includes('db.cahierVisas'), 'app.js PDF export must print recorded cahierVisas');
     assert.ok(htmlSrc.includes('id="structuredCahierInspectionHost"') && htmlSrc.includes('id="lessonLogPendingHomeworkBanner"') && htmlSrc.includes('id="lessonLogArchiveViewSwitcher"'), 'index.html must include Inspection host, Pending Homework banner, and Archive switcher');
     assert.ok(cssSrc.includes('.ll-archive-table') && cssSrc.includes('.sc-inspection-card'), 'style.css must style new table archive and inspection cards');
-    assert.ok(/prof-digital-v4\.9\.[4-9]/.test(swSrc), 'sw.js cache version must be >= v4.9.4');
+    assert.ok(/prof-digital-v(?:4\.9\.[4-9]|5\.\d+\.\d+)/.test(swSrc), 'sw.js cache version must be >= v4.9.4');
 });
 
 test('Deep Platform & Commit 01a66b4 Audit: Progress Card Focus-Safe Search, Weighted Semesters, 12-Track Parity (1BAC_ARTS/2BAC_ARTS), Bon de Tirage Profile & Inspection Dossier Visas', () => {
@@ -4049,7 +4049,7 @@ test('Deep Platform & Commit 01a66b4 Audit: Progress Card Focus-Safe Search, Wei
     assert.ok(calSrc.includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'), 'annual-calendar.js must use the official Ministry name');
     assert.equal(latexSrc.includes("'2024/2025'"), false, 'latex-math-engine.js Bon de Tirage must not hardcode 2024/2025');
     assert.ok(latexSrc.includes('db.teacherProfile') && latexSrc.includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'), 'latex-math-engine.js Bon de Tirage must read db.teacherProfile and include official Ministry header');
-    assert.ok(/prof-digital-v4\.9\.[6-9]/.test(swSrc), 'sw.js cache version must be >= v4.9.6');
+    assert.ok(/prof-digital-v(?:4\.9\.[6-9]|5\.\d+\.\d+)/.test(swSrc), 'sw.js cache version must be >= v4.9.6');
 });
 
 test('Note 142-08 Applied Arts Parity, Lightweight Lucide Icons, Smooth switchTab & CSS Polish, Cache v4.9.7 & Ministry Branding Guard', () => {
@@ -4145,8 +4145,8 @@ test('Note 142-08 Applied Arts Parity, Lightweight Lucide Icons, Smooth switchTa
     assert.ok(styleSrc.includes('content-visibility: auto;') && styleSrc.includes('content-visibility: visible !important;'), 'lesson-log-card-item must use content-visibility: auto with print reset');
 
     const swSrc = readRel('public/sw.js');
-    assert.ok(/prof-digital-v4\.9\.[7-9]/.test(swSrc), 'sw.js cache version must be >= prof-digital-v4.9.7');
-    assert.ok(/prof-digital-v4\.9\.[7-9]/.test(indexHtmlSrc) && /BASE_VERSION_NUM = 4\.9[7-9]/.test(indexHtmlSrc), 'index.html must sync BASE_VERSION_NUM >= 4.97 & matching cache key');
+    assert.ok(/prof-digital-v(?:4\.9\.[7-9]|5\.\d+\.\d+)/.test(swSrc), 'sw.js cache version must be >= prof-digital-v4.9.7');
+    assert.ok(/prof-digital-v(?:4\.9\.[7-9]|5\.\d+\.\d+)/.test(indexHtmlSrc) && /BASE_VERSION_NUM = (?:4\.9[7-9]|5\.\d+)/.test(indexHtmlSrc), 'index.html must sync BASE_VERSION_NUM >= 4.97 & matching cache key');
 
     // 6. Global Ministry Branding integrity (zero deprecated name)
     const walkDirs = ['public', 'src'];
@@ -4252,8 +4252,8 @@ test('Review & BIOF Audit: Responsive Header CSS, Accurate BIOF Note 142-08 Calc
     // 6. Cache & query strings synced at >= v4.9.8 & 0 missing icons
     const swSrc = readRel('public/sw.js');
     const indexHtmlSrc = readRel('index.html');
-    assert.ok(/prof-digital-v4\.9\.[89]/.test(swSrc) && swSrc.includes('/resources.js?v=4.9.8') && swSrc.includes('/upcoming-exams-timeline.js?v=4.9.8'), 'sw.js must include v4.9.8+ updated assets');
-    assert.ok(/prof-digital-v4\.9\.[89]/.test(indexHtmlSrc) && /BASE_VERSION_NUM = 4\.9[89]/.test(indexHtmlSrc) && indexHtmlSrc.includes('/resources.js?v=4.9.8'), 'index.html must bump to >= v4.9.8 & 4.98');
+    assert.ok(/prof-digital-v(?:4\.9\.[89]|5\.\d+\.\d+)/.test(swSrc) && swSrc.includes('/resources.js?v=4.9.8') && /\/upcoming-exams-timeline\.js\?v=(?:4\.9\.[89]|5\.\d+\.\d+)/.test(swSrc), 'sw.js must include v4.9.8+ updated assets');
+    assert.ok(/prof-digital-v(?:4\.9\.[89]|5\.\d+\.\d+)/.test(indexHtmlSrc) && /BASE_VERSION_NUM = (?:4\.9[89]|5\.\d+)/.test(indexHtmlSrc) && indexHtmlSrc.includes('/resources.js?v=4.9.8'), 'index.html must bump to >= v4.9.8 & 4.98');
 });
 
 test('Gmail Linking & Cloud Sync Audit Fixes: closes PIN bypass, prevents unverified Firestore writes/double-writes, unifies OAuth client_id & bumps Cache v4.9.9', async () => {
@@ -4326,10 +4326,295 @@ test('Gmail Linking & Cloud Sync Audit Fixes: closes PIN bypass, prevents unveri
         assert.equal(dom.window.document.getElementById('loginScreen').style.display, 'flex', 'checkAuth must keep PIN login screen visible when only email hint exists');
     }
 
-    // 6. Honest amber badge CSS + cache v4.9.9 sync across sw.js & index.html
+    // 6. Honest amber badge CSS + cache >= v4.9.9 sync across sw.js & index.html
     assert.ok(styleSrc.includes('.header-chip-drive.unverified'), 'style.css must style .header-chip-drive.unverified clearly');
-    assert.ok(swSrc.includes('prof-digital-v4.9.9') && swSrc.includes('/firebase-setup.js?v=4.9.9'), 'sw.js must bump to prof-digital-v4.9.9 & firebase-setup.js?v=4.9.9');
-    assert.ok(indexSrc.includes('prof-digital-v4.9.9') && indexSrc.includes('BASE_VERSION_NUM = 4.99') && indexSrc.includes('/firebase-setup.js?v=4.9.9'), 'index.html must sync v4.9.9');
+    assert.ok(/prof-digital-v(?:4\.9\.9|5\.\d+\.\d+)/.test(swSrc) && swSrc.includes('/firebase-setup.js?v=4.9.9'), 'sw.js must bump >= prof-digital-v4.9.9 & firebase-setup.js?v=4.9.9');
+    assert.ok(/prof-digital-v(?:4\.9\.9|5\.\d+\.\d+)/.test(indexSrc) && /BASE_VERSION_NUM = (?:4\.99|5\.\d+)/.test(indexSrc) && indexSrc.includes('/firebase-setup.js?v=4.9.9'), 'index.html must sync >= v4.9.9');
+});
+
+test('StructuredCahier 12-Track BIOF Translation Zero-Leak Audit, Imported Lesson Extraction/Restoration & Cross-Tab 142-08 Parity', () => {
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <div id="lessonLogView">
+            <select id="lessonLogClassSelect"><option value="2BAC-PC-1" selected>2BAC-PC-1</option></select>
+            <div id="structuredCahierModeBarHost"></div>
+            <div id="structuredCahierMatrixHost" style="display:none;"></div>
+            <div id="structuredCahierTimelineHost" style="display:none;"></div>
+            <div id="structuredCahierInspectionHost" style="display:none;"></div>
+            <div class="lesson-log-layout">
+                <div id="lessonLogFormCard">
+                    <div id="structuredCahierSelectorHost"></div>
+                    <div id="lessonLogManualAdvancedWrapper" style="display:none;">
+                        <input id="lessonLogNumber" value="" />
+                        <input id="lessonLogTitle" value="" />
+                        <textarea id="lessonLogSummary"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body></html>`);
+
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/structured-cahier-selector.js');
+    runPublicScript(sandbox, 'public/upcoming-exams-timeline.js');
+    runPublicScript(sandbox, 'public/annual-calendar.js');
+
+    win.db = {
+        currentSemester: 's1',
+        currentClass: '2BAC-PC-1',
+        classes: { '2BAC-PC-1': [] },
+        lessonLogs: { '2BAC-PC-1': [] },
+        cahierChecklist: {},
+        customAdoptedLessons: {}
+    };
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+
+    // 1. Verify 0 Arabic leaks and 0 generic fallbacks in French ('fr') mode across all 12 official tracks and all 4 parts
+    const allTracks = ['TCS', 'TCL', '1BAC_EXP', '1BAC_SM', '1BAC_ECO', '1BAC_LSH', '1BAC_ARTS', '2BAC_EXP', '2BAC_SM', '2BAC_ECO', '2BAC_LSH', '2BAC_ARTS'];
+    const allParts = ['startup', 'lessons', 'exams', 'annex'];
+    const arRegex = /[\u0600-\u06FF]/;
+    const fallbackRegex = /Élément du programme officiel|Séance de cours et activités|Axe du programme officiel/i;
+
+    let arabicLeaks = 0;
+    let fallbackLeaks = 0;
+    for (const trackKey of allTracks) {
+        for (const part of allParts) {
+            const modules = win.StructuredCahier.getStructuredLessonsForTrack(trackKey, 'fr', part);
+            assert.ok(Array.isArray(modules) && modules.length > 0, `Expected modules for ${trackKey} / ${part}`);
+            for (const mod of modules) {
+                if (arRegex.test(mod.title || '')) arabicLeaks++;
+                if (fallbackRegex.test(mod.title || '')) fallbackLeaks++;
+                for (const ax of (mod.axes || [])) {
+                    if (arRegex.test(ax.title || '')) arabicLeaks++;
+                    if (fallbackRegex.test(ax.title || '')) fallbackLeaks++;
+                    for (const p of (ax.paragraphs || [])) {
+                        if (arRegex.test(p.title || '')) arabicLeaks++;
+                        if (fallbackRegex.test(p.title || '')) fallbackLeaks++;
+                        for (const it of (p.items || [])) {
+                            if (arRegex.test(it || '')) arabicLeaks++;
+                            if (fallbackRegex.test(it || '')) fallbackLeaks++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert.equal(arabicLeaks, 0, 'French BIOF mode must have 0 Arabic character leaks across all 12 tracks and 4 parts');
+    assert.equal(fallbackLeaks, 0, 'French BIOF mode must have 0 generic placeholder fallbacks across all 12 tracks and 4 parts');
+
+    // 2. Verify automatic lesson extraction, adoption, and restoration
+    const sampleLessonText = `
+الدرس: الاتصال والنهايات
+أولا: اتصال دالة عددية
+1. الاتصال في نقطة
+- تعريف الاتصال في نقطة x0
+- الاتصال على اليمين وعلى اليسار
+2. الاتصال على مجال
+- اتصال الدوال الاعتيادية
+- العمليات على الدوال المتصلة
+ثانيا: صورة مجال بدالة متصلة
+1. صورة قطعة ومجال
+- مبرهنة القيم الوسيطية
+- تطبيق على المعادلة f(x)=0
+`;
+    const extracted = win.StructuredCahier.autoExtractLessonStructureFromText(sampleLessonText, {
+        levelKey: '2BAC_EXP',
+        semester: 's1',
+        hours: 10
+    });
+    assert.ok(extracted && Array.isArray(extracted.axes) && extracted.axes.length >= 2, 'autoExtractLessonStructureFromText must extract axes');
+    const adoptedLesson = win.StructuredCahier.adoptImportedLessonStructure(extracted, {
+        levelKey: '2BAC_EXP',
+        mode: 'new'
+    });
+    assert.ok(adoptedLesson && adoptedLesson.id && adoptedLesson.isAdoptedCustom, 'adoptImportedLessonStructure must return adopted lesson marked isAdoptedCustom');
+
+    const restoreRes = win.StructuredCahier.removeOrRestoreAdoptedLesson(adoptedLesson.id, {
+        levelKey: '2BAC_EXP'
+    });
+    assert.equal(restoreRes, true, 'removeOrRestoreAdoptedLesson must cleanly remove or restore adopted lesson');
+
+    // 3. Cross-tab Note 142-08 & 12-track detection verification
+    assert.equal(typeof win.openExamFrameworkModal, 'function', 'window.openExamFrameworkModal must be defined for Home tab 142-08 button');
+    assert.equal(win.detectLevelFromClassName('1BAC-ARTS-1'), '1BAC_ARTS', 'upcoming-exams-timeline must detect 1BAC_ARTS');
+    assert.equal(win.detectLevelFromClassName('2BAC-ARTS-1'), '2BAC_ARTS', 'upcoming-exams-timeline must detect 2BAC_ARTS');
+    assert.equal(win.detectClassLevelCode('1BAC-ARTS-1'), '1bac_arts', 'annual-calendar must detect 1bac_arts');
+    assert.equal(win.detectClassLevelCode('2BAC-ARTS-1'), '2bac_arts', 'annual-calendar must detect 2bac_arts');
+    assert.equal(win.detectClassLevelCode('2BAC-LSH-1'), '2bac_l', 'annual-calendar must detect 2bac_l');
+
+    // 4. Verify 5 Direct-Activation Modes in #structuredCahierModeBarHost & live counter synchronization
+    win.StructuredCahier.refresh('2BAC-PC-1');
+    const modeBarHost = win.document.getElementById('structuredCahierModeBarHost');
+    const selectorHost = win.document.getElementById('structuredCahierSelectorHost');
+    const manualWrap = win.document.getElementById('lessonLogManualAdvancedWrapper');
+    const firstLessons = win.StructuredCahier.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'lessons');
+    const firstLs = firstLessons[0];
+    const firstAx = firstLs.axes[0];
+    const firstPara = firstAx.paragraphs[0];
+
+    win.StructuredCahier.toggleParagraphItems(firstLs.id, firstAx.id, firstPara.id, true);
+    assert.ok(modeBarHost.innerHTML.includes(`${firstPara.items.length} عنصر`), 'Top mode bar save button must immediately update pending item count when items are checked');
+
+    // Switch directly to 'manual' mode -> immediately hides selectorHost, reveals manualWrap, and auto-populates form fields
+    win.StructuredCahier.setMode('manual');
+    assert.equal(selectorHost.style.display, 'none', 'Direct manual mode must hide #structuredCahierSelectorHost');
+    assert.equal(manualWrap.style.display, 'block', 'Direct manual mode must immediately display #lessonLogManualAdvancedWrapper');
+    assert.equal(win.document.getElementById('lessonLogNumber').value, firstLs.title, 'Direct manual mode must automatically populate #lessonLogNumber from checked items');
+
+    // Switch directly back to 'selector' mode -> immediately shows selectorHost and hides manualWrap
+    win.StructuredCahier.setMode('selector');
+    assert.equal(selectorHost.style.display, '', 'Direct selector mode must show #structuredCahierSelectorHost');
+    assert.equal(manualWrap.style.display, 'none', 'Direct selector mode must hide #lessonLogManualAdvancedWrapper');
+
+    // 5. Verify Interactive Import & Extraction Preview Studio (camera-notes-scanner.js)
+    runPublicScript(sandbox, 'public/camera-notes-scanner.js');
+    win.openHandwrittenCameraScannerModal('lesson_plan', '2BAC-PC-1');
+    const presetSelect = win.document.getElementById('cameraScannerOfficialLessonPresetSelect');
+    assert.ok(presetSelect && presetSelect.options.length > 2, 'Official curriculum lesson preset dropdown must be populated in Import Preview modal');
+
+    win.loadSampleImportedLessonTemplate('ar');
+    const kpiStrip = win.document.getElementById('cameraScannerPreviewKpiStrip');
+    const treeBox = win.document.getElementById('cameraScannerAxesPreviewBox');
+    const cardBox = win.document.getElementById('cameraScannerCahierCardPreviewBox');
+    assert.ok(kpiStrip && kpiStrip.innerHTML.includes('المحاور:') && kpiStrip.innerHTML.includes('المحدد للحصة:'), 'Import preview KPI strip must display axes, paragraphs, items, and selected item count');
+    assert.ok(treeBox && treeBox.querySelectorAll('input[type="checkbox"]').length >= 6, 'Interactive 3-level tree preview must render checkboxes for axes, paragraphs, and didactic items');
+
+    // Switch preview mode to Official Cahier Card view
+    win.setScannerImportPreviewViewMode('card');
+    assert.equal(cardBox.style.display, 'block', 'Card preview mode must display #cameraScannerCahierCardPreviewBox');
+    assert.ok(cardBox.innerHTML.includes('دفتر النصوص الرسمي') && cardBox.innerHTML.includes('الاتصال ومبرهنة القيم الوسيطية'), 'Official Cahier card preview must render the lesson title and structured hierarchy');
+
+    // Switch back to tree mode and test bulk selection + adoption into StructuredCahier
+    win.setScannerImportPreviewViewMode('tree');
+    win.toggleScannerPreviewAllItems('all');
+    assert.ok(kpiStrip.innerHTML.includes('16/16') || !kpiStrip.innerHTML.includes('0/'), 'Selecting all items in preview must update the selected count in the KPI strip');
+    const adoptedFromPreview = win.adoptExtractedLessonIntoStructuredCahier(false);
+    assert.ok(adoptedFromPreview && adoptedFromPreview.id, 'adoptExtractedLessonIntoStructuredCahier must adopt the lesson with the preview selection');
+});
+
+test('Deep Audit of Merged Manthoma Studio v5.0.0: Zero Phantom Axis, Preview Coord Remap, Array Classes, SessionType Forwarding, Baccalaureate Exam Parity, Dark Mode & Ministry Guard', () => {
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <div id="lessonLogView">
+            <select id="lessonLogClassSelect">
+                <option value="2BAC-PC-1" selected>2BAC-PC-1</option>
+                <option value="1BAC-ECO-1">1BAC-ECO-1</option>
+            </select>
+            <div id="structuredCahierModeBarHost"></div>
+            <div id="structuredCahierMatrixHost" style="display:none;"></div>
+            <div id="structuredCahierTimelineHost" style="display:none;"></div>
+            <div id="structuredCahierInspectionHost" style="display:none;"></div>
+            <div class="lesson-log-layout">
+                <div id="lessonLogFormCard">
+                    <div id="structuredCahierSelectorHost"></div>
+                    <div id="lessonLogManualAdvancedWrapper" style="display:none;">
+                        <input id="lessonLogNumber" value="" />
+                        <input id="lessonLogTitle" value="" />
+                        <textarea id="lessonLogSummary"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body></html>`);
+
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+    runPublicScript(sandbox, 'public/structured-cahier-selector.js');
+    runPublicScript(sandbox, 'public/camera-notes-scanner.js');
+
+    // Array-structured db.classes normalization check
+    win.db = {
+        currentSemester: 's1',
+        currentClass: '2BAC-PC-1',
+        classes: [
+            { name: '2BAC-PC-1', students: [{ id: 's1', name: 'ياسين أمين' }] },
+            { name: '1BAC-ECO-1', students: [{ id: 's2', name: 'سارة العلمي' }] }
+        ],
+        lessonLogs: { '2BAC-PC-1': [], '1BAC-ECO-1': [] },
+        cahierChecklist: {},
+        customAdoptedLessons: {}
+    };
+    win.saveDB = () => {};
+    win.showAppToast = () => {};
+    win.notifySafeToast = () => {};
+    win.renderLessonLogs = () => {};
+
+    // 1. Zero phantom Axis 1 when options.title is passed alongside عنوان الدرس: / Chapitre :
+    const arExtracted = win.StructuredCahier.autoExtractLessonStructureFromText(
+        'عنوان الدرس: المتتاليات العددية\nالمحور 1: رتبة وحدود\n1) تعريف\nالمحور 2: التقارب\n1) النهاية',
+        { title: 'المتتاليات العددية', levelKey: '2BAC_EXP', lang: 'ar' }
+    );
+    assert.equal(arExtracted.axes.length, 2, 'Arabic extraction with options.title must not create phantom Axis 1 from عنوان الدرس header');
+
+    const frExtracted = win.StructuredCahier.autoExtractLessonStructureFromText(
+        'Chapitre : Suites numériques\nAxe 1 : Monotonie\n1) Suite croissante\nAxe 2 : Convergence\n1) Limite finie',
+        { title: 'Suites numériques', levelKey: '2BAC_EXP', lang: 'fr' }
+    );
+    assert.equal(frExtracted.axes.length, 2, 'French extraction with options.title must not create phantom Axe 1 from Chapitre header');
+
+    // 2. Open Studio with Array db.classes & verify real class names populate #cameraScannerClassSelect
+    win.openHandwrittenCameraScannerModal('lesson_plan', '2BAC-PC-1');
+    const classSel = win.document.getElementById('cameraScannerClassSelect');
+    const classOptions = Array.from(classSel.options).map(o => o.value);
+    assert.deepEqual(classOptions, ['2BAC-PC-1', '1BAC-ECO-1'], 'Camera scanner class select must handle Array db.classes without numeric keys');
+
+    // 3. Verify _previewSelectedCoords remaps accurately on item delete & axis swap
+    win.loadSampleImportedLessonTemplate('ar');
+    win.toggleScannerPreviewAllItems('all');
+    const kpiStrip = win.document.getElementById('cameraScannerPreviewKpiStrip');
+    const matchBefore = kpiStrip.textContent.match(/(\d+)\/(\d+)/);
+    assert.ok(matchBefore, 'KPI strip must report selected/total items');
+    const totalBefore = Number(matchBefore[2]);
+    assert.equal(Number(matchBefore[1]), totalBefore, 'All items must be selected initially');
+
+    // Delete first item in first axis/paragraph -> both selected and total decrement by 1 without ghost coords
+    const treeBox = win.document.getElementById('cameraScannerAxesPreviewBox');
+    const firstItemDelBtn = treeBox.querySelector('.cms-tree-item-row button[title="حذف العنصر"]');
+    assert.ok(firstItemDelBtn, 'First item delete button must exist in tree preview');
+    firstItemDelBtn.click();
+    const matchAfterDel = kpiStrip.textContent.match(/(\d+)\/(\d+)/);
+    assert.equal(Number(matchAfterDel[2]), totalBefore - 1, 'Total item count must decrement by 1 after item delete');
+    assert.equal(Number(matchAfterDel[1]), totalBefore - 1, 'Selected item count must decrement cleanly by 1 with zero ghost coords');
+
+    // Swap first axis down -> all remaining items remain selected cleanly
+    const firstAxisDownBtn = treeBox.querySelector('.cms-tree-axis-card button[title="تحريك المحور لأسفل"]');
+    assert.ok(firstAxisDownBtn, 'Move axis down button must exist');
+    firstAxisDownBtn.click();
+    const matchAfterSwap = kpiStrip.textContent.match(/(\d+)\/(\d+)/);
+    assert.equal(Number(matchAfterSwap[1]), totalBefore - 1, 'Axis swap must preserve item selection accurately');
+
+    // 4. Forward sessionType on adoptExtractedLessonIntoStructuredCahier(true)
+    const stSelect = win.document.getElementById('cameraScannerSessionTypeSelect');
+    stSelect.value = 'exercices';
+    win.onScannerPreviewMetaEdited();
+    win.adoptExtractedLessonIntoStructuredCahier(true);
+    const savedLogs = win.db.lessonLogs['2BAC-PC-1'] || [];
+    assert.equal(savedLogs.length, 1, 'Immediate save must log 1 session');
+    assert.equal(savedLogs[0].sessionType, 'exercices', 'Immediate save must preserve user-chosen sessionType (exercices)');
+
+    // 5. Baccalaureate Regional/National Math exam alignment in Part 4 Annex
+    const annex1BacLsh = win.StructuredCahier.getStructuredLessonsForTrack('1BAC_LSH', 'ar', 'annex')[0];
+    const annex1BacEco = win.StructuredCahier.getStructuredLessonsForTrack('1BAC_ECO', 'ar', 'annex')[0];
+    const annex2BacLsh = win.StructuredCahier.getStructuredLessonsForTrack('2BAC_LSH', 'ar', 'annex')[0];
+    const annex2BacExp = win.StructuredCahier.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'annex')[0];
+    assert.ok(JSON.stringify(annex1BacLsh).includes('للامتحان الجهوي'), '1BAC_LSH Part 4 Annex must include 1BAC Regional Exam prep');
+    assert.equal(JSON.stringify(annex1BacEco).includes('للامتحان الجهوي'), false, '1BAC_ECO has no 1BAC Regional Math exam');
+    assert.equal(JSON.stringify(annex2BacLsh).includes('للامتحان الوطني'), false, '2BAC_LSH has no 2BAC National Math exam');
+    assert.ok(JSON.stringify(annex2BacExp).includes('للامتحان الوطني'), '2BAC_EXP must include 2BAC National Exam prep');
+
+    // 6. Static checks for exam-report fallback, Dark Mode scanner CSS, SW v5.0.0, filesearch icon & official Ministry branding
+    const examSrc = fs.readFileSync(path.join(ROOT, 'public/exam-report.js'), 'utf8');
+    const cssSrc = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    const lucideSrc = fs.readFileSync(path.join(ROOT, 'public/lucide-icons.js'), 'utf8');
+    const scSrc = fs.readFileSync(path.join(ROOT, 'public/structured-cahier-selector.js'), 'utf8');
+    const camSrc = fs.readFileSync(path.join(ROOT, 'public/camera-notes-scanner.js'), 'utf8');
+    assert.ok(examSrc.includes("up.includes('STE') || up.includes('STM')") && examSrc.includes('coef = 7'), 'exam-report.js STE/STM fallback must use coef = 7');
+    assert.ok(cssSrc.includes('body.dark-mode #handwrittenCameraScannerModal .cms-modal-shell'), 'style.css must style #handwrittenCameraScannerModal in Dark Mode');
+    assert.ok(swSrc.includes('prof-digital-v5.0.0'), 'sw.js cache version must be bumped to v5.0.0');
+    assert.ok(lucideSrc.includes('"filesearch"'), 'lucide-icons.js must include filesearch icon for Lesson Importer button');
+    assert.equal(scSrc.includes('التعليم الأولي والرياضة') || camSrc.includes('التعليم الأولي والرياضة'), false, 'Merged modules must keep official Ministry name');
 });
 
 
