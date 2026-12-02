@@ -586,6 +586,9 @@
                     <button type="button" id="headerCommandPaletteBtn" class="header-dashboard-btn" onclick="openGlobalCommandPalette()" title="البحث الشامل ولوحة الأوامر السريعة (Ctrl+K)" style="border-color: rgba(56, 189, 248, 0.55); background: rgba(15, 23, 42, 0.92); color: #38bdf8; padding: 0 4px !important; min-width: 23px; width: 23px; justify-content: center; cursor: pointer;">
                         <span class="ui-icon" style="color: #38bdf8; margin: 0;"><span data-lucide="search" data-size="11"></span></span>
                     </button>
+                    <button type="button" id="headerDarkModeBtn" class="header-dashboard-btn" onclick="toggleAppDarkMode()" title="تبديل إلى الوضع الليلي المريح للعين" aria-label="تبديل الوضع الليلي" aria-pressed="false" style="border-color: rgba(148, 163, 184, 0.45); background: rgba(15, 23, 42, 0.92); color: #e2e8f0; padding: 0 4px !important; min-width: 23px; width: 23px; justify-content: center; cursor: pointer;">
+                        <span class="ui-icon" style="color: #cbd5e1; margin: 0;"><span data-lucide="moon" data-size="11"></span></span>
+                    </button>
                 </div>
 
                 <!-- اليسار: شارة وضع العرض + دمج أيقونة حفظ احتياطي مع أيقونة خروج في نهاية السطر الثاني -->
@@ -7618,8 +7621,8 @@
                     </button>
                 </div>
 
-                <!-- شريط أدوات المزامنة والربط والإجراءات الستة للتقويم في مستوى أفقي واحد متناسق -->
-                <div id="calendarActionsToolbar" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: stretch; width: 100%; background: #f8fafc; padding: 6px; border-radius: 12px; border: 1.5px solid #cbd5e1; box-sizing: border-box; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);">
+                <!-- شريط أدوات المزامنة والربط والإجراءات الستة للتقويم بتوزيع شبكي مرن يمنع قص النصوص -->
+                <div id="calendarActionsToolbar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 6px; align-items: stretch; width: 100%; background: #f8fafc; padding: 6px; border-radius: 12px; border: 1.5px solid #cbd5e1; box-sizing: border-box; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);">
                     <button type="button" class="btn-primary" onclick="if(window.openAddAcademicMilestoneModal) window.openAddAcademicMilestoneModal('general');" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: 1px solid #1d4ed8; width: 100%; height: 38px; min-height: 38px; margin: 0; padding: 0 8px; border-radius: 9px; font-weight: 800; font-size: 0.76rem; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; box-shadow: 0 2px 5px rgba(37, 99, 235, 0.22); cursor: pointer;" title="إضافة محطة بيداغوجية أو موعد أو حدث جديد متزامن مع التقويم الشهري والسنوي والمسار">
                         <span class="ui-icon" style="margin: 0; flex-shrink: 0; display: inline-flex; align-items: center;"><span data-lucide="plus-circle" data-size="14"></span></span>
                         <span style="overflow: hidden; text-overflow: ellipsis;">إضافة محطة / حدث</span>

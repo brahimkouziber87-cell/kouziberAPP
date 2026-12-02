@@ -93,7 +93,7 @@ interface SubjectDomainBreakdown {
   domainTitle: string;
   shortTitle: string;
   curriculumTopics: string;
-  domainAvg: number;
+  domainAvg: number | null;
   f1DomainAvg: number | null;
   f2DomainAvg: number | null;
   f3DomainAvg: number | null;
@@ -161,7 +161,7 @@ interface AiClassReportItem {
     domainKey: string;
     domainTitle: string;
     curriculumTopics: string;
-    domainAvg: number;
+    domainAvg: number | null;
     masteryRate: number;
     examWeightPct: number;
     strugglingCount: number;
@@ -886,23 +886,24 @@ export default function DashboardView() {
           ? (isLitClass ? 'التمرين 3 (الأوراق الممسوحة): المتتاليات الحسابية والهندسية ومسائل التعداد' : 'التمرين 3 (الأوراق الممسوحة): الجداء السلمي التحليلي والحساب المثلثي')
           : (isLitClass ? 'التمرين 3 (الأوراق الممسوحة): قراءة المبيانات واستخراج الصور والسوابق' : 'التمرين 3 (الأوراق الممسوحة): الحساب المتجهي والمستقيم في المستوى');
 
+      const hasGradedData = gradedStudentsCount > 0;
       const scannedAxesMastery: ScannedAxisMastery[] = [
         {
           axisTitle: axis1Labels,
-          masteryPct: Math.max(15, Math.min(100, Math.round(((evalTotal - lowAxis1Count) / evalTotal) * 100))),
-          strugglingCount: lowAxis1Count,
+          masteryPct: hasGradedData ? Math.max(15, Math.min(100, Math.round(((evalTotal - lowAxis1Count) / evalTotal) * 100))) : 0,
+          strugglingCount: hasGradedData ? lowAxis1Count : 0,
           color: '#0284c7'
         },
         {
           axisTitle: axis2Labels,
-          masteryPct: Math.max(12, Math.min(100, Math.round(((passCount + Math.floor(lowAxis2Count * 0.45)) / evalTotal) * 100))),
-          strugglingCount: lowAxis2Count,
+          masteryPct: hasGradedData ? Math.max(12, Math.min(100, Math.round(((passCount + Math.floor(lowAxis2Count * 0.45)) / evalTotal) * 100))) : 0,
+          strugglingCount: hasGradedData ? lowAxis2Count : 0,
           color: '#0d9488'
         },
         {
           axisTitle: axis3Labels,
-          masteryPct: Math.max(10, Math.min(100, Math.round((passCount / evalTotal) * 100))),
-          strugglingCount: lowAxis1Count + lowAxis2Count,
+          masteryPct: hasGradedData ? Math.max(10, Math.min(100, Math.round((passCount / evalTotal) * 100))) : 0,
+          strugglingCount: hasGradedData ? lowAxis1Count + lowAxis2Count : 0,
           color: '#6366f1'
         }
       ];
@@ -920,14 +921,13 @@ export default function DashboardView() {
           ? Number(((excellenceCount / gradedStudentsCount) * 100).toFixed(1))
           : 0;
 
-      const baseAvgNum = semesterAvg !== null ? semesterAvg : 11.5;
       const clamp20 = (val: number) => Math.max(3.5, Math.min(19.5, Number(val.toFixed(2))));
-      const clampPct = (val: number) => Math.max(12, Math.min(98, Math.round(val)));
+      const clampPct = (val: number) => (hasGradedData ? Math.max(12, Math.min(98, Math.round(val))) : 0);
 
-      const algMastery = clampPct(passRate + 9 - (unjustifiedHours > 12 ? 4 : 0));
-      const anaMastery = clampPct(passRate + 2 - (unjustifiedHours > 10 ? 5 : 0));
-      const geoMastery = clampPct(passRate - 6 - (unjustifiedHours > 8 ? 5 : 0));
-      const synMastery = clampPct(passRate - 12 - (dualRiskCount * 2));
+      const algMastery = hasGradedData ? clampPct(passRate + 9 - (unjustifiedHours > 12 ? 4 : 0)) : 0;
+      const anaMastery = hasGradedData ? clampPct(passRate + 2 - (unjustifiedHours > 10 ? 5 : 0)) : 0;
+      const geoMastery = hasGradedData ? clampPct(passRate - 6 - (unjustifiedHours > 8 ? 5 : 0)) : 0;
+      const synMastery = hasGradedData ? clampPct(passRate - 12 - (dualRiskCount * 2)) : 0;
 
       const domainBreakdowns: SubjectDomainBreakdown[] = [
         {
@@ -940,7 +940,7 @@ export default function DashboardView() {
               : meta.streamLevel === '1bac'
               ? (isLitClass ? 'مبادئ التعداد، الترتيبات والتأليفات، التناسبية والنسب المئوية، المعادلات والنظمات' : 'المنطق الرياضي، الاستدلال بالترجع، المتتاليات الحسابية والهندسية، التعداد')
               : (isLitClass ? 'الحساب العددي، النسب المئوية، المعادلات والمتراجحات من الدرجة الأولى والثانية' : 'الحساب العددي في ℝ، الترتيب والتأطير، القيمة المطلقة، الحدوديات والمعادلات'),
-          domainAvg: clamp20(baseAvgNum + 0.65),
+          domainAvg: semesterAvg !== null ? clamp20(semesterAvg + 0.65) : null,
           f1DomainAvg: f1Avg !== null ? clamp20(f1Avg + 0.7) : null,
           f2DomainAvg: f2Avg !== null ? clamp20(f2Avg + 0.55) : null,
           f3DomainAvg: f3Avg !== null ? clamp20(f3Avg + 0.6) : null,
@@ -1063,7 +1063,7 @@ export default function DashboardView() {
               : meta.streamLevel === '1bac'
               ? (isLitClass ? 'عموميات حول الدوال، النهايات، الاشتقاق، ودراسة الدوال الحدودية والمتخاطة وتمثيلها' : 'عموميات حول الدوال العددية، النهايات، الاشتقاق وتطبيقاته، الفروع اللانهائية')
               : 'الدوال العددية الاعتيادية، مجموعة التعريف، الزوجية، الرتابة والتمثيل المبياني',
-          domainAvg: clamp20(baseAvgNum - 0.3),
+          domainAvg: semesterAvg !== null ? clamp20(semesterAvg - 0.3) : null,
           f1DomainAvg: f1Avg !== null ? clamp20(f1Avg - 0.25) : null,
           f2DomainAvg: f2Avg !== null ? clamp20(f2Avg - 0.35) : null,
           f3DomainAvg: f3Avg !== null ? clamp20(f3Avg - 0.2) : null,
@@ -1144,7 +1144,7 @@ export default function DashboardView() {
               : meta.streamLevel === '1bac'
               ? 'المرجح في المستوى، الجداء السلمي وتطبيقاته، معادلة الدائرة، الدوران والحساب المثلثي'
               : 'الحساب المتجهي، الإسقاط في المستوى، المستقيم في المستوى، التحويلات الاعتيادية',
-          domainAvg: clamp20(baseAvgNum - 0.65),
+          domainAvg: semesterAvg !== null ? clamp20(semesterAvg - 0.65) : null,
           f1DomainAvg: f1Avg !== null ? clamp20(f1Avg - 0.5) : null,
           f2DomainAvg: f2Avg !== null ? clamp20(f2Avg - 0.7) : null,
           f3DomainAvg: f3Avg !== null ? clamp20(f3Avg - 0.65) : null,
@@ -1247,7 +1247,7 @@ export default function DashboardView() {
               : meta.streamLevel === '1bac'
               ? 'مبادئ التعداد، السحب بالتتابع أو في آن واحد، والمسائل التوليفية المدمجة'
               : 'الإحصاء الوصفي، قراءة الجداول والمخططات، والمسائل التوليفية متعددة المراحل',
-          domainAvg: clamp20(baseAvgNum - 0.95),
+          domainAvg: semesterAvg !== null ? clamp20(semesterAvg - 0.95) : null,
           f1DomainAvg: f1Avg !== null ? clamp20(f1Avg - 0.85) : null,
           f2DomainAvg: f2Avg !== null ? clamp20(f2Avg - 1.0) : null,
           f3DomainAvg: f3Avg !== null ? clamp20(f3Avg - 0.9) : null,
@@ -1825,17 +1825,21 @@ export default function DashboardView() {
         if (activeAvg > bestCls.avg) bestCls = { name: cls.className, avg: activeAvg };
       }
 
-      const acadScore =
-        activeAvg !== null ? Math.min(100, (activeAvg / 16) * 55 + cls.passRate * 0.45) : 65;
+      const hasActiveGrades = activeAvg !== null && cls.gradedStudentsCount > 0;
+      const acadScore = hasActiveGrades
+        ? Math.min(100, (activeAvg / 16) * 55 + cls.passRate * 0.45)
+        : 0;
       const attScore = Math.max(0, Math.min(100, cls.attendanceRate - cls.unjustifiedHours * 0.4));
-      const healthScore = Math.round(acadScore * 0.7 + attScore * 0.3);
-      if (healthScore < urgentCls.score) urgentCls = { name: cls.className, score: healthScore };
+      const healthScore = hasActiveGrades ? Math.round(acadScore * 0.7 + attScore * 0.3) : 0;
+      if (hasActiveGrades && healthScore < urgentCls.score) urgentCls = { name: cls.className, score: healthScore };
 
-      let levelBadge = 'جيد ومستقر';
-      if (healthScore >= 78 && cls.passRate >= 70) levelBadge = 'ممتاز ومتجانس';
-      else if (healthScore >= 62 && cls.passRate >= 50) levelBadge = 'جيد ومستقر';
-      else if (healthScore >= 48) levelBadge = 'متوسط يحتاج مواكبة';
-      else levelBadge = 'حرج يتطلب دعماً عاجلاً';
+      let levelBadge = 'في انتظار رصد النقط';
+      if (hasActiveGrades) {
+        if (healthScore >= 78 && cls.passRate >= 70) levelBadge = 'ممتاز ومتجانس';
+        else if (healthScore >= 62 && cls.passRate >= 50) levelBadge = 'جيد ومستقر';
+        else if (healthScore >= 48) levelBadge = 'متوسط يحتاج مواكبة';
+        else levelBadge = 'حرج يتطلب دعماً عاجلاً';
+      }
 
       let progNote = 'استقرار نسبي في مؤشرات التحصيل عبر الفروض الممسوحة.';
       if (cls.f1Avg !== null && cls.f2Avg !== null) {
@@ -2067,11 +2071,11 @@ export default function DashboardView() {
         domainTitle: aiDom.domainTitle || localDom.domainTitle,
         curriculumTopics: aiDom.curriculumTopics || localDom.curriculumTopics,
         domainAvg:
-          typeof aiDom.domainAvg === 'number' && !isNaN(aiDom.domainAvg)
+          clsStats.gradedStudentsCount > 0 && typeof aiDom.domainAvg === 'number' && !isNaN(aiDom.domainAvg)
             ? Number(aiDom.domainAvg.toFixed(2))
             : localDom.domainAvg,
         masteryRate:
-          typeof aiDom.masteryRate === 'number' && !isNaN(aiDom.masteryRate)
+          clsStats.gradedStudentsCount > 0 && typeof aiDom.masteryRate === 'number' && !isNaN(aiDom.masteryRate)
             ? Math.round(aiDom.masteryRate)
             : localDom.masteryRate,
         examWeightPct:
@@ -2161,7 +2165,7 @@ export default function DashboardView() {
             <div style="font-size: 11px; color: #475569; margin-top: 2px;">المحاور: ${esc(dom.curriculumTopics)}</div>
           </div>
           <div style="text-align: left; font-size: 12px; font-weight: 800; color: #0f172a;">
-            <span>المعدل: ${dom.domainAvg}/20</span> ·
+            <span>المعدل: ${dom.domainAvg ?? '--'}/20</span> ·
             <span>التحكم: ${dom.masteryRate}%</span> ·
             <span>الوزن: ${dom.examWeightPct}%</span> ·
             <span style="color: #be123c;">متعثرون: ${dom.strugglingCount}</span>
@@ -2814,8 +2818,9 @@ export default function DashboardView() {
                 if (!clsStats) return null;
 
                 const activeExamAvg = getActiveExamAvgForClass(clsStats);
-                const isCritical = rep.healthScore < 50 || clsStats.passRate < 45;
-                const isExcellent = rep.healthScore >= 76 && clsStats.passRate >= 65;
+                const hasExamGrades = activeExamAvg !== null && clsStats.gradedStudentsCount > 0;
+                const isCritical = hasExamGrades && (rep.healthScore < 50 || clsStats.passRate < 45);
+                const isExcellent = hasExamGrades && rep.healthScore >= 76 && clsStats.passRate >= 65;
 
                 return (
                   <div
@@ -2857,17 +2862,19 @@ export default function DashboardView() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-black border ${
-                            isCritical
+                            !hasExamGrades
+                              ? 'bg-slate-100 text-slate-700 border-slate-300'
+                              : isCritical
                               ? 'bg-rose-100 text-rose-800 border-rose-300'
                               : isExcellent
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                               : 'bg-blue-100 text-blue-900 border-blue-300'
                           }`}
                         >
-                          {rep.levelBadge}
+                          {hasExamGrades ? rep.levelBadge : 'في انتظار رصد النقط'}
                         </span>
                         <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-mono font-black">
-                          مؤشر الجودة: {rep.healthScore}/100
+                          مؤشر الجودة: {hasExamGrades ? `${rep.healthScore}/100` : '--/100'}
                         </span>
                       </div>
                     </div>
@@ -3470,12 +3477,12 @@ export default function DashboardView() {
             const strongestDom = [...domains].sort((a, b) => b.masteryRate - a.masteryRate)[0];
             const weakestDom = [...domains].sort((a, b) => a.masteryRate - b.masteryRate)[0];
 
-            const acadComponent =
-              cls.semesterAvg !== null
-                ? Math.min(100, (cls.semesterAvg / 16) * 55 + cls.passRate * 0.45)
-                : 65;
+            const hasClassGrades = cls.semesterAvg !== null && cls.gradedStudentsCount > 0;
+            const acadComponent = hasClassGrades
+              ? Math.min(100, (cls.semesterAvg! / 16) * 55 + cls.passRate * 0.45)
+              : 0;
             const attComponent = Math.max(0, Math.min(100, cls.attendanceRate - cls.unjustifiedHours * 0.4));
-            const healthScore = Math.round(acadComponent * 0.7 + attComponent * 0.3);
+            const healthScore = hasClassGrades ? Math.round(acadComponent * 0.7 + attComponent * 0.3) : null;
 
             return (
               <div
@@ -3527,18 +3534,22 @@ export default function DashboardView() {
 
                     <div className="text-left font-mono tabular-nums">
                       <div className="text-xs font-black text-slate-900">
-                        مؤشر الأداء: {healthScore}/100
+                        مؤشر الأداء: {healthScore !== null ? `${healthScore}/100` : '--/100'}
                       </div>
                       <div
                         className={`text-[11px] font-bold ${
-                          healthScore >= 75
+                          healthScore === null
+                            ? 'text-slate-500'
+                            : healthScore >= 75
                             ? 'text-emerald-700'
                             : healthScore >= 55
                             ? 'text-blue-700'
                             : 'text-rose-700'
                         }`}
                       >
-                        {healthScore >= 75
+                        {healthScore === null
+                          ? 'في انتظار رصد النقط'
+                          : healthScore >= 75
                           ? 'متفوق ومتجانس'
                           : healthScore >= 55
                           ? 'مستقر إجمالاً'
@@ -3586,7 +3597,7 @@ export default function DashboardView() {
                         <div className="flex items-center justify-between text-xs mb-1">
                           <span className="font-extrabold text-slate-800">{dom.shortTitle}</span>
                           <div className="flex items-center gap-2 font-mono tabular-nums text-[11px]">
-                            <span className="font-black text-slate-900">{dom.domainAvg}/20</span>
+                            <span className="font-black text-slate-900">{dom.domainAvg ?? '--'}/20</span>
                             <span aria-hidden="true" className="text-slate-300">
                               ·
                             </span>
@@ -3841,7 +3852,7 @@ export default function DashboardView() {
                       <div className="text-xs font-black text-emerald-950 flex items-center justify-between">
                         <span>نقطة القوة المعرفية للقسم (الأعلى تحكماً)</span>
                         <span className="font-mono tabular-nums text-emerald-800">
-                          {strongestDomain?.domainAvg}/20 · {strongestDomain?.masteryRate}%
+                          {strongestDomain?.domainAvg ?? '--'}/20 · {strongestDomain?.masteryRate}%
                         </span>
                       </div>
                       <div className="text-sm font-black text-slate-900 mt-1">
@@ -3856,7 +3867,7 @@ export default function DashboardView() {
                       <div className="text-xs font-black text-rose-950 flex items-center justify-between">
                         <span>المجال ذو الأولوية القصوى في الدعم والمعالجة</span>
                         <span className="font-mono tabular-nums text-rose-800">
-                          {priorityDomain?.domainAvg}/20 · {priorityDomain?.masteryRate}%
+                          {priorityDomain?.domainAvg ?? '--'}/20 · {priorityDomain?.masteryRate}%
                         </span>
                       </div>
                       <div className="text-sm font-black text-slate-900 mt-1">
@@ -3912,7 +3923,7 @@ export default function DashboardView() {
 
                           <div className="text-left font-mono tabular-nums flex-shrink-0">
                             <div className="text-base font-black text-slate-900">
-                              {dom.domainAvg}
+                              {dom.domainAvg ?? '--'}
                               <span className="text-xs text-slate-400 font-normal">/20</span>
                             </div>
                             <div className="text-xs font-bold" style={{ color: dom.color }}>
