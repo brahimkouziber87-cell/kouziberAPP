@@ -74,19 +74,31 @@
         return overlap >= Math.min(2, aTokens.length, bTokens.length);
     }
 
-    function slug(str) {
-        return String(str || '')
-            .trim()
-            .toLowerCase()
-            .replace(/\s+/g, '_')
-            .replace(/[^\w\u0600-\u06FF_-]/g, '')
-            .slice(0, 48);
-    }
-
     function detectClassIsBiof(className) {
         const s = String(className || '').trim().toUpperCase();
         if (!s) return false;
         return /(BIOF|TRCS\s*F|TRCS\s*BF|TC\s*SF|PCF|PC\s*F|PC\s*FR|SVT\s*F|SVT\s*FR|SEF|SMF|SM\s*F|FR\b|خ\s*ف|خيار\s*فرنس|فرنسية)/.test(s);
+    }
+
+    function isLiteraryOrArtsTrack(levelKey) {
+        return ['TCL', 'TCLSH', '1BAC_LSH', '2BAC_LSH', '1BAC_ARTS', '2BAC_ARTS'].includes(String(levelKey || '').trim());
+    }
+
+    function getDefaultSessionDurationForTrack(levelKey) {
+        const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
+        const trackObj = levelKey && cur[levelKey] ? cur[levelKey] : null;
+        if (trackObj && Number(trackObj.weeklyHours) > 0) {
+            return Number(trackObj.weeklyHours) <= 3 ? 1 : 2;
+        }
+        return isLiteraryOrArtsTrack(levelKey) ? 1 : 2;
+    }
+
+    function parseDurationHours(rawVal, levelKey) {
+        if (rawVal !== null && rawVal !== undefined && rawVal !== '') {
+            const parsed = parseFloat(String(rawVal).replace(/[^\d.]/g, ''));
+            if (Number.isFinite(parsed) && parsed > 0) return parsed;
+        }
+        return getDefaultSessionDurationForTrack(levelKey);
     }
 
     function computeSchoolWeekNumber(dateStr) {
@@ -2472,7 +2484,7 @@
 
     function buildPart1StartupForTrack(levelKey, effLang) {
         const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
-        const trackObj = cur[levelKey];
+        const trackObj = cur[levelKey] || (levelKey === '2BAC_TECH' ? cur['2BAC_EXP'] : (levelKey === '1BAC_TECH' ? cur['1BAC_EXP'] : null));
         const baseList = (OFFICIAL_PARTS_TEMPLATES.startup && (OFFICIAL_PARTS_TEMPLATES.startup[effLang] || OFFICIAL_PARTS_TEMPLATES.startup.ar)) || [];
         if (!trackObj) return baseList;
 
@@ -2481,17 +2493,35 @@
         const wkHours = Number(trackObj.weeklyHours) || 4;
         const coeff = Number(trackObj.coefficient) || 4;
         const numExams = Number(trackObj.examsPerSemester || trackObj.numberOfExams) || 3;
+        const numHomeworks = Number(trackObj.homeworksPerSemester || numExams) || numExams;
         const examDur = Number(trackObj.examDuration || trackObj.examDurationHours) || 2;
+        const isLitOrArts = isLiteraryOrArtsTrack(levelKey);
 
         let prereqScopeAr = 'مكتسبات السلك الإعدادي (الحساب العددي، المعادلات، الدوال الخطية والتآلفية، مبرهنة فيتاغورس وطاليس)';
         let prereqScopeFr = 'Acquis du cycle collégial (calcul numérique, équations, fonctions affines, théorèmes de Pythagore et Thalès)';
-        if (String(levelKey).startsWith('1BAC')) {
+        if (levelKey === 'TCL' || levelKey === 'TCLSH') {
+            prereqScopeAr = 'مكتسبات السلك الإعدادي (الحساب العددي، التناسبية، المعادلات والنظمات من الدرجة الأولى، الإحصاء)';
+            prereqScopeFr = 'Acquis du cycle collégial (calcul numérique, proportionnalité, équations et systèmes du 1er degré, statistique)';
+        } else if (levelKey === '1BAC_LSH' || levelKey === '1BAC_ARTS') {
+            prereqScopeAr = 'مكتسبات الجذع المشترك (الحساب العددي، التناسبية، المعادلات والمتراجحات، الإحصاء، عموميات الدوال)';
+            prereqScopeFr = 'Prérequis du Tronc Commun (calcul numérique, proportionnalité, équations/inéquations, statistique, fonctions)';
+        } else if (levelKey === '2BAC_LSH' || levelKey === '2BAC_ARTS') {
+            prereqScopeAr = 'مكتسبات السنة الأولى بكالوريا (التعداد، المتتاليات العددية، النهايات والاشتقاق، دراسة الدوال الحدودية والمتناظرة)';
+            prereqScopeFr = 'Prérequis de la 1ère Bac (dénombrement, suites numériques, limites et dérivation, étude des fonctions usuelles)';
+        } else if (String(levelKey).startsWith('1BAC')) {
             prereqScopeAr = 'مكتسبات الجذع المشترك (المجموعات العددية، الحدوديات، المعادلات والمتراجحات، الحساب المتجهي والمثلثي، عموميات الدوال)';
             prereqScopeFr = 'Prérequis du Tronc Commun (ensembles de nombres, polynômes, équations, calcul vectoriel et trigonométrique, fonctions)';
         } else if (String(levelKey).startsWith('2BAC')) {
             prereqScopeAr = 'مكتسبات السنة الأولى بكالوريا (المنطق، المتتاليات، النهايات، الاشتقاق، دراسة الدوال، والتعداد)';
             prereqScopeFr = 'Prérequis de la 1ère Bac (logique, suites, limites, dérivation, étude de fonctions et dénombrement)';
         }
+
+        const skillLevelsItemFr = isLitOrArts
+            ? 'Explication des niveaux d\'habiletés du cadre référentiel Note 142-08 (N1 : 60%, N2 : 40%)'
+            : 'Explication des niveaux d\'habiletés du cadre référentiel Note 142-08 (N1 : 40%, N2 : 45%, N3 : 15%)';
+        const skillLevelsItemAr = isLitOrArts
+            ? 'شرح المستويات المهارية للإطار المرجعي (المذكرة 142-08: م1 تطبيق مباشر 60%، م2 استحضار وتوليف 40%)'
+            : 'شرح المستويات المهارية للإطار المرجعي (المذكرة 142-08: م1 تطبيق مباشر 40%، م2 استحضار وتوظيف 45%، م3 توليف وحل مسائل 15%)';
 
         return [
             {
@@ -2528,13 +2558,13 @@
                                 title: isFr ? '2) Contrat didactique et modalités d\'évaluation (Note 142-08)' : '2) التعاقد الديداكتيكي وضوابط التقويم (المذكرة 142-08)',
                                 items: isFr
                                     ? [
-                                        `Présentation du système de contrôle continu : ${numExams} DS par semestre (${examDur}h par DS) et Devoirs Libres (DL)`,
-                                        'Explication des niveaux d\'habiletés du cadre référentiel (N1 : 45%-55%, N2 : 30%-40%, N3 : 10%-20%)',
+                                        `Présentation du système de contrôle continu : ${numExams} DS (${examDur}h par DS) et ${numHomeworks} Devoirs Libres (DL) par semestre`,
+                                        skillLevelsItemFr,
                                         'Méthodologie de rédaction mathématique rigoureuse et participation active en classe'
                                     ]
                                     : [
-                                        `توضيح نظام المراقبة المستمرة: ${numExams} فروض محروسة في كل أسدس (${examDur} س للفرض) مع الفروض المنزلية`,
-                                        'شرح المستويات المهارية للإطار المرجعي (م1: تطبيق مباشر، م2: استحضار وتوليف، م3: توليف وحل مسائل)',
+                                        `توضيح نظام المراقبة المستمرة: ${numExams} فروض محروسة (${examDur} س للفرض) و ${numHomeworks} فروض منزلية في كل أسدس`,
+                                        skillLevelsItemAr,
                                         'التعاقد حول منهجية التحرير الرياضي السليم والمشاركة الصفية الفعالة'
                                     ]
                             }
@@ -2585,7 +2615,7 @@
 
     function buildPart4AnnexForTrack(levelKey, effLang) {
         const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
-        const trackObj = cur[levelKey];
+        const trackObj = cur[levelKey] || (levelKey === '2BAC_TECH' ? cur['2BAC_EXP'] : (levelKey === '1BAC_TECH' ? cur['1BAC_EXP'] : null));
         const baseList = (OFFICIAL_PARTS_TEMPLATES.annex && (OFFICIAL_PARTS_TEMPLATES.annex[effLang] || OFFICIAL_PARTS_TEMPLATES.annex.ar)) || [];
         if (!trackObj) return baseList;
 
@@ -2593,7 +2623,7 @@
         const trackLabel = getTrackLabelForLang(trackObj, levelKey, isFr);
         const domains = getTrackDomainsForLang(trackObj, isFr);
 
-        const is2BacNationalMath = ['2BAC_EXP', '2BAC_SM', '2BAC_ECO', '2BAC_ARTS'].includes(levelKey);
+        const is2BacNationalMath = ['2BAC_EXP', '2BAC_SM', '2BAC_ECO', '2BAC_ARTS', '2BAC_TECH'].includes(levelKey);
         const is1BacRegionalMath = levelKey === '1BAC_LSH';
         const examPrepAr = is2BacNationalMath
             ? 'حصص المراجعة الشاملة والتحضير للامتحان الوطني الموحد للبكالوريا وفق الإطار المرجعي المحين'
@@ -3285,10 +3315,11 @@
         if (!Array.isArray(window.db.lessonLogs[className])) window.db.lessonLogs[className] = [];
 
         const opts = options || {};
+        const levelKeyForCls = (typeof window.getCurriculumLevelForClass === 'function' && window.getCurriculumLevelForClass(className)) || state.levelKey;
         const date = opts.date || document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10);
         const timeSlotSel = document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00';
         const timeSlot = opts.timeSlot || (timeSlotSel === 'custom' ? (document.getElementById('lessonLogCustomTime')?.value || 'توقيت مخصص') : timeSlotSel);
-        const duration = opts.duration || document.getElementById('lessonLogDuration')?.value || '2';
+        const duration = opts.duration || document.getElementById('lessonLogDuration')?.value || String(getDefaultSessionDurationForTrack(levelKeyForCls));
         const formSessionType = document.getElementById('lessonLogSessionType')?.value || 'cours';
         const homework = opts.homework !== undefined ? opts.homework : (document.getElementById('lessonLogHomework')?.value?.trim() || '');
         const notes = opts.notes !== undefined ? opts.notes : (document.getElementById('lessonLogNotes')?.value?.trim() || '');
@@ -3459,6 +3490,7 @@
         selectedLessonId: '',
         selectedAxisId: 'all',
         selectedParagraphId: 'all',
+        selectorSearch: '',
         pendingChecks: new Set(),
         parallelTargets: new Set(),
         showManualEditor: false,
@@ -3637,6 +3669,7 @@
             state.selectedLessonId = '';
             state.selectedAxisId = 'all';
             state.selectedParagraphId = 'all';
+            state.selectorSearch = '';
             state.progressCardSearch = '';
             state.progressCardSemester = 'all';
             state.progressCardStatus = 'all';
@@ -3704,8 +3737,7 @@
                     .filter(Boolean)
                     .some(t => isTitleMatchNormalized(lNum, t));
                 if (l.structuredLessonId === lesson.id || matchesTitle) {
-                    const dur = parseFloat(String(l.duration || '1').replace(/[^\d.]/g, ''));
-                    loggedHours += (Number.isFinite(dur) && dur > 0) ? dur : 1;
+                    loggedHours += parseDurationHours(l.duration ?? l.hours, levelKey);
                 }
             });
         }
@@ -5136,8 +5168,7 @@
             let lastDate = '';
             logs.forEach(l => {
                 if (!l) return;
-                const d = parseFloat(String(l.duration || '2').replace(/[^\d.]/g, ''));
-                totalHours += Number.isFinite(d) && d > 0 ? d : 2;
+                totalHours += parseDurationHours(l.duration ?? l.hours, targetLvl);
                 if (l.date && (!lastDate || String(l.date) > lastDate)) lastDate = String(l.date);
             });
             return {
@@ -5252,18 +5283,25 @@
         let homeworkCount = 0;
         let homeworkDoneCount = 0;
         let examLogsCount = 0;
+        let correctionLogsCount = 0;
+        let remedialLogsCount = 0;
         let hasStartupLog = false;
         let hasCorrectionLog = false;
 
         logs.forEach(l => {
             if (!l) return;
-            const d = parseFloat(String(l.duration || '2').replace(/[^\d.]/g, ''));
-            totalHours += Number.isFinite(d) && d > 0 ? d : 2;
+            totalHours += parseDurationHours(l.duration ?? l.hours, levelKey);
             if (l.date && (!lastDateStr || String(l.date) > lastDateStr)) lastDateStr = String(l.date);
             if (String(l.homework || '').trim()) homeworkCount++;
             if (l.homeworkCompleted || l.sessionType === 'homework') homeworkDoneCount++;
             if (l.sessionType === 'controle') examLogsCount++;
-            if (l.sessionType === 'correction') hasCorrectionLog = true;
+            if (l.sessionType === 'correction') {
+                hasCorrectionLog = true;
+                correctionLogsCount++;
+            }
+            if (l.isExtraSession || l.isRemedial || l.outOfSchedule || l.sessionType === 'soutien' || l.sessionType === 'rattrapage') {
+                remedialLogsCount++;
+            }
             const txt = `${l.number || ''} ${l.summary || ''} ${l.cahierPart || ''}`;
             if (/تشخيصي|انطلاق|diagnostique|startup/i.test(txt)) hasStartupLog = true;
         });
@@ -5275,6 +5313,12 @@
         const examLessons = getStructuredLessonsForTrack(levelKey, lang, 'exams');
         let examsPart3Done = 0;
         examLessons.forEach(ls => { examsPart3Done += countLessonCompletedItems(cls, ls).done; });
+
+        const annexLessons = getStructuredLessonsForTrack(levelKey, lang, 'annex');
+        let annexPart4Done = 0;
+        annexLessons.forEach(ls => { annexPart4Done += countLessonCompletedItems(cls, ls).done; });
+
+        const examsRequiredPerSem = Number(trackObj.examsPerSemester || trackObj.numberOfExams) || 3;
 
         const syncState = getOfficialAnnualDistributionSyncState(cls);
         const visas = getVisas(cls);
@@ -5374,6 +5418,17 @@
             statusColor,
             statusBg,
             checks,
+            note142Tracker: {
+                examsRequiredPerSem,
+                examLogsCount,
+                hasCorrectionLog,
+                correctionLogsCount,
+                homeworkCount,
+                homeworkDoneCount,
+                remedialLogsCount,
+                examsPart3Done,
+                annexPart4Done
+            },
             stats: {
                 totalLogs: logs.length,
                 totalHours: Math.round(totalHours * 10) / 10,
@@ -5477,10 +5532,20 @@
             : state.levelKey;
         const curAll = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
         const activeTrackSpec = curAll[levelKeyForInsp] || curAll.TCS || {};
-        const isLitTrack = ['TCL', 'TCLSH', '1BAC_LSH', '2BAC_LSH', '1BAC_ARTS', '2BAC_ARTS'].includes(levelKeyForInsp);
+        const isLitTrack = isLiteraryOrArtsTrack(levelKeyForInsp);
         const skillBreakdownLabel = isLitTrack
             ? '60% المستوى المهاري I (تطبيق مباشر) · 40% المستوى المهاري II (استحضار وتوليف)'
             : '40% المستوى المهاري I · 45% المستوى المهاري II · 15% المستوى المهاري III (توليف واستدلال)';
+        const nt = r.note142Tracker || {
+            examsRequiredPerSem: activeTrackSpec.examsPerSemester || 3,
+            examLogsCount: r.stats.examLogsCount || 0,
+            correctionLogsCount: 0,
+            homeworkCount: r.stats.homeworkCount || 0,
+            homeworkDoneCount: r.stats.homeworkDoneCount || 0,
+            remedialLogsCount: 0,
+            examsPart3Done: 0,
+            annexPart4Done: 0
+        };
 
         host.innerHTML = `
             <div class="sc-inspection-card">
@@ -5507,31 +5572,59 @@
                     </div>
                 </div>
 
-                <div style="background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%); border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:12px;">
+                <div class="sc-ref-spec-card" style="background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%); border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                         <strong style="font-size:0.82rem; color:#1e3a8a;">📐 البطاقة المرجعية الرسمية للمسلك (${esc(activeTrackSpec.name || r.trackName)}) — التوجيهات التربوية (نونبر 2007) والمذكرة 142-08</strong>
                         <span style="font-size:0.71rem; font-weight:800; color:#1d4ed8; background:#dbeafe; padding:2px 8px; border-radius:99px;">تغطية ≥ 75% من فقرات الفترة البينية في كل فرض</span>
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:8px; font-size:0.75rem;">
-                        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
+                        <div class="sc-ref-spec-tile" style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
                             <div style="color:#64748b; font-weight:700;">الحصيص الأسبوعي والسنوي</div>
                             <div style="color:#0f172a; font-weight:900; margin-top:2px;">${activeTrackSpec.weeklyHours || 5} س/أسبوع (${activeTrackSpec.annualHours || ((activeTrackSpec.weeklyHours || 5) * 34)} س/سنة)</div>
                         </div>
-                        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
+                        <div class="sc-ref-spec-tile" style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
                             <div style="color:#64748b; font-weight:700;">المعامل الرسمي للمادة</div>
                             <div style="color:#1e3a8a; font-weight:900; margin-top:2px;">المعامل ${activeTrackSpec.coefficient || 4}</div>
                         </div>
-                        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
+                        <div class="sc-ref-spec-tile" style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
                             <div style="color:#64748b; font-weight:700;">الفروض المحروسة في الأسدس</div>
                             <div style="color:#6d28d9; font-weight:900; margin-top:2px;">${activeTrackSpec.examsPerSemester || 3} فروض (${Number(activeTrackSpec.examDuration) || 2} س لكل فرض)</div>
                         </div>
-                        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
+                        <div class="sc-ref-spec-tile" style="background:#ffffff; border:1px solid #dbeafe; border-radius:7px; padding:6px 10px;">
                             <div style="color:#64748b; font-weight:700;">الفروض المنزلية في الأسدس</div>
                             <div style="color:#047857; font-weight:900; margin-top:2px;">${activeTrackSpec.homeworksPerSemester || activeTrackSpec.examsPerSemester || 3} فروض منزلية + حصة تصحيح</div>
                         </div>
                     </div>
                     <div style="margin-top:7px; font-size:0.73rem; color:#334155; font-weight:700;">
                         🎯 <strong>توزيع المستويات المهارية في الفروض المحروسة (ص 9 من المذكرة 142-08):</strong> ${esc(skillBreakdownLabel)}
+                    </div>
+                </div>
+
+                <div class="sc-note142-tracker">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <strong style="font-size:0.82rem;">🧭 مؤشرات التتبع العملي للمراقبة المستمرة والدعم (المذكرة 142-08 والمذكرة 155)</strong>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" onclick="window.StructuredCahier.setMode('selector'); window.StructuredCahier.setPart('exams');" style="padding:3px 9px; border-radius:6px; border:1px solid #d97706; background:#fffbeb; color:#92400e; font-family:'Cairo',sans-serif; font-size:0.72rem; font-weight:800; cursor:pointer;">توثيق الجزء 3 (الفروض) ←</button>
+                            <button type="button" onclick="window.StructuredCahier.setMode('selector'); window.StructuredCahier.setPart('annex');" style="padding:3px 9px; border-radius:6px; border:1px solid #047857; background:#ecfdf5; color:#065f46; font-family:'Cairo',sans-serif; font-size:0.72rem; font-weight:800; cursor:pointer;">توثيق الجزء 4 (الملحق) ←</button>
+                        </div>
+                    </div>
+                    <div class="sc-note142-pills">
+                        <div class="sc-note142-pill">
+                            <span>الفروض المحروسة المدونة</span>
+                            <strong>${nt.examLogsCount} / ${nt.examsRequiredPerSem}</strong>
+                        </div>
+                        <div class="sc-note142-pill">
+                            <span>حصص التصحيح وتحليل الأخطاء</span>
+                            <strong>${nt.correctionLogsCount} حصة</strong>
+                        </div>
+                        <div class="sc-note142-pill">
+                            <span>الواجبات المنزلية المصححة</span>
+                            <strong>${nt.homeworkDoneCount} / ${nt.homeworkCount}</strong>
+                        </div>
+                        <div class="sc-note142-pill">
+                            <span>الدعم التربوي والملحق</span>
+                            <strong>${nt.remedialLogsCount} حصة · ${nt.annexPart4Done} بند</strong>
+                        </div>
                     </div>
                 </div>
 
@@ -5809,14 +5902,21 @@
         const lessonPct = lessonCompletion.total > 0 ? Math.round((lessonCompletion.done / lessonCompletion.total) * 100) : 0;
 
         // بناء شجرة المحاور والفقرات وعناصر الإنجاز بوضع العلامة + السحب والإفلات (Drag & Drop) + شارة المزامنة التلقائية مع التوزيع السنوي
+        const selectorSearchQ = String(state.selectorSearch || '').trim().toLowerCase();
         let treeHtml = '';
         if (!activeLesson) {
             treeHtml = `<div style="padding:24px; text-align:center; color:#64748b; font-size:0.84rem; font-weight:700;">لا توجد دروس مبرمجة في هذا القسم حالياً.</div>`;
         } else {
             treeHtml = visibleAxes.map((ax, axIdx) => {
-                const filteredParas = state.selectedParagraphId === 'all'
+                const baseParas = state.selectedParagraphId === 'all'
                     ? (ax.paragraphs || [])
                     : (ax.paragraphs || []).filter(p => p.id === state.selectedParagraphId);
+                const filteredParas = selectorSearchQ
+                    ? baseParas.filter(p => {
+                        const hay = `${ax.title || ''} ${p.title || ''} ${(p.items || []).join(' ')}`.toLowerCase();
+                        return hay.includes(selectorSearchQ);
+                    })
+                    : baseParas;
                 if (filteredParas.length === 0) return '';
 
                 // حساب حالة التحديد للمحور وحالته المباشرة في التوزيع السنوي الوزاري
@@ -6137,12 +6237,13 @@
                 ${pedagogicalReferenceStripHtml}
 
                 <!-- Quick Selection Toolbar -->
-                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:7px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px;">
+                <div class="sc-quick-toolbar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:7px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px;">
                     <div style="font-size:0.78rem; font-weight:800; color:#334155; font-variant-numeric:tabular-nums;">
                         ضع علامة (✓) على الفقرات وعناصر الإنجاز المقررة في هذه الحصة (أو اسحب ⠿ لإعادة ترتيب المحاور والفقرات) —
                         <span style="color:${checkedCount > 0 ? '#059669' : '#64748b'};">المحدد حالياً: ${checkedCount} عنصر</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <input type="search" id="scSelectorTreeSearch" value="${esc(state.selectorSearch || '')}" oninput="window.StructuredCahier.setSelectorSearch(this.value)" placeholder="تصفية سريعة للفقرات والعناصر..." style="padding:4px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; font-family:'Cairo',sans-serif; font-size:0.75rem; min-width:175px;" />
                         <button type="button" onclick="window.StructuredCahier.selectNextPendingBatch()" style="padding:5px 10px; border-radius:6px; border:1px solid #86efac; background:#f0fdf4; color:#15803d; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">
                             اقتراح الفقرة الموالية تلقائياً
                         </button>
@@ -6159,11 +6260,11 @@
 
                 <!-- Interactive 3-Level Checklist Tree (Axis -> Paragraph -> Didactic Items) -->
                 <div style="max-height:420px; overflow-y:auto; padding-left:4px; margin-bottom:12px;">
-                    ${treeHtml}
+                    ${treeHtml || `<div style="padding:20px; text-align:center; color:#64748b; font-size:0.82rem; font-weight:700;">لا توجد فقرات أو عناصر تطابق عبارة البحث «${esc(state.selectorSearch)}».</div>`}
                 </div>
 
                 <!-- Zero-Typing Homework & Observation Presets -->
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
+                <div class="sc-quick-presets" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
                     <div>
                         <label style="display:block; font-size:0.75rem; font-weight:800; color:#92400e; margin-bottom:4px;">الواجب المنزلي (اختيار سريع بدون كتابة):</label>
                         <select id="scQuickHomeworkSelect" onchange="window.StructuredCahier.applyQuickHomework(this.value)" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid #fde68a; background:#fffbeb; font-family:'Cairo',sans-serif; font-size:0.8rem; font-weight:700; color:#78350f;">
@@ -6191,6 +6292,22 @@
                 </div>
 
                 ${parallelClassesHtml}
+
+                <!-- Sticky Session Action Footer Bar -->
+                <div class="sc-selector-footer-bar">
+                    <div class="sc-selector-footer-meta">
+                        <span class="sc-footer-count-pill">${checkedCount} عنصر محدد</span>
+                        <span>الأقسام المستهدفة: <strong>${esc(Array.from(state.parallelTargets.size > 0 ? state.parallelTargets : (cls ? [cls] : [])).join(' ، ') || 'اختر قسماً')}</strong></span>
+                    </div>
+                    <div class="sc-selector-footer-actions">
+                        <button type="button" onclick="window.StructuredCahier.fillManualFormFromChecks()" style="padding:7px 13px; border-radius:8px; border:1px solid #4338ca; background:#eef2ff; color:#3730a3; font-family:'Cairo',sans-serif; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+                            ✍️ نقل للتحرير اليدوي و LaTeX
+                        </button>
+                        <button type="button" id="btnDirectSaveCheckedSessionFooter" onclick="window.StructuredCahier.saveCheckedSessionDirectly()" style="padding:8px 16px; border-radius:8px; border:none; background:linear-gradient(135deg,#059669,#047857); color:#ffffff; font-family:'Cairo',sans-serif; font-size:0.81rem; font-weight:900; cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(5,150,105,0.22);">
+                            ✓ اعتماد وحفظ الحصة فوراً
+                        </button>
+                    </div>
+                </div>
             </div>
         `;
     }
@@ -6227,7 +6344,7 @@
             });
             const pct = tot > 0 ? Math.round((dn / tot) * 100) : 0;
             return `
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; min-width:135px;">
+                <div class="sc-matrix-class-progress-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; min-width:135px;">
                     <div style="font-size:0.78rem; font-weight:800; color:#0f172a; margin-bottom:4px;">${esc(cName)}</div>
                     <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.73rem; font-weight:700; color:#047857; font-variant-numeric:tabular-nums; margin-bottom:4px;">
                         <span>${dn}/${tot} عنصر</span>
@@ -6245,7 +6362,7 @@
         displayedLessons.forEach(lesson => {
             // صف عنوان الدرس (أحمر عريض متوسط مثل الملف المرفق)
             rowsHtml.push(`
-                <tr style="background:#fef2f2; border-top:2px solid #991b1b; border-bottom:1.5px solid #fecaca;">
+                <tr class="sc-matrix-lesson-row" style="background:#fef2f2; border-top:2px solid #991b1b; border-bottom:1.5px solid #fecaca;">
                     <td colspan="${parallelClasses.length + 3}" style="padding:11px 14px; text-align:center;">
                         <div style="font-size:1.05rem; font-weight:900; color:#b91c1c;" dir="${isFr ? 'ltr' : 'rtl'}">
                             ${lesson.order ? lesson.order + ' — ' : ''}${esc(lesson.title)}
@@ -6257,7 +6374,7 @@
             (lesson.axes || []).forEach(ax => {
                 // صف المحور الرئيسي (أحمر داكن عريض)
                 rowsHtml.push(`
-                    <tr style="background:#fff7ed; border-bottom:1px solid #fed7aa;">
+                    <tr class="sc-matrix-axis-row" style="background:#fff7ed; border-bottom:1px solid #fed7aa;">
                         <td style="padding:7px 8px; text-align:center; font-size:0.72rem; color:#9a3412; font-weight:800; border-left:1px dashed #cbd5e1;">—</td>
                         <td style="padding:8px 12px; font-size:0.9rem; font-weight:900; color:#991b1b; border-left:1px dashed #cbd5e1;" dir="${isFr ? 'ltr' : 'rtl'}">
                             ${esc(ax.title)}
@@ -7085,15 +7202,34 @@
 
         submitVisaForm(targetClass) {
             const cls = targetClass || document.getElementById('lessonLogClassSelect')?.value || '';
+            if (!cls) {
+                if (typeof window.showAppToast === 'function') {
+                    window.showAppToast('⚠️ يرجى اختيار القسم أولاً قبل تسجيل التأشيرة.', 'warning');
+                }
+                return null;
+            }
             const role = document.getElementById('scVisaRole')?.value || 'inspector';
-            const officerName = document.getElementById('scVisaOfficer')?.value || '';
+            const officerEl = document.getElementById('scVisaOfficer');
+            const notesEl = document.getElementById('scVisaNotes');
+            const officerName = (officerEl?.value || '').trim();
             const date = document.getElementById('scVisaDate')?.value || new Date().toISOString().slice(0, 10);
-            const notes = document.getElementById('scVisaNotes')?.value || '';
+            const rawNotes = (notesEl?.value || '').trim();
+            if (!rawNotes && !officerName) {
+                if (typeof window.showAppToast === 'function') {
+                    window.showAppToast('⚠️ يرجى إدخال ملاحظات التأشيرة أو اسم المؤشّر قبل الحفظ.', 'warning');
+                }
+                notesEl?.focus();
+                return null;
+            }
+            const notes = rawNotes || 'تم الاطلاع والتأشير وفق المذكرة 155';
             const created = addVisa(cls, { role, officerName, date, notes });
             if (created) {
+                if (officerEl) officerEl.value = '';
+                if (notesEl) notesEl.value = '';
                 if (typeof window.showAppToast === 'function') {
                     window.showAppToast('✓ تم حفظ التأشيرة الرسمية وتوثيقها في دفتر النصوص', 'success');
                 }
+                if (state.mode === 'inspection') renderInspectionView();
                 renderModeSwitcher();
             }
             return created;
@@ -7661,6 +7797,7 @@
             state.selectedLessonId = lessonId;
             state.selectedAxisId = 'all';
             state.selectedParagraphId = 'all';
+            state.selectorSearch = '';
             state.pendingChecks.clear();
             renderCascadingSelectorPanel();
             const activeCls = document.getElementById('lessonLogClassSelect')?.value || '';
@@ -7676,6 +7813,19 @@
         setParagraph(paraId) {
             state.selectedParagraphId = paraId || 'all';
             renderCascadingSelectorPanel();
+        },
+
+        setSelectorSearch(q) {
+            state.selectorSearch = String(q || '');
+            renderCascadingSelectorPanel();
+            const inp = document.getElementById('scSelectorTreeSearch');
+            if (inp) {
+                try {
+                    inp.focus();
+                    const len = inp.value.length;
+                    inp.setSelectionRange(len, len);
+                } catch (e) {}
+            }
         },
 
         addCustomItemFromInput(lessonId, axisId, paraId, inputId) {

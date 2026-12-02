@@ -16,6 +16,57 @@ import {
   QrCode
 } from 'lucide-react';
 
+const ALLOWED_AI_REPORT_TAGS = new Set([
+  'p', 'br', 'div', 'span', 'strong', 'b', 'em', 'i', 'u',
+  'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td', 'blockquote', 'hr', 'code', 'pre'
+]);
+
+const FORBIDDEN_AI_REPORT_TAGS = 'script,style,iframe,object,embed,svg,math,form,input,button,link,meta,base';
+
+function sanitizeAiReportHtml(rawHtml: string): string {
+  const input = String(rawHtml || '');
+  if (!input.trim()) return '';
+  if (typeof DOMParser !== 'undefined') {
+    try {
+      const doc = new DOMParser().parseFromString(input, 'text/html');
+      doc.body.querySelectorAll(FORBIDDEN_AI_REPORT_TAGS).forEach(el => el.remove());
+      const allEls = Array.from(doc.body.querySelectorAll('*'));
+      allEls.forEach(el => {
+        const tag = el.tagName.toLowerCase();
+        if (!ALLOWED_AI_REPORT_TAGS.has(tag)) {
+          const textNode = doc.createTextNode(el.textContent || '');
+          el.replaceWith(textNode);
+          return;
+        }
+        Array.from(el.attributes).forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = String(attr.value || '').trim().toLowerCase();
+          if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction') {
+            el.removeAttribute(attr.name);
+            return;
+          }
+          if (name === 'href' || name === 'src' || name === 'xlink:href') {
+            if (/^(?:javascript|vbscript|data):/i.test(val)) {
+              el.removeAttribute(attr.name);
+            }
+          }
+          if (!['class', 'dir', 'colspan', 'rowspan'].includes(name)) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return doc.body.innerHTML;
+    } catch {
+      // Fall through to strict regex sanitization
+    }
+  }
+  return input
+    .replace(/<(script|style|iframe|object|embed|svg|math)[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(?:javascript|vbscript|data):/gi, '');
+}
+
 export interface StudentMetric {
   id: string;
   name: string;
@@ -222,11 +273,13 @@ function diagnoseStudentMathError(std: StudentMetric): string {
     upper.includes('LETTRE') ||
     upper.includes('ECO') ||
     upper.includes('SGC') ||
+    /\b[12]?B?ARTS?\b/.test(upper) ||
     /(?:^|[^A-Z])(?:L|SH)(?:$|[^A-Z])/.test(upper) ||
     clsRaw.includes('آداب') ||
     clsRaw.includes('اداب') ||
     clsRaw.includes('إنسان') ||
     clsRaw.includes('انسان') ||
+    clsRaw.includes('فنون') ||
     clsRaw.includes('اقتصاد') ||
     clsRaw.includes('تدبير');
   const isCommonCore =
@@ -1166,7 +1219,7 @@ export default function AiRemediationView({
       }
 
       const data = await res.json();
-      setAiGeminiReportHtml(data.result || 'تم التحليل بنجاح.');
+      setAiGeminiReportHtml(sanitizeAiReportHtml(data.result || 'تم التحليل بنجاح.'));
       setShowGeminiModal(true);
     } catch (e: any) {
       notifyUser('حدث تنبيه أثناء استدعاء محرك الذكاء الاصطناعي: ' + (e.message || 'يرجى المحاولة مجدداً'), 'warning');
@@ -1881,7 +1934,7 @@ export default function AiRemediationView({
             <div className="p-5 md:p-6 overflow-y-auto flex-1 text-slate-800 text-sm leading-relaxed">
               {aiGeminiReportHtml ? (
                 <div
-                  dangerouslySetInnerHTML={{ __html: aiGeminiReportHtml }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeAiReportHtml(aiGeminiReportHtml) }}
                   className="prose prose-purple max-w-none"
                 />
               ) : (
@@ -1893,10 +1946,11 @@ export default function AiRemediationView({
               <button
                 type="button"
                 onClick={() => {
+                  const safeBodyHtml = sanitizeAiReportHtml(aiGeminiReportHtml || '');
                   const html = `
                     <html lang="ar" dir="rtl">
                     <head><title>تقرير التفتيش البيداغوجي وخطة المعالجة (المذكرة 142-08)</title><link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet"><style>body{font-family:'Cairo',sans-serif;padding:16px;}</style></head>
-                    <body>${aiGeminiReportHtml || ''}</body>
+                    <body>${safeBodyHtml}</body>
                     </html>
                   `;
                   if (typeof (window as any).printDocumentDirectly === 'function') {

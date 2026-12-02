@@ -15,6 +15,26 @@
     let dismissedSessionKey = null;
     let lastNotifiedSessionKey = null;
 
+    function escTimetableHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escTimetableJsAttr(str) {
+        return escTimetableHtml(String(str == null ? '' : str)
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, "\\'")
+            .replace(/"/g, '\\"')
+            .replace(/</g, '\\u003c')
+            .replace(/>/g, '\\u003e')
+            .replace(/\r?\n/g, ' '));
+    }
+
     /**
      * إعدادات الربط التلقائي الافتراضية
      */
@@ -733,16 +753,16 @@
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-right: 4px solid ${s.hasHomework ? '#7c3aed' : '#0284c7'}; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">
-                                <span>${s.startTime} - ${s.endTime}</span> | <span style="color: #0284c7;">قسم: ${s.className}</span>
-                                ${s.room ? `<span style="font-size: 0.74rem; background: #e2e8f0; color: #334155; padding: 1px 6px; border-radius: 4px; margin-right: 4px;">القاعة: ${s.room}</span>` : ''}
+                                <span>${escTimetableHtml(s.startTime)} - ${escTimetableHtml(s.endTime)}</span> | <span style="color: #0284c7;">قسم: ${escTimetableHtml(s.className)}</span>
+                                ${s.room ? `<span style="font-size: 0.74rem; background: #e2e8f0; color: #334155; padding: 1px 6px; border-radius: 4px; margin-right: 4px;">القاعة: ${escTimetableHtml(s.room)}</span>` : ''}
                             </div>
                             ${s.hasHomework ? `
                                 <div style="font-size: 0.78rem; color: #6b21a8; font-weight: 700; margin-top: 3px;">
-                                    📚 واجب مرتبط: ${s.homeworkItems.map(h => h.title).join(' | ')}
+                                    📚 واجب مرتبط: ${s.homeworkItems.map(h => escTimetableHtml(h.title)).join(' | ')}
                                 </div>
                             ` : `<div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">لا يوجد واجب منزلي مرتبط مسجل.</div>`}
                         </div>
-                        <button type="button" class="btn-action" onclick="openQuickAddSessionHomeworkModal('${s.className}', '${todayInfo.dateStr}')" style="font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; font-weight: 700; cursor: pointer;">
+                        <button type="button" class="btn-action" onclick="openQuickAddSessionHomeworkModal('${escTimetableJsAttr(s.className)}', '${escTimetableJsAttr(todayInfo.dateStr)}')" style="font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; font-weight: 700; cursor: pointer;">
                             + ربط واجب
                         </button>
                     </div>
@@ -756,7 +776,7 @@
         html += `
             <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;">
                 <div style="font-weight: 800; color: #475569; font-size: 0.9rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
-                    <span>🗓️ حصص الغد (${tomorrowInfo.dayName} ${tomorrowInfo.dateStr}):</span>
+                    <span>🗓️ حصص الغد (${escTimetableHtml(tomorrowInfo.dayName)} ${escTimetableHtml(tomorrowInfo.dateStr)}):</span>
                     <span style="font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 6px; font-weight: 700;">${tomorrowInfo.sessions.length} حصص</span>
                 </div>
         `;
@@ -770,15 +790,15 @@
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-right: 4px solid ${s.hasHomework ? '#7c3aed' : '#64748b'}; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div>
                             <div style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">
-                                <span>${s.startTime} - ${s.endTime}</span> | <span>قسم: ${s.className}</span>
+                                <span>${escTimetableHtml(s.startTime)} - ${escTimetableHtml(s.endTime)}</span> | <span>قسم: ${escTimetableHtml(s.className)}</span>
                             </div>
                             ${s.hasHomework ? `
                                 <div style="font-size: 0.78rem; color: #6b21a8; font-weight: 700; margin-top: 3px;">
-                                    📚 واجب مرتبط: ${s.homeworkItems.map(h => h.title).join(' | ')}
+                                    📚 واجب مرتبط: ${s.homeworkItems.map(h => escTimetableHtml(h.title)).join(' | ')}
                                 </div>
                             ` : `<div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">لا يوجد واجب منزلي مرتبط مسجل.</div>`}
                         </div>
-                        <button type="button" class="btn-action" onclick="openQuickAddSessionHomeworkModal('${s.className}', '${tomorrowInfo.dateStr}')" style="font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; font-weight: 700; cursor: pointer;">
+                        <button type="button" class="btn-action" onclick="openQuickAddSessionHomeworkModal('${escTimetableJsAttr(s.className)}', '${escTimetableJsAttr(tomorrowInfo.dateStr)}')" style="font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; font-weight: 700; cursor: pointer;">
                             + ربط واجب
                         </button>
                     </div>

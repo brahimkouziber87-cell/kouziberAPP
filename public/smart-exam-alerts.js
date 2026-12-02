@@ -14,6 +14,16 @@
     let currentSelectedExamId = null;
     let smartAlertsCache = null;
 
+    function escAlertHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     /**
      * استخراج كافة الفروض المحروسة والامتحانات المسجلة في التقويم السنوي
      */
@@ -1724,13 +1734,13 @@
             ${students.map((s, idx) => `
                 <tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
                     <td style="text-align:center;font-weight:800;">${idx + 1}</td>
-                    <td style="font-weight:800;">${s.name}</td>
-                    <td style="text-align:center;font-weight:700;">${s.className}</td>
-                    <td style="text-align:center;font-family:monospace;">${s.massar || '-'}</td>
-                    <td style="text-align:center;font-weight:900;color:#b91c1c;">${s.totalAbsent} س</td>
-                    <td style="text-align:center;font-weight:800;color:#dc2626;">${s.unjustifiedHours} س</td>
-                    <td style="text-align:center;font-weight:700;">${s.missedHw} مرات</td>
-                    <td style="text-align:center;font-weight:800;">${s.riskLabel}</td>
+                    <td style="font-weight:800;">${escAlertHtml(s.name)}</td>
+                    <td style="text-align:center;font-weight:700;">${escAlertHtml(s.className)}</td>
+                    <td style="text-align:center;font-family:monospace;">${escAlertHtml(s.massar || '-')}</td>
+                    <td style="text-align:center;font-weight:900;color:#b91c1c;">${escAlertHtml(s.totalAbsent)} س</td>
+                    <td style="text-align:center;font-weight:800;color:#dc2626;">${escAlertHtml(s.unjustifiedHours)} س</td>
+                    <td style="text-align:center;font-weight:700;">${escAlertHtml(s.missedHw)} مرات</td>
+                    <td style="text-align:center;font-weight:800;">${escAlertHtml(s.riskLabel)}</td>
                 </tr>
             `).join('')}
         </tbody>

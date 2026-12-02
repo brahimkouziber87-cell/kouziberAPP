@@ -255,7 +255,7 @@
         var avgVal = stats.currentAvg !== null ? stats.currentAvg : diag.total;
         var clsUpper = String(record.className || '').toUpperCase();
         var trackStr = String(record.trackName || '');
-        var isLit = clsUpper.indexOf('TCL') !== -1 || clsUpper.indexOf('TCO') !== -1 || clsUpper.indexOf('LSH') !== -1 || /(?:^|[^A-Z])SH(?:$|[^A-Z])/.test(clsUpper) || trackStr.indexOf('آداب') !== -1 || trackStr.indexOf('إنسانية') !== -1 || trackStr.indexOf('أصيل') !== -1;
+        var isLit = clsUpper.indexOf('TCL') !== -1 || clsUpper.indexOf('TCO') !== -1 || clsUpper.indexOf('LSH') !== -1 || /\b[12]?B?ARTS?\b/.test(clsUpper) || /(?:^|[^A-Z])SH(?:$|[^A-Z])/.test(clsUpper) || trackStr.indexOf('آداب') !== -1 || trackStr.indexOf('إنسانية') !== -1 || trackStr.indexOf('أصيل') !== -1 || trackStr.indexOf('فنون') !== -1;
         var isTc = clsUpper.indexOf('TCS') !== -1 || clsUpper.indexOf('TCT') !== -1 || clsUpper.indexOf('TCL') !== -1 || clsUpper.indexOf('TCO') !== -1 || trackStr.indexOf('الجذع المشترك') !== -1;
 
         var domainCatalog = [

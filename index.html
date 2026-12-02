@@ -96,7 +96,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Harmattan:wght@400;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=5.0.0">
+    <link rel="stylesheet" href="/style.css?v=5.0.1">
 
     <script type="module" src="/firebase-setup.js?v=4.9.9"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -5034,6 +5034,7 @@
                             <span class="ll-compliance-badge" style="background: #e0f2fe; color: #0284c7; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 20px; border: 1px solid #bae6fd;">
                                 التوجيهات 2007 · المذكرة 155 · المذكرة 142-08
                             </span>
+                            <span id="llTrackSpecPill" class="ll-track-spec-pill" style="display: none;"></span>
                         </div>
                         <p style="margin: 0; font-size: 0.82rem; color: #64748b; line-height: 1.5;">
                             تدوين وتتبع الحصص الدراسية، المحاور، الأهداف والكفايات، والأنشطة والواجبات المنزلية وفق المعايير الوزارية
@@ -5124,7 +5125,7 @@
                 <!-- Class Selection & Summary Statistics Row -->
                 <div class="ll-kpi-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;">
                     <!-- Class Selector -->
-                    <div>
+                    <div class="ll-kpi-selector">
                         <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">القسم المختار:</label>
                         <select id="lessonLogClassSelect" onchange="if(typeof onLessonLogClassSelectChanged==='function'){onLessonLogClassSelectChanged(this.value);}else{renderLessonLogs();}" style="width: 100%; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-weight: 800; font-size: 0.9rem; color: #0f172a; background: #f8fafc;"></select>
                     </div>
@@ -9292,19 +9293,19 @@ f(x) = x - 1 + ln(x) / x
 
     <script defer src="/secondary-math-curriculum.js?v=5.0.0"></script>
     <script defer src="/latex-math-engine.js?v=4.8.0"></script>
-    <script defer src="/app.js?v=4.9.9"></script>
-    <script defer src="/structured-cahier-selector.js?v=5.0.0"></script>
+    <script defer src="/app.js?v=5.0.2"></script>
+    <script defer src="/structured-cahier-selector.js?v=5.0.1"></script>
     <div id="root-pwa-install"></div>
     <script defer src="/resources.js?v=4.9.8"></script>
-    <script defer src="/tutoring-advanced.js?v=3.9"></script>
+    <script defer src="/tutoring-advanced.js?v=5.0.2"></script>
     <script defer src="/attendance-slip.js?v=3.9"></script>
-    <script defer src="/timetable-sync.js?v=3.9"></script>
+    <script defer src="/timetable-sync.js?v=5.0.2"></script>
     <script defer src="/annual-calendar.js?v=5.0.0"></script>
     <script defer src="/pedagogical-roadmap.js?v=3.9"></script>
     <script defer src="/google-calendar-sync.js?v=3.9"></script>
     <script defer src="/math-remediation-ai.js?v=3.9"></script>
     <script defer src="/ai-prompt-templates.js?v=3.9"></script>
-    <script defer src="/smart-exam-alerts.js?v=3.9"></script>
+    <script defer src="/smart-exam-alerts.js?v=5.0.2"></script>
     <script defer src="/vendor-qrcode.js?v=3.9.5"></script>
     <script defer src="/student-portfolio.js?v=3.9.7"></script>
     <script defer src="/admin-followup-alerts.js?v=3.9"></script>
@@ -9318,15 +9319,15 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/pedagogical-sharing.js?v=3.9"></script>
     <script defer src="/voice-search.js?v=3.9"></script>
     <script defer src="/upcoming-exams-timeline.js?v=5.0.0"></script>
-    <script defer src="/exam-report.js?v=5.0.0"></script>
+    <script defer src="/exam-report.js?v=5.0.2"></script>
     <script defer src="/academic-evolution-card.js?v=3.9"></script>
     <script defer src="/grades-absence-impact-chart.js?v=3.9"></script>
     <script defer src="/teacher-profile.js?v=3.9"></script>
     <script defer src="/desktop-app.js?v=3.9"></script>
     <script defer src="/chunked-pdf-engine.js?v=3.9.6"></script>
-    <script defer src="/ministerial-decrees-library.js?v=3.9"></script>
+    <script defer src="/ministerial-decrees-library.js?v=5.0.2"></script>
     <script defer src="/camera-notes-scanner.js?v=5.0.0"></script>
-    <script defer src="/student-remediation-plan.js?v=4.8.0"></script>
+    <script defer src="/student-remediation-plan.js?v=5.0.2"></script>
 
     <!-- زر الرجوع إلى أعلى الصفحة بتمرير ناعم -->
     <button type="button" id="btnScrollToTop" class="scroll-to-top-btn" onclick="scrollToTop()" title="الرجوع إلى أعلى الصفحة" aria-label="الرجوع للأعلى">
