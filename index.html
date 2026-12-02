@@ -90,13 +90,13 @@
     <!-- محرك التحميل الكسول عند الطلب للمكتبات الخارجية الثقيلة والوحدات غير الابتدائية -->
     <script src="/lazy-cdn-loader.js?v=3.9"></script>
     <!-- مكتبة أيقونات Lucide المتناسقة -->
-    <script src="/lucide-icons.js?v=4.9.7"></script>
+    <script src="/lucide-icons.js?v=5.0.0"></script>
 
     <!-- الخطوط المغربية الأصيلة وخطوط الرقعة واليد العربية للتقارير والواجهة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Harmattan:wght@400;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=4.9.9">
+    <link rel="stylesheet" href="/style.css?v=5.0.0">
 
     <script type="module" src="/firebase-setup.js?v=4.9.9"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -119,8 +119,8 @@
           } catch (err) {}
         });
 
-        var BASE_VERSION_NUM = 4.99;
-        var BASE_BUILD_VERSION = '2026.12.02.v4.9.9';
+        var BASE_VERSION_NUM = 5.0;
+        var BASE_BUILD_VERSION = '2026.12.02.v5.0.0';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -141,7 +141,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v4.9.9') {
+                if (key !== 'prof-digital-v5.0.0') {
                   return caches.delete(key);
                 }
               }));
@@ -3758,11 +3758,13 @@
                                     <option value="1BAC_SM">الأولى باكالوريا علوم رياضية (1BAC SM)</option>
                                     <option value="1BAC_ECO">الأولى باكالوريا علوم اقتصادية وتدبير (1BAC ECO)</option>
                                     <option value="1BAC_LSH">الأولى باكالوريا آداب وعلوم إنسانية (1BAC LSH)</option>
+                                    <option value="1BAC_ARTS">الأولى باكالوريا فنون تطبيقية (1BAC ARTS)</option>
                                     <option value="2BAC">الثانية باكالوريا (جميع المسالك - 2BAC)</option>
                                     <option value="2BAC_EXP">الثانية باكالوريا علوم تجريبية وتكنولوجيات (PC/SVT/STE/STM)</option>
                                     <option value="2BAC_SM">الثانية باكالوريا علوم رياضية (2BAC SM A/B)</option>
                                     <option value="2BAC_ECO">الثانية باكالوريا علوم اقتصادية وتدبير (2BAC ECO/SGC)</option>
                                     <option value="2BAC_LSH">الثانية باكالوريا آداب وعلوم إنسانية (2BAC LSH)</option>
+                                    <option value="2BAC_ARTS">الثانية باكالوريا فنون تطبيقية (2BAC ARTS)</option>
                                 </select>
                             </div>
 
@@ -5074,10 +5076,10 @@
                                 <span class="ll-tools-drawer-chevron" aria-hidden="true">▾</span>
                             </summary>
                             <div class="ll-tools-drawer-body">
-                                <!-- Camera Handwritten Pedagogical Plan / Lesson Log Scanner (Gemini Vision AI) -->
-                                <button type="button" id="btnOpenCameraPlanScannerHeader" onclick="window.openHandwrittenCameraScannerModal && window.openHandwrittenCameraScannerModal('lesson_plan', document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(13,148,136,0.28); color: #fff; cursor: pointer;" title="تصوير جذاذة الدرس أو التخطيط التربوي المكتوب بخط اليد بالكاميرا وتفريغه وتنظيمه تلقائياً في دفتر النصوص عبر Gemini AI">
-                                    <span data-lucide="camera" data-size="15"></span>
-                                    <span>مسح الجذاذة والتخطيط بالكاميرا (Gemini AI) 📸</span>
+                                <!-- Camera & Document Automatic Lesson Importer / Extractor (Gemini Vision AI + Smart Parser) -->
+                                <button type="button" id="btnOpenCameraPlanScannerHeader" onclick="window.openHandwrittenCameraScannerModal && window.openHandwrittenCameraScannerModal('lesson_plan', document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(13,148,136,0.28); color: #fff; cursor: pointer;" title="استيراد الدرس (من ملف نصي/LaTeX/Markdown أو نص ملصق أو صورة بالكاميرا) واستخراج المحاور والفقرات والعناصر آلياً واعتماده في دفتر النصوص">
+                                    <span data-lucide="file-search" data-size="15"></span>
+                                    <span>استيراد الدرس واستخراج المحاور والفقرات آلياً 📥✨</span>
                                 </button>
                                 <!-- LaTeX Equation & Formula Editor for Lesson Log -->
                                 <button type="button" id="btnOpenLatexMathModal" onclick="openLatexMathModal('editor')" class="btn-primary" style="background: linear-gradient(135deg, #4f46e5, #3730a3); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(79,70,229,0.28); color: #fff; cursor: pointer;" title="محرر معادلات وصيغ LaTeX المدمج لدفتر النصوص وبنك الصيغ والمبرهنات الرياضية">
@@ -9288,16 +9290,16 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/core/archive-dedup-engine.js?v=4.8.0"></script>
     <script defer src="/core/inspection-dossier-engine.js?v=4.8.0"></script>
 
-    <script defer src="/secondary-math-curriculum.js?v=4.8.0"></script>
+    <script defer src="/secondary-math-curriculum.js?v=5.0.0"></script>
     <script defer src="/latex-math-engine.js?v=4.8.0"></script>
     <script defer src="/app.js?v=4.9.9"></script>
-    <script defer src="/structured-cahier-selector.js?v=4.9.1"></script>
+    <script defer src="/structured-cahier-selector.js?v=5.0.0"></script>
     <div id="root-pwa-install"></div>
     <script defer src="/resources.js?v=4.9.8"></script>
     <script defer src="/tutoring-advanced.js?v=3.9"></script>
     <script defer src="/attendance-slip.js?v=3.9"></script>
     <script defer src="/timetable-sync.js?v=3.9"></script>
-    <script defer src="/annual-calendar.js?v=4.9.8"></script>
+    <script defer src="/annual-calendar.js?v=5.0.0"></script>
     <script defer src="/pedagogical-roadmap.js?v=3.9"></script>
     <script defer src="/google-calendar-sync.js?v=3.9"></script>
     <script defer src="/math-remediation-ai.js?v=3.9"></script>
@@ -9315,15 +9317,15 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/interactive-teaching.js?v=3.9"></script>
     <script defer src="/pedagogical-sharing.js?v=3.9"></script>
     <script defer src="/voice-search.js?v=3.9"></script>
-    <script defer src="/upcoming-exams-timeline.js?v=4.9.8"></script>
-    <script defer src="/exam-report.js?v=3.9"></script>
+    <script defer src="/upcoming-exams-timeline.js?v=5.0.0"></script>
+    <script defer src="/exam-report.js?v=5.0.0"></script>
     <script defer src="/academic-evolution-card.js?v=3.9"></script>
     <script defer src="/grades-absence-impact-chart.js?v=3.9"></script>
     <script defer src="/teacher-profile.js?v=3.9"></script>
     <script defer src="/desktop-app.js?v=3.9"></script>
     <script defer src="/chunked-pdf-engine.js?v=3.9.6"></script>
     <script defer src="/ministerial-decrees-library.js?v=3.9"></script>
-    <script defer src="/camera-notes-scanner.js?v=4.8.0"></script>
+    <script defer src="/camera-notes-scanner.js?v=5.0.0"></script>
     <script defer src="/student-remediation-plan.js?v=4.8.0"></script>
 
     <!-- زر الرجوع إلى أعلى الصفحة بتمرير ناعم -->

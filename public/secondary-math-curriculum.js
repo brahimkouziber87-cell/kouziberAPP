@@ -2933,6 +2933,22 @@
     };
 
     /**
+     * فتح شبكة توصيف الفرض المحروس (المذكرة 142-08) من الواجهة الرئيسية أو التبويبات
+     */
+    window.openExamFrameworkModal = function(levelId, semKey, examNum, targetClass) {
+        if (!levelId && !targetClass && typeof window.openCurrentExamSpecificationTable === 'function') {
+            window.openCurrentExamSpecificationTable();
+            return;
+        }
+        window.openSpecificationTableFromCurriculum(
+            levelId || _currentCurriculumLevel || 'TCS',
+            semKey || 's1',
+            examNum || 1,
+            targetClass
+        );
+    };
+
+    /**
      * بناء بطاقات الدروس والمحاور
      */
     function buildCurriculumCardsHTML(levelData, semesterFilter, targetClass) {
@@ -3846,7 +3862,13 @@
             ...s2Sched.map((ex, idx) => mapExamMilestone(ex, idx, 's2', 'الدورة 2'))
         ];
 
-        const isLitTrack = (_currentCurriculumLevel === 'TCL' || _currentCurriculumLevel === '1BAC_LSH' || _currentCurriculumLevel === '2BAC_LSH');
+        const isLitTrack = (
+            _currentCurriculumLevel === 'TCL' ||
+            _currentCurriculumLevel === '1BAC_LSH' ||
+            _currentCurriculumLevel === '2BAC_LSH' ||
+            _currentCurriculumLevel === '1BAC_ARTS' ||
+            _currentCurriculumLevel === '2BAC_ARTS'
+        );
         const skillDistributionNote = isLitTrack
             ? '60% للمستوى المهاري الأول (12 نقط) و40% للمستوى المهاري الثاني (8 نقط) وفق البند 3 من الصفحة 9.'
             : 'تخصيص 10% إلى 20% للمستوى المهاري الثالث مع الحرص على التوازن بين المستويين الأول والثاني وفق البند 3 من الصفحة 9.';

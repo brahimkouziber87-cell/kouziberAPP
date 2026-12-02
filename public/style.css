@@ -14253,3 +14253,156 @@ body.dark-mode .app-owner-meta {
     }
 }
 
+/* Camera & Lesson Import Preview Studio: Compact Strip, Mobile Responsiveness & Dark Mode */
+#handwrittenCameraScannerModal .cms-top-strip select {
+    width: auto !important;
+    max-width: 290px;
+    flex: 0 1 auto !important;
+}
+#handwrittenCameraScannerModal .cms-top-strip {
+    padding: 8px 18px !important;
+}
+@media (max-width: 900px) {
+    #handwrittenCameraScannerModal .cms-body-grid {
+        grid-template-columns: 1fr !important;
+    }
+    #handwrittenCameraScannerModal .cms-meta-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    #handwrittenCameraScannerModal .cms-top-strip select {
+        max-width: 100%;
+    }
+}
+@media (max-width: 560px) {
+    #handwrittenCameraScannerModal .cms-meta-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+body.dark-mode #lessonLogView .sc-mode-meta {
+    color: #cbd5e1 !important;
+}
+body.dark-mode #lessonLogView .sc-mode-meta > div:first-child > span:first-child {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #lessonLogView .sc-mode-meta > div:first-child > span:first-child strong {
+    color: #f8fafc !important;
+}
+body.dark-mode #lessonLogView .sc-mode-meta label {
+    background: rgba(30, 58, 138, 0.35) !important;
+    border-color: #3b82f6 !important;
+    color: #bfdbfe !important;
+}
+body.dark-mode #lessonLogView .sc-mode-meta button[onclick*="printStructuredMatrix(false)"] {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #handwrittenCameraScannerModal .cms-modal-shell,
+body.dark-mode #handwrittenCameraScannerModal .cms-preview-col {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-top-strip,
+body.dark-mode #handwrittenCameraScannerModal .cms-source-col,
+body.dark-mode #handwrittenCameraScannerModal .cms-preview-empty,
+body.dark-mode #handwrittenCameraScannerModal .cms-raw-card,
+body.dark-mode #handwrittenCameraScannerModal .cms-notes-card,
+body.dark-mode #handwrittenCameraScannerModal .cms-footer-bar,
+body.dark-mode #handwrittenCameraScannerModal .cms-preview-switcher,
+body.dark-mode #handwrittenCameraScannerModal #cameraCapturedPreviewWrapper {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-paste-box,
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-axis-card,
+body.dark-mode #handwrittenCameraScannerModal .cms-cahier-card,
+body.dark-mode #handwrittenCameraScannerModal .cms-note-row {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-para-card,
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-item-row {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-item-row.is-checked {
+    background: rgba(6, 78, 59, 0.45) !important;
+    border-color: #10b981 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-official-box {
+    background: rgba(30, 58, 138, 0.28) !important;
+    border-color: #3b82f6 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-adoption-card,
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-toolbar {
+    background: rgba(6, 78, 59, 0.25) !important;
+    border-color: #059669 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal #cameraScannerPreviewKpiStrip {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #0f766e !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal #cameraScannerPreviewKpiStrip span[style*="background:#ffffff"] {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal input,
+body.dark-mode #handwrittenCameraScannerModal select,
+body.dark-mode #handwrittenCameraScannerModal textarea {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-top-strip label,
+body.dark-mode #handwrittenCameraScannerModal .cms-source-col span[style*="color: #0f172a"],
+body.dark-mode #handwrittenCameraScannerModal .cms-preview-col span[style*="color: #0f172a"],
+body.dark-mode #handwrittenCameraScannerModal .cms-preview-empty div[style*="color: #0f172a"] {
+    color: #f8fafc !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-preview-empty div[style*="color: #475569"],
+body.dark-mode #handwrittenCameraScannerModal .cms-footer-bar span {
+    color: #cbd5e1 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-hours-wrap {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #cbd5e1 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-hours-wrap span {
+    color: #94a3b8 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-adoption-card span[style*="color: #065f46"],
+body.dark-mode #handwrittenCameraScannerModal .cms-adoption-card span[style*="color: #047857"],
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-toolbar span {
+    color: #a7f3d0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal .cms-tree-toolbar button[style*="background: #ffffff"] {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal #cameraScannerPreviewKpiStrip span[style*="background:#ffffff"] strong[style*="991b1b"] {
+    color: #fca5a5 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal #cameraScannerPreviewKpiStrip span[style*="background:#ffffff"] strong[style*="047857"],
+body.dark-mode #handwrittenCameraScannerModal #cameraScannerPreviewKpiStrip span[style*="background:#ffffff"] strong[style*="0f766e"] {
+    color: #6ee7b7 !important;
+}
+body.dark-mode #handwrittenCameraScannerModal #cameraScannerPreviewKpiStrip span[style*="background:#ffffff"] strong[style*="1e3a8a"] {
+    color: #93c5fd !important;
+}
+body.dark-mode #handwrittenCameraScannerModal #btnScannerPreviewModeCard:not([style*="1e3a8a"]) {
+    color: #cbd5e1 !important;
+}
+

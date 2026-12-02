@@ -5776,10 +5776,16 @@
             suggestedTopics: ['المتتاليات الحسابية والهندسية', 'الدوال العددية ونهاياتها', 'الاشتقاق وتطبيقاته الاقتصادية', 'الاحتمالات']
         },
         '1bac_l': {
-            label: 'السنة الأولى باكالوريا آداب وعلوم إنسانية (1BAC-L)',
+            label: 'السنة الأولى باكالوريا آداب وعلوم إنسانية (1BAC-LSH)',
             shortName: '1 باك آداب وإنسانية',
-            keywords: ['1bac', 'l', 'آداب', 'اداب'],
+            keywords: ['1bac', 'l', 'lsh', 'sh', 'آداب', 'اداب', 'إنسانية'],
             suggestedTopics: ['المتتاليات العددية', 'النهايات والاشتقاق', 'التعداد والاحتمالات']
+        },
+        '1bac_arts': {
+            label: 'السنة الأولى باكالوريا فنون تطبيقية (1BAC-ARTS)',
+            shortName: '1 باك فنون تطبيقية',
+            keywords: ['1bac', 'art', 'arts', 'فنون تطبيقية'],
+            suggestedTopics: ['الحساب العددي والتناسبية', 'الدوال العددية والاشتقاق', 'المتتاليات العددية', 'الإسقاط في الفضاء والمنظور']
         },
         '2bac_sm': {
             label: 'السنة الثانية باكالوريا علوم رياضية (2BAC-SM A/B)',
@@ -5799,6 +5805,18 @@
             keywords: ['2bac', 'eco', 'اقتصاد'],
             suggestedTopics: ['الدوال الأسية واللوغاريتمية وتطبيقاتها', 'المتتاليات العددية', 'حساب التكامل', 'الاحتمالات']
         },
+        '2bac_l': {
+            label: 'السنة الثانية باكالوريا آداب وعلوم إنسانية (2BAC-LSH)',
+            shortName: '2 باك آداب وإنسانية',
+            keywords: ['2bac', 'l', 'lsh', 'sh', 'آداب', 'اداب', 'إنسانية'],
+            suggestedTopics: ['المتتاليات العددية', 'الدوال اللوغاريتمية والأسية', 'حساب الاحتمالات']
+        },
+        '2bac_arts': {
+            label: 'السنة الثانية باكالوريا فنون تطبيقية (2BAC-ARTS)',
+            shortName: '2 باك فنون تطبيقية',
+            keywords: ['2bac', 'art', 'arts', 'فنون تطبيقية'],
+            suggestedTopics: ['المتتاليات العددية', 'الدوال اللوغاريتمية والأسية', 'الدوال الأصلية والتكامل', 'التحويلات الهندسية والتماثل']
+        },
         'custom': {
             label: '✏️ مستوى أو فئة مخصصة يدوياً...',
             shortName: 'مستوى مخصص',
@@ -5812,12 +5830,32 @@
      */
     function detectClassLevelCode(className) {
         if (!className) return 'all';
+        if (typeof window.getCurriculumLevelForClass === 'function') {
+            const track = window.getCurriculumLevelForClass(className);
+            const trackMap = {
+                'TCS': 'tcs',
+                'TCL': 'tcl',
+                '1BAC_SM': '1bac_sm',
+                '1BAC_EXP': '1bac_exp',
+                '1BAC_ECO': '1bac_eco',
+                '1BAC_LSH': '1bac_l',
+                '1BAC_ARTS': '1bac_arts',
+                '2BAC_SM': '2bac_sm',
+                '2BAC_EXP': '2bac_pc',
+                '2BAC_ECO': '2bac_eco',
+                '2BAC_LSH': '2bac_l',
+                '2BAC_ARTS': '2bac_arts'
+            };
+            if (track && trackMap[track]) return trackMap[track];
+        }
         const str = String(className).toLowerCase().replace(/[-_\s]+/g, '');
 
         // 2BAC
         if (str.includes('2bac') || str.includes('ثانيةباك') || str.includes('2b')) {
             if (str.includes('sm') || str.includes('رياضي')) return '2bac_sm';
             if (str.includes('eco') || str.includes('اقتصاد')) return '2bac_eco';
+            if (str.includes('art') || str.includes('فنون')) return '2bac_arts';
+            if (str.includes('l') || str.includes('sh') || str.includes('آداب') || str.includes('اداب') || str.includes('إنسانية') || str.includes('انسانية')) return '2bac_l';
             return '2bac_pc';
         }
 
@@ -5825,13 +5863,14 @@
         if (str.includes('1bac') || str.includes('اولىباك') || str.includes('أولىباك') || str.includes('1b')) {
             if (str.includes('sm') || str.includes('رياضي')) return '1bac_sm';
             if (str.includes('eco') || str.includes('اقتصاد')) return '1bac_eco';
-            if (str.includes('l') || str.includes('آداب') || str.includes('اداب')) return '1bac_l';
+            if (str.includes('art') || str.includes('فنون')) return '1bac_arts';
+            if (str.includes('l') || str.includes('sh') || str.includes('آداب') || str.includes('اداب') || str.includes('إنسانية') || str.includes('انسانية')) return '1bac_l';
             return '1bac_exp';
         }
 
         // Tronc Commun
         if (str.includes('tcs') || str.includes('tc') || str.includes('جذع') || str.includes('مشترك')) {
-            if (str.includes('tcl') || str.includes('آداب') || str.includes('اداب')) return 'tcl';
+            if (str.includes('tcl') || str.includes('tco') || str.includes('آداب') || str.includes('اداب')) return 'tcl';
             return 'tcs';
         }
 
