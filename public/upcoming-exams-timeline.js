@@ -563,9 +563,8 @@
         }
         if (levelFilter && levelFilter !== 'all') {
             if (levelFilter === 'BIOF') {
-                const biofMatches = classes.filter(cls => /biof|دولي|فرنسي|tcsf|1bsef|2bacsmf|2bacpcf|2bacsvtf|[\s\-_]f\b/i.test(String(cls)));
-                if (biofMatches.length > 0) return biofMatches;
-                return classes;
+                const biofRe = /biof|دولي|فرنسي|français|francais|international|tcsf|1bsef|1bsmf|1bac[\s\-_]*sef|1bac[\s\-_]*smf|2bsmf|2bpcf|2bsvtf|2bac[\s\-_]*smf|2bac[\s\-_]*pcf|2bac[\s\-_]*svtf|[\s\-_](?:f|fr)\b/i;
+                return classes.filter(cls => biofRe.test(String(cls)));
             }
             classes = classes.filter(cls => {
                 const detected = detectLevelFromClassName(cls);
