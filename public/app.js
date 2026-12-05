@@ -47,6 +47,43 @@
             };
         }
 
+        // تعقيم HTML القادم من الذكاء الاصطناعي قبل إدراجه: نص النموذج قد يتأثر بمدخلات (أسماء، ملاحظات)
+        // فيُدرج <img onerror> أو <script>. قائمة بيضاء للوسوم والسمات؛ كل ما عداها يتحول إلى نص.
+        if (typeof window !== 'undefined' && !window.sanitizeAiHtml) {
+            const AI_HTML_ALLOWED_TAGS = new Set(['div', 'span', 'p', 'br', 'hr', 'b', 'strong', 'i', 'em', 'u', 's', 'small', 'sub', 'sup', 'mark',
+                'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+                'caption', 'col', 'colgroup', 'blockquote', 'pre', 'code', 'section', 'article', 'header', 'footer', 'abbr',
+                'details', 'summary', 'figure', 'figcaption']);
+            const AI_HTML_DROP_TAGS = 'script,style,iframe,frame,frameset,object,embed,applet,link,meta,base,form,input,button,select,textarea,svg,math,template,noscript,portal,img,video,audio,source,picture';
+            const AI_HTML_ALLOWED_ATTRS = new Set(['class', 'dir', 'style', 'colspan', 'rowspan', 'title', 'lang', 'align']);
+            window.sanitizeAiHtml = function(rawHtml) {
+                const input = String(rawHtml == null ? '' : rawHtml);
+                if (!input.trim()) return '';
+                try {
+                    const doc = new DOMParser().parseFromString(`<body>${input}</body>`, 'text/html');
+                    doc.body.querySelectorAll(AI_HTML_DROP_TAGS).forEach((el) => el.remove());
+                    Array.from(doc.body.querySelectorAll('*')).forEach((el) => {
+                        if (!el.isConnected) return;
+                        if (!AI_HTML_ALLOWED_TAGS.has(el.tagName.toLowerCase())) {
+                            el.replaceWith(doc.createTextNode(el.textContent || ''));
+                            return;
+                        }
+                        Array.from(el.attributes).forEach((attr) => {
+                            const name = attr.name.toLowerCase();
+                            const value = String(attr.value || '');
+                            if (!AI_HTML_ALLOWED_ATTRS.has(name)) { el.removeAttribute(attr.name); return; }
+                            if (name === 'style' && /url\s*\(|expression\s*\(|javascript:|@import|behavior\s*:/i.test(value)) el.removeAttribute(attr.name);
+                        });
+                    });
+                    return doc.body.innerHTML;
+                } catch (_) {
+                    const d = document.createElement('div');
+                    d.textContent = input.replace(/<[^>]*>/g, ' ');
+                    return d.innerHTML;
+                }
+            };
+        }
+
         // Safe External URL Opener & In-App Toast Notification Helper (Iframe-Compatible)
         if (typeof window !== 'undefined') {
             window.openSafeExternalUrl = function(url) {
@@ -58526,9 +58563,9 @@ ${log.notes || 'سير الحصة عادي'}
                         if (diagBox) {
                             diagBox.style.display = 'block';
                             diagBox.innerHTML = `
-                                <div style="font-weight:800; color:#065f46; margin-bottom:3px;">✨ النمط المرصود: ${data.patternAlert || instantLocal.patternAlert}</div>
-                                <div style="color:#334155; margin-bottom:4px;"><strong>التشخيص البيداغوجي الذكي:</strong> ${data.pedagogicalDiagnosis || instantLocal.pedagogicalDiagnosis}</div>
-                                <div style="color:#0f766e;"><strong>💡 التوصية التربوية:</strong> ${data.pedagogicalRecommendation || instantLocal.pedagogicalRecommendation}</div>
+                                <div style="font-weight:800; color:#065f46; margin-bottom:3px;">✨ النمط المرصود: ${window.escapeHtml(data.patternAlert || instantLocal.patternAlert)}</div>
+                                <div style="color:#334155; margin-bottom:4px;"><strong>التشخيص البيداغوجي الذكي:</strong> ${window.escapeHtml(data.pedagogicalDiagnosis || instantLocal.pedagogicalDiagnosis)}</div>
+                                <div style="color:#0f766e;"><strong>💡 التوصية التربوية:</strong> ${window.escapeHtml(data.pedagogicalRecommendation || instantLocal.pedagogicalRecommendation)}</div>
                             `;
                         }
                         if (badgeEl) {
