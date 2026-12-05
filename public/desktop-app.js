@@ -1268,8 +1268,14 @@
             // Audit classes & students for duplicate or malformed IDs
             Object.keys(window.db.classes).forEach((clsName) => {
                 if (!Array.isArray(window.db.classes[clsName])) {
-                    window.db.classes[clsName] = [];
-                    fixes.push(`تصحيح قائمة تلاميذ القسم (${clsName})`);
+                    const wrapped = window.db.classes[clsName];
+                    if (wrapped && typeof wrapped === 'object' && Array.isArray(wrapped.students)) {
+                        window.db.classes[clsName] = wrapped.students;
+                        fixes.push(`تطبيع بنية تلاميذ القسم (${clsName})`);
+                    } else {
+                        window.db.classes[clsName] = [];
+                        fixes.push(`تصحيح قائمة تلاميذ القسم (${clsName})`);
+                    }
                 }
                 classesCount++;
                 const seenIds = new Set();

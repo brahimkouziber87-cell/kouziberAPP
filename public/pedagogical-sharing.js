@@ -123,7 +123,11 @@
 
                 // If portfolio data builder is available, use it; otherwise build structured student object from db
                 if (!portfolioData) {
-                    const studentObj = (db.classes && db.classes[className]) ? db.classes[className].find(s => s.id === studentId) : null;
+                    const rawClsEntry = db.classes && db.classes[className];
+                    const clsList = Array.isArray(rawClsEntry)
+                        ? rawClsEntry
+                        : (rawClsEntry && Array.isArray(rawClsEntry.students) ? rawClsEntry.students : []);
+                    const studentObj = clsList.find(s => s.id === studentId) || null;
                     const activeSemShare = typeof window.activeSemester !== 'undefined' ? window.activeSemester : 's1';
                     const gradesObj = (typeof window.getStudentGradesBySemester === 'function')
                         ? window.getStudentGradesBySemester(className, studentId, activeSemShare)

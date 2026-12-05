@@ -87,6 +87,16 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // Any other /api/* route is unavailable in the zero-dependency server: answer with JSON
+    // (never the SPA HTML) so the client shows a clear message instead of a JSON parse failure.
+    if (pathname.startsWith('/api/')) {
+        res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({
+            error: 'هذه الخدمة (المزامنة السحابية لحساب Gmail / الذكاء الاصطناعي) تتطلب تشغيل الخادم الكامل: npm run build ثم npm start (أو استعمال ملف التشغيل بعد التثبيت npm install).'
+        }));
+        return;
+    }
+
     if (pathname === '/' || pathname === '') {
         pathname = '/index.html';
     }

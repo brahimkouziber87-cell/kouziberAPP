@@ -5398,38 +5398,6 @@
         }
 
         var _headerSettingsMenuCloseHandler = null;
-        function toggleHeaderSettingsMenu(e) {
-            if (e) e.stopPropagation();
-            const dropdown = document.getElementById('headerSettingsDropdown');
-            if (!dropdown) return;
-
-            // تنظيف أي مستمع نقر سابق لتفادي التكرار وتراكم المستمعين
-            if (_headerSettingsMenuCloseHandler) {
-                document.removeEventListener('click', _headerSettingsMenuCloseHandler);
-                _headerSettingsMenuCloseHandler = null;
-            }
-
-            const isHidden = dropdown.style.display === 'none' || !dropdown.style.display;
-            if (isHidden) {
-                dropdown.style.display = 'flex';
-                if (window.renderLucide) window.renderLucide();
-                setTimeout(() => {
-                    _headerSettingsMenuCloseHandler = (ev) => {
-                        if (!dropdown.contains(ev.target)) {
-                            dropdown.style.display = 'none';
-                            if (_headerSettingsMenuCloseHandler) {
-                                document.removeEventListener('click', _headerSettingsMenuCloseHandler);
-                                _headerSettingsMenuCloseHandler = null;
-                            }
-                        }
-                    };
-                    document.addEventListener('click', _headerSettingsMenuCloseHandler);
-                }, 10);
-            } else {
-                dropdown.style.display = 'none';
-            }
-        }
-
         function closeHeaderSettingsMenu() {
             const dropdown = document.getElementById('headerSettingsDropdown');
             if (dropdown) dropdown.style.display = 'none';
@@ -5766,97 +5734,6 @@
             closeTeacherSettings();
             const legacy = document.getElementById('dataManagementModal');
             if (legacy) legacy.style.display = 'none';
-        }
-
-        async function saveTeacherSettings() {
-            const name = document.getElementById('settingsTeacherName').value.trim();
-            const username = document.getElementById('settingsUsername').value.trim();
-            const oldPwd = document.getElementById('settingsOldPassword').value;
-            const newPwd = document.getElementById('settingsNewPassword').value;
-
-            if (!name || !username) {
-                window.notifySafeToast('الاسم الكامل واسم المستخدم ضروريان.');
-                return;
-            }
-
-            // Check if password change is requested
-            if (oldPwd || newPwd) {
-                const isOldValid = await verifyPasswordMatch(oldPwd, db.teacherProfile.password);
-                if (!isOldValid) {
-                    window.notifySafeToast('القن السري الحالي غير صحيح.');
-                    return;
-                }
-                if (!newPwd) {
-                    window.notifySafeToast('يرجى إدخال القن السري الجديد.');
-                    return;
-                }
-                db.teacherProfile.password = await hashTeacherPasswordSecure(newPwd);
-            }
-
-            db.teacherProfile.name = name;
-            db.teacherProfile.username = username;
-            db.teacherProfile.academy = document.getElementById('settingsAcademy').value.trim();
-            db.teacherProfile.directorate = document.getElementById('settingsDirectorate').value.trim();
-            db.teacherProfile.school = document.getElementById('settingsSchool').value.trim();
-            db.teacherProfile.academicYear = document.getElementById('settingsAcademicYear').value.trim();
-            const cityField = document.getElementById('settingsCity');
-            if (cityField) db.teacherProfile.city = cityField.value.trim();
-            const studyLevelField = document.getElementById('settingsStudyLevel');
-            if (!db.settings) db.settings = {};
-            if (studyLevelField && studyLevelField.value) {
-                db.teacherProfile.studyLevel = studyLevelField.value;
-                db.settings.studyLevel = studyLevelField.value;
-            }
-            const syStartField = document.getElementById('settingsSchoolYearStart');
-            const syEndField = document.getElementById('settingsSchoolYearEnd');
-            if (syStartField && syStartField.value) db.settings.schoolYearStart = syStartField.value;
-            if (syEndField && syEndField.value) db.settings.schoolYearEnd = syEndField.value;
-
-            const threshold = parseInt(document.getElementById('settingsAbsenceThreshold').value);
-            if (!isNaN(threshold) && threshold > 0) {
-                db.absenceThreshold = threshold;
-                // Update the other input if it exists
-                const thresholdInput = document.getElementById('absenceThresholdInput');
-                if (thresholdInput) thresholdInput.value = threshold;
-                checkExcessiveAbsences();
-            }
-
-
-            if (!db.classColors) db.classColors = {};
-            Object.keys(db.classes).forEach(cls => {
-                const colorInput = document.getElementById(`color_class_${cls}`);
-                if (colorInput) {
-                    db.classColors[cls] = colorInput.value;
-                }
-            });
-
-            // حفظ ألوان بطاقات حالات الغياب المخصصة
-            if (!db.attendanceStatusColors) db.attendanceStatusColors = {};
-            ['حاضر', 'غائب', 'مبرر', 'متأخر'].forEach(stKey => {
-                const colorInput = document.getElementById(`color_status_${stKey}`);
-                if (colorInput) {
-                    db.attendanceStatusColors[stKey] = colorInput.value;
-                }
-            });
-            if (typeof applyAttendanceStatusColorsToDom === 'function') applyAttendanceStatusColorsToDom();
-
-            // Save WhatsApp Auto-Reminder Toggle State
-            const waToggle = document.getElementById('settingsWhatsappReminderToggle');
-            if (waToggle) {
-                if (!db.settings) db.settings = {};
-                db.settings.whatsappAutoReminder = waToggle.checked;
-                db.whatsappAutoReminderEnabled = waToggle.checked;
-                try {
-                    localStorage.setItem('app_whatsapp_auto_reminder', waToggle.checked ? 'true' : 'false');
-                } catch(e) {}
-                updateWhatsappReminderUIState();
-            }
-
-            saveDB();
-            updateTeacherNameInHeader();
-            if (typeof applyClassColorsToActiveViews === 'function') applyClassColorsToActiveViews();
-            closeTeacherSettings();
-            window.notifySafeToast('تم حفظ الإعدادات بنجاح!');
         }
 
 
@@ -8578,10 +8455,6 @@
             });
         }
 
-        function sendTutoringWhatsAppReminder(studentId, month) {
-            openTutoringWhatsAppModal(studentId, 'unpaid');
-        }
-
         function buildBulkWaMessageForStudent(std, tpl, month, meta) {
             const teacherSig = (db.teacherProfile && db.teacherProfile.name) ? ('\n\nالأستاذ(ة): ' + db.teacherProfile.name) : '';
             if (tpl === 'pack_low') {
@@ -9016,14 +8889,6 @@
                 }
                 display.textContent = fgCurrentValue === '' ? '-' : fgCurrentValue;
             }
-        }
-
-        function isFgAutoAdvanceEnabled() {
-            return false;
-        }
-
-        function scheduleFgAutoAdvance(delayMs = 260) {
-            // Auto-advance disabled per user request
         }
 
         function fgInput(val) {
@@ -13303,95 +13168,6 @@
 
         // إضافة تلميذ يدوياً
         var _isAddingStudentManually = false;
-        function addStudentManually() {
-            if (_isAddingStudentManually) return;
-            _isAddingStudentManually = true;
-            const unlock = () => { setTimeout(() => { _isAddingStudentManually = false; }, 450); };
-
-            const className = document.getElementById('classSelect').value;
-            if (!className) {
-                window.notifySafeToast('يرجى اختيار القسم المراد إضافة التلميذ إليه أولاً.');
-                unlock();
-                return;
-            }
-
-
-            const name = document.getElementById('manualStudentName').value.trim();
-            const massar = document.getElementById('manualStudentMassar').value.trim();
-            const birth = document.getElementById('manualStudentBirth').value.trim();
-
-
-            if (!name || name.length < 3) {
-                window.notifySafeToast('يرجى إدخال اسم التلميذ كاملاً.');
-                unlock();
-                return;
-            }
-
-
-            if (!db.classes[className]) db.classes[className] = [];
-            const students = db.classes[className];
-
-            // التحقق من منع التكرار برقم مسار
-            if (massar) {
-                const dupMassar = students.find(s => s.massar === massar || s.id === massar);
-                if (dupMassar) {
-                    window.notifySafeToast(`تنبيه لمنع التكرار: يوجد تلميذ مسجل بنفس رقم مسار (${massar}) في هذا القسم: "${dupMassar.name}" (الترتيب: ${dupMassar.orderNum}). تم إلغاء الإضافة.`);
-                    unlock();
-                    return;
-                }
-            }
-
-            // التحقق من منع التكرار بالاسم في نفس القسم
-            const dupName = students.find(s => s.name && s.name.trim().toLowerCase() === name.toLowerCase());
-            if (dupName) {
-                window.notifySafeToast(`تنبيه لمنع التكرار: التلميذ "${name}" مسجل بالفعل في هذا القسم (الترتيب: ${dupName.orderNum}). تم إلغاء الإضافة.`);
-                unlock();
-                return;
-            }
-
-            const yearMatch = birth.match(/\b(19\d{2}|20\d{2})\b/);
-            const birthYear = yearMatch ? yearMatch[1] : (birth.length >= 4 ? birth : '');
-
-            const nextOrder = students.length > 0 ? (Math.max(...students.map(s => s.orderNum || 0)) + 1) : 1;
-            const stdId = massar || ('std_' + Date.now());
-
-
-            students.push({
-                id: stdId,
-                orderNum: nextOrder,
-                name: name,
-                massar: massar,
-                birthDate: birth,
-                birthYear: birthYear,
-                group: 'all',
-                groupLabel: 'كامل القسم',
-                timetableAssignment: {
-                    enabled: true,
-                    className: className,
-                    group: 'all',
-                    groupLabel: 'كامل القسم',
-                    slots: [],
-                    slotsCount: 0,
-                    assignedAt: new Date().toISOString()
-                }
-            });
-
-
-            saveDB();
-            refreshClassDropdown();
-            document.getElementById('classSelect').value = className;
-            renderStudents();
-
-
-            // مسح الحقول بعد الإضافة
-            document.getElementById('manualStudentName').value = '';
-            document.getElementById('manualStudentMassar').value = '';
-            document.getElementById('manualStudentBirth').value = '';
-
-            unlock();
-            window.notifySafeToast(`تمت إضافة التلميذ [${name}] بنجاح إلى القسم [${className}].`);
-        }
-
 
         // حذف تلميذ يدوياً
         async function deleteStudent(className, studentId, studentName) {
@@ -14484,16 +14260,6 @@
             }
         }
 
-        // فتح النافذة وقراءة الملف المختار في الواجهة الرئيسية
-        function openMassarImportModalWithInputFile() {
-            const input = document.getElementById('excelFileInput');
-            if (input && input.files && input.files[0]) {
-                openMassarImportModal(input.files[0]);
-            } else {
-                openMassarImportModal();
-            }
-        }
-
         // إغلاق نافذة استيراد مسار
         function closeMassarImportModal() {
             const modal = document.getElementById('massarImportModal');
@@ -14606,10 +14372,6 @@
 
         function setMassarGroupStrategy(strategy) {
             recalcMassarGroups();
-        }
-
-        function togglePreviewStudentGroup(index) {
-            // لا يوجد تفويج - القسم كتلة موحدة
         }
 
         // تطبيع اسم التلميذ للمقارنة الدقيقة بين ملف مسار واللائحة السابقة
@@ -15533,34 +15295,6 @@
         window.normalizeStudentNameForMatching = normalizeStudentNameForMatching;
         window.computeMassarClassComparison = computeMassarClassComparison;
         window.renderMassarComparison = renderMassarComparison;
-
-        // دالة التوافقية السابقة لاستيراد ملف مسار فوري
-        function handleFileSelect(input) {
-            if (!input.files || !input.files[0]) return;
-            const match = input.files[0].name.match(/export_notesCC_([^_]+)_/i);
-            if (match && match[1]) {
-                const newClassInput = document.getElementById('newClassName');
-                if (newClassInput) newClassInput.value = match[1];
-            }
-        }
-
-        // الاستيراد المباشر مع استخراج مسار وتاريخ الازدياد والتوزيع التلقائي
-        function importExcel() {
-            const fileInput = document.getElementById('excelFileInput');
-            if (!fileInput || !fileInput.files || !fileInput.files[0]) {
-                // فتح نافذة الاستيراد الذكية مباشرة
-                openMassarImportModal();
-                return;
-            }
-            // فتح نافذة الاستيراد مع تحميل الملف لمعاينته وتأكيده مع خيارات التوزيع
-            openMassarImportModal(fileInput.files[0]);
-        }
-
-        // تصفية لائحة القسم حسب الفوج المختار (الكل / الفوج 1 / الفوج 2)
-        function setStudentGroupFilter(filter) {
-            activeStudentGroupFilter = filter;
-            renderStudents();
-        }
 
         // =========================================================================
         // منظومة استيراد لوائح مسار الجماعية دفعة واحدة لكافة الأقسام (Batch Massar Import)
@@ -19234,7 +18968,7 @@
             for (let e = 1; e <= examCount; e++) {
                 headers.push(`الفرض ${e}`);
             }
-            headers.push('معدل الفروض', 'الأنشطة المندمجة / المواظبة', 'ملاحظة مسار');
+            headers.push('معدل الفروض (100%)', 'المواظبة', 'ملاحظة مسار');
             rows.push(headers);
 
             students.forEach((std, idx) => {
@@ -19319,228 +19053,6 @@
         function exportCurrentTabPDF(tabToExport) {
             const target = tabToExport || (typeof activeTab !== 'undefined' ? activeTab : 'absence');
             openUniversalPdfPreviewModal(target);
-        }
-
-        async function legacyExportCurrentTabPDF() {
-            const className = document.getElementById('classSelect').value;
-            if (!className) { window.notifySafeToast('يرجى اختيار القسم أولاً.'); return; }
-
-            const examCount = getExamsCountForClass(className);
-            const container = document.createElement('div');
-            container.style.padding = '20px';
-            container.style.fontFamily = 'system-ui, -apple-system, sans-serif';
-            container.style.direction = 'rtl';
-            container.style.backgroundColor = '#fff';
-
-            const pAcademy = db.teacherProfile.academy || '';
-            const pDirectorate = db.teacherProfile.directorate || '';
-            const pSchool = db.teacherProfile.school || '';
-            const pName = db.teacherProfile.name || '';
-
-            const officialHeader = document.createElement('div');
-            officialHeader.style.display = 'flex';
-            officialHeader.style.justifyContent = 'space-between';
-            officialHeader.style.marginBottom = '20px';
-            officialHeader.style.borderBottom = '2px solid #333';
-            officialHeader.style.paddingBottom = '10px';
-            officialHeader.innerHTML = `
-                <div style="text-align: right; font-size: 0.9rem; line-height: 1.4;">
-                    ${pAcademy ? `الأكاديمية الجهوية: <strong>${pAcademy}</strong><br>` : ''}
-                    ${pDirectorate ? `المديرية الإقليمية: <strong>${pDirectorate}</strong><br>` : ''}
-                    ${pSchool ? `المؤسسة: <strong>${pSchool}</strong>` : ''}
-                </div>
-                <div style="text-align: left; font-size: 0.9rem; line-height: 1.4;">
-                    ${pName ? `الأستاذ(ة): <strong>${pName}</strong><br>` : ''}
-                </div>
-            `;
-            container.appendChild(officialHeader);
-
-            const header = document.createElement('h2');
-            header.style.textAlign = 'center';
-            header.style.color = '#1976d2';
-            header.style.marginBottom = '5px';
-
-            const subheader = document.createElement('h4');
-            subheader.style.textAlign = 'center';
-            subheader.style.color = '#555';
-            subheader.style.marginBottom = '20px';
-
-            if (activeTab === 'absence') {
-                const date = document.getElementById('datePicker').value;
-                const sessionStr = document.getElementById('sessionSelect').value;
-                header.textContent = `لائحة الغياب والواجبات والسلوك - قسم: ${className}`;
-                subheader.textContent = `التاريخ: ${date} | الفترة: ${sessionStr}`;
-            } else if (activeTab === 'grades') {
-                header.textContent = `نقط الفروض - قسم: ${className}`;
-                subheader.textContent = `عدد الفروض المعتمدة: ${examCount}`;
-            } else {
-                return;
-            }
-
-            container.appendChild(header);
-            container.appendChild(subheader);
-
-            const table = document.createElement('table');
-            table.style.width = '100%';
-            table.style.borderCollapse = 'collapse';
-            table.style.marginBottom = '20px';
-
-            const thead = document.createElement('thead');
-            const trHead = document.createElement('tr');
-            trHead.style.backgroundColor = '#1976d2';
-            trHead.style.color = 'white';
-
-            let cols = [];
-            if (activeTab === 'absence') {
-                cols = ['الرقم', 'اسم التلميذ', 'الغياب', 'الواجب', 'السلوك'];
-            } else if (activeTab === 'grades') {
-                cols = ['الرقم', 'اسم التلميذ', 'الفرض 1', 'الفرض 2'];
-                if (examCount >= 3) cols.push('الفرض 3');
-                if (examCount >= 4) cols.push('الفرض 4');
-                cols.push('المعدل الفصلي', 'المعدل المرجح');
-            }
-
-            cols.forEach(text => {
-                const th = document.createElement('th');
-                th.style.border = '1px solid #ddd';
-                th.style.padding = '8px';
-                th.style.textAlign = 'center';
-                th.textContent = text;
-                trHead.appendChild(th);
-            });
-            thead.appendChild(trHead);
-            table.appendChild(thead);
-
-            const tbody = document.createElement('tbody');
-            const students = db.classes[className] || [];
-
-            students.forEach((std, i) => {
-                const tr = document.createElement('tr');
-                tr.style.backgroundColor = i % 2 === 0 ? '#fff' : '#f9f9f9';
-
-                let rowData = [];
-
-                if (activeTab === 'absence') {
-                    const date = document.getElementById('datePicker').value;
-                    const sessionStr = document.getElementById('sessionSelect').value;
-                    const record = getRecord(std.id, date, sessionStr);
-                    const behaviorData = (db.behaviors[className] && db.behaviors[className][std.id]) ? db.behaviors[className][std.id] : { status: 'منضبط' };
-
-                    let attStatus = 'حاضر';
-                    let attColor = '#4caf50';
-                    if (record) {
-                        attStatus = record.status;
-                        if (attStatus === 'غائب') attColor = '#f44336';
-                        else if (attStatus === 'متأخر') attColor = '#ff9800';
-                        else if (attStatus === 'مبرر') attColor = '#2196f3';
-                    }
-
-                    let hwStatus = 'مُنجز';
-                    let hwColor = '#4caf50';
-                    if (record && record.homework === 'لم ينجز') {
-                        hwStatus = 'لم ينجز';
-                        hwColor = '#f44336';
-                    }
-
-                    let behStatus = behaviorData.status || 'منضبط';
-                    let behColor = '#4caf50';
-                    if (behStatus === 'مشوش') behColor = '#f44336';
-                    else if (behStatus === 'تنبيه') behColor = '#ff9800';
-
-                    rowData = [
-                        { text: std.orderNum },
-                        { text: std.name },
-                        { text: attStatus, color: attColor },
-                        { text: hwStatus, color: hwColor },
-                        { text: behStatus, color: behColor }
-                    ];
-                } else if (activeTab === 'grades') {
-                    const semGrades = (typeof getStudentGradesBySemester === 'function')
-                        ? getStudentGradesBySemester(className, std.id, window.activeSemester || 's1')
-                        : null;
-                    const rawGrades = (db.grades[className] && db.grades[className][std.id]) ? db.grades[className][std.id] : {};
-                    const grades = (semGrades && (semGrades.f1 !== '' || semGrades.f2 !== '' || semGrades.f3 !== '' || semGrades.f4 !== '')) ? semGrades : rawGrades;
-                    const avg = calculateStudentAvg(grades, className);
-                    const coef = getSubjectCoefForClass(className);
-                    const weightedAvg = avg !== null ? parseFloat((avg * coef).toFixed(2)) : '-';
-
-                    rowData = [
-                        { text: std.orderNum },
-                        { text: std.name },
-                        { text: grades.f1 !== undefined && grades.f1 !== '' ? grades.f1 : '-' },
-                        { text: grades.f2 !== undefined && grades.f2 !== '' ? grades.f2 : '-' }
-                    ];
-
-                    if (examCount >= 3) {
-                        rowData.push({ text: grades.f3 !== undefined && grades.f3 !== '' ? grades.f3 : '-' });
-                    }
-                    if (examCount >= 4) {
-                        rowData.push({ text: grades.f4 !== undefined && grades.f4 !== '' ? grades.f4 : '-' });
-                    }
-
-                    rowData.push(
-                        { text: avg !== null ? parseFloat(avg.toFixed(2)) : '-', color: (avg !== null && avg >= 10) ? '#2e7d32' : (avg !== null ? '#d32f2f' : 'inherit') },
-                        { text: weightedAvg, color: '#3730a3' }
-                    );
-                }
-
-                rowData.forEach(item => {
-                    const td = document.createElement('td');
-                    td.style.border = '1px solid #ddd';
-                    td.style.padding = '8px';
-                    td.style.textAlign = 'center';
-                    td.style.fontWeight = 'bold';
-                    td.textContent = item.text;
-                    if (item.color) td.style.color = item.color;
-                    tr.appendChild(td);
-                });
-
-                tbody.appendChild(tr);
-            });
-
-            table.appendChild(tbody);
-            container.appendChild(table);
-
-            const opt = {
-                margin:       10,
-                filename:     `${activeTab === 'grades' ? 'نقط' : 'غياب'}_${className}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            const btn = document.querySelector('button[onclick="exportCurrentTabPDF()"]');
-            const originalText = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.innerHTML = '⏳ جاري التحضير...';
-                btn.disabled = true;
-            }
-
-            if (typeof html2pdf === 'undefined' && typeof window.ensureHtml2PdfLoaded === 'function') {
-                await window.ensureHtml2PdfLoaded();
-            }
-            if (typeof html2pdf !== 'function') {
-                window.notifySafeToast('مكتبة تصدير PDF غير متوفرة حالياً.');
-                if (btn) {
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                }
-                return;
-            }
-
-            html2pdf().set(opt).from(container).save().then(() => {
-                if (btn) {
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                }
-            }).catch(e => {
-                console.error("Error generating PDF:", e?.message || String(e));
-                window.notifySafeToast("حدث خطأ أثناء إنشاء التقرير.");
-                if (btn) {
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                }
-            });
         }
 
         window.printBehaviorReport = printBehaviorReport;
@@ -24183,22 +23695,6 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
         }
 
 
-        function focusAndGenerateAiPlan() {
-            const className = document.getElementById('reportClassSelect').value;
-            if (!className) {
-                window.notifySafeToast('الرجاء اختيار القسم أولاً لعرض التقرير وتحليل الأداء.');
-                const select = document.getElementById('reportClassSelect');
-                if (select) select.focus();
-                return;
-            }
-            const aiCard = document.getElementById('aiSupportPlanCard');
-            if (aiCard) {
-                aiCard.style.display = 'block';
-                aiCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            generateAiSupportPlan();
-        }
-
         async function generateAiSupportPlan() {
             const rawClassName = document.getElementById('reportClassSelect').value;
             const resolved = resolveReportTargetClasses(rawClassName);
@@ -28362,46 +27858,6 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 });
         }
 
-        async function exportCustomReport() {
-            const rawClassName = document.getElementById('reportClassSelect').value;
-            const resolved = resolveReportTargetClasses(rawClassName);
-            if (!rawClassName || resolved.classes.length === 0) { window.notifySafeToast('يرجى اختيار القسم لتصدير التقرير.'); return; }
-            if (reportDataCache.length === 0) { window.notifySafeToast('لا توجد بيانات لتصديرها.'); return; }
-            if (typeof XLSX === 'undefined' && typeof window.ensureXlsxLoaded === 'function') {
-                await window.ensureXlsxLoaded();
-            }
-            if (typeof XLSX === 'undefined') {
-                window.notifySafeToast('مكتبة Excel غير متوفرة حالياً.');
-                return;
-            }
-
-            const className = resolved.label || rawClassName;
-            const sheetTitle = String(resolved.shortLabel || className).replace(/[\\\/\?\*\[\]:]/g, '_').slice(0, 31) || 'تقرير';
-            const dateFrom = document.getElementById('reportDateFrom').value;
-            const dateTo = document.getElementById('reportDateTo').value;
-
-            const ws = XLSX.utils.json_to_sheet(reportDataCache, { origin: "A8" });
-            const tp = (db && db.teacherProfile) || {};
-            const pAcademy = tp.academy || '';
-            const pDirectorate = tp.directorate || '';
-            const pSchool = tp.school || '';
-            const pName = tp.name || '';
-
-            XLSX.utils.sheet_add_aoa(ws, [
-                ['الأكاديمية الجهوية:', pAcademy],
-                ['المديرية الإقليمية:', pDirectorate],
-                ['المؤسسة:', pSchool],
-                ['الأستاذ(ة):', pName],
-                ['القسم:', className],
-                ['الفترة:', `من ${dateFrom} إلى ${dateTo}`],
-                []
-            ], { origin: "A1" });
-
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
-            XLSX.writeFile(wb, `تقرير_${className}_من_${dateFrom}_إلى_${dateTo}.xlsx`);
-        }
-
         async function exportAllClassesPDF() {
             const classes = typeof getSortedClasses === 'function' ? getSortedClasses(true) : Object.keys((db && db.classes) || {});
             if (classes.length === 0) { window.notifySafeToast('لا توجد أقسام مسجلة لتصديرها.'); return; }
@@ -28596,215 +28052,6 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     btn.disabled = false;
                 }
             }
-        }
-
-        async function exportPDFReport() {
-            const rawClassName = document.getElementById('reportClassSelect').value;
-            const resolved = resolveReportTargetClasses(rawClassName);
-            if (!rawClassName || resolved.classes.length === 0) { window.notifySafeToast('يرجى اختيار القسم لتصدير التقرير.'); return; }
-            const className = resolved.label || rawClassName;
-            if (reportDataCache.length === 0) { window.notifySafeToast('لا توجد بيانات لتصديرها.'); return; }
-
-            const includeCharts = await window.showConfirmDialog('هل تريد تضمين الرسوم البيانية (المبيانات) في ملف الـ PDF المصدّر؟');
-            if (typeof html2pdf === 'undefined' && typeof window.ensureHtml2PdfLoaded === 'function') {
-                await window.ensureHtml2PdfLoaded();
-            }
-            if (typeof html2pdf !== 'function') {
-                window.notifySafeToast('مكتبة تصدير PDF غير متوفرة حالياً.');
-                return;
-            }
-
-            const dateFrom = document.getElementById('reportDateFrom').value;
-            const dateTo = document.getElementById('reportDateTo').value;
-
-            const container = document.createElement('div');
-            container.style.padding = '20px';
-            container.style.fontFamily = 'system-ui, -apple-system, sans-serif';
-            container.style.direction = 'rtl';
-            container.style.backgroundColor = '#fff';
-
-            const tpSingle = (db && db.teacherProfile) || {};
-            const pAcademy = tpSingle.academy || '';
-            const pDirectorate = tpSingle.directorate || '';
-            const pSchool = tpSingle.school || '';
-            const pName = tpSingle.name || '';
-
-            const officialHeader = document.createElement('div');
-            officialHeader.style.display = 'flex';
-            officialHeader.style.justifyContent = 'space-between';
-            officialHeader.style.marginBottom = '20px';
-            officialHeader.style.borderBottom = '2px solid #333';
-            officialHeader.style.paddingBottom = '10px';
-            officialHeader.innerHTML = `
-                <div style="text-align: right; font-size: 0.9rem; line-height: 1.4;">
-                    ${pAcademy ? `الأكاديمية الجهوية: <strong>${escapeHtml(pAcademy)}</strong><br>` : ''}
-                    ${pDirectorate ? `المديرية الإقليمية: <strong>${escapeHtml(pDirectorate)}</strong><br>` : ''}
-                    ${pSchool ? `المؤسسة: <strong>${escapeHtml(pSchool)}</strong>` : ''}
-                </div>
-                <div style="text-align: left; font-size: 0.9rem; line-height: 1.4;">
-                    ${pName ? `الأستاذ(ة): <strong>${escapeHtml(pName)}</strong><br>` : ''}
-                </div>
-            `;
-            container.appendChild(officialHeader);
-
-            const header = document.createElement('h2');
-            header.textContent = `تقرير القسم: ${className}`;
-            header.style.textAlign = 'center';
-            header.style.color = '#1976d2';
-            header.style.marginBottom = '5px';
-            container.appendChild(header);
-
-            const subheader = document.createElement('h4');
-            subheader.textContent = `الفترة: من ${dateFrom} إلى ${dateTo}`;
-            subheader.style.textAlign = 'center';
-            subheader.style.color = '#555';
-            subheader.style.marginBottom = '20px';
-            container.appendChild(subheader);
-
-            const statsClone = document.getElementById('reportStatsBar').cloneNode(true);
-            statsClone.style.marginBottom = '20px';
-            statsClone.style.display = 'flex';
-            statsClone.style.justifyContent = 'space-around';
-            statsClone.style.backgroundColor = '#f1f1f1';
-            statsClone.style.padding = '10px';
-            statsClone.style.borderRadius = '8px';
-            container.appendChild(statsClone);
-
-            const tableClone = document.getElementById('reportTable').cloneNode(true);
-            const cloneTbody = tableClone.querySelector('tbody');
-            if (cloneTbody && window._lastReportFullRowsHtml) {
-                cloneTbody.innerHTML = window._lastReportFullRowsHtml;
-            } else if (cloneTbody) {
-                const sentinel = cloneTbody.querySelector('#reportVirtualScrollSentinelRow');
-                if (sentinel) sentinel.remove();
-            }
-            tableClone.style.width = '100%';
-            tableClone.style.borderCollapse = 'collapse';
-            tableClone.style.tableLayout = 'auto';
-            tableClone.style.marginBottom = '30px';
-
-            const ths = tableClone.querySelectorAll('th');
-            ths.forEach((th, idx) => {
-                th.style.border = '1px solid #cbd5e1';
-                th.style.padding = '7px 6px';
-                th.style.backgroundColor = '#1e3a8a';
-                th.style.color = 'white';
-                th.style.whiteSpace = 'nowrap';
-                th.style.textAlign = (idx === 1 || th.classList.contains('th-name')) ? 'right' : 'center';
-            });
-            const tds = tableClone.querySelectorAll('td');
-            tds.forEach((td) => {
-                td.style.border = '1px solid #cbd5e1';
-                td.style.padding = '6px 7px';
-                if (td.classList.contains('td-name')) {
-                    td.style.textAlign = 'right';
-                    td.style.fontWeight = '700';
-                } else {
-                    td.style.textAlign = 'center';
-                    td.style.whiteSpace = 'nowrap';
-                }
-            });
-            container.appendChild(tableClone);
-
-            if (includeCharts) {
-                const addChartToContainer = (canvasId, cardId, titleText, titleColor) => {
-                    const canvas = document.getElementById(canvasId);
-                    if (document.getElementById(cardId) && document.getElementById(cardId).style.display !== 'none' && canvas) {
-                        const chartTitle = document.createElement('h3');
-                        chartTitle.textContent = titleText;
-                        chartTitle.style.textAlign = 'center';
-                        chartTitle.style.marginTop = '20px';
-                        chartTitle.style.color = titleColor;
-                        container.appendChild(chartTitle);
-
-                        const img = document.createElement('img');
-                        img.src = canvas.toDataURL('image/png', 1.0);
-                        img.style.maxWidth = '90%';
-                        img.style.display = 'block';
-                        img.style.margin = '0 auto 30px auto';
-                        container.appendChild(img);
-                    }
-                };
-
-                addChartToContainer('attendancePieChart', 'attendancePieChartCard', 'نسبة الحضور والغياب', '#0288d1');
-                addChartToContainer('absenceByDayChart', 'absenceByDayChartCard', 'تحليل أنماط الغياب (حسب أيام الأسبوع)', '#e11d48');
-                addChartToContainer('monthlyAbsenceEvolutionChart', 'monthlyAbsenceEvolutionCard', 'تطور غياب التلاميذ على مدار أشهر السنة الدراسية', '#4f46e5');
-
-                // تضمين الخريطة الحرارية في التقرير الشامل المطبوع
-                const heatmapCardEl = document.getElementById('absenceHeatmapCard');
-                if (heatmapCardEl && heatmapCardEl.style.display !== 'none') {
-                    const hmTitle = document.createElement('h3');
-                    hmTitle.textContent = 'الخريطة الحرارية لرصد الغياب والقرارات الوقائية (Heatmap)';
-                    hmTitle.style.textAlign = 'center';
-                    hmTitle.style.marginTop = '24px';
-                    hmTitle.style.color = '#ea580c';
-                    container.appendChild(hmTitle);
-
-                    const hmClone = heatmapCardEl.cloneNode(true);
-                    hmClone.style.display = 'block';
-                    hmClone.style.boxShadow = 'none';
-                    hmClone.style.border = '1px solid #fed7aa';
-                    hmClone.style.margin = '10px auto 25px auto';
-                    container.appendChild(hmClone);
-                }
-
-                addChartToContainer('reportGradesComparisonChart', 'reportGradesComparisonCard', 'تطور مستوى القسم (متوسط الفروض)', '#0288d1');
-                addChartToContainer('gradesDistributionChart', 'gradesChartCard', 'توزيع معدلات القسم', '#2e7d32');
-
-                const progressCanvas = document.getElementById('studentProgressChart');
-                const studentSelect = document.getElementById('reportStudentSelect');
-                if (document.getElementById('studentChartContainer').style.display !== 'none' && progressCanvas) {
-                    const chartTitle = document.createElement('h3');
-                    chartTitle.textContent = `تطور نقط التلميذ: ${studentSelect.options[studentSelect.selectedIndex].text}`;
-                    chartTitle.style.textAlign = 'center';
-                    chartTitle.style.marginTop = '20px';
-                    chartTitle.style.color = '#0288d1';
-                    container.appendChild(chartTitle);
-
-                    const img = document.createElement('img');
-                    img.src = progressCanvas.toDataURL('image/png', 1.0);
-                    img.style.maxWidth = '90%';
-                    img.style.display = 'block';
-                    img.style.margin = '0 auto';
-                    container.appendChild(img);
-                }
-            }
-
-            const generalNotes = document.getElementById('reportGeneralNotes').value.trim();
-            if (generalNotes) {
-                const notesSection = document.createElement('div');
-                notesSection.style.marginTop = '30px';
-                notesSection.style.padding = '15px';
-                notesSection.style.backgroundColor = '#f9f9f9';
-                notesSection.style.border = '1px solid #ccc';
-                notesSection.style.borderRadius = '8px';
-
-                const notesTitle = document.createElement('h3');
-                notesTitle.textContent = 'ملاحظات عامة حول أداء القسم:';
-                notesTitle.style.color = '#1976d2';
-                notesTitle.style.marginBottom = '10px';
-                notesTitle.style.fontSize = '1.1rem';
-                notesSection.appendChild(notesTitle);
-
-                const notesText = document.createElement('p');
-                notesText.style.whiteSpace = 'pre-wrap';
-                notesText.style.color = '#333';
-                notesText.style.lineHeight = '1.5';
-                notesText.textContent = generalNotes;
-                notesSection.appendChild(notesText);
-
-                container.appendChild(notesSection);
-            }
-
-            const opt = {
-                margin:       10,
-                filename:     `تقرير_${className}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            await html2pdf().set(opt).from(container).save();
         }
 
         // Helper: Return empty string as only Institution and Teacher logos are kept
@@ -31776,10 +31023,6 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             }
         }
 
-        function importBackup(input) {
-            handleBackupFileInput(input);
-        }
-
         function promptWipeAndResetApp() {
             const modal = document.getElementById('wipeAndResetModal');
             if (!modal) {
@@ -33508,45 +32751,6 @@ window.isPresentationMode = isPresentationMode;
                 });
                 gisInited = true;
             }
-        }
-
-        async function syncWithGoogleCalendar() {
-            if (calendarSyncInProgress) return;
-
-            if (!db.events || db.events.length === 0) {
-                window.notifySafeToast("لا توجد أحداث في التقويم لتصديرها.");
-                return;
-            }
-
-            // استخدام التوكن المركزي لـ Google OAuth أولاً عند توفره
-            if (typeof window.getGoogleCalendarAccessToken === 'function') {
-                try {
-                    const existingToken = await window.getGoogleCalendarAccessToken(false);
-                    if (existingToken && (typeof window.isRealOAuthToken !== 'function' || window.isRealOAuthToken(existingToken))) {
-                        performCalendarSync(existingToken);
-                        return;
-                    }
-                } catch (_) {}
-            }
-
-            if (!gisInited) {
-                initGoogleApi();
-            }
-            if (!gisInited) {
-                if (typeof window.getGoogleCalendarAccessToken === 'function') {
-                    try {
-                        const tok = await window.getGoogleCalendarAccessToken(true);
-                        if (tok) {
-                            performCalendarSync(tok);
-                            return;
-                        }
-                    } catch (_) {}
-                }
-                window.notifySafeToast("لم يتم تحميل مكتبة Google بنجاح. يرجى التأكد من اتصالك بالإنترنت وتحديث الصفحة.");
-                return;
-            }
-
-            tokenClient.requestAccessToken({prompt: 'consent'});
         }
 
         async function performCalendarSync(accessToken) {

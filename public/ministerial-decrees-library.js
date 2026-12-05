@@ -368,7 +368,7 @@
         const isRemedialFlag = isObj && !!(lessonInput.isExtraSession || lessonInput.isRemedial || lessonInput.outOfSchedule);
 
         // 1. تحديد المستوى والشعبة من اسم القسم (يدعم 1BAC SH / 1BAC LSH والفنون التطبيقية وكافة الشعب)
-        const isAppliedArts = /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(className || ''));
+        const isAppliedArts = /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(className || '').replace(/_/g, ' '));
         const is2BacClass = /2\s*bac|2b|ثانية/i.test(String(className || ''));
         const levelKey = (typeof window.getCurriculumLevelForClass === 'function')
             ? window.getCurriculumLevelForClass(className || '')

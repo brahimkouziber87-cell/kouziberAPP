@@ -6591,10 +6591,6 @@
         window.deleteTutoringPaymentInstallment = deleteTutoringPaymentInstallment;
         window.printReceiptFromModal = printReceiptFromModal;
 
-        function toggleTutoringPayment(studentId, month) {
-            openTutoringPaymentModal(studentId, month);
-        }
-
         function escapeTutoringHtml(str) {
             if (str === undefined || str === null) return '';
             return String(str)
