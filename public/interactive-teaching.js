@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * interactive-teaching.js
  *
@@ -495,7 +498,7 @@
                             <div style="background: ${isPeak ? '#fff7ed' : '#f8fafc'}; border: 1.5px solid ${isPeak ? '#fdba74' : '#e2e8f0'}; border-radius: 10px; padding: 10px 12px; position: relative;">
                                 ${isPeak ? '<span style="position: absolute; top: -8px; left: 8px; background: #ea580c; color: #fff; font-size: 0.65rem; font-weight: 900; padding: 1px 6px; border-radius: 4px;">⚡ الذروة</span>' : ''}
                                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-                                    <span style="font-size: 0.8rem; font-weight: 800; color: #1e293b;">${w.label}</span>
+                                    <span style="font-size: 0.8rem; font-weight: 800; color: #1e293b;">${window.escapeHtml(w.label)}</span>
                                     <span style="font-size: 0.72rem; color: #64748b;">(${w.daysRange})</span>
                                 </div>
                                 <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px;">
@@ -1413,7 +1416,7 @@
                                     <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                         <span style="font-size: 0.82rem;">${isCurrent ? '▶️' : (isDone ? '✅' : p.icon)}</span>
                                         <div style="overflow: hidden; text-overflow: ellipsis;">
-                                            <span style="font-size: ${teachingState.isProjectorMode ? '0.88rem' : '0.74rem'}; font-weight: ${isCurrent ? '900' : '700'}; color: ${isCurrent ? '#fef08a' : (isDone ? '#a7f3d0' : '#e2e8f0')};">${p.title}</span>
+                                            <span style="font-size: ${teachingState.isProjectorMode ? '0.88rem' : '0.74rem'}; font-weight: ${isCurrent ? '900' : '700'}; color: ${isCurrent ? '#fef08a' : (isDone ? '#a7f3d0' : '#e2e8f0')};">${window.escapeHtml(p.title)}</span>
                                             ${isCurrent ? `<span style="font-size: 0.65rem; color: #cbd5e1; margin-right: 5px;">(${p.desc})</span>` : ''}
                                         </div>
                                     </div>
@@ -1587,7 +1590,7 @@
                 <!-- Main Countdown Digital Display + Phase Indicator -->
                 <div style="text-align: center; margin-bottom: 5px; background: ${isTimeUp ? 'rgba(239, 68, 68, 0.18)' : 'rgba(15, 23, 42, 0.75)'}; border: 1.5px solid ${isTimeUp ? '#ef4444' : 'rgba(212, 175, 55, 0.4)'}; border-radius: 10px; padding: 5px 9px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; color: #cbd5e1; margin-bottom: 2px;">
-                        <span style="color: #fde68a; font-weight: 800;">${currentPhase.icon} ${currentPhase.title}</span>
+                        <span style="color: #fde68a; font-weight: 800;">${currentPhase.icon} ${window.escapeHtml(currentPhase.title)}</span>
                         <span id="teachingTimerProgressLabel" style="color: #94a3b8; font-weight: 700;">${percent}% من الحصة</span>
                     </div>
 

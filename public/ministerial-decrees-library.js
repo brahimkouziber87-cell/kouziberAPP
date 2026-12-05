@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ====================================================================
  * دليل المذكرات الوزارية والنصوص التنظيمية لمادة الرياضيات + محرك الربط الذكي
@@ -918,7 +921,7 @@
                 </div>
                 ${d.pdfUrl ? `
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <button type="button" onclick="window.openOfficialPdfViewerModal('${d.pdfUrl}', '${d.number.replace(/'/g, "\\'")}: ${d.title.replace(/'/g, "\\'")}', '${(d.pdfFileName || 'document.pdf').replace(/'/g, "\\'")}')" style="background: linear-gradient(135deg, ${d.color}, #1e40af); color: #ffffff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(30,58,138,0.2);">
+                        <button type="button" onclick="window.openOfficialPdfViewerModal('${d.pdfUrl}', '${d.number.replace(/'/g, "\\'")}: ${d.title.replace(/'/g, "\\'")}', '${window.escapeJsAttr(d.pdfFileName || 'document.pdf')}')" style="background: linear-gradient(135deg, ${d.color}, #1e40af); color: #ffffff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(30,58,138,0.2);">
                             <span>📄 معاينة الوثيقة الرسمية الأصلية (PDF)</span>
                         </button>
                         <a href="${d.pdfUrl}" download="${d.pdfFileName || 'document.pdf'}" style="background: #f8fafc; color: ${d.color}; border: 1.5px solid #cbd5e1; padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
@@ -938,7 +941,7 @@
                             <div style="font-weight: 800; color: ${d.color}; font-size: 0.82rem; margin-bottom: 4px;">📌 ${art.title}</div>
                             <div style="font-size: 0.76rem; color: #475569; line-height: 1.45; margin-bottom: 8px;">${art.text}</div>
                         </div>
-                        <button type="button" onclick="window.copyLegalCitation('${d.number.replace(/'/g, "\\'")}', '${art.title.replace(/'/g, "\\'")}', '${art.text.replace(/'/g, "\\'")}')" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #1e3a8a; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8fafc'">
+                        <button type="button" onclick="window.copyLegalCitation('${window.escapeJsAttr(d.number)}', '${window.escapeJsAttr(art.title)}', '${window.escapeJsAttr(art.text)}')" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #1e3a8a; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-start; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8fafc'">
                             <span>📋 نسخ السند للاستشهاد به</span>
                         </button>
                     </div>

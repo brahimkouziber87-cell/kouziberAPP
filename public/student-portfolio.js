@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * منظومة "ملف الإنجاز الرقمي" للتلميذ (Student Digital Portfolio)
@@ -675,7 +678,7 @@
                 return `
                     <button type="button" onclick="switchPortfolioTab('${t.key}')" style="padding: 9px 16px; border: none; background: ${isActive ? '#ffffff' : 'transparent'}; color: ${isActive ? '#4f46e5' : '#64748b'}; font-weight: ${isActive ? '800' : '600'}; font-size: 0.84rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: ${isActive ? '0 2px 6px rgba(0,0,0,0.06)' : 'none'}; border: ${isActive ? '1px solid #cbd5e1' : '1px solid transparent'}; transition: all 0.15s;">
                         <span data-lucide="${t.icon}" data-size="15"></span>
-                        <span>${t.label}</span>
+                        <span>${window.escapeHtml(t.label)}</span>
                     </button>
                 `;
             }).join('');
@@ -2061,7 +2064,7 @@
                         <div>
                             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; color: #64748b; margin-bottom: 5px;">
                                 <span style="background: ${dim.catMeta.bg}; color: ${dim.catMeta.color}; border: 1px solid ${dim.catMeta.border}; padding: 1px 8px; border-radius: 999px; font-weight: 800; font-size: 0.7rem;">${dim.catMeta.emoji} ${dim.catMeta.shortLabel}</span>
-                                <span style="background: ${dim.sentMeta.bg}; color: ${dim.sentMeta.color}; padding: 1px 7px; border-radius: 999px; font-weight: 700; font-size: 0.68rem;">${dim.sentMeta.emoji} ${dim.sentMeta.label}</span>
+                                <span style="background: ${dim.sentMeta.bg}; color: ${dim.sentMeta.color}; padding: 1px 7px; border-radius: 999px; font-weight: 700; font-size: 0.68rem;">${dim.sentMeta.emoji} ${window.escapeHtml(dim.sentMeta.label)}</span>
                                 <span>• ${n.date || 'تاريخ التسجيل'} • بواسطة: ${escapeHtml(n.author || 'أستاذ المادة')}</span>
                             </div>
                             <div style="font-size: 0.88rem; color: #0f172a; font-weight: 700; line-height: 1.5;">

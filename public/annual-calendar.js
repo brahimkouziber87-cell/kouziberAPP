@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * منظومة التقويم السنوي للموسم الدراسي وإدارة العطل المدرسية الرسمية
@@ -2351,7 +2354,7 @@
                         <!-- ترويسة الشهر -->
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9;">
                             <div>
-                                <span style="font-weight: 800; font-size: 1.02rem; color: #0f172a; font-family: 'Cairo', sans-serif;">${mObj.name}</span>
+                                <span style="font-weight: 800; font-size: 1.02rem; color: #0f172a; font-family: 'Cairo', sans-serif;">${window.escapeHtml(mObj.name)}</span>
                                 <span style="font-size: 0.74rem; color: #64748b; margin-right: 4px;">${y} (${window.arCount ? window.arCount(monthNetSchoolDays, 'day') : monthNetSchoolDays + ' يوم'} دراسة)</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 4px;">
@@ -2361,11 +2364,11 @@
                                     </span>
                                 ` : ''}
                                 ${monthMilestonesList.length > 0 ? `
-                                    <span style="font-size: 0.66rem; font-weight: 800; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 6px; border-radius: 999px;" title="${monthMilestonesList.map(x => x.title).join(' • ')}">
+                                    <span style="font-size: 0.66rem; font-weight: 800; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 6px; border-radius: 999px;" title="${window.escapeHtml(monthMilestonesList.map(x => x.title).join(' • '))}">
                                         🎯 ${monthMilestonesList.length}
                                     </span>
                                 ` : ''}
-                                <button type="button" onclick="window.navigateToMonthlyCalendarMonth(${y}, ${m})" style="font-size: 0.66rem; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; padding: 2px 6px; border-radius: 6px; font-weight: 800; cursor: pointer;" title="فتح شهر ${mObj.name} في التقويم الشهري">الشهري ⬅</button>
+                                <button type="button" onclick="window.navigateToMonthlyCalendarMonth(${y}, ${m})" style="font-size: 0.66rem; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; padding: 2px 6px; border-radius: 6px; font-weight: 800; cursor: pointer;" title="فتح شهر ${window.escapeHtml(mObj.name)} في التقويم الشهري">الشهري ⬅</button>
                             </div>
                         </div>
 
@@ -3448,7 +3451,7 @@
                         return `
                             <div style="border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px; background: #fff; page-break-inside: avoid;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 4px;">
-                                    <span style="font-size: 10.5px; font-weight: 900; color: #0f172a;">${mObj.name} ${y}</span>
+                                    <span style="font-size: 10.5px; font-weight: 900; color: #0f172a;">${window.escapeHtml(mObj.name)} ${y}</span>
                                     ${holDays > 0 ? `<span style="font-size: 8px; font-weight: 800; background: #dcfce7; color: #166534; padding: 1px 5px; border-radius: 4px;">${holDays} ع</span>` : ''}
                                 </div>
                                 <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 8px; font-weight: 900; color: #64748b; margin-bottom: 3px;">
@@ -5960,7 +5963,7 @@
             assignedLevelKeys.forEach(k => {
                 const meta = MOROCCAN_LEVELS_META[k] || { label: k, shortName: k };
                 const count = groups[k].length;
-                html += `<option value="${k}" ${selectedLevel === k ? 'selected' : ''}>⭐ ${meta.label} (${count} ${count === 1 ? 'قسم مسند' : 'أقسام مسندة'})</option>`;
+                html += `<option value="${k}" ${selectedLevel === k ? 'selected' : ''}>⭐ ${window.escapeHtml(meta.label)} (${count} ${count === 1 ? 'قسم مسند' : 'أقسام مسندة'})</option>`;
             });
             html += `</optgroup>`;
         }
@@ -5970,7 +5973,7 @@
         Object.keys(MOROCCAN_LEVELS_META).forEach(k => {
             if (k !== 'all' && k !== 'custom' && !assignedLevelKeys.includes(k)) {
                 const meta = MOROCCAN_LEVELS_META[k];
-                html += `<option value="${k}" ${selectedLevel === k ? 'selected' : ''}>${meta.label}</option>`;
+                html += `<option value="${k}" ${selectedLevel === k ? 'selected' : ''}>${window.escapeHtml(meta.label)}</option>`;
             }
         });
         html += `</optgroup>`;
@@ -9025,15 +9028,15 @@
             tableHtml += `
                 <tr>
                     <td>${idx + 1}</td>
-                    <td>${typeObj.label}</td>
-                    <td>${l.title || ''}</td>
+                    <td>${window.escapeHtml(typeObj.label)}</td>
+                    <td>${window.escapeHtml(l.title || '')}</td>
                     <td>${l.startDate}</td>
                     <td>${l.endDate || l.startDate}</td>
                     <td>${l.daysCount || 1}</td>
                     <td>${scopeText}</td>
                     <td>${l.docRef || ''}</td>
                     <td>${l.disableStudentAbsence !== false ? 'معفى ومحمي' : 'غير معفى'}</td>
-                    <td>${l.reason || ''}</td>
+                    <td>${window.escapeHtml(l.reason || '')}</td>
                 </tr>
             `;
         });

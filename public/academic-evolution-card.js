@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * بطاقة إحصائية: مؤشر تطور الأداء الدراسي وأبطال التقدم في النقط
@@ -1587,7 +1590,7 @@ ${teacherName}`;
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; border-top: 1px dashed #fde68a; padding-top: 6px;">
                                 <select onchange="window.updateOlympiadMemberSpecialty('${escapeJsAttr(cand.memberKey)}', this.value)" style="flex: 1; padding: 4px 6px; font-size: 0.72rem; font-weight: 800; border: 1px solid #fcd34d; border-radius: 6px; background: ${specObj.bg}; color: ${specObj.color}; cursor: pointer;">
                                     ${Object.entries(OLYMPIAD_SPECIALTIES).map(([k, v]) => `
-                                        <option value="${k}" ${cand.specialty === k ? 'selected' : ''} style="background:#fff; color:#0f172a;">${v.label}</option>
+                                        <option value="${k}" ${cand.specialty === k ? 'selected' : ''} style="background:#fff; color:#0f172a;">${window.escapeHtml(v.label)}</option>
                                     `).join('')}
                                 </select>
                                 <button type="button" onclick="window.printStudentOlympiadCertificate('${escapeJsAttr(cand.className)}', '${escapeJsAttr(String(cand.id))}')" style="background: #1e3a8a; color: #ffffff; border: none; border-radius: 6px; padding: 4px 9px; font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap;" title="طباعة شهادة التميز والترشيح لأولمبياد الرياضيات">

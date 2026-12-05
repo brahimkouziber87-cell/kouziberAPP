@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * upcoming-exams-timeline.js
  * =========================================================================
@@ -1181,7 +1184,7 @@
                 nextExamHighlight.innerHTML = `
                     <span style="display:inline-flex; align-items:center; gap:6px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:800;">
                         <span>🎯 الموعد الأقرب:</span>
-                        <strong>${nextExam.title} (${nextExam.className || 'عام'})</strong>
+                        <strong>${window.escapeHtml(nextExam.title)} (${nextExam.className || 'عام'})</strong>
                         <span style="background:#2563eb; color:#fff; padding:1px 7px; border-radius:999px; font-size:0.68rem;">${whenText}</span>
                     </span>
                 `;
@@ -1242,7 +1245,7 @@
             if (!isDone && typeof window.getOfficialHolidayForDate === 'function' && exam.date) {
                 const hol = window.getOfficialHolidayForDate(exam.date);
                 if (hol) {
-                    holidayWarningBadge = `<span style="background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; padding:1px 7px; border-radius:6px; font-size:0.68rem; font-weight:800;">⚠️ يصادف عطلة: ${hol.title || hol.name}</span>`;
+                    holidayWarningBadge = `<span style="background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; padding:1px 7px; border-radius:6px; font-size:0.68rem; font-weight:800;">⚠️ يصادف عطلة: ${window.escapeHtml(hol.title || hol.name)}</span>`;
                 }
             }
 
@@ -1331,7 +1334,7 @@
                                     </span>` : ''}
                                     ${exam.subject ? `
                                     <span style="display: inline-flex; align-items: center; gap: 4px; color: #047857; font-weight: 700;">
-                                        <span>📐</span> ${exam.subject}
+                                        <span>📐</span> ${window.escapeHtml(exam.subject)}
                                     </span>` : ''}
                                 </div>
                                 `}
@@ -2240,7 +2243,7 @@
             return `
                 <tr style="background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'}; page-break-inside:avoid;">
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:800;">${i + 1}</td>
-                    <td style="padding:7px 9px; border:1px solid #cbd5e1; font-weight:800; color:#1e1b4b;">${e.title || ''}</td>
+                    <td style="padding:7px 9px; border:1px solid #cbd5e1; font-weight:800; color:#1e1b4b;">${window.escapeHtml(e.title || '')}</td>
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:800; color:#4f46e5;">${e.className || 'عام'}</td>
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center;">${(e.semester === 's2') ? 'الأسدس 2' : 'الأسدس 1'}</td>
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:700;">${formatArabicDate(e.date)}</td>

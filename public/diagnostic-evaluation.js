@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * diagnostic-evaluation.js
  * وحدة التقويم التشخيصي لمادة الرياضيات وشبكة تفريغ الروائز في تبويب التقارير
@@ -367,7 +370,7 @@
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
                                 <div style="font-weight: 800; color: ${dom.color}; font-size: 0.82rem; display: flex; align-items: center; gap: 4px;">
                                     <span>${dom.icon}</span>
-                                    <span>${dom.name}</span>
+                                    <span>${window.escapeHtml(dom.name)}</span>
                                 </div>
                                 <span style="font-size: 0.7rem; font-weight: 800; color: ${statusColor}; background: #fff; padding: 1px 6px; border-radius: 4px; border: 1px solid ${dom.borderColor};">
                                     ${domPct}%

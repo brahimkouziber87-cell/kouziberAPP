@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ====================================================================
  * منظومة مشاركة السجلات البيداغوجية والتقارير عبر رمز QR ورابط مباشر مشفر
@@ -661,7 +664,7 @@
 
                 ${errorMsg ? `<div style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-bottom: 14px;">${escapeHtml(errorMsg)}</div>` : ''}
 
-                <form onsubmit="event.preventDefault(); submitViewerPin('${escapeHtml(shareId)}');">
+                <form onsubmit="event.preventDefault(); submitViewerPin('${window.escapeJsAttr(shareId)}');">
                     <input type="password" id="viewerPinInputField" placeholder="أدخل القن السري هنا" autofocus style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #cbd5e1; font-size: 1.1rem; text-align: center; letter-spacing: 4px; font-weight: 800; margin-bottom: 14px; outline: none; box-sizing: border-box;">
                     <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 800; font-size: 0.95rem; border: none; cursor: pointer;">
                         فتح ومعاينة السجل 🔓

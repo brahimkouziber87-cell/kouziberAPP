@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ====================================================================
  * منظومة التقرير البياني: أثر الغياب اليومي على تطور نقط ومعدلات التلاميذ
@@ -986,7 +989,7 @@
                             </span>
                         </td>
                         <td style="padding: 8px 12px; text-align: center;">
-                            <button type="button" onclick="window.viewStudentAbsenceImpactTimeline('${escapeHtml(jsSafeId)}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;">
+                            <button type="button" onclick="window.viewStudentAbsenceImpactTimeline('${window.escapeJsAttr(jsSafeId)}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer;">
                                 عرض المسار الزمني
                             </button>
                         </td>

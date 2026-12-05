@@ -1,3 +1,7 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * tutoring-advanced.js
  * Advanced Private Tutoring Management Engine
@@ -1495,11 +1499,11 @@
                                 <span style="font-weight: 800; color: #fef08a;">${studentName}</span>
                                 <span dir="ltr" style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem;">${s.startTime} - ${s.endTime}</span>
                                 ${s.pedagogicalFocus ? `<span style="font-size: 0.74rem; color: #fef3c7;">🎯 ${s.pedagogicalFocus}</span>` : ''}
-                                <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${s.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${s.startTime}', hours: ${durationHours}, topic: '${(s.pedagogicalFocus || s.notes || 'حصة دعم خصوصي فردية').replace(/'/g, "\\'")}' });" style="background: #10b981; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل حضور وإنجاز هذه الحصة الفردية الآن">
+                                <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${s.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${s.startTime}', hours: ${durationHours}, topic: '${window.escapeJsAttr(s.pedagogicalFocus || s.notes || 'حصة دعم خصوصي فردية')}' });" style="background: #10b981; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل حضور وإنجاز هذه الحصة الفردية الآن">
                                     ✍️ تسجيل الحصة
                                 </button>
                                 ${s.studentPhone ? `
-                                    <button type="button" onclick="sendWhatsAppScheduleToStudent('${s.studentPhone}', '${studentName}', 'اليوم', '${s.startTime}', '${s.endTime}', '${(s.pedagogicalFocus || s.notes || '').replace(/'/g, "\\'")}')" style="background: #25D366; color: #ffffff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer;" title="تأكيد الموعد عبر واتساب">
+                                    <button type="button" onclick="sendWhatsAppScheduleToStudent('${s.studentPhone}', '${window.escapeJsAttr(studentName)}', 'اليوم', '${s.startTime}', '${s.endTime}', '${window.escapeJsAttr(s.pedagogicalFocus || s.notes || '')}')" style="background: #25D366; color: #ffffff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer;" title="تأكيد الموعد عبر واتساب">
                                         💬 واتساب
                                     </button>
                                 ` : ''}
@@ -1619,7 +1623,7 @@
             return `
                 <th class="${isToday ? 'day-is-today' : ''}">
                     <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                        <span>${d.name}</span>
+                        <span>${window.escapeHtml(d.name)}</span>
                         ${isToday ? '<span style="background: #2563eb; color: #fff; font-size: 0.68rem; padding: 1px 6px; border-radius: 10px; font-weight: 800;">اليوم</span>' : ''}
                     </div>
                     <div style="font-size: 0.72rem; font-weight: normal; color: ${isToday ? '#1e40af' : '#94a3b8'}; margin-top: 2px;">
@@ -1689,14 +1693,14 @@
 
                                 ${slot.deliveryMode && slot.deliveryMode.includes('عن بعد') ? `<div style="font-size: 0.7rem; color: #2563eb; margin-top: 2px;">🌐 عن بعد (Online)</div>` : ''}
 
-                                ${slot.notes ? `<div style="font-size: 0.7rem; color: #475569; margin-top: 3px; font-style: italic; background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px;">📝 ${slot.notes}</div>` : ''}
+                                ${slot.notes ? `<div style="font-size: 0.7rem; color: #475569; margin-top: 3px; font-style: italic; background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px;">📝 ${window.escapeHtml(slot.notes)}</div>` : ''}
 
                                 <div class="tutoring-slot-actions" style="display: flex; gap: 4px; justify-content: flex-end; margin-top: 7px; padding-top: 5px; border-top: 1px dashed rgba(217,119,6,0.25);">
-                                    <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${slot.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${slot.startTime}', hours: ${durationHours}, topic: '${(slot.pedagogicalFocus || slot.notes || 'حصة دعم فردية').replace(/'/g, "\\'")}' });" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 3px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; cursor: pointer;" title="تسجيل حضور وإنجاز الحصة الفردية الآن">
+                                    <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${slot.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${slot.startTime}', hours: ${durationHours}, topic: '${window.escapeJsAttr(slot.pedagogicalFocus || slot.notes || 'حصة دعم فردية')}' });" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 3px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; cursor: pointer;" title="تسجيل حضور وإنجاز الحصة الفردية الآن">
                                         ✍️ حصة
                                     </button>
                                     ${slot.studentPhone ? `
-                                        <button type="button" onclick="sendWhatsAppScheduleToStudent('${slot.studentPhone}', '${studentName}', '${d.name}', '${slot.startTime}', '${slot.endTime}', '${(slot.pedagogicalFocus || slot.notes || '').replace(/'/g, "\\'")}')" style="background: #25D366; color: #fff; border: none; padding: 3px 6px; border-radius: 4px; font-size: 0.72rem; cursor: pointer;" title="تأكيد الموعد عبر واتساب">
+                                        <button type="button" onclick="sendWhatsAppScheduleToStudent('${slot.studentPhone}', '${window.escapeJsAttr(studentName)}', '${window.escapeJsAttr(d.name)}', '${slot.startTime}', '${slot.endTime}', '${window.escapeJsAttr(slot.pedagogicalFocus || slot.notes || '')}')" style="background: #25D366; color: #fff; border: none; padding: 3px 6px; border-radius: 4px; font-size: 0.72rem; cursor: pointer;" title="تأكيد الموعد عبر واتساب">
                                             💬
                                         </button>
                                     ` : ''}
@@ -1736,7 +1740,7 @@
                                 ⏱️ ${durationText}
                             </div>
 
-                            ${slot.notes ? `<div style="font-size: 0.72rem; color: #475569; margin-top: 4px; font-style: italic; background: rgba(255,255,255,0.7); padding: 3px 6px; border-radius: 4px;">${slot.notes}</div>` : ''}
+                            ${slot.notes ? `<div style="font-size: 0.72rem; color: #475569; margin-top: 4px; font-style: italic; background: rgba(255,255,255,0.7); padding: 3px 6px; border-radius: 4px;">${window.escapeHtml(slot.notes)}</div>` : ''}
 
                             <div class="tutoring-slot-actions" style="display: flex; gap: 4px; justify-content: flex-end; margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(0,0,0,0.1);">
                                 <button type="button" onclick="if(typeof openTutoringGroupSessionModal==='function') openTutoringGroupSessionModal('${slot.group}', {durationHours: ${durationHours}, notes: '${slot.notes || ''}', time: '${slot.startTime}'});" style="background: #10b981; color: #fff; border: none; padding: 3px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; cursor: pointer;" title="تسجيل حضور وإنجاز الحصة">
@@ -1799,7 +1803,7 @@
                 <div class="tutoring-day-column ${isToday ? 'is-today' : ''}">
                     <div class="tutoring-day-column-header">
                         <div>
-                            <span style="font-weight: 900; font-size: 1rem; color: #0f172a;">${d.name}</span>
+                            <span style="font-weight: 900; font-size: 1rem; color: #0f172a;">${window.escapeHtml(d.name)}</span>
                             <span style="font-size: 0.75rem; color: #64748b; margin-right: 4px;">(${d.fr})</span>
                             ${isToday ? '<span style="background: #2563eb; color: #fff; font-size: 0.68rem; padding: 2px 8px; border-radius: 12px; font-weight: 800; margin-right: 6px;">اليوم 📍</span>' : ''}
                         </div>
@@ -1859,18 +1863,18 @@
                                 ${slot.level ? `<div style="font-size: 0.75rem; color: #475569; font-weight: 600;">🎓 المستوى: ${slot.level}</div>` : ''}
 
                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #64748b; margin-top: 6px;">
-                                    <span>📍 ${slot.room || 'المقر المعتاد'} ${slot.deliveryMode ? '(' + slot.deliveryMode + ')' : ''}</span>
+                                    <span>📍 ${window.escapeHtml(slot.room || 'المقر المعتاد')} ${slot.deliveryMode ? '(' + slot.deliveryMode + ')' : ''}</span>
                                     <span>⏱️ ${durationText}</span>
                                 </div>
 
-                                ${slot.notes ? `<div style="font-size: 0.75rem; color: #334155; margin-top: 6px; background: rgba(255,255,255,0.7); padding: 4px 8px; border-radius: 6px; font-style: italic;">📝 ${slot.notes}</div>` : ''}
+                                ${slot.notes ? `<div style="font-size: 0.75rem; color: #334155; margin-top: 6px; background: rgba(255,255,255,0.7); padding: 4px 8px; border-radius: 6px; font-style: italic;">📝 ${window.escapeHtml(slot.notes)}</div>` : ''}
 
                                 <div class="tutoring-slot-actions" style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(217,119,6,0.25);">
-                                    <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${slot.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${slot.startTime}', hours: ${durationHours}, topic: '${(slot.pedagogicalFocus || slot.notes || 'حصة دعم فردية').replace(/'/g, "\\'")}' });" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                    <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${slot.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${slot.startTime}', hours: ${durationHours}, topic: '${window.escapeJsAttr(slot.pedagogicalFocus || slot.notes || 'حصة دعم فردية')}' });" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                                         ✍️ سجل الحصة الفردية
                                     </button>
                                     ${slot.studentPhone ? `
-                                        <button type="button" onclick="sendWhatsAppScheduleToStudent('${slot.studentPhone}', '${studentName}', '${d.name}', '${slot.startTime}', '${slot.endTime}', '${(slot.pedagogicalFocus || slot.notes || '').replace(/'/g, "\\'")}')" style="background: #25D366; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;" title="تأكيد الموعد عبر واتساب">
+                                        <button type="button" onclick="sendWhatsAppScheduleToStudent('${slot.studentPhone}', '${window.escapeJsAttr(studentName)}', '${window.escapeJsAttr(d.name)}', '${slot.startTime}', '${slot.endTime}', '${window.escapeJsAttr(slot.pedagogicalFocus || slot.notes || '')}')" style="background: #25D366; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;" title="تأكيد الموعد عبر واتساب">
                                             💬 واتساب
                                         </button>
                                     ` : ''}
@@ -1908,7 +1912,7 @@
                                     ⏱️ المدة: ${durationText}
                                 </div>
 
-                                ${slot.notes ? `<div style="font-size: 0.75rem; color: #334155; margin-top: 6px; background: rgba(255,255,255,0.7); padding: 4px 8px; border-radius: 6px; font-style: italic;">📝 ${slot.notes}</div>` : ''}
+                                ${slot.notes ? `<div style="font-size: 0.75rem; color: #334155; margin-top: 6px; background: rgba(255,255,255,0.7); padding: 4px 8px; border-radius: 6px; font-style: italic;">📝 ${window.escapeHtml(slot.notes)}</div>` : ''}
 
                                 <div class="tutoring-slot-actions" style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.1);">
                                     <button type="button" onclick="if(typeof openTutoringGroupSessionModal==='function') openTutoringGroupSessionModal('${slot.group}', {durationHours: ${durationHours}, notes: '${slot.notes || ''}', time: '${slot.startTime}'});" style="background: #10b981; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
@@ -2026,20 +2030,20 @@
 
                                 <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.82rem; color: #334155; display: flex; flex-direction: column; gap: 4px;">
                                     ${slot.pedagogicalFocus ? `<div style="color: #92400e; font-weight: 800;">🎯 <b>الهدف:</b> ${slot.pedagogicalFocus}</div>` : ''}
-                                    <div>📍 <b>المقر / المكان:</b> ${slot.room || 'المقر الرئيسي'} ${slot.deliveryMode ? '(' + slot.deliveryMode + ')' : ''}</div>
+                                    <div>📍 <b>المقر / المكان:</b> ${window.escapeHtml(slot.room || 'المقر الرئيسي')} ${slot.deliveryMode ? '(' + slot.deliveryMode + ')' : ''}</div>
                                     <div>⏱️ <b>المدة:</b> ${window.calculateDurationText(slot.startTime, slot.endTime)}</div>
                                     ${slot.individualFee ? `<div>💰 <b>التسعيرة الفردية:</b> <span style="color: #047857; font-weight: 800;">${slot.individualFee} درهم</span></div>` : ''}
-                                    ${slot.notes ? `<div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed #fde68a; font-style: italic;">📝 <b>ملاحظات:</b> ${slot.notes}</div>` : ''}
+                                    ${slot.notes ? `<div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed #fde68a; font-style: italic;">📝 <b>ملاحظات:</b> ${window.escapeHtml(slot.notes)}</div>` : ''}
                                 </div>
                             </div>
 
                             <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
-                                <button type="button" class="btn-primary" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${slot.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${slot.startTime}', hours: ${durationHours}, topic: '${(slot.pedagogicalFocus || slot.notes || 'حصة دعم فردية').replace(/'/g, "\\'")}' });" style="flex: 1; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                                <button type="button" class="btn-primary" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${slot.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${slot.startTime}', hours: ${durationHours}, topic: '${window.escapeJsAttr(slot.pedagogicalFocus || slot.notes || 'حصة دعم فردية')}' });" style="flex: 1; background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                                     <span class="ui-icon" style="margin: 0;"><span data-lucide="check-square" data-size="16"></span></span>
                                     <span>تسجيل الحصة الفردية الآن</span>
                                 </button>
                                 ${slot.studentPhone ? `
-                                    <button type="button" onclick="sendWhatsAppScheduleToStudent('${slot.studentPhone}', '${studentName}', 'اليوم', '${slot.startTime}', '${slot.endTime}', '${(slot.pedagogicalFocus || slot.notes || '').replace(/'/g, "\\'")}')" style="background: #25D366; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                    <button type="button" onclick="sendWhatsAppScheduleToStudent('${slot.studentPhone}', '${window.escapeJsAttr(studentName)}', 'اليوم', '${slot.startTime}', '${slot.endTime}', '${window.escapeJsAttr(slot.pedagogicalFocus || slot.notes || '')}')" style="background: #25D366; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                                         <span>💬 واتساب</span>
                                     </button>
                                 ` : ''}
@@ -2061,10 +2065,10 @@
                             ${slot.level ? `<div style="font-size: 0.82rem; color: #475569; font-weight: 700; margin-bottom: 8px;">🎓 المستوى: ${slot.level}</div>` : ''}
 
                             <div style="background: #f8fafc; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.82rem; color: #334155; display: flex; flex-direction: column; gap: 4px;">
-                                <div>📍 <b>القاعة / المكان:</b> ${slot.room || 'المقر الرئيسي المعتاد'}</div>
+                                <div>📍 <b>القاعة / المكان:</b> ${window.escapeHtml(slot.room || 'المقر الرئيسي المعتاد')}</div>
                                 <div>⏱️ <b>المدة:</b> ${window.calculateDurationText(slot.startTime, slot.endTime)}</div>
                                 <div>👥 <b>التلاميذ المسجلون:</b> ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'} بالمجموعة</div>
-                                ${slot.notes ? `<div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed #cbd5e1; font-style: italic;">📝 <b>ملاحظات:</b> ${slot.notes}</div>` : ''}
+                                ${slot.notes ? `<div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed #cbd5e1; font-style: italic;">📝 <b>ملاحظات:</b> ${window.escapeHtml(slot.notes)}</div>` : ''}
                             </div>
                         </div>
 
@@ -2734,7 +2738,7 @@
                                     ${avatarLetter}
                                 </div>
                                 <div>
-                                    <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a;">${idx + 1}. ${std.name}</div>
+                                    <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a;">${idx + 1}. ${window.escapeHtml(std.name)}</div>
                                     <div style="font-size: 0.75rem; color: #64748b;">${std.level || 'بدون مستوى'} ${phone ? `• 📞 ${phone}` : ''}</div>
                                 </div>
                             </div>
@@ -2798,7 +2802,7 @@
                         return `
                             <div style="display: inline-block; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 8px; padding: 6px 10px; margin: 3px; font-size: 0.85rem; text-align: right; min-width: 230px; box-shadow: 0 1px 2px rgba(245, 158, 11, 0.08);">
                                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                                    <span style="font-weight: 900; color: #b45309;">👤 ${s.studentName || s.group}</span>
+                                    <span style="font-weight: 900; color: #b45309;">👤 ${window.escapeHtml(s.studentName || s.group)}</span>
                                     <span style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; border-radius: 10px; font-size: 0.68rem; font-weight: 800; padding: 1px 6px;">دعم فردي ⭐</span>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: #78350f; margin-top: 3px;">
@@ -2807,7 +2811,7 @@
                                     ${s.individualFee ? `<span>💵 ${s.individualFee} د.م</span>` : ''}
                                 </div>
                                 ${s.pedagogicalFocus ? `<div style="font-size: 0.72rem; color: #92400e; margin-top: 2px;">🎯 ${s.pedagogicalFocus}</div>` : ''}
-                                ${s.notes ? `<div style="font-size: 0.70rem; color: #94a3b8; margin-top: 1px;">📝 ${s.notes}</div>` : ''}
+                                ${s.notes ? `<div style="font-size: 0.70rem; color: #94a3b8; margin-top: 1px;">📝 ${window.escapeHtml(s.notes)}</div>` : ''}
                             </div>
                         `;
                     }
@@ -2818,10 +2822,10 @@
                             <div style="font-weight: 800; color: #0f172a;">👥 ${s.group}</div>
                             <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #475569; margin-top: 2px;">
                                 <span dir="ltr" style="font-family: monospace; font-weight: bold;">⏰ ${s.startTime} - ${s.endTime}</span>
-                                <span>${s.room || 'المقر'}</span>
+                                <span>${window.escapeHtml(s.room || 'المقر')}</span>
                                 <span>(${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'})</span>
                             </div>
-                            ${s.notes ? `<div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">📝 ${s.notes}</div>` : ''}
+                            ${s.notes ? `<div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">📝 ${window.escapeHtml(s.notes)}</div>` : ''}
                         </div>
                     `;
                 }).join('');
@@ -2830,7 +2834,7 @@
             return `
                 <tr>
                     <td style="border: 1px solid #94a3b8; padding: 10px; font-weight: 800; background: #f8fafc; width: 140px; text-align: center;">
-                        <div style="font-size: 1rem; color: #0f172a;">${d.name}</div>
+                        <div style="font-size: 1rem; color: #0f172a;">${window.escapeHtml(d.name)}</div>
                         <div style="font-size: 0.75rem; color: #64748b;">${d.fr}</div>
                     </td>
                     <td style="border: 1px solid #94a3b8; padding: 8px; vertical-align: middle;">
@@ -3878,7 +3882,7 @@
                                                 ${statusCfg ? `
                                                     <span class="tutoring-status-tag ${statusCfg.key}" style="display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:12px; font-size:0.68rem; font-weight:800; background:${statusCfg.bgColor}; color:${statusCfg.color}; border:1px solid ${statusCfg.borderColor};">
                                                         <span class="ui-icon" style="margin:0; color:${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="11"></span></span>
-                                                        <span>${statusCfg.label}</span>
+                                                        <span>${window.escapeHtml(statusCfg.label)}</span>
                                                     </span>
                                                 ` : ''}
                                             </div>
@@ -4087,11 +4091,11 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; flex-wrap: wrap; gap: 6px;">
                             <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #1e293b;">سجل المواظبة والحصص المنفذة (${allSessions.length})</h4>
                             <div style="display: flex; align-items: center; gap: 6px;">
-                                <button type="button" onclick="openTutoringAttendancePeriodPrintModal('${escHtml(std.id)}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="طباعة التقرير الشامل لمواظبة وغياب هذا التلميذ حسب الفترة المحددة">
+                                <button type="button" onclick="openTutoringAttendancePeriodPrintModal('${window.escapeJsAttr(std.id)}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="طباعة التقرير الشامل لمواظبة وغياب هذا التلميذ حسب الفترة المحددة">
                                     <span>🖨️</span>
                                     <span>طبع تقرير المواظبة الشامل</span>
                                 </button>
-                                <button type="button" onclick="openTutoringSessionModal('${escHtml(std.id)}')" style="background: #fef08a; color: #854d0e; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
+                                <button type="button" onclick="openTutoringSessionModal('${window.escapeJsAttr(std.id)}')" style="background: #fef08a; color: #854d0e; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
                                     + حصة جديدة
                                 </button>
                             </div>
@@ -4149,8 +4153,8 @@
                                                 ${statusLabel}
                                             </span>
                                             <div style="display: flex; gap: 4px;">
-                                                <button type="button" onclick="openTutoringSessionModal('${escHtml(std.id)}', {id:'${escHtml(sess.id)}', date:'${escHtml(sess.date)}', time:'${escHtml(sess.time || '18:00')}', hours:${parseFloat(sess.hours) || 2}, topic:'${(sess.topic || sess.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'})" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; font-weight: bold; cursor: pointer;" title="تعديل الحصة">تعديل</button>
-                                                <button type="button" onclick="shareTutoringSessionWhatsApp('${escHtml(std.id)}', '${escHtml(sess.id)}')" style="background: #25D366; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; font-weight: bold; cursor: pointer;" title="إرسال تقرير الحصة لولي الأمر">واتساب</button>
+                                                <button type="button" onclick="openTutoringSessionModal('${window.escapeJsAttr(std.id)}', {id:'${window.escapeJsAttr(sess.id)}', date:'${window.escapeJsAttr(sess.date)}', time:'${window.escapeJsAttr(sess.time || '18:00')}', hours:${parseFloat(sess.hours) || 2}, topic:'${window.escapeJsAttr(sess.topic || sess.title || '')}'})" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; font-weight: bold; cursor: pointer;" title="تعديل الحصة">تعديل</button>
+                                                <button type="button" onclick="shareTutoringSessionWhatsApp('${window.escapeJsAttr(std.id)}', '${window.escapeJsAttr(sess.id)}')" style="background: #25D366; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 0.72rem; font-weight: bold; cursor: pointer;" title="إرسال تقرير الحصة لولي الأمر">واتساب</button>
                                             </div>
                                         </div>
                                     </div>
@@ -4176,7 +4180,7 @@
                                         <div style="font-weight: bold; color: #16a34a;">${pay.amount} درهم</div>
                                         <div style="font-size: 0.72rem; color: #64748b;">${pay.date} • شهر: ${pay.month || '-'}</div>
                                     </div>
-                                    <div style="font-size: 0.72rem; color: #475569;">${pay.note || 'أداء مباشر'}</div>
+                                    <div style="font-size: 0.72rem; color: #475569;">${window.escapeHtml(pay.note || 'أداء مباشر')}</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -5531,7 +5535,7 @@
                             <div style="margin-top: 4px; font-size: 0.78rem; color: #cbd5e1; display: flex; gap: 12px; flex-wrap: wrap;">
                                 <span>📱 هاتف التلميذ: <b dir="ltr" style="color: #fff;">${escapeTutoringHtml(targetStudent.phone || 'غير مسجل')}</b></span>
                                 <span>👨‍👩‍👦 هاتف الولي: <b dir="ltr" style="color: #fff;">${escapeTutoringHtml(targetStudent.parentPhone || targetStudent.phone || 'غير مسجل')}</b></span>
-                                <span>📅 نطاق التتبع: <b style="color: #93c5fd;">${periodInfo.label}</b></span>
+                                <span>📅 نطاق التتبع: <b style="color: #93c5fd;">${window.escapeHtml(periodInfo.label)}</b></span>
                             </div>
                         </div>
                     </div>
@@ -5555,7 +5559,7 @@
                 indHtml += `
                     <div style="background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 40px 20px; text-align: center; color: #64748b;">
                         <span class="ui-icon" style="color: #94a3b8; margin-bottom: 8px;"><span data-lucide="calendar-x" data-size="36"></span></span>
-                        <h4 style="margin: 0 0 6px 0; color: #334155; font-size: 1rem; font-weight: bold;">لا توجد حصص مسجلة للتلميذ "${escapeTutoringHtml(targetStudent.name)}" في ${periodInfo.label}</h4>
+                        <h4 style="margin: 0 0 6px 0; color: #334155; font-size: 1rem; font-weight: bold;">لا توجد حصص مسجلة للتلميذ "${escapeTutoringHtml(targetStudent.name)}" في ${window.escapeHtml(periodInfo.label)}</h4>
                         <p style="margin: 0; font-size: 0.82rem;">يمكنك تسجيل حصة جديدة أو تغيير نطاق الفترة المحددة بالأعلى.</p>
                     </div>
                 `;
@@ -5567,7 +5571,7 @@
                                 📜 سجل الحصص والمواظبة الفردية التفصيلية (${window.arCount ? window.arCount(studentSessions.length, 'session') : studentSessions.length + ' حصة'} مسجلة في الفترة):
                             </span>
                             <span style="font-size: 0.78rem; color: #64748b;">
-                                الفترة: <b>${periodInfo.label}</b>
+                                الفترة: <b>${window.escapeHtml(periodInfo.label)}</b>
                             </span>
                         </div>
                         <div style="overflow-x: auto;">
@@ -5797,7 +5801,7 @@
             ledgerContainer.innerHTML = `
                 <div style="background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 40px 20px; text-align: center; color: #64748b;">
                     <span class="ui-icon" style="color: #94a3b8; margin-bottom: 8px;"><span data-lucide="inbox" data-size="36"></span></span>
-                    <h4 style="margin: 0 0 6px 0; color: #334155; font-size: 1rem; font-weight: bold;">لا توجد حصص مسجلة تطابق معايير التصفية المحددة في ${periodInfo.label}</h4>
+                    <h4 style="margin: 0 0 6px 0; color: #334155; font-size: 1rem; font-weight: bold;">لا توجد حصص مسجلة تطابق معايير التصفية المحددة في ${window.escapeHtml(periodInfo.label)}</h4>
                     <p style="margin: 0; font-size: 0.82rem;">يمكنك تسجيل حصة جديدة أو تعديل خيارات التصفية بالأعلى (المجموعة، حالة الحضور، أو الفترة).</p>
                 </div>
             `;
@@ -5812,7 +5816,7 @@
                         عرض سجل الحصص والمواظبة (${allEntries.length} تسجيل):
                     </span>
                     <span style="font-size: 0.78rem; color: #64748b;">
-                        نطاق الفترة: <b>${periodInfo.label}</b> • المجموعة: <b>${selectedGroup === 'all' ? 'جميع المجموعات' : selectedGroup}</b>
+                        نطاق الفترة: <b>${window.escapeHtml(periodInfo.label)}</b> • المجموعة: <b>${selectedGroup === 'all' ? 'جميع المجموعات' : selectedGroup}</b>
                     </span>
                 </div>
                 <div style="overflow-x: auto;">
@@ -7132,7 +7136,7 @@
                 <span style="font-size: 1.3rem;">📦</span>
             </div>
 
-            <div onclick="openTutoringExpensesModal('${escHtml(month)}')" style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;" title="انقر لإدارة مصاريف الدعم وحساب الربح الصافي">
+            <div onclick="openTutoringExpensesModal('${window.escapeJsAttr(month)}')" style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;" title="انقر لإدارة مصاريف الدعم وحساب الربح الصافي">
                 <div>
                     <div style="font-size: 0.73rem; color: #0f766e; font-weight: 800;">💎 الربح الصافي لشهر ${escHtml(month)} (المحصل - المصاريف)</div>
                     <div style="font-size: 0.95rem; font-weight: 900; color: ${netProfit >= 0 ? '#047857' : '#dc2626'}; margin-top: 2px;">
@@ -7385,7 +7389,7 @@
                     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:16px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
                             <span style="font-weight:800;font-size:0.84rem;color:#1e293b;">➕ إضافة مصروف جديد:</span>
-                            ${prevRecurringCount > 0 ? `<button type="button" onclick="window.copyRecurringTutoringExpenses('${escHtml(selectedMonth)}')" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 10px;border-radius:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">📋 نسخ المتكررة من ${escHtml(prevMonth)} (${prevRecurringCount})</button>` : ''}
+                            ${prevRecurringCount > 0 ? `<button type="button" onclick="window.copyRecurringTutoringExpenses('${window.escapeJsAttr(selectedMonth)}')" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 10px;border-radius:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">📋 نسخ المتكررة من ${escHtml(prevMonth)} (${prevRecurringCount})</button>` : ''}
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1.2fr 0.8fr 0.9fr;gap:8px;align-items:end;margin-bottom:8px;">
                             <div>
@@ -7456,7 +7460,7 @@
                                             <td style="padding:8px 10px;color:#64748b;font-size:0.75rem;">${escHtml(e.date || e.month)}</td>
                                             <td style="padding:8px 10px;font-weight:900;color:#b45309;">${parseFloat(e.amount) || 0} د.م</td>
                                             <td style="padding:8px 10px;text-align:center;">
-                                                <button type="button" onclick="window.deleteTutoringExpenseItem('${escHtml(e.id)}', '${escHtml(selectedMonth)}')" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;padding:2px 8px;font-size:0.72rem;cursor:pointer;">حذف</button>
+                                                <button type="button" onclick="window.deleteTutoringExpenseItem('${window.escapeJsAttr(e.id)}', '${window.escapeJsAttr(selectedMonth)}')" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;padding:2px 8px;font-size:0.72rem;cursor:pointer;">حذف</button>
                                             </td>
                                         </tr>
                                     `).join('')}
@@ -7574,10 +7578,10 @@
                                     <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">📅 ${escHtml(item.date || '-')} • ${escHtml(item.meta || 'سلسلة دعم')}</div>
                                 </div>
                                 <div style="display:flex;align-items:center;gap:6px;">
-                                    <button type="button" onclick="window.toggleGroupSeriesStatus('${safeGrpAttr}', '${escHtml(item.id)}')" style="background:${item.status === 'completed' ? '#dcfce7' : '#fef3c7'};color:${item.status === 'completed' ? '#166534' : '#92400e'};border:none;padding:4px 10px;border-radius:99px;font-size:0.74rem;font-weight:800;cursor:pointer;">
+                                    <button type="button" onclick="window.toggleGroupSeriesStatus('${safeGrpAttr}', '${window.escapeJsAttr(item.id)}')" style="background:${item.status === 'completed' ? '#dcfce7' : '#fef3c7'};color:${item.status === 'completed' ? '#166534' : '#92400e'};border:none;padding:4px 10px;border-radius:99px;font-size:0.74rem;font-weight:800;cursor:pointer;">
                                         ${item.status === 'completed' ? '✅ مكتملة' : '⏳ قيد التصحيح'}
                                     </button>
-                                    <button type="button" onclick="window.deleteGroupSeriesItem('${safeGrpAttr}', '${escHtml(item.id)}')" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;padding:4px 8px;font-size:0.72rem;cursor:pointer;">حذف</button>
+                                    <button type="button" onclick="window.deleteGroupSeriesItem('${safeGrpAttr}', '${window.escapeJsAttr(item.id)}')" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;padding:4px 8px;font-size:0.72rem;cursor:pointer;">حذف</button>
                                 </div>
                             </div>
                         `).join('')}
@@ -7788,7 +7792,7 @@
                 </div>
 
                 <!-- Manual / USB Scanner Input -->
-                <form onsubmit="event.preventDefault(); window.processTutoringQrScannedPayload(document.getElementById('tutQrManualInput').value, '${escHtml(context)}');" style="display:flex;gap:8px;margin-bottom:12px;">
+                <form onsubmit="event.preventDefault(); window.processTutoringQrScannedPayload(document.getElementById('tutQrManualInput').value, '${window.escapeJsAttr(context)}');" style="display:flex;gap:8px;margin-bottom:12px;">
                     <input type="text" id="tutQrManualInput" placeholder="امسح بـ USB أو اكتب رمز البطاقة (#XXXXXX) أو اسم التلميذ..." autocomplete="off" style="flex:1;margin:0;padding:9px 12px;font-size:0.86rem;border:1.5px solid #cbd5e1;border-radius:10px;">
                     <button type="submit" style="background:#7c3aed;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;">✓ تأكيد</button>
                 </form>

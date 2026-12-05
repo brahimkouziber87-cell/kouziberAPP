@@ -1,3 +1,7 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ====================================================================
  * وحدة تقرير الفرض المحروس البيداغوجي - مادة الرياضيات (السلك الثانوي التأهيلي)
@@ -815,7 +819,7 @@
                 const pathD = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x2_in.toFixed(2)} ${y2_in.toFixed(2)} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x1_in.toFixed(2)} ${y1_in.toFixed(2)} Z`;
 
                 pathsHtml += `<path d="${pathD}" fill="${s.color}" stroke="#ffffff" stroke-width="${isForPrint ? '1.2' : '1.8'}">
-                    <title>${s.label}: ${s.percent}% (${window.arCount ? window.arCount(s.count, 'student') : s.count + ' تلميذ'})</title>
+                    <title>${window.escapeHtml(s.label)}: ${s.percent}% (${window.arCount ? window.arCount(s.count, 'student') : s.count + ' تلميذ'})</title>
                 </path>`;
 
                 // Position percentage text in middle of slice
@@ -844,7 +848,7 @@
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: ${isForPrint ? '4px' : '8px'}; padding: ${isForPrint ? '1px 5px' : '2.5px 7px'}; border-radius: 4px; background: #f8fafc; border: 1px solid #e2e8f0;">
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <span style="width: ${isForPrint ? '7px' : '10px'}; height: ${isForPrint ? '7px' : '10px'}; border-radius: 2px; background: ${s.color}; display: inline-block; flex-shrink: 0;"></span>
-                            <span style="font-weight: 700; color: #334155;">${s.label}</span>
+                            <span style="font-weight: 700; color: #334155;">${window.escapeHtml(s.label)}</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <span style="font-weight: 800; color: #0f172a; font-size: ${isForPrint ? '7pt' : '10.5px'};">${s.count} ت</span>
@@ -3323,7 +3327,7 @@
                     const border = isSelected ? '#1e3a8a' : (isClassSess ? '#6ee7b7' : '#cbd5e1');
                     return `
                         <button type="button"
-                            onclick="window.selectSuggestedMakeupSlot('${escapeHtml(s.dateStr)}', '${escapeHtml(s.timeStr)}', '${escapeHtml(s.room)}')"
+                            onclick="window.selectSuggestedMakeupSlot('${window.escapeJsAttr(s.dateStr)}', '${window.escapeJsAttr(s.timeStr)}', '${window.escapeJsAttr(s.room)}')"
                             style="background:${bg}; color:${color}; border:1.5px solid ${border}; border-radius:7px; padding:4px 9px; font-size:0.73rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;"
                             title="انقر لاعتماد هذا الموعد الخالي من التعارض في جدول الحصص">
                             <span>${isClassSess ? '🏫' : '🕒'}</span>

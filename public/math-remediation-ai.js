@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * وحدة الذكاء الاصطناعي لتحليل نتائج الفروض واقتراح خطة الدعم البيداغوجي المخصص
@@ -488,7 +491,7 @@
             diffListEl.innerHTML = COMMON_MATH_DIFFICULTIES.map((d, idx) => `
                 <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; color: #475569; background: #f8fafc; padding: 6px 8px; border-radius: 6px; border: 1px solid #e2e8f0; cursor: pointer;">
                     <input type="checkbox" name="mathRemediationDiffChk" value="${escapeQuotes(d.label)}" ${idx < 3 ? 'checked' : ''} style="accent-color: #dc2626; width: 15px; height: 15px; margin-top: 2px;">
-                    <span>${d.label}</span>
+                    <span>${window.escapeHtml(d.label)}</span>
                 </label>
             `).join('');
         }
