@@ -615,7 +615,10 @@
             }
 
             const data = await res.json();
-            const resultHtml = data.result || '';
+            // مخرجات النموذج قد تحمل وسوماً تنفيذية (حقن عبر أسماء أو ملاحظات): تُعقَّم قبل العرض والطباعة
+            const resultHtml = window.sanitizeAiHtml
+                ? window.sanitizeAiHtml(data.result || '')
+                : String(data.result || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
             _lastGeneratedPlanHtml = resultHtml;
             window._lastGeneratedMathRemediationHtml = resultHtml;
@@ -649,7 +652,7 @@
                     <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 10px; padding: 18px; color: #991b1b; text-align: center;">
                         <div style="font-size: 1.8rem; margin-bottom: 6px;">⚠️</div>
                         <div style="font-weight: 800; font-size: 1rem; margin-bottom: 6px;">حدث خطأ أثناء الاتصال بمحرك الذكاء الاصطناعي</div>
-                        <div style="font-size: 0.82rem; margin-bottom: 14px;">${e.message || 'يرجى التأكد من اتصال الإنترنت وإعادة المحاولة.'}</div>
+                        <div style="font-size: 0.82rem; margin-bottom: 14px;">${String(e.message || 'يرجى التأكد من اتصال الإنترنت وإعادة المحاولة.').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</div>
                         <button type="button" class="btn-primary" onclick="window.runMathRemediationGeneration()" style="background: #dc2626; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
                             إعادة المحاولة 🔄
                         </button>

@@ -208,7 +208,7 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
  * data/ (share secret, encrypted Gmail vault), server source, tests and local
  * config. Only the app's own public paths may be reachable over HTTP.
  */
-const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase-applet-config\.json|capacitor\.config\.\w+|metadata\.json)$/i;
+const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase-applet-config\.json|capacitor\.config\.\w+|metadata\.json)$/i;
 function blockInternalProjectPaths(req: express.Request, res: express.Response, next: express.NextFunction) {
   let p = req.path || '/';
   try {
