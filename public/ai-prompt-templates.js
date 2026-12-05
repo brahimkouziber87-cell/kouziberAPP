@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * منظومة التدبير التربوي - مادة الرياضيات
  * وحدة مكتبة وتنظيم قوالب الذكاء الاصطناعي المخصصة (Custom AI Prompt Templates Component)
@@ -989,7 +992,7 @@
                                 </span>
                                 <div>
                                     <div style="font-weight: 800; font-size: 0.84rem; color: #0f172a; display: flex; align-items: center; gap: 6px;">
-                                        <span>${cat.label}</span>
+                                        <span>${window.escapeHtml(cat.label)}</span>
                                         ${isCustom ? '<span style="font-size: 0.65rem; background: #bae6fd; color: #0369a1; padding: 1px 6px; border-radius: 4px; font-weight: 700;">مخصصة</span>' : '<span style="font-size: 0.65rem; background: #e2e8f0; color: #475569; padding: 1px 6px; border-radius: 4px;">أساسية</span>'}
                                     </div>
                                     <div style="font-size: 0.72rem; color: #64748b; margin-top: 1px;">${cat.desc || 'فئة تنظيمية لقوالب الرياضيات'}</div>
@@ -1097,7 +1100,7 @@
                     class="prompt-cat-tab-btn ${isActive ? 'active' : ''}"
                     style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1.5px solid ${isActive ? '#2563eb' : '#cbd5e1'}; background: ${isActive ? '#eff6ff' : '#ffffff'}; color: ${isActive ? '#1d4ed8' : '#475569'}; transition: all 0.15s ease; white-space: nowrap;">
                     <span data-lucide="${cat.icon || 'layers'}" data-size="14"></span>
-                    <span>${cat.label}</span>
+                    <span>${window.escapeHtml(cat.label)}</span>
                     <span style="font-size: 0.7rem; opacity: 0.85; margin-right: 2px;">(${count})</span>
                 </button>
             `;
@@ -1282,7 +1285,7 @@
                             <div style="background: linear-gradient(to left, #f8fafc, #f1f5f9); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0;">
                                 <div style="display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 0.82rem; color: #1e293b;">
                                     <span data-lucide="${cat.icon || 'layers'}" data-size="15" style="color: #4f46e5;"></span>
-                                    <span>${cat.label}</span>
+                                    <span>${window.escapeHtml(cat.label)}</span>
                                     ${cat.isCustom ? '<span style="font-size: 0.65rem; background: #dbeafe; color: #1e40af; padding: 1px 5px; border-radius: 4px; font-weight: 700;">مخصصة</span>' : ''}
                                 </div>
                                 <span style="font-size: 0.72rem; font-weight: 800; background: #e2e8f0; color: #334155; padding: 1px 7px; border-radius: 999px;">${catTemplates.length}</span>
@@ -2873,7 +2876,7 @@
         if (catSelect) {
             const allCats = getAllPromptCategories().filter(c => c.id !== 'all');
             catSelect.innerHTML = allCats.map(c => `
-                <option value="${c.id}">${c.isCustom ? '⭐ [مخصصة] ' : ''}${c.label}</option>
+                <option value="${c.id}">${c.isCustom ? '⭐ [مخصصة] ' : ''}${window.escapeHtml(c.label)}</option>
             `).join('') + `
                 <option value="general">⚙️ عام / غير مصنف</option>
             `;

@@ -1,3 +1,7 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ====================================================================
  * نظام التنبيهات البيداغوجي الذكي للفروض المحروسة والغيابات المتكررة
@@ -429,7 +433,7 @@
     function getHighAbsenceStudentsForExam(exam) {
         if (!window.db || !window.db.classes) return [];
 
-        const targetLevels = (exam && exam.targetLevels) ? exam.targetLevels.toLowerCase() : '';
+        const targetLevels = (exam && exam.targetLevels) ? (Array.isArray(exam.targetLevels) ? exam.targetLevels.join(' ') : String(exam.targetLevels)).toLowerCase() : '';
         const allClasses = Object.keys(window.db.classes);
         let relevantClasses = allClasses;
 
@@ -934,7 +938,7 @@
         Object.keys(tones).forEach(key => {
             const t = tones[key];
             const isSel = (key === currentTone) ? 'selected' : '';
-            toneOptionsHtml += `<option value="${key}" ${isSel}>${t.name}</option>`;
+            toneOptionsHtml += `<option value="${key}" ${isSel}>${window.escapeHtml(t.name)}</option>`;
         });
 
         return `
@@ -1179,7 +1183,7 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <button type="button" onclick="triggerExamAlertSound('${escapeHtml(exam.title)}', ${daysLeft}, true)" style="background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; font-size: 0.78rem; font-weight: 800; padding: 6px 10px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تشغيل رنين التنبيه الصوتي لهذا الفرض">
+                        <button type="button" onclick="triggerExamAlertSound('${window.escapeJsAttr(exam.title)}', ${daysLeft}, true)" style="background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; font-size: 0.78rem; font-weight: 800; padding: 6px 10px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تشغيل رنين التنبيه الصوتي لهذا الفرض">
                             <span data-lucide="volume-2" data-size="13"></span>
                             <span>رنين التنبيه</span>
                         </button>
@@ -1547,10 +1551,10 @@
                                 <a href="${(std.phone && window.cleanWhatsAppNumber) ? `https://wa.me/${window.cleanWhatsAppNumber(std.phone)}?text=${waText}` : `https://wa.me/?text=${waText}`}" target="_blank" rel="noopener noreferrer" style="background: #25d366; color: #fff; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" title="إرسال تنبيه واستدعاء عبر واتساب">
                                     <span data-lucide="message-circle" data-size="12"></span> واتساب
                                 </a>
-                                <button type="button" onclick="addStudentToTutoringDirect('${escapeHtml(std.className)}', '${escapeHtml(std.id)}')" style="background: #f97316; color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إدراج في حصة الدعم والاستدراك">
+                                <button type="button" onclick="addStudentToTutoringDirect('${window.escapeJsAttr(std.className)}', '${window.escapeJsAttr(std.id)}')" style="background: #f97316; color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إدراج في حصة الدعم والاستدراك">
                                     <span data-lucide="graduation-cap" data-size="12"></span> دعم استدراكي
                                 </button>
-                                <button type="button" onclick="closeSmartExamAlertModal(); openStudentDigitalPortfolio('${escapeHtml(std.className)}', '${escapeHtml(std.id)}')" style="background: #6366f1; color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="فتح ملف الإنجاز الرقمي للتلميذ">
+                                <button type="button" onclick="closeSmartExamAlertModal(); openStudentDigitalPortfolio('${window.escapeJsAttr(std.className)}', '${window.escapeJsAttr(std.id)}')" style="background: #6366f1; color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="فتح ملف الإنجاز الرقمي للتلميذ">
                                     <span data-lucide="folder-kanban" data-size="12"></span> ملف الإنجاز
                                 </button>
                             </div>
@@ -1695,14 +1699,14 @@
         const students = getHighAbsenceStudentsForExam(exam);
         const headerHtml = typeof window.buildOfficialMoroccanHeader === 'function'
             ? window.buildOfficialMoroccanHeader(`كشف التنبيه المسبق والتتبع الوقائي قبل الفرض: ${exam.title}`, exam.targetLevels || 'الأقسام المعنية', exam.startDate)
-            : `<h2 style="text-align:center;color:#0f172a;font-family:'Cairo',sans-serif;">كشف التنبيه المسبق قبل الفرض: ${exam.title}</h2>`;
+            : `<h2 style="text-align:center;color:#0f172a;font-family:'Cairo',sans-serif;">كشف التنبيه المسبق قبل الفرض: ${window.escapeHtml(exam.title)}</h2>`;
         const visasHtml = typeof window.buildOfficialVisasSection === 'function' ? window.buildOfficialVisasSection({ optVisas: true }) : '';
 
         const htmlDoc = `<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
     <meta charset="UTF-8">
-    <title>كشف التنبيه المسبق للفروض — ${exam.title}</title>
+    <title>كشف التنبيه المسبق للفروض — ${window.escapeHtml(exam.title)}</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         @page { size: A4 portrait; margin: 10mm; }
@@ -1715,7 +1719,7 @@
 <body>
     ${headerHtml}
     <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:11px;font-weight:700;">
-        📌 المحطة التقويمية: <strong>${exam.title}</strong> | تاريخ الإجراء: <strong dir="ltr">${exam.startDate}</strong> | الأقسام المعنية: <strong>${exam.targetLevels || 'جميع الأقسام'}</strong> | عدد التلاميذ المرصودين: <strong>${students.length}</strong>
+        📌 المحطة التقويمية: <strong>${window.escapeHtml(exam.title)}</strong> | تاريخ الإجراء: <strong dir="ltr">${exam.startDate}</strong> | الأقسام المعنية: <strong>${exam.targetLevels || 'جميع الأقسام'}</strong> | عدد التلاميذ المرصودين: <strong>${students.length}</strong>
     </div>
     <table>
         <thead>

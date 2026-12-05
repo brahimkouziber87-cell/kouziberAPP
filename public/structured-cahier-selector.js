@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ============================================================================
  * محرك دفتر النصوص الهيكلي الذكي بدون كتابة (القوائم المنسدلة + وضع العلامة)
@@ -6411,7 +6414,7 @@
                         const isActiveTab = state.part === tab.id;
                         return `
                         <button type="button" onclick="window.StructuredCahier.setPart('${tab.id}')" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:7px; border:1px solid ${isActiveTab ? '#1d4ed8' : '#cbd5e1'}; background:${isActiveTab ? '#eff6ff' : '#ffffff'}; color:${isActiveTab ? '#1d4ed8' : '#475569'}; font-family:'Cairo',sans-serif; font-size:0.77rem; font-weight:800; cursor:pointer; white-space:nowrap;">
-                            <span>${tab.label}</span>
+                            <span>${window.escapeHtml(tab.label)}</span>
                             <span style="padding:1px 6px; border-radius:5px; font-size:0.69rem; font-variant-numeric:tabular-nums; background:${isActiveTab ? '#dbeafe' : '#f1f5f9'}; color:${pDone > 0 ? '#047857' : '#64748b'};">${pDone}/${pTot}</span>
                         </button>
                         `;

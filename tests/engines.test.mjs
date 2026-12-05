@@ -2049,6 +2049,7 @@ test('Individual Student Report Audit: stdRecords ReferenceError fix, track annu
         showAppToast: () => {}
     });
     win.db = mockDb;
+    win.escapeHtml = escapeHtmlImpl; // app.js sets window.escapeHtml at load
 
     vm.runInContext(heatmapAndReportBlock + '\n' + detailedAbsenceBlock, sandbox, {
         filename: 'individual-student-report-audit.vm.js'

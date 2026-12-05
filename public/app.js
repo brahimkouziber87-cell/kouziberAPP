@@ -47,6 +47,29 @@
             };
         }
 
+        // تهريب القيم المستوردة (مسار، Excel، Google، Drive) قبل إدراجها في HTML.
+        // escapeHtml: لنص داخل وسم أو سمة عادية. escapeJsAttr: لقيمة داخل '...' في onclick="..."،
+        // لأن المتصفح يفك &#39; إلى ' قبل تنفيذ المعالج، فلا يكفي escapeHtml هناك.
+        if (typeof window !== 'undefined') {
+            if (!window.escapeHtml) {
+                window.escapeHtml = function(str) {
+                    if (str === null || str === undefined) return '';
+                    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+            }
+            window.escapeJsAttr = function(str) {
+                if (str === null || str === undefined) return '';
+                const js = String(str)
+                    .replace(/\\/g, '\\\\')
+                    .replace(/'/g, "\\'")
+                    .replace(/\r/g, '\\r')
+                    .replace(/\n/g, '\\n')
+                    .replace(/\u2028/g, '\\u2028')
+                    .replace(/\u2029/g, '\\u2029');
+                return js.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            };
+        }
+
         // تعقيم HTML القادم من الذكاء الاصطناعي قبل إدراجه: نص النموذج قد يتأثر بمدخلات (أسماء، ملاحظات)
         // فيُدرج <img onerror> أو <script>. قائمة بيضاء للوسوم والسمات؛ كل ما عداها يتحول إلى نص.
         if (typeof window !== 'undefined' && !window.sanitizeAiHtml) {
@@ -3942,7 +3965,7 @@
                     </div>
 
                     <div class="class-color-preview-wrapper">
-                        <span id="classColorPreview_${cls}" class="class-color-badge" style="background: ${currentTheme.bg}; color: ${currentTheme.text}; border: 1px solid ${currentTheme.border}; border-right: 4px solid ${currentTheme.solid};">
+                        <span id="classColorPreview_${cls}" class="class-color-badge" style="background: ${currentTheme.bg}; color: ${window.escapeHtml(currentTheme.text)}; border: 1px solid ${currentTheme.border}; border-right: 4px solid ${currentTheme.solid};">
                             <span class="class-color-dot" style="background: ${currentTheme.solid};"></span>
                             ${cls}
                         </span>
@@ -4218,7 +4241,7 @@
                             </span>
                             <span style="font-size: 0.9rem; font-weight: 800; color: #0f172a;">حالة «${stKey}»</span>
                         </div>
-                        <span id="attendanceColorBadge_${stKey}" class="class-color-badge" style="background: ${theme.bg}; color: ${theme.text}; border: 1px solid ${theme.border}; font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">
+                        <span id="attendanceColorBadge_${stKey}" class="class-color-badge" style="background: ${theme.bg}; color: ${window.escapeHtml(theme.text)}; border: 1px solid ${theme.border}; font-size: 0.72rem; padding: 2px 8px; border-radius: 9999px; font-weight: 800;">
                             ${conf.badgeText}
                         </span>
                     </div>
@@ -4229,7 +4252,7 @@
 
                     <!-- معاينة مصغرة لمظهر زر وبطاقة الحالة -->
                     <div id="attendanceMiniPreview_${stKey}" style="background: ${theme.bg}; border: 1px solid ${theme.border}; border-right: 4px solid ${theme.solid}; border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <span style="font-size: 0.73rem; font-weight: 700; color: ${theme.text};">مظهر بطاقة التلميذ</span>
+                        <span style="font-size: 0.73rem; font-weight: 700; color: ${window.escapeHtml(theme.text)};">مظهر بطاقة التلميذ</span>
                         <span id="attendanceMiniBtn_${stKey}" style="padding: 2px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; background: ${theme.solid}; color: #ffffff; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                             ${lucideIcon(conf.icon, { size: 11, strokeWidth: 2.5 })} ${stKey}
                         </span>
@@ -4316,8 +4339,8 @@
                                 </span>
                             </div>
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 0.7rem; color: #64748b;">
-                                <span>مسار: ${std.massar}</span>
-                                <span style="color: ${theme.text}; font-weight: 700;">${std.badge}</span>
+                                <span>مسار: ${window.escapeHtml(std.massar)}</span>
+                                <span style="color: ${window.escapeHtml(theme.text)}; font-weight: 700;">${std.badge}</span>
                             </div>
                             <div style="display: flex; gap: 4px; margin-top: 6px;">
                                 <span style="padding: 2px 7px; border-radius: 5px; font-size: 0.68rem; font-weight: 800; background: ${theme.solid}; color: #ffffff; display: inline-flex; align-items: center; gap: 3px;">
@@ -6930,7 +6953,7 @@
                         const exCnt = getExamsCountForClass(cls);
                         const coefVal = getSubjectCoefForClass(cls);
                         const hrsText = scheduledH > 0 ? `${scheduledH}/${officialH}س` : `${officialH}س رسمية`;
-                        chipsHtml += `<span class="tutoring-chip" onclick="openAllClassesCurriculumModal()" style="cursor:pointer; background:${col.bg}; border:1px solid ${col.border}; border-right:3px solid ${col.solid || col.border}; color:${col.text}; font-weight:700;" title="اضغط لمعاينة وتعديل الحصص والفروض والمعاملات"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${col.solid || col.text}; margin-left:4px;"></span>${cls} (${hrsText} • ${exCnt}ف • م${coefVal})</span>`;
+                        chipsHtml += `<span class="tutoring-chip" onclick="openAllClassesCurriculumModal()" style="cursor:pointer; background:${col.bg}; border:1px solid ${col.border}; border-right:3px solid ${col.solid || col.border}; color:${window.escapeHtml(col.text)}; font-weight:700;" title="اضغط لمعاينة وتعديل الحصص والفروض والمعاملات"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${col.solid || col.text}; margin-left:4px;"></span>${cls} (${hrsText} • ${exCnt}ف • م${coefVal})</span>`;
                     });
                     ttClassHoursDistribution.innerHTML = chipsHtml;
                 }
@@ -9819,7 +9842,7 @@
                             <div style="width: 32px; height: 32px; border-radius: 8px; background: ${item.color}15; color: ${item.color}; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                 <span data-lucide="${item.icon}" data-size="16"></span>
                             </div>
-                            <h4 style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.3;">${item.title}</h4>
+                            <h4 style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.3;">${window.escapeHtml(item.title)}</h4>
                         </div>
                         <p style="font-size: 0.74rem; color: #64748b; line-height: 1.4; margin: 0 0 12px 0;">${item.desc}</p>
                     </div>
@@ -9921,7 +9944,7 @@
                     <button type="button" onclick="${m.action}; clearHomeIconsSearch();" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: inherit; transition: all 0.18s ease; text-align: right;" onmouseover="this.style.background='#eff6ff'; this.style.borderColor='#3b82f6'; this.style.transform='translateY(-1px)';" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#cbd5e1'; this.style.transform='translateY(0)';">
                         <span style="color: ${m.color}; display: inline-flex;"><span data-lucide="${m.icon}" data-size="14"></span></span>
                         <div style="display: flex; flex-direction: column; text-align: right;">
-                            <span style="font-size: 0.8rem; font-weight: 800; color: #0f172a;">${m.title}</span>
+                            <span style="font-size: 0.8rem; font-weight: 800; color: #0f172a;">${window.escapeHtml(m.title)}</span>
                             <span style="font-size: 0.68rem; color: #64748b;">${m.clusterTitle}</span>
                         </div>
                         <span style="margin-right: 6px; color: #2563eb; display: inline-flex;"><span data-lucide="arrow-left" data-size="12"></span></span>
@@ -10198,12 +10221,12 @@
                         : `switchTab('${item.key}')`;
 
                 return `
-                    <button type="button" class="recent-access-card" onclick="${clickHandler}" title="${item.name}">
+                    <button type="button" class="recent-access-card" onclick="${clickHandler}" title="${window.escapeHtml(item.name)}">
                         <div class="recent-access-icon" style="background: ${item.bg};">
                             <span data-lucide="${item.icon}" data-size="18"></span>
                         </div>
                         <div class="recent-access-info">
-                            <span class="recent-access-name">${item.name}</span>
+                            <span class="recent-access-name">${window.escapeHtml(item.name)}</span>
                             <span class="recent-access-time">مستخدم مؤخراً</span>
                         </div>
                         <span class="recent-access-arrow">
@@ -11387,7 +11410,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
                         <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 220px;">
                             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                <span style="background:${tMeta.bg}; color:${tMeta.color}; border:1px solid ${tMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${tMeta.label}</span>
+                                <span style="background:${tMeta.bg}; color:${tMeta.color}; border:1px solid ${tMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${window.escapeHtml(tMeta.label)}</span>
                                 <span style="background:${urgency.badgeBg}; color:${urgency.badgeColor}; border:1px solid ${urgency.badgeBorder}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${escNotesHtml(urgency.label)} (${escNotesHtml(item.dueDate)})</span>
                                 ${item.topic ? `<span style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:700;">📘 ${escNotesHtml(item.topic)}</span>` : ''}
                                 ${linkedRes ? `<button type="button" onclick="switchTab('library')" style="background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800; cursor:pointer;" title="مرفق من المكتبة الرقمية">📎 ${escNotesHtml(linkedRes.title || linkedRes.fileName || 'ملف مرفق')}</button>` : ''}
@@ -11711,7 +11734,7 @@
                                         </div>
                                         <div class="alert-item-info">
                                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                                <span class="class-color-badge" style="background: ${clsTheme.bg}; color: ${clsTheme.text}; border: 1px solid ${clsTheme.border}; font-size: 0.76rem; padding: 2px 8px;">
+                                                <span class="class-color-badge" style="background: ${clsTheme.bg}; color: ${window.escapeHtml(clsTheme.text)}; border: 1px solid ${clsTheme.border}; font-size: 0.76rem; padding: 2px 8px;">
                                                     <span class="class-color-dot" style="background: ${clsTheme.solid};"></span>
                                                     ${escNotesHtml(classItem)}
                                                 </span>
@@ -12223,7 +12246,7 @@
                         </div>
                         <div style="background: ${prog.bg}; color: ${prog.color}; border: 1px solid ${prog.border}; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; display: flex; flex-direction: column; gap: 2px;" title="مسار الفروض: ${prog.sequenceText}">
                             <span style="font-size: 0.68rem; opacity: 0.85;">📈 مؤشر تطور الأداء:</span>
-                            <span style="font-weight: 900; font-size: 0.84rem;">${prog.badge} <small style="font-weight: 700; opacity: 0.9;">(${prog.label})</small></span>
+                            <span style="font-weight: 900; font-size: 0.84rem;">${prog.badge} <small style="font-weight: 700; opacity: 0.9;">(${window.escapeHtml(prog.label)})</small></span>
                         </div>
                         <div style="background: ${absBg}; color: ${absColor}; border: 1px solid ${absBorder}; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-size: 0.68rem; opacity: 0.85;">⏱️ المواظبة والغياب:</span>
@@ -12445,7 +12468,7 @@
                         ${profile.missedHw > 0 ? `<div style="color: #7c3aed; font-size: 0.7rem; font-weight: bold;">أهمل ${window.arCount ? window.arCount(profile.missedHw, 'homework') : profile.missedHw + ' واجب'}</div>` : ''}
                     </td>
                     <td style="padding: 8px 10px; text-align: center; font-size: 0.74rem;">
-                        <span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 7px; border-radius:6px; font-weight:800;">${dim.catMeta.icon} ${dim.catMeta.label}</span>
+                        <span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 7px; border-radius:6px; font-weight:800;">${dim.catMeta.icon} ${window.escapeHtml(dim.catMeta.label)}</span>
                     </td>
                     <td style="padding: 6px 10px;">
                         <textarea id="batchRemarkInput_${std.id}" onchange="updateBatchRemarkData('${std.id}', this.value)" style="width: 100%; min-height: 48px; padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: 'Cairo', sans-serif; font-size: 0.8rem; line-height: 1.4; resize: vertical; background: #fff;">${escNotesHtml(remarkObj.primary)}</textarea>
@@ -13004,8 +13027,8 @@
                     }
                 }
 
-                const catBadge = `<span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${dim.catMeta.icon} ${dim.catMeta.label}</span>`;
-                const sentBadge = `<span style="background:${dim.sentMeta.bg}; color:${dim.sentMeta.color}; border:1px solid ${dim.sentMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${dim.sentMeta.icon} ${dim.sentMeta.label}</span>`;
+                const catBadge = `<span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${dim.catMeta.icon} ${window.escapeHtml(dim.catMeta.label)}</span>`;
+                const sentBadge = `<span style="background:${dim.sentMeta.bg}; color:${dim.sentMeta.color}; border:1px solid ${dim.sentMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800;">${dim.sentMeta.icon} ${window.escapeHtml(dim.sentMeta.label)}</span>`;
                 const pinBadge = note.pinned ? `<span style="background:#fef9c3; color:#854d0e; border:1px solid #fde047; padding:2px 7px; border-radius:6px; font-size:0.7rem; font-weight:800;">📌 مثبتة</span>` : '';
 
                 const effectiveFu = note.followUpStatus || (dim.sentiment === 'alert' ? 'pending' : '');
@@ -13013,7 +13036,7 @@
                 const safeClass = String(className).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const safeNoteId = String(note.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const fuBadge = fuMeta
-                    ? `<button type="button" onclick="cycleNoteFollowUpStatus('${safeClass}', '${safeNoteId}')" style="background:${fuMeta.bg}; color:${fuMeta.color}; border:1px solid ${fuMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800; cursor:pointer;" title="انقر لتغيير حالة المتابعة (قيد المتابعة / تم إشعار الولي / تمت المعالجة)">${fuMeta.label}</button>`
+                    ? `<button type="button" onclick="cycleNoteFollowUpStatus('${safeClass}', '${safeNoteId}')" style="background:${fuMeta.bg}; color:${fuMeta.color}; border:1px solid ${fuMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800; cursor:pointer;" title="انقر لتغيير حالة المتابعة (قيد المتابعة / تم إشعار الولي / تمت المعالجة)">${window.escapeHtml(fuMeta.label)}</button>`
                     : '';
 
                 div.innerHTML = `
@@ -13535,7 +13558,7 @@
                 const badgeBg = isSelected ? '#dcfce7' : (s.isMorning ? '#e0f2fe' : '#eef2ff');
                 const badgeColor = isSelected ? '#166534' : (s.isMorning ? '#0369a1' : '#4338ca');
                 const roomBadge = s.room ? `<span style="font-size:0.7rem; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:700; white-space:nowrap;">قاعة ${s.room}</span>` : '';
-                const noteBadge = s.note ? `<span title="${s.note.replace(/"/g, '&quot;')}" style="font-size:0.7rem; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:700; white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis;">${lucideIcon('filetext', {size: 10})} ${s.note}</span>` : '';
+                const noteBadge = s.note ? `<span title="${s.note.replace(/"/g, '&quot;')}" style="font-size:0.7rem; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:700; white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis;">${lucideIcon('filetext', {size: 10})} ${window.escapeHtml(s.note)}</span>` : '';
 
                 const box = document.createElement('div');
                 box.className = 'schedule-session-box' + (isSelected ? ' active-session-box' : '');
@@ -13690,7 +13713,7 @@
                 function getOpts(selected) {
                     let opts = `<option value="">-- فارغ --</option>`;
                     for (let c in db.classes) {
-                        opts += `<option value="${c}" ${selected === c ? 'selected' : ''}>${c}</option>`;
+                        opts += `<option value="${window.escapeHtml(c)}" ${selected === c ? 'selected' : ''}>${window.escapeHtml(c)}</option>`;
                     }
                     return opts;
                 }
@@ -13713,7 +13736,7 @@
                     }
                     let opts = '';
                     times.forEach(t => {
-                        opts += `<option value="${t}" ${selected === t ? 'selected' : ''}>${t}</option>`;
+                        opts += `<option value="${window.escapeHtml(t)}" ${selected === t ? 'selected' : ''}>${window.escapeHtml(t)}</option>`;
                     });
                     return opts;
                 }
@@ -18012,7 +18035,7 @@
                         if (authCheck.classScheduledTodayOfficial && authCheck.classScheduledTodayOfficial.length > 0) {
                             const s = authCheck.classScheduledTodayOfficial[0];
                             scheduledBtnHtml = `
-                                <button type="button" class="btn-lock-action-jump" onclick="openClassScheduledSessionToday('${escapeHtml(className)}', '${date}')">
+                                <button type="button" class="btn-lock-action-jump" onclick="openClassScheduledSessionToday('${window.escapeJsAttr(className)}', '${date}')">
                                     <span class="ui-icon" style="margin:0;"><span data-lucide="clock" data-size="13"></span></span>
                                     <span>الانتقال للحصة الرسمية المقررة اليوم (${s.t})</span>
                                 </button>
@@ -18020,7 +18043,7 @@
                         } else if (authCheck.classScheduledTodayTutoring && authCheck.classScheduledTodayTutoring.length > 0) {
                             const s = authCheck.classScheduledTodayTutoring[0];
                             scheduledBtnHtml = `
-                                <button type="button" class="btn-lock-action-jump" onclick="openClassScheduledSessionToday('${escapeHtml(className)}', '${date}')">
+                                <button type="button" class="btn-lock-action-jump" onclick="openClassScheduledSessionToday('${window.escapeJsAttr(className)}', '${date}')">
                                     <span class="ui-icon" style="margin:0;"><span data-lucide="book-open" data-size="13"></span></span>
                                     <span>الانتقال لحصة الدعم المبرمجة اليوم (${s.startTime})</span>
                                 </button>
@@ -18063,7 +18086,7 @@
                         authBanner.innerHTML = `
                             <div style="display: flex; align-items: center; gap: 7px; font-weight: 700;">
                                 <span class="ui-icon" style="color: #059669; margin: 0;"><span data-lucide="${iconName}" data-size="15"></span></span>
-                                <span>${authCheck.title} - ${authCheck.details}</span>
+                                <span>${window.escapeHtml(authCheck.title)} - ${authCheck.details}</span>
                             </div>
                             <span style="background: rgba(16, 185, 129, 0.2); color: #047857; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 0.70rem;">تسجيل الغياب مفعل ومصرح به</span>
                         `;
@@ -18347,9 +18370,9 @@
                         : 'مؤشر تطور الأداء (يظهر تلقائياً فور رصد فرضين على الأقل)';
 
                     examInputsHtml += `
-                        <div class="grade-box" title="${cond.title}">
+                        <div class="grade-box" title="${window.escapeHtml(cond.title)}">
                             <label>معدل ${activeSem === 's2' ? 'الدورة 2' : 'الدورة 1'}</label>
-                            <div class="grade-avg ${cond.cls}" style="${cond.cssText}" id="avg_${std.id}" title="${cond.title}">${avgText}</div>
+                            <div class="grade-avg ${cond.cls}" style="${cond.cssText}" id="avg_${std.id}" title="${window.escapeHtml(cond.title)}">${avgText}</div>
                         </div>
                         <div class="grade-box" title="${progTooltip}">
                             <label>مؤشر التطور 📈</label>
@@ -18506,7 +18529,7 @@
             const bg = type === 'success' ? '#15803d' : (type === 'warning' ? '#b45309' : '#1e293b');
             const icon = type === 'success' ? lucideIcon('checkcircle2', {size: 13}) : (type === 'warning' ? lucideIcon('alerttriangle', {size: 13}) : lucideIcon('eyeoff', {size: 13}));
             toast.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:${bg};color:white;padding:9px 18px;border-radius:24px;z-index:99999;font-family:'Cairo',sans-serif;font-size:0.85rem;font-weight:600;box-shadow:0 4px 15px rgba(0,0,0,0.2);display:flex;align-items:center;gap:8px;transition:opacity 0.3s ease;`;
-            toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
+            toast.innerHTML = `<span>${icon}</span> <span>${window.sanitizeAiHtml ? window.sanitizeAiHtml(msg) : window.escapeHtml(msg)}</span>`;
             document.body.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -21091,7 +21114,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         <span style="font-weight: 800; color: #b45309;">⚠️ محاور المقرر الدراسي المتزامنة مع غياب التلميذ(ة) (تستدعي الدعم والاستدراك):</span>
                         <ul style="margin: 4px 0 0 0; padding-right: 18px; color: #334155; line-height: 1.5;">
                             ${absentMonthsList.map(m => `
-                                <li><strong>${m.name} (${m.hours}س غياب):</strong> ${MATH_SYLLABUS_MODULES[m.num] || 'أنشطة التعلم والدعم البيداغوجي'}</li>
+                                <li><strong>${window.escapeHtml(m.name)} (${m.hours}س غياب):</strong> ${MATH_SYLLABUS_MODULES[m.num] || 'أنشطة التعلم والدعم البيداغوجي'}</li>
                             `).join('')}
                         </ul>
                     </div>
@@ -21151,7 +21174,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 return `
                     <tr style="border-bottom: 1px solid #cbd5e1;">
                         <th scope="row" style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; text-align: right; font-size: 0.79rem; font-weight: 800; color: #0f172a; white-space: nowrap;">
-                            <span>${wd.name}</span>
+                            <span>${window.escapeHtml(wd.name)}</span>
                             <span style="font-size: 0.68rem; color: #64748b; font-weight: 600; margin-right: 3px;">(${wd.short})</span>
                         </th>
                         ${dayCellsHtml}
@@ -21418,7 +21441,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                     <tr style="background: #1e293b; color: #ffffff;">
                                         ${SCHOOL_MONTHS.map(m => `
                                             <th style="padding: 5px 2px; border: 1px solid #334155; font-size: 0.73rem; font-weight: 800;">
-                                                <div>${m.name}</div>
+                                                <div>${window.escapeHtml(m.name)}</div>
                                                 <div style="font-size: 0.58rem; color: #94a3b8; font-weight: 600;">(${m.code})</div>
                                             </th>
                                         `).join('')}
@@ -22970,7 +22993,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                     ${polyCoords.length > 1 ? `<polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="${polyCoords.join(' ')}" />` : ''}
                                     ${rawPts.map((p, idx) => {
                                         const cx = getX(idx);
-                                        const labelSvg = `<text x="${cx}" y="${svgH - 7}" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">${p.label}</text>`;
+                                        const labelSvg = `<text x="${cx}" y="${svgH - 7}" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">${window.escapeHtml(p.label)}</text>`;
                                         if (p.val === null || isNaN(p.val)) return labelSvg;
                                         const cy = getY(p.val);
                                         const ptColor = p.val >= 10 ? '#0f766e' : '#dc2626';
@@ -24631,7 +24654,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     </div>
                     <div style="margin-top: 8px; font-size: 0.78rem; color: #475569; display: flex; justify-content: space-between;">
                         <span>أعلى معدل: <strong style="color: #15803d;">${topStudent ? topStudent.avg.toFixed(2) : '-'}</strong></span>
-                        ${maxImprovementStudent && maxImprovementDelta > 0 ? `<span title="أكبر تطور إيجابي">أعلى قفزة: <strong>${maxImprovementStudent.name}</strong> (+${maxImprovementDelta.toFixed(2)})</span>` : ''}
+                        ${maxImprovementStudent && maxImprovementDelta > 0 ? `<span title="أكبر تطور إيجابي">أعلى قفزة: <strong>${window.escapeHtml(maxImprovementStudent.name)}</strong> (+${maxImprovementDelta.toFixed(2)})</span>` : ''}
                     </div>
                 </div>
             `;
@@ -25962,7 +25985,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             </td>
                             <td style="padding: 8px 6px; color: #94a3b8; font-weight: 600;">${row.std.orderNum || '-'}</td>
                             <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #1e293b; cursor: pointer;" onclick="selectStudentForAnnualChart('${row.std.id}')" title="انقر لعرض منحنى تطور التلميذ">
-                                <span style="color: ${isSelected ? '#7c3aed' : '#0284c7'}; text-decoration: underline;">${row.std.name}</span>
+                                <span style="color: ${isSelected ? '#7c3aed' : '#0284c7'}; text-decoration: underline;">${window.escapeHtml(row.std.name)}</span>
                             </td>
 
                             <!-- الدورة الأولى -->
@@ -26617,7 +26640,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 { key: 'f3', label: 'الفرض المحروس 3 (ممسوح)' }
             ].map(btn => {
                 const active = currentAnnualRemediationExamFilter === btn.key;
-                return `<button type="button" onclick="renderAnnualAutoRemediationPlan('${targetClass.replace(/'/g, "\\'")}', '${btn.key}')" style="padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer; border: 1px solid ${active ? '#4f46e5' : '#cbd5e1'}; background: ${active ? '#4f46e5' : '#ffffff'}; color: ${active ? '#ffffff' : '#475569'}; transition: all 0.2s;">${btn.label}</button>`;
+                return `<button type="button" onclick="renderAnnualAutoRemediationPlan('${window.escapeJsAttr(targetClass)}', '${btn.key}')" style="padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer; border: 1px solid ${active ? '#4f46e5' : '#cbd5e1'}; background: ${active ? '#4f46e5' : '#ffffff'}; color: ${active ? '#ffffff' : '#475569'}; transition: all 0.2s;">${window.escapeHtml(btn.label)}</button>`;
             }).join('');
 
             const tierCardsHtml = tiers.map(tier => {
@@ -26626,7 +26649,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 const studentsBadges = count > 0
                     ? tier.students.slice(0, 8).map(item => `
                         <span onclick="selectStudentForAnnualChart(${item.student.id})" title="انقر لمعاينة منحنى التلميذ" style="cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: #ffffff; border: 1px solid ${tier.border}; color: #1e293b; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;">
-                            <span>${item.student.name}</span>
+                            <span>${window.escapeHtml(item.student.name)}</span>
                             <strong style="color: ${tier.color}; font-family: monospace;">${item.score.toFixed(1)}</strong>
                         </span>
                     `).join('') + (count > 8 ? `<span style="font-size: 0.72rem; color: #64748b; font-weight: 700; padding: 2px 6px;">+${count - 8} آخرين</span>` : '')
@@ -26674,10 +26697,10 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid ${tier.border}; flex-wrap: wrap;">
                             <span style="font-size: 0.7rem; color: #475569; font-weight: 700;">الاستراتيجية: ${tier.strategy}</span>
                             <div style="display: flex; gap: 6px;">
-                                <button type="button" onclick="scheduleAnnualTierSupportSession('${targetClass.replace(/'/g, "\\'")}', '${tier.key}')" style="background: #ffffff; color: ${tier.color}; border: 1px solid ${tier.color}; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer;">
+                                <button type="button" onclick="scheduleAnnualTierSupportSession('${window.escapeJsAttr(targetClass)}', '${tier.key}')" style="background: #ffffff; color: ${tier.color}; border: 1px solid ${tier.color}; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer;">
                                     + برمجة حصة دعم في السجل
                                 </button>
-                                <button type="button" onclick="printAnnualAutoRemediationPlan('${targetClass.replace(/'/g, "\\'")}', '${tier.key}')" style="background: ${tier.color}; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer;">
+                                <button type="button" onclick="printAnnualAutoRemediationPlan('${window.escapeJsAttr(targetClass)}', '${tier.key}')" style="background: ${tier.color}; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer;">
                                     طباعة بطاقة الفئة A4
                                 </button>
                             </div>
@@ -26711,7 +26734,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                 <span data-lucide="wand-2" data-size="15"></span>
                                 <span>فتح المختبر الذكي للمعالجة الفردية والتمارين</span>
                             </button>
-                            <button type="button" onclick="printAnnualAutoRemediationPlan('${targetClass.replace(/'/g, "\\'")}', 'all')" style="background: #0f172a; color: #ffffff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <button type="button" onclick="printAnnualAutoRemediationPlan('${window.escapeJsAttr(targetClass)}', 'all')" style="background: #0f172a; color: #ffffff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; font-family: 'Cairo', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                                 <span data-lucide="printer" data-size="15"></span>
                                 <span>طباعة خطة المعالجة الشاملة للقسم (A4)</span>
                             </button>
@@ -27314,7 +27337,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 dotsSvg += `
                     <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
                     <text x="${p.x}" y="${p.y - 8}" font-size="10" font-weight="800" fill="#1e40af" text-anchor="middle">${p.val.toFixed(2)}</text>
-                    <text x="${p.x}" y="${height - 8}" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">${p.label}</text>
+                    <text x="${p.x}" y="${height - 8}" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">${window.escapeHtml(p.label)}</text>
                 `;
             });
 
@@ -27372,7 +27395,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     <text x="${s2X + barWidth/2}" y="${s2Y - 4}" font-size="9.5" font-weight="700" fill="#047857" text-anchor="middle">${cat.s2}</text>
 
                     <!-- Label -->
-                    <text x="${centerX}" y="${height - 6}" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">${cat.label}</text>
+                    <text x="${centerX}" y="${height - 6}" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">${window.escapeHtml(cat.label)}</text>
                 `;
             });
 
@@ -29145,7 +29168,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                     ${polyCoords.length > 1 ? `<polyline fill="none" stroke="#0f766e" stroke-width="2.3" points="${polyCoords.join(' ')}" />` : ''}
                                     ${rawPts.map((p, idx) => {
                                         const cx = getX(idx);
-                                        const labelSvg = `<text x="${cx}" y="${svgH - 6}" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">${p.label}</text>`;
+                                        const labelSvg = `<text x="${cx}" y="${svgH - 6}" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">${window.escapeHtml(p.label)}</text>`;
                                         if (p.val === null || isNaN(p.val)) return labelSvg;
                                         const cy = getY(p.val);
                                         const ptColor = p.val >= 10 ? '#0f766e' : '#dc2626';
@@ -29961,7 +29984,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         <table style="width: 100%; border-collapse: collapse; font-size: 10px; text-align: center; border: 1px solid #cbd5e1;">
                             <thead>
                                 <tr style="background: #f1f5f9; color: #334155;">
-                                    ${monthData.map(m => `<th style="border: 1px solid #cbd5e1; padding: 3px 2px;">${m.name}</th>`).join('')}
+                                    ${monthData.map(m => `<th style="border: 1px solid #cbd5e1; padding: 3px 2px;">${window.escapeHtml(m.name)}</th>`).join('')}
                                     <th style="border: 1px solid #cbd5e1; padding: 3px 4px; background: #e0e7ff; color: #3730a3; font-weight: bold;">المجموع</th>
                                 </tr>
                             </thead>
@@ -30846,7 +30869,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                 <span class="alert-item-badge" style="background: ${typeBadgeBg}; color: ${typeBadgeColor}; border: 1px solid ${typeBadgeBorder};">
                                     ${item.type}
                                 </span>
-                                <span style="font-weight: 700; color: ${textColor}; font-size: 0.92rem;">${item.text}</span>
+                                <span style="font-weight: 700; color: ${textColor}; font-size: 0.92rem;">${window.escapeHtml(item.text)}</span>
                             </div>
                             <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                                 <strong style="color: ${accentColor};">${dayText}</strong>
@@ -32045,8 +32068,8 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                             ${monthMilestones.map(ms => `
-                                <div onclick="window.openEditAcademicMilestoneModal('${ms.id}')" style="background: #ffffff; border: 1px solid #cbd5e1; border-right: 4px solid ${ms.color || '#2563eb'}; border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 700; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);" title="انقر لتعديل المحطة أو الموعد">
-                                    <span>${ms.title}</span>
+                                <div onclick="window.openEditAcademicMilestoneModal('${window.escapeJsAttr(ms.id)}')" style="background: #ffffff; border: 1px solid #cbd5e1; border-right: 4px solid ${window.escapeHtml(ms.color || '#2563eb')}; border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 700; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);" title="انقر لتعديل المحطة أو الموعد">
+                                    <span>${window.escapeHtml(ms.title)}</span>
                                     <span style="font-size: 0.68rem; color: #64748b; background: #f1f5f9; padding: 1px 6px; border-radius: 4px; font-family: monospace;">${ms.startDate}${ms.endDate && ms.endDate !== ms.startDate ? ' ⬅ ' + ms.endDate.slice(5) : ''}</span>
                                 </div>
                             `).join('')}
@@ -32534,14 +32557,14 @@ window.printFullUnifiedReport = printFullUnifiedReport;
 
                     const allDayItems = [];
                     if (r.holidayEv) {
-                        allDayItems.push(`<span style="display:inline-flex; align-items:center; gap:4px; background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:6px; font-size:0.74rem; font-weight:800;">🌿 ${r.holidayEv.cleanTitle || r.holidayEv.title}</span>`);
+                        allDayItems.push(`<span style="display:inline-flex; align-items:center; gap:4px; background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:6px; font-size:0.74rem; font-weight:800;">🌿 ${window.escapeHtml(r.holidayEv.cleanTitle || r.holidayEv.title)}</span>`);
                     }
                     if (r.leaveEv) {
-                        allDayItems.push(`<span style="display:inline-flex; align-items:center; gap:4px; background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; padding:2px 8px; border-radius:6px; font-size:0.74rem; font-weight:800;">📋 ${r.leaveEv.cleanTitle || r.leaveEv.title}</span>`);
+                        allDayItems.push(`<span style="display:inline-flex; align-items:center; gap:4px; background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; padding:2px 8px; border-radius:6px; font-size:0.74rem; font-weight:800;">📋 ${window.escapeHtml(r.leaveEv.cleanTitle || r.leaveEv.title)}</span>`);
                     }
                     r.milestoneEvs.forEach(ev => {
                         const col = ev.color || (ev.type === 'exam' ? '#dc2626' : (ev.type === 'meeting' ? '#2563eb' : '#7c3aed'));
-                        allDayItems.push(`<span onclick="openDayDetailsModal('${r.dateStr}')" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-right:3.5px solid ${col}; padding:2px 8px; border-radius:6px; font-size:0.74rem; font-weight:800;">${ev.cleanTitle || ev.title}</span>`);
+                        allDayItems.push(`<span onclick="openDayDetailsModal('${r.dateStr}')" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-right:3.5px solid ${col}; padding:2px 8px; border-radius:6px; font-size:0.74rem; font-weight:800;">${window.escapeHtml(ev.cleanTitle || ev.title)}</span>`);
                     });
 
                     const eventsHtml = allDayItems.length > 0
@@ -32788,7 +32811,7 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                                         <div style="font-weight: 800; color: #6b21a8; display: flex; align-items: center; gap: 5px; margin-bottom: 2px;">
                                             <span>📚 واجبات منزلية مقررة لهذه الحصة (${sess.homeworkItems.length}):</span>
                                         </div>
-                                        ${sess.homeworkItems.map(h => `<div style="font-weight: 700; color: #1e1b4b; padding: 1px 0;">• ${h.title}</div>`).join('')}
+                                        ${sess.homeworkItems.map(h => `<div style="font-weight: 700; color: #1e1b4b; padding: 1px 0;">• ${window.escapeHtml(h.title)}</div>`).join('')}
                                         <div style="margin-top: 4px;">
                                             <button type="button" onclick="focusHomeworkTrackingForClass('${sess.className}')" style="font-size: 0.72rem; padding: 2px 7px; background: #7c3aed; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 700;">
                                                 مراقبة إنجاز الواجب في سجل المراقبة ✍️
@@ -34466,7 +34489,7 @@ window.isPresentationMode = isPresentationMode;
                                 <span class="ui-icon" style="margin: 0; color: ${isLinked ? '#e11d48' : '#be123c'};">
                                     <span data-lucide="${isLinked ? 'check-circle-2' : 'calendar'}" data-size="14"></span>
                                 </span>
-                                <span style="font-weight: 800;">${ev.title}</span>
+                                <span style="font-weight: 800;">${window.escapeHtml(ev.title)}</span>
                                 <span style="font-size: 0.73rem; padding: 2px 6px; border-radius: 4px; background: ${isLinked ? '#fda4af' : '#fff1f2'}; color: #9f1239; border: 1px solid #fecdd3; font-weight: 700;">
                                     ${dayName ? dayName + ' ' : ''}${ev.date}
                                 </span>
@@ -34909,7 +34932,7 @@ window.isPresentationMode = isPresentationMode;
                                 return `
                                     <button type="button" onclick="autoAlignLessonLogWithTimetable('${s.key}', { force: true, showToast: true })"
                                         style="background: ${isCurrent ? '#15803d' : '#ffffff'}; color: ${isCurrent ? '#ffffff' : '#166534'}; border: 1.5px solid ${isCurrent ? '#15803d' : '#86efac'}; padding: 3px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: ${isCurrent ? '0 1px 3px rgba(21,128,61,0.2)' : 'none'};">
-                                        <span>${isCurrent ? '✓' : '⏱️'} ${s.label}: ${s.slotRange} (${s.hrs}س)</span>
+                                        <span>${isCurrent ? '✓' : '⏱️'} ${window.escapeHtml(s.label)}: ${s.slotRange} (${s.hrs}س)</span>
                                     </button>
                                 `;
                             }).join('')}
@@ -35498,7 +35521,7 @@ window.isPresentationMode = isPresentationMode;
             const byLogId = {};
 
             logs.forEach(log => {
-                const rawTitle = (log.number || log.title || 'درس غير محدد').trim();
+                const rawTitle = String(log.number || log.title || 'درس غير محدد').trim();
                 const normKey = normalizeLessonTitle(rawTitle);
                 if (!lessonsMap[normKey]) {
                     lessonsMap[normKey] = {
@@ -36947,7 +36970,7 @@ window.isPresentationMode = isPresentationMode;
             let optionsHtml = '';
             primaryTypes.forEach(t => {
                 const isSelected = (t.k === curType || (curType === 'activity' && t.k === 'construct') || (curType === 'exercise' && t.k === 'application') || (curType === 'problem' && t.k === 'synthesis'));
-                optionsHtml += `<option value="${t.k}" ${isSelected ? 'selected' : ''}>${t.label}</option>`;
+                optionsHtml += `<option value="${t.k}" ${isSelected ? 'selected' : ''}>${window.escapeHtml(t.label)}</option>`;
             });
 
             pCard.innerHTML = `
@@ -37143,7 +37166,7 @@ window.isPresentationMode = isPresentationMode;
                 { val: 'support', label: '⚡ دعم ومعالجة صعوبة محددة' }
             ];
 
-            const typesOptions = subTypes.map(t => `<option value="${t.val}" ${t.val === curType ? 'selected' : ''}>${t.label}</option>`).join('');
+            const typesOptions = subTypes.map(t => `<option value="${t.val}" ${t.val === curType ? 'selected' : ''}>${window.escapeHtml(t.label)}</option>`).join('');
 
             subCard.innerHTML = `
                 <div class="axis-subparagraph-head">
@@ -37262,7 +37285,7 @@ window.isPresentationMode = isPresentationMode;
                     <div class="axis-color-picker-bar" title="تحديد لون خلفية مخصص لهذا المحور للتمييز البصري">
                         <span style="font-size: 0.68rem; font-weight: 700; color: #475569;">🎨 الخلفية:</span>
                         ${AXIS_COLOR_PALETTES.map(p => `
-                            <span class="axis-color-dot ${axisColor.toLowerCase() === p.bg.toLowerCase() ? 'active' : ''}" style="background-color: ${p.bg};" data-color="${p.bg}" data-border="${p.border}" title="${p.label}" onclick="setLessonLogAxisColor(this, '${p.bg}', '${p.border}')"></span>
+                            <span class="axis-color-dot ${axisColor.toLowerCase() === p.bg.toLowerCase() ? 'active' : ''}" style="background-color: ${p.bg};" data-color="${p.bg}" data-border="${p.border}" title="${window.escapeHtml(p.label)}" onclick="setLessonLogAxisColor(this, '${p.bg}', '${p.border}')"></span>
                         `).join('')}
                         <input type="color" class="axis-color-input-btn" value="${axisColor.length === 7 ? axisColor : '#ffffff'}" title="لون مخصص إضافي" onchange="setLessonLogAxisCustomColor(this)">
                     </div>
@@ -37746,7 +37769,7 @@ window.isPresentationMode = isPresentationMode;
                     <div class="lesson-resource-card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
                             <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: ${badgeCfg.bg}; color: ${badgeCfg.color}; border: 1px solid ${badgeCfg.border}; display: inline-flex; align-items: center; gap: 3px;">
-                                <span>${badgeCfg.label}</span>
+                                <span>${window.escapeHtml(badgeCfg.label)}</span>
                             </span>
                             <span style="font-size: 0.68rem; color: #64748b; font-weight: 700; background: #f1f5f9; padding: 1px 6px; border-radius: 4px;">
                                 ${item.sourceLabel}
@@ -38532,8 +38555,8 @@ window.isPresentationMode = isPresentationMode;
                                 <span style="background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 1px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: 800;">تقدم المقرر: ${statusData.completionPct}%</span>
                             </div>
                             <div style="font-size: 0.8rem; color: #0f172a; font-weight: 800; margin-top: 4px;">
-                                📌 المقترح للحصة اليوم: <span style="color: #1d4ed8;">الدرس ${recLesson.order}: ${recLesson.title}</span>
-                                ${recAxis ? ` ⬅ <span style="color: #15803d;">المحور ${recAxis.axisIndex + 1}: ${recAxis.title}</span>` : ''}
+                                📌 المقترح للحصة اليوم: <span style="color: #1d4ed8;">الدرس ${recLesson.order}: ${window.escapeHtml(recLesson.title)}</span>
+                                ${recAxis ? ` ⬅ <span style="color: #15803d;">المحور ${recAxis.axisIndex + 1}: ${window.escapeHtml(recAxis.title)}</span>` : ''}
                             </div>
                             ${recAxis && Array.isArray(recAxis.elements) && recAxis.elements.length > 0 ? `
                                 <div style="font-size: 0.72rem; color: #475569; font-weight: 700; margin-top: 2px;">
@@ -38620,7 +38643,7 @@ window.isPresentationMode = isPresentationMode;
                             <div style="cursor: pointer; flex: 1;" onclick="window.selectSmartAutocompleteLesson('${l.semesterKey}', '${l.id}', ${nextAxIdx})">
                                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                     <span style="font-size: 0.7rem; font-weight: 900; color: #0284c7; background: #e0f2fe; padding: 1px 6px; border-radius: 4px;">${l.semesterTitle} • درس ${l.order}</span>
-                                    <strong style="font-size: 0.84rem; color: #0f172a;">${l.title}</strong>
+                                    <strong style="font-size: 0.84rem; color: #0f172a;">${window.escapeHtml(l.title)}</strong>
                                     <span style="font-size: 0.72rem; color: #64748b; direction: ltr;">(${l.frenchTitle || ''})</span>
                                     ${statusBadge}
                                 </div>
@@ -38699,7 +38722,7 @@ window.isPresentationMode = isPresentationMode;
                 const icon = isDone ? '✅' : (isNext ? '🎯' : '➕');
                 return `
                     <button type="button" onclick="window.applySmartCurriculumAxisToForm('${matchedLesson.semesterKey}', '${matchedLesson.id}', ${idx}, true)" style="background: ${bg}; color: ${color}; border: 1.5px solid ${border}; padding: 4px 10px; border-radius: 7px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: transform 0.12s;" title="${ax.desc || ''} — الفقرات: ${(ax.elements || []).join(' ، ')}">
-                        <span>${icon} المحور ${idx + 1}: ${ax.title}</span>
+                        <span>${icon} المحور ${idx + 1}: ${window.escapeHtml(ax.title)}</span>
                     </button>
                 `;
             }).join('');
@@ -38708,7 +38731,7 @@ window.isPresentationMode = isPresentationMode;
             bar.innerHTML = `
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
                     <div style="font-size: 0.76rem; font-weight: 900; color: #14532d; display: flex; align-items: center; gap: 6px;">
-                        <span>🧩 المحاور الوزارية الرسمية لدرس «${matchedLesson.title}» (انقر لإدراج المحور وفقراته تلقائياً):</span>
+                        <span>🧩 المحاور الوزارية الرسمية لدرس «${window.escapeHtml(matchedLesson.title)}» (انقر لإدراج المحور وفقراته تلقائياً):</span>
                     </div>
                     <button type="button" onclick="window.selectSmartAutocompleteLesson('${matchedLesson.semesterKey}', '${matchedLesson.id}', -1)" style="background: #15803d; color: #ffffff; border: none; padding: 3px 9px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;">
                         + إدراج جميع المحاور (${matchedLesson.axesWithStatus.length})
@@ -39684,7 +39707,7 @@ window.isPresentationMode = isPresentationMode;
                 const classStdList = Array.isArray(_rawClsList) ? _rawClsList : (Array.isArray(_rawClsList.students) ? _rawClsList.students : []);
                 if (classStdList.length > 0 && log.date && db.records) {
                     const dayClassRecords = getClassDateRecordsFast(className, log.date);
-                    const slotMatchedRecords = dayClassRecords.filter(r => !log.timeSlot || (r.session && r.session.includes(log.timeSlot)) || r.timeSlot === log.timeSlot);
+                    const slotMatchedRecords = dayClassRecords.filter(r => !log.timeSlot || (r.session != null && String(r.session).includes(log.timeSlot)) || r.timeSlot === log.timeSlot);
                     if (slotMatchedRecords.length > 0) {
                         const absForSession = slotMatchedRecords.filter(r => r.status === 'غائب' || r.status === 'مبرر');
                         const absCount = absForSession.length;
@@ -39720,9 +39743,9 @@ window.isPresentationMode = isPresentationMode;
                             </span>
 
                             <!-- Session Type Badge -->
-                            <span style="background: ${typeConfig.bg}; color: ${typeConfig.text}; border: 1px solid ${typeConfig.border}; padding: 3px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="background: ${typeConfig.bg}; color: ${window.escapeHtml(typeConfig.text)}; border: 1px solid ${typeConfig.border}; padding: 3px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                 <span data-lucide="${typeConfig.icon}" data-size="13"></span>
-                                <span>${typeConfig.label}</span>
+                                <span>${window.escapeHtml(typeConfig.label)}</span>
                             </span>
 
                             <!-- Duration & Slot Badge -->
@@ -39930,7 +39953,7 @@ window.isPresentationMode = isPresentationMode;
                                             <div style="font-weight:800;">${escapeHtml(dayName)} ${escapeHtml(log.date || '')}</div>
                                             <div style="font-size:0.72rem; color:#475569;">${escapeHtml(log.timeSlot || '08:00 - 10:00')} (${escapeHtml(log.duration || '2')} س)</div>
                                         </td>
-                                        <td style="text-align:center;"><span style="background:${typeConfig.bg}; color:${typeConfig.text}; border:1px solid ${typeConfig.border}; padding:2px 6px; border-radius:5px; font-size:0.72rem; font-weight:800; display:inline-block;">${escapeHtml(typeConfig.short || typeConfig.label)}</span></td>
+                                        <td style="text-align:center;"><span style="background:${typeConfig.bg}; color:${window.escapeHtml(typeConfig.text)}; border:1px solid ${typeConfig.border}; padding:2px 6px; border-radius:5px; font-size:0.72rem; font-weight:800; display:inline-block;">${escapeHtml(typeConfig.short || typeConfig.label)}</span></td>
                                         <td>
                                             <div style="font-weight:800;">${escapeHtml(log.number || log.title || '-')}</div>
                                             ${axesTxt ? `<div style="font-size:0.73rem; color:#475569; margin-top:2px;">${escapeHtml(axesTxt)}</div>` : ''}
@@ -40190,7 +40213,7 @@ window.isPresentationMode = isPresentationMode;
             if (log.axes && Array.isArray(log.axes) && log.axes.length > 0) {
                 setLessonLogAxesFields(log.axes);
             } else if (log.title) {
-                const parts = log.title.split(/[\n|•]+/).map(s => s.trim()).filter(Boolean);
+                const parts = String(log.title).split(/[\n|•]+/).map(s => s.trim()).filter(Boolean);
                 setLessonLogAxesFields(parts.length > 0 ? parts : [log.title]);
             } else {
                 setLessonLogAxesFields(['']);
@@ -40638,7 +40661,7 @@ window.isPresentationMode = isPresentationMode;
                     const isCont = axInfo?.isContinuation || (typeof ax === 'object' && (ax.isContinuation || ax.sessionIndexInAxis > 1));
                     let stageSub = '';
                     if (isCont && stageKey && LESSON_AXIS_STAGES[stageKey] && stageKey !== 'construct') {
-                        stageSub = ` <span style="font-size: 0.68rem; color: #475569; font-weight: 700;">(${LESSON_AXIS_STAGES[stageKey].label})</span>`;
+                        stageSub = ` <span style="font-size: 0.68rem; color: #475569; font-weight: 700;">(${window.escapeHtml(LESSON_AXIS_STAGES[stageKey].label)})</span>`;
                     }
                     items.push(`<div style="margin-top: 2px;">• <strong>المحور ${globalAxNum}:</strong> ${escapeHtml(cleanTitle || `المحور ${globalAxNum}`)}${stageSub}</div>`);
                 });
@@ -41415,7 +41438,7 @@ window.isPresentationMode = isPresentationMode;
                                 <div style="font-size: 0.72rem; color: #475569; margin-top: 1px;">${escapeHtml(log.timeSlot || '08:00 - 10:00')} <strong style="color: #0284c7;">(${escapeHtml(log.duration || '2')} س)</strong></div>
                             </td>
                             <td style="border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center;">
-                                <span style="background: ${typeInfo.bg}; color: ${typeInfo.text}; border: 1px solid ${typeInfo.border}; padding: 2px 5px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; display: inline-block;">
+                                <span style="background: ${typeInfo.bg}; color: ${window.escapeHtml(typeInfo.text)}; border: 1px solid ${typeInfo.border}; padding: 2px 5px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; display: inline-block;">
                                     ${typeInfo.short || typeInfo.label}
                                 </span>
                                 ${(log.isExtraSession || log.isRemedial || log.outOfSchedule || log.sessionType === 'soutien' || log.sessionType === 'rattrapage') ? `
@@ -41506,7 +41529,7 @@ window.isPresentationMode = isPresentationMode;
                                                     <div style="font-weight: 700;">${escapeHtml(dayName)} ${escapeHtml(log.date || '')}</div>
                                                     <div style="font-size: 0.7rem; color: #475569;">${escapeHtml(log.timeSlot || '')} (${escapeHtml(log.duration || '2')} س)</div>
                                                 </td>
-                                                <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; font-weight: 800; font-size: 0.72rem; color: ${typeInfo.text};">${typeInfo.short || typeInfo.label}</td>
+                                                <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; font-weight: 800; font-size: 0.72rem; color: ${window.escapeHtml(typeInfo.text)};">${typeInfo.short || typeInfo.label}</td>
                                                 <td style="border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: top; text-align: right;">${axesColHtml || '<span style="color:#64748b;">أنشطة الدرس</span>'}</td>
                                                 <td style="border: 1px solid #cbd5e1; padding: 5px 10px; vertical-align: top; text-align: right;">${contentColHtml}</td>
                                                 ${optHomework ? `<td style="border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: top; font-size: 0.74rem; color: #78350f; text-align: right;">${cleanHw ? escapeHtml(cleanHw) : '-'}</td>` : ''}
@@ -41538,7 +41561,7 @@ window.isPresentationMode = isPresentationMode;
                             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px;">
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="background: #1e3a8a; color: white; padding: 2px 8px; border-radius: 5px; font-weight: 800; font-size: 0.78rem;">حصة #${escapeHtml(log.sessionNum || (idx + 1))}</span>
-                                    <span style="background: ${typeInfo.bg}; color: ${typeInfo.text}; border: 1px solid ${typeInfo.border}; padding: 2px 7px; border-radius: 5px; font-size: 0.74rem; font-weight: 800;">${typeInfo.label}</span>
+                                    <span style="background: ${typeInfo.bg}; color: ${window.escapeHtml(typeInfo.text)}; border: 1px solid ${typeInfo.border}; padding: 2px 7px; border-radius: 5px; font-size: 0.74rem; font-weight: 800;">${window.escapeHtml(typeInfo.label)}</span>
                                     ${cardSvgBadge}
                                     <strong style="color: #0f172a; font-size: 0.88rem;">${escapeHtml(cleanLessonTitle)}</strong>
                                 </div>
@@ -41939,7 +41962,7 @@ window.isPresentationMode = isPresentationMode;
             sorted.forEach(log => {
                 const cleanDate = (log.date || '').trim();
                 const cleanSlot = (log.timeSlot || '').trim().replace(/\s+/g, '');
-                const cleanTitle = (log.number || log.title || '').trim().toLowerCase();
+                const cleanTitle = String(log.number || log.title || '').trim().toLowerCase();
                 const cleanSummary = (log.summary || '').trim().substring(0, 40).toLowerCase();
 
                 const primaryKey = `${cleanDate}___${cleanSlot}`;
@@ -42634,7 +42657,7 @@ window.isPresentationMode = isPresentationMode;
                 const key = `${a.normKey}___${a.normTitle}`;
                 const isSel = (key === `${currentAxis.normKey}___${currentAxis.normTitle}`) ? 'selected' : '';
                 const sCount = a.sessions ? a.sessions.length : 1;
-                return `<option value="${key}" ${isSel}>${sCount > 1 ? '🔄' : '📌'} ${escapeHtml(a.title)} (${arCount(sCount, 'session')} • ${escapeHtml(a.lessonTitle)})</option>`;
+                return `<option value="${escapeHtml(key)}" ${isSel}>${sCount > 1 ? '🔄' : '📌'} ${escapeHtml(a.title)} (${arCount(sCount, 'session')} • ${escapeHtml(a.lessonTitle)})</option>`;
             }).join('');
 
             const sessionsOfAxis = currentAxis.sessions || [];
@@ -43205,7 +43228,7 @@ window.isPresentationMode = isPresentationMode;
             const missingLogs = [];
             sessionMap.forEach(({ className, date, session, explicitPresent, absentCount, lateCount }) => {
                 const logs = db.lessonLogs && db.lessonLogs[className] ? db.lessonLogs[className] : [];
-                const hasLog = logs.some(log => log.date === date && (!log.timeSlot || session.includes(log.timeSlot)));
+                const hasLog = logs.some(log => log.date === date && (!log.timeSlot || String(session ?? '').includes(log.timeSlot)));
                 if (!hasLog) {
                     const _rawRemCls = (db.classes && db.classes[className]) ? db.classes[className] : [];
                     const classStudents = Array.isArray(_rawRemCls) ? _rawRemCls : (Array.isArray(_rawRemCls.students) ? _rawRemCls.students : []);
@@ -46209,12 +46232,12 @@ ${log.notes || 'سير الحصة عادي'}
                             <img src="${uri}" alt="" style="width: 30px; height: 30px; object-fit: contain; border-radius: 50%; border: 1px solid #94a3b8; padding: 2px; background: #f8fafc; flex-shrink: 0;" />
                             <div style="min-width: 0;">
                                 <div style="font-size: 0.78rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.label || key)}</div>
-                                <span style="display: inline-block; font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: ${bInfo.bg}; color: ${bInfo.color};">${bInfo.text}</span>
+                                <span style="display: inline-block; font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: ${bInfo.bg}; color: ${bInfo.color};">${window.escapeHtml(bInfo.text)}</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                            <button type="button" onclick="editSavedCustomSvgIcon('${escapeHtml(key)}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;">تعديل</button>
-                            <button type="button" onclick="deleteSavedCustomSvgIcon('${escapeHtml(key)}')" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;">حذف</button>
+                            <button type="button" onclick="editSavedCustomSvgIcon('${window.escapeJsAttr(key)}')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;">تعديل</button>
+                            <button type="button" onclick="deleteSavedCustomSvgIcon('${window.escapeJsAttr(key)}')" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;">حذف</button>
                         </div>
                     </div>
                 `;
@@ -46806,8 +46829,8 @@ ${log.notes || 'سير الحصة عادي'}
                 return `
                 <tr style="min-height: ${calculatedRowHeight}px; border-bottom: 1px solid #cbd5e1; background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; line-height: ${lineH};">
                     <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 700; color: #475569; border: 1px solid #cbd5e1; white-space: nowrap;">${std.orderNum || (idx + 1)}</td>
-                    <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 800; color: #1e3a8a; font-family: monospace; border: 1px solid #cbd5e1; white-space: nowrap;">${std.massar || '-'}</td>
-                    <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #cbd5e1;">${std.name}</td>
+                    <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 800; color: #1e3a8a; font-family: monospace; border: 1px solid #cbd5e1; white-space: nowrap;">${window.escapeHtml(std.massar || '-')}</td>
+                    <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #cbd5e1;">${window.escapeHtml(std.name)}</td>
                     <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; border: 1px solid #cbd5e1; white-space: nowrap;">${fmtH(w1)}</td>
                     <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; border: 1px solid #cbd5e1; white-space: nowrap;">${fmtH(w2)}</td>
                     <td style="padding: ${cellPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; border: 1px solid #cbd5e1; white-space: nowrap;">${fmtH(w3)}</td>
@@ -46974,7 +46997,7 @@ ${log.notes || 'سير الحصة عادي'}
                 return `
                 <tr style="min-height: ${calculatedRowHeight}px; border-bottom: 1px solid #cbd5e1; background: ${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
                     <td style="padding: ${dPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 700; color: #475569; border: 1px solid #cbd5e1; white-space: nowrap;">${std.orderNum || (idx + 1)}</td>
-                    <td style="padding: ${dPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #cbd5e1;">${std.name}</td>
+                    <td style="padding: ${dPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #cbd5e1;">${window.escapeHtml(std.name)}</td>
                     <td style="padding: ${dPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 800; color: ${statusColor}; border: 1px solid #cbd5e1; white-space: nowrap;">${status}</td>
                     <td style="padding: ${dPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 700; color: ${hwColor}; border: 1px solid #cbd5e1; white-space: nowrap;">${homework}</td>
                     <td style="padding: ${dPad}; min-height: ${calculatedRowHeight}px; vertical-align: middle; text-align: center; font-weight: 700; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap;">${behavior}</td>
@@ -47068,7 +47091,7 @@ ${log.notes || 'سير الحصة عادي'}
                 return `
                 <tr style="border-bottom: 1px solid #e2e8f0; background: ${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
                     <td style="padding: 5px 6px; text-align: center; font-weight: 700; color: #475569; border: 1px solid #cbd5e1;">${std.orderNum || (idx + 1)}</td>
-                    <td style="padding: 5px 10px; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #cbd5e1;">${std.name}</td>
+                    <td style="padding: 5px 10px; text-align: right; font-weight: 800; color: #0f172a; border: 1px solid #cbd5e1;">${window.escapeHtml(std.name)}</td>
                     <td style="padding: 5px 6px; text-align: center; font-weight: 700; border: 1px solid #cbd5e1;">${grades.f1 !== undefined && grades.f1 !== '' ? grades.f1 : '-'}</td>
                     <td style="padding: 5px 6px; text-align: center; font-weight: 700; border: 1px solid #cbd5e1;">${grades.f2 !== undefined && grades.f2 !== '' ? grades.f2 : '-'}</td>
                     ${examCount >= 3 ? `<td style="padding: 5px 6px; text-align: center; font-weight: 700; border: 1px solid #cbd5e1;">${grades.f3 !== undefined && grades.f3 !== '' ? grades.f3 : '-'}</td>` : ''}
@@ -47241,7 +47264,7 @@ ${log.notes || 'سير الحصة عادي'}
                 <tr style="border-bottom: 1px solid #e2e8f0; background: ${idx % 2 === 0 ? '#fff' : '#f8fafc'}; font-size: 0.84rem;">
                     <td style="padding: 6px 8px; text-align: center; font-weight: 800; color: ${idx < 3 ? '#d97706' : '#475569'};">${idx + 1}</td>
                     <td style="padding: 6px 8px; text-align: center; font-weight: 600; color: #64748b;">${row.orderNum}</td>
-                    <td style="padding: 6px 12px; text-align: right; font-weight: 800; color: #0f172a;">${row.std.name}</td>
+                    <td style="padding: 6px 12px; text-align: right; font-weight: 800; color: #0f172a;">${window.escapeHtml(row.std.name)}</td>
                     <td style="padding: 6px 8px; text-align: center; font-weight: 700; color: #0284c7;">${s1Str}</td>
                     <td style="padding: 6px 8px; text-align: center; font-weight: 700; color: #059669;">${s2Str}</td>
                     <td style="padding: 6px 8px; text-align: center; font-weight: 900; color: ${isPass ? '#1e3a8a' : '#dc2626'}; background: #f1f5f9;">${annStr}</td>
@@ -47722,7 +47745,7 @@ ${log.notes || 'سير الحصة عادي'}
                 <tr style="border-bottom: 1px solid #cbd5e1; background: ${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
                     <td style="padding: 8px; text-align: center; font-weight: 800; border: 1px solid #cbd5e1;">${idx + 1}</td>
                     <td style="padding: 8px; text-align: center; font-weight: 700; border: 1px solid #cbd5e1;">${s.date}</td>
-                    <td style="padding: 8px 12px; text-align: right; font-weight: 700; border: 1px solid #cbd5e1;">${s.topic}</td>
+                    <td style="padding: 8px 12px; text-align: right; font-weight: 700; border: 1px solid #cbd5e1;">${window.escapeHtml(s.topic)}</td>
                     <td style="padding: 8px; text-align: center; font-weight: 700; border: 1px solid #cbd5e1;">${s.hours} س</td>
                     <td style="padding: 8px; text-align: center; font-weight: 800; color: #0284c7; border: 1px solid #cbd5e1;">${s.presentCount} / ${window.arCount ? window.arCount(s.beneficiaries, 'student') : s.beneficiaries + ' تلميذ'}(ة)</td>
                     <td style="padding: 8px 12px; text-align: right; color: #059669; font-weight: 700; border: 1px solid #cbd5e1;">${s.presentCount === s.beneficiaries ? 'مواظبة كاملة وتفاعل إيجابي' : 'تمت مواكبة الحاضرين وتعويض الغياب'}</td>
@@ -47893,7 +47916,7 @@ ${log.notes || 'سير الحصة عادي'}
                 <tbody>
                     ${examRows.length > 0 ? examRows.map((r, i) => `
                         <tr style="border-bottom: 1px solid #cbd5e1; background: ${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                            <td style="padding: 8px 10px; font-weight: 800; border: 1px solid #cbd5e1;">${r.label}</td>
+                            <td style="padding: 8px 10px; font-weight: 800; border: 1px solid #cbd5e1;">${window.escapeHtml(r.label)}</td>
                             <td style="padding: 8px; text-align: center; font-weight: 700; border: 1px solid #cbd5e1;">${r.count}</td>
                             <td style="padding: 8px; text-align: center; font-weight: 900; color: #1e3a8a; border: 1px solid #cbd5e1;">${r.avg}</td>
                             <td style="padding: 8px; text-align: center; font-size: 0.8rem; border: 1px solid #cbd5e1;">${r.max} / ${r.min}</td>
@@ -47992,8 +48015,8 @@ ${log.notes || 'سير الحصة عادي'}
                 rosterRowsHtml += `
                     <tr style="background: ${bg}; page-break-inside: avoid; break-inside: avoid;">
                         <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-weight: 700;">${idx + 1}</td>
-                        <td style="border: 1px solid #cbd5e1; padding: 4px 8px; text-align: right; font-weight: 800; color: #0f172a;">${item.std.name}</td>
-                        <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-family: monospace; font-size: 0.72rem; color: #475569;">${item.std.massar || '-'}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 4px 8px; text-align: right; font-weight: 800; color: #0f172a;">${window.escapeHtml(item.std.name)}</td>
+                        <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-family: monospace; font-size: 0.72rem; color: #475569;">${window.escapeHtml(item.std.massar || '-')}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-weight: 700; color: #15803d;">${item.d1}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-weight: 700; color: #0284c7;">${item.d2}</td>
                         <td style="border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-weight: 700; color: #d97706;">${item.d3}</td>
@@ -48322,7 +48345,7 @@ ${log.notes || 'سير الحصة عادي'}
                     </div>
                     <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 8px; padding: 8px; text-align: center;">
                         <div style="font-size: 0.7rem; color: #991b1b; font-weight: 700;">اليوم الأكثر هشاشة للغياب</div>
-                        <div style="font-size: 1rem; font-weight: 900; color: #b91c1c;">يوم ${peakDayObj.name}</div>
+                        <div style="font-size: 1rem; font-weight: 900; color: #b91c1c;">يوم ${window.escapeHtml(peakDayObj.name)}</div>
                         <div style="font-size: 0.68rem; color: #dc2626;">مجموع: ${maxDayVal > 0 ? maxDayVal : 0} ساعة غياب</div>
                     </div>
                     <div style="background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 8px; padding: 8px; text-align: center;">
@@ -48380,7 +48403,7 @@ ${log.notes || 'سير الحصة عادي'}
                         🛡️ 3. التدابير البيداغوجية والقرارات الوقائية الاستباقية للحد من الغياب:
                     </div>
                     <ul style="margin: 0; padding-right: 18px; font-size: 0.74rem; color: #431407; line-height: 1.55;">
-                        <li><b>التدخل الاستباقي المبرمج:</b> تعزيز التوعية المسبقة قبل مواعيد الذروة المرصودة (خاصة يوم ${peakDayObj.name} وقبل العطل المدرسية) للتأكيد على استمرارية الدروس وحيويتها.</li>
+                        <li><b>التدخل الاستباقي المبرمج:</b> تعزيز التوعية المسبقة قبل مواعيد الذروة المرصودة (خاصة يوم ${window.escapeHtml(peakDayObj.name)} وقبل العطل المدرسية) للتأكيد على استمرارية الدروس وحيويتها.</li>
                         <li><b>التواصل مع أولياء الأمور:</b> تفعيل قنوات التنسيق السريع مع الأسر وإشعارهم الفوري بحالات الغياب غير المبرر لتفادي تراكم الساعات والانقطاع الدراسي.</li>
                         <li><b>المواكبة البيداغوجية للمتغيبين:</b> تيسير استدراك الدروس والأنشطة البنائية المفقودة للمتغيبين بعذر لتفادي تراكم الهشاشة العلمية في المفاهيم اللاحقة.</li>
                         <li><b>تثمين الانضباط والمواظبة:</b> تخصيص شواهد تقدير ونقاط تحفيزية للتلاميذ المواظبين على الحضور التام بنسبة 100% لخلق منافسة إيجابية داخل القسم.</li>
@@ -48811,7 +48834,7 @@ ${log.notes || 'سير الحصة عادي'}
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>${document.title || 'وثيقة رسمية - مادة الرياضيات'}</title>
+    <title>${window.escapeHtml(document.title || 'وثيقة رسمية - مادة الرياضيات')}</title>
     <link href="${MOROCCAN_GOOGLE_FONTS_LINK}" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <style>
@@ -49099,7 +49122,7 @@ ${log.notes || 'سير الحصة عادي'}
             else if (type === 'warning') { bg = '#92400e'; border = '#d97706'; icon = '⚠️'; }
 
             toast.style.cssText = `background: ${bg}; color: #ffffff; border: 1.5px solid ${border}; border-radius: 10px; padding: 12px 18px; font-size: 0.88rem; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px; pointer-events: auto; opacity: 0; transform: translateY(12px); transition: all 0.25s ease;`;
-            toast.innerHTML = `<span style="font-size: 1.1rem;">${icon}</span><span style="flex: 1; line-height: 1.4;">${message}</span>`;
+            toast.innerHTML = `<span style="font-size: 1.1rem;">${icon}</span><span style="flex: 1; line-height: 1.4;">${window.sanitizeAiHtml ? window.sanitizeAiHtml(message) : window.escapeHtml(message)}</span>`;
             container.appendChild(toast);
 
             requestAnimationFrame(() => {
@@ -49946,8 +49969,8 @@ ${log.notes || 'سير الحصة عادي'}
                     tableHtml += `
                     <tr style="background: ${idx % 2 === 0 ? '#fff' : '#f8fafc'}; border-bottom: 1px solid #e2e8f0;">
                         <td style="padding: 5px; text-align: center; font-weight: 700;">${std.orderNum || (idx + 1)}</td>
-                        <td style="padding: 5px; text-align: center; font-weight: 700; color: #1e3a8a;">${std.massar || '-'}</td>
-                        <td style="padding: 5px 10px; text-align: right; font-weight: 800;">${std.name}</td>
+                        <td style="padding: 5px; text-align: center; font-weight: 700; color: #1e3a8a;">${window.escapeHtml(std.massar || '-')}</td>
+                        <td style="padding: 5px 10px; text-align: right; font-weight: 800;">${window.escapeHtml(std.name)}</td>
                         <td style="padding: 5px; text-align: center; color: #64748b;">${std.birthDate || std.birthYear || '-'}</td>
                         <td style="padding: 5px; text-align: center; font-weight: 800; color: #15803d; background: #f0fdf4;">${note}</td>
                         <td style="padding: 5px; text-align: center;">-</td>
@@ -49977,8 +50000,8 @@ ${log.notes || 'سير الحصة عادي'}
                     tableHtml += `
                     <tr style="background: ${idx % 2 === 0 ? '#fff' : '#f8fafc'}; border-bottom: 1px solid #e2e8f0;">
                         <td style="padding: 5px; text-align: center; font-weight: 700;">${std.orderNum || (idx + 1)}</td>
-                        <td style="padding: 5px; text-align: center; font-weight: 700; color: #1e3a8a;">${std.massar || '-'}</td>
-                        <td style="padding: 5px 10px; text-align: right; font-weight: 800;">${std.name}</td>
+                        <td style="padding: 5px; text-align: center; font-weight: 700; color: #1e3a8a;">${window.escapeHtml(std.massar || '-')}</td>
+                        <td style="padding: 5px 10px; text-align: right; font-weight: 800;">${window.escapeHtml(std.name)}</td>
                         <td style="padding: 5px; text-align: center;">${(grades && grades.f1 !== undefined) ? grades.f1 : '-'}</td>
                         <td style="padding: 5px; text-align: center;">${(grades && grades.f2 !== undefined) ? grades.f2 : '-'}</td>
                         ${examCount >= 3 ? `<td style="padding: 5px; text-align: center;">${(grades && grades.f3 !== undefined) ? grades.f3 : '-'}</td>` : ''}
@@ -50556,7 +50579,7 @@ ${log.notes || 'سير الحصة عادي'}
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>بطاقة التتبع الفردي المركز - ${std.name} (${className})</title>
+    <title>بطاقة التتبع الفردي المركز - ${window.escapeHtml(std.name)} (${className})</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         @page { size: A4 portrait; margin: 0 !important; }
@@ -50606,8 +50629,8 @@ ${log.notes || 'سير الحصة عادي'}
 
     <div class="student-hero">
         <div>
-            <div class="hero-name">${std.name}</div>
-            <div class="hero-meta">القسم: <b>${className}</b> • رقم الترتيب: <b>${std.orderNum || "-"}</b> • رمز مسار: <b>${std.massar || std.id || "-"}</b></div>
+            <div class="hero-name">${window.escapeHtml(std.name)}</div>
+            <div class="hero-meta">القسم: <b>${className}</b> • رقم الترتيب: <b>${std.orderNum || "-"}</b> • رمز مسار: <b>${window.escapeHtml(std.massar || std.id || "-")}</b></div>
         </div>
         <div style="text-align: left;">
             <div style="font-size: 9pt; color: #64748b; font-weight: 700;">الوضعية السلوكية العامة:</div>
@@ -50983,7 +51006,7 @@ ${log.notes || 'سير الحصة عادي'}
                                         <span>·</span>
                                         <span>رقم الترتيب: <b style="color: #f1f5f9;">${s.orderNum}</b></span>
                                         <span>·</span>
-                                        <span>رمز مسار: <b style="color: #38bdf8; font-family: monospace;">${s.massar}</b></span>
+                                        <span>رمز مسار: <b style="color: #38bdf8; font-family: monospace;">${window.escapeHtml(s.massar)}</b></span>
                                     </div>
                                 </div>
                             </div>
@@ -50991,12 +51014,12 @@ ${log.notes || 'سير الحصة عادي'}
                             <!-- Student Top Quick Navigation & Actions -->
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 ${prevStudent ? `
-                                    <button type="button" onclick="selectFocusModeStudent('${escapeQuotes(prevStudent.id)}')" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;" title="الانتقال للتلميذ السابق: ${prevStudent.name}">
+                                    <button type="button" onclick="selectFocusModeStudent('${escapeQuotes(prevStudent.id)}')" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;" title="الانتقال للتلميذ السابق: ${window.escapeHtml(prevStudent.name)}">
                                         ◀️ السابق
                                     </button>
                                 ` : ''}
                                 ${nextStudent ? `
-                                    <button type="button" onclick="selectFocusModeStudent('${escapeQuotes(nextStudent.id)}')" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;" title="الانتقال للتلميذ التالي: ${nextStudent.name}">
+                                    <button type="button" onclick="selectFocusModeStudent('${escapeQuotes(nextStudent.id)}')" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer;" title="الانتقال للتلميذ التالي: ${window.escapeHtml(nextStudent.name)}">
                                         التالي ▶️
                                     </button>
                                 ` : ''}
@@ -52071,7 +52094,7 @@ ${log.notes || 'سير الحصة عادي'}
                         const badgeTxt = isHolActive
                             ? `<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">جارية (${holDays}ي)</span>`
                             : `<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">بعد ${window.arCount ? window.arCount(holDays, 'day') : holDays + ' يوم'}</span>`;
-                        radarHolEl.innerHTML = `<span>🌴</span> <span style="color:#0f172a;">${hTitle}</span> ${dateSpan} ${badgeTxt}`;
+                        radarHolEl.innerHTML = `<span>🌴</span> <span style="color:#0f172a;">${window.escapeHtml(hTitle)}</span> ${dateSpan} ${badgeTxt}`;
                     } else {
                         radarHolEl.innerHTML = `<span>🌴</span> <span>لا توجد عطل متبقية في هذا الموسم</span>`;
                     }
@@ -52081,7 +52104,7 @@ ${log.notes || 'سير الحصة عادي'}
                 if (radarMsEl) {
                     if (nextMsInfo && nextMsInfo.milestone) {
                         const ms = nextMsInfo.milestone;
-                        const mTitle = ms.title || 'محطة تربوية';
+                        const mTitle = String(ms.title || 'محطة تربوية');
                         const shortTitle = mTitle.length > 26 ? mTitle.slice(0, 25) + '…' : mTitle;
                         const msDays = Number(nextMsInfo.daysLeft !== undefined ? nextMsInfo.daysLeft : nextMsInfo.daysUntil) || 0;
                         const isMsActive = (nextMsInfo.status === 'active' || nextMsInfo.type === 'active');
@@ -52091,7 +52114,7 @@ ${log.notes || 'سير الحصة عادي'}
                         const mBadge = isMsActive
                             ? `<span style="background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">جارية الآن</span>`
                             : `<span style="background:#ede9fe;color:#6d28d9;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">بعد ${window.arCount ? window.arCount(msDays, 'day') : msDays + ' يوم'}</span>`;
-                        radarMsEl.innerHTML = `<span>📌</span> <span title="${mTitle}">${shortTitle}</span> ${msDateSpan} ${mBadge}`;
+                        radarMsEl.innerHTML = `<span>📌</span> <span title="${window.escapeHtml(mTitle)}">${window.escapeHtml(shortTitle)}</span> ${msDateSpan} ${mBadge}`;
                     } else {
                         radarMsEl.innerHTML = `<span>📌</span> <span>كافة المحطات التربوية منجزة</span>`;
                     }
@@ -53334,11 +53357,11 @@ ${log.notes || 'سير الحصة عادي'}
                                 <div class="dash-student-card ${severityClass} ${focusCardClass}">
                                     <div class="dash-card-header">
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <div class="dash-avatar ${s.gender === 'F' ? 'avatar-f' : 'avatar-m'}" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة">
+                                            <div class="dash-avatar ${s.gender === 'F' ? 'avatar-f' : 'avatar-m'}" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة">
                                                 ${escapeHtml((s.name || '').trim().charAt(0) || 'ت')}
                                             </div>
                                             <div>
-                                                <div class="dash-card-name" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة وسجل التلميذ">${escapeHtml(s.name)}</div>
+                                                <div class="dash-card-name" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" style="cursor: pointer;" title="انقر لفتح البطاقة السريعة وسجل التلميذ">${escapeHtml(s.name)}</div>
                                                 <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
                                                     <span class="dash-class-tag" style="background: ${sClsTheme ? sClsTheme.bg : '#f1f5f9'}; color: ${sClsTheme ? sClsTheme.text : '#1e293b'}; border: 1.5px solid ${sClsTheme ? sClsTheme.border : '#cbd5e1'}; border-right: 3.5px solid ${sClsTheme ? sClsTheme.solid : '#64748b'}; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                                         <span style="width: 7px; height: 7px; border-radius: 50%; background: ${sClsTheme ? sClsTheme.solid : '#64748b'}; display: inline-block;"></span>
@@ -53380,7 +53403,7 @@ ${log.notes || 'سير الحصة عادي'}
                                     </div>
 
                                     <div class="dash-card-actions">
-                                        <button type="button" class="dash-btn-action focus-mode-btn" onclick="openStudentFocusMode('${escapeHtml(s.id)}', '${escapeHtml(s.className)}')" style="background: rgba(99, 102, 241, 0.12); color: #4338ca; border: 1.5px solid #a5b4fc; font-weight: 800;" title="فتح هذا التلميذ في وضع التركيز البيداغوجي الشامل 🎯">
+                                        <button type="button" class="dash-btn-action focus-mode-btn" onclick="openStudentFocusMode('${window.escapeJsAttr(s.id)}', '${window.escapeJsAttr(s.className)}')" style="background: rgba(99, 102, 241, 0.12); color: #4338ca; border: 1.5px solid #a5b4fc; font-weight: 800;" title="فتح هذا التلميذ في وضع التركيز البيداغوجي الشامل 🎯">
                                             <span data-lucide="target" data-size="14"></span>
                                             <span>تركيز 🎯</span>
                                         </button>
@@ -53388,7 +53411,7 @@ ${log.notes || 'سير الحصة عادي'}
                                             <span data-lucide="sparkles" data-size="14"></span>
                                             <span>خطة معالجة</span>
                                         </button>
-                                        <button type="button" class="dash-btn-action profile" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="معاينة البطاقة السريعة وسجل الغياب والنقط">
+                                        <button type="button" class="dash-btn-action profile" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="معاينة البطاقة السريعة وسجل الغياب والنقط">
                                             <span data-lucide="user" data-size="14"></span>
                                             <span>بطاقة</span>
                                         </button>
@@ -53440,7 +53463,7 @@ ${log.notes || 'سير الحصة عادي'}
                                 <tr>
                                     <td style="text-align: center; color: #64748b; font-weight: 700;">${idx + 1}</td>
                                     <td>
-                                        <div style="font-weight: 800; color: #0f172a; cursor: pointer;" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="انقر لفتح البطاقة السريعة">${escapeHtml(s.name)}</div>
+                                        <div style="font-weight: 800; color: #0f172a; cursor: pointer;" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="انقر لفتح البطاقة السريعة">${escapeHtml(s.name)}</div>
                                         ${s.id ? `<div style="font-size: 0.72rem; color: #64748b; font-family: monospace;">#${escapeHtml(s.id)}</div>` : ''}
                                     </td>
                                     <td>
@@ -53471,13 +53494,13 @@ ${log.notes || 'سير الحصة عادي'}
                                     </td>
                                     <td>
                                         <div style="display: flex; gap: 4px; justify-content: center;">
-                                            <button type="button" class="dash-btn-action focus-mode-btn" onclick="openStudentFocusMode('${escapeHtml(s.id)}', '${escapeHtml(s.className)}')" title="وضع التركيز الفردي الشامل لهذا التلميذ 🎯" style="padding: 5px 8px; background: rgba(99, 102, 241, 0.12); color: #4338ca; border: 1.5px solid #a5b4fc;">
+                                            <button type="button" class="dash-btn-action focus-mode-btn" onclick="openStudentFocusMode('${window.escapeJsAttr(s.id)}', '${window.escapeJsAttr(s.className)}')" title="وضع التركيز الفردي الشامل لهذا التلميذ 🎯" style="padding: 5px 8px; background: rgba(99, 102, 241, 0.12); color: #4338ca; border: 1.5px solid #a5b4fc;">
                                                 <span data-lucide="target" data-size="13"></span>
                                             </button>
                                             <button type="button" class="dash-btn-action" onclick="window.openStudentPersonalizedRemediationModal && window.openStudentPersonalizedRemediationModal('${escapeQuotes(s.className)}', '${escapeQuotes(s.id)}')" title="خطة معالجة تربوية بيداغوجية مخصصة لهذا التلميذ" style="padding: 5px 8px; background: rgba(13, 148, 136, 0.12); color: #0f766e; border: 1.5px solid #5eead4;">
                                                 <span data-lucide="sparkles" data-size="13"></span>
                                             </button>
-                                            <button type="button" class="dash-btn-action profile" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="بطاقة التلميذ السريعة" style="padding: 5px 8px;">
+                                            <button type="button" class="dash-btn-action profile" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="بطاقة التلميذ السريعة" style="padding: 5px 8px;">
                                                 <span data-lucide="user" data-size="13"></span>
                                             </button>
                                             <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'wa')" title="واتساب ولي الأمر" style="padding: 5px 8px;">
@@ -54177,7 +54200,7 @@ ${log.notes || 'سير الحصة عادي'}
             const affectedClasses = [...new Set(urgentItems.map(i => i.className))];
             const classesBadges = affectedClasses.map(c => {
                 const theme = (typeof getClassColorTheme === 'function') ? getClassColorTheme(c) : { bg: '#fee2e2', text: '#991b1b', solid: '#ef4444' };
-                return `<span style="background: ${theme.bg}; color: ${theme.text}; border: 1px solid ${theme.border || theme.solid}; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 0.72rem;">${escapeHtml(c)}</span>`;
+                return `<span style="background: ${theme.bg}; color: ${window.escapeHtml(theme.text)}; border: 1px solid ${theme.border || theme.solid}; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 0.72rem;">${escapeHtml(c)}</span>`;
             }).join(' ');
 
             let alertSummaryText = '';
@@ -54308,7 +54331,7 @@ ${log.notes || 'سير الحصة عادي'}
                                 </h3>
                                 <span style="font-size: 0.74rem; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; padding: 2px 10px; border-radius: 999px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
                                     <span data-lucide="calendar" data-size="12"></span>
-                                    <span>${activeRange.label}</span>
+                                    <span>${window.escapeHtml(activeRange.label)}</span>
                                 </span>
                                 ${overdueCount > 0 ? `
                                     <span style="font-size: 0.72rem; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 2px 9px; border-radius: 999px; font-weight: 800; animation: pulse 2s infinite;">
@@ -54485,11 +54508,11 @@ ${log.notes || 'سير الحصة عادي'}
                                     <!-- Urgency Badge -->
                                     <span style="font-size: 0.72rem; font-weight: 800; background: ${urgency.badgeBg}; color: ${urgency.badgeColor}; border: 1px solid ${urgency.badgeBorder}; padding: 2px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;">
                                         <span style="width: 7px; height: 7px; border-radius: 50%; background: ${urgency.dotColor}; display: inline-block; ${urgency.isUrgent && !isCompleted ? 'box-shadow: 0 0 6px ' + urgency.dotColor + '; animation: pulse 1.8s infinite;' : ''}"></span>
-                                        <span>${urgency.label}</span>
+                                        <span>${window.escapeHtml(urgency.label)}</span>
                                     </span>
 
                                     <!-- Class Tag -->
-                                    <span style="font-size: 0.74rem; font-weight: 800; background: ${clsTheme.bg}; color: ${clsTheme.text}; border: 1px solid ${clsTheme.border}; padding: 2px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                    <span style="font-size: 0.74rem; font-weight: 800; background: ${clsTheme.bg}; color: ${window.escapeHtml(clsTheme.text)}; border: 1px solid ${clsTheme.border}; padding: 2px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
                                         <span style="width: 6px; height: 6px; border-radius: 50%; background: ${clsTheme.solid};"></span>
                                         <span>${escapeHtml(hw.className)}</span>
                                     </span>
@@ -54975,16 +54998,16 @@ ${log.notes || 'سير الحصة عادي'}
                 if (ev.studentId && ev.className) {
                     actionButtonsHtml = `
                         <div style="display: flex; align-items: center; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f1f5f9;">
-                            <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${escapeHtml(ev.studentId)}', '${escapeHtml(ev.className)}', 'wa')" title="مراسلة واتساب لولي الأمر" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
+                            <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${window.escapeJsAttr(ev.studentId)}', '${window.escapeJsAttr(ev.className)}', 'wa')" title="مراسلة واتساب لولي الأمر" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
                                 <span data-lucide="message-circle" data-size="12"></span> <span>واتساب</span>
                             </button>
-                            <button type="button" class="dash-btn-action behavior" onclick="openDashboardDecisionModal('${escapeHtml(ev.studentId)}', '${escapeHtml(ev.className)}', 'behavior')" title="تعديل السلوك" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
+                            <button type="button" class="dash-btn-action behavior" onclick="openDashboardDecisionModal('${window.escapeJsAttr(ev.studentId)}', '${window.escapeJsAttr(ev.className)}', 'behavior')" title="تعديل السلوك" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
                                 <span data-lucide="scale" data-size="12"></span> <span>السلوك</span>
                             </button>
-                            <button type="button" class="dash-btn-action summons" onclick="openDashboardDecisionModal('${escapeHtml(ev.studentId)}', '${escapeHtml(ev.className)}', 'summons')" title="استدعاء إداري رسمي" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
+                            <button type="button" class="dash-btn-action summons" onclick="openDashboardDecisionModal('${window.escapeJsAttr(ev.studentId)}', '${window.escapeJsAttr(ev.className)}', 'summons')" title="استدعاء إداري رسمي" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
                                 <span data-lucide="file-text" data-size="12"></span> <span>استدعاء</span>
                             </button>
-                            <button type="button" class="dash-btn-action view" onclick="goToStudentInClass('${escapeHtml(ev.className)}', '${escapeHtml(ev.studentId)}')" title="الانتقال لملف التلميذ بالقسم" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
+                            <button type="button" class="dash-btn-action view" onclick="goToStudentInClass('${window.escapeJsAttr(ev.className)}', '${window.escapeJsAttr(ev.studentId)}')" title="الانتقال لملف التلميذ بالقسم" style="padding: 3px 8px; font-size: 0.72rem; gap: 3px;">
                                 <span data-lucide="external-link" data-size="12"></span> <span>الملف</span>
                             </button>
                         </div>
@@ -55219,7 +55242,7 @@ ${log.notes || 'سير الحصة عادي'}
                 classes.forEach(c => {
                     const cCount = (db.classes[c] || []).length;
                     classPillsHtml += `
-                        <button type="button" onclick="setDashQuickClass('${escapeHtml(c)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; color: #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                        <button type="button" onclick="setDashQuickClass('${window.escapeJsAttr(c)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; color: #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
                             <span>${escapeHtml(c)}</span>
                             <span style="font-size: 0.68rem; background: #e2e8f0; color: #475569; padding: 1px 6px; border-radius: 999px;">${cCount}</span>
                         </button>
@@ -55341,25 +55364,25 @@ ${log.notes || 'سير الحصة عادي'}
 
                         <!-- Bottom Row: 1-Click Quick Access Actions -->
                         <div style="display: flex; flex-wrap: wrap; gap: 5px; border-top: 1px solid #f1f5f9; padding-top: 8px; justify-content: flex-start;">
-                            <button type="button" class="dash-quick-action-btn btn-absence" onclick="goToStudentInClass('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="الذهاب إلى دفتر الغياب وتسليط الضوء على التلميذ">
+                            <button type="button" class="dash-quick-action-btn btn-absence" onclick="goToStudentInClass('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="الذهاب إلى دفتر الغياب وتسليط الضوء على التلميذ">
                                 <span>${lucideIcon('calendar-x', {size: 13})}</span> <span>المواظبة</span>
                             </button>
-                            <button type="button" class="dash-quick-action-btn btn-grades" onclick="goToStudentGrades('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="الذهاب إلى دفتر النقط وتسليط الضوء على التلميذ">
+                            <button type="button" class="dash-quick-action-btn btn-grades" onclick="goToStudentGrades('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="الذهاب إلى دفتر النقط وتسليط الضوء على التلميذ">
                                 <span>${lucideIcon('award', {size: 13})}</span> <span>النقط</span>
                             </button>
-                            <button type="button" class="dash-quick-action-btn btn-report" onclick="jumpToIndividualReport('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="فتح التقرير الفردي">
+                            <button type="button" class="dash-quick-action-btn btn-report" onclick="jumpToIndividualReport('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="فتح التقرير الفردي">
                                 <span>${lucideIcon('file-bar-chart', {size: 13})}</span> <span>التقرير</span>
                             </button>
-                            <button type="button" class="dash-quick-action-btn btn-portfolio" onclick="openStudentDigitalPortfolio('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="فتح ملف الإنجاز الرقمي للتلميذ" style="color: #6366f1; border-color: #c7d2fe; background: #eef2ff;">
+                            <button type="button" class="dash-quick-action-btn btn-portfolio" onclick="openStudentDigitalPortfolio('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="فتح ملف الإنجاز الرقمي للتلميذ" style="color: #6366f1; border-color: #c7d2fe; background: #eef2ff;">
                                 <span>${lucideIcon('folder-kanban', {size: 13})}</span> <span>ملف الإنجاز</span>
                             </button>
-                            <button type="button" class="dash-quick-action-btn btn-notes" onclick="jumpToStudentNotes('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="الملاحظات والواجبات">
+                            <button type="button" class="dash-quick-action-btn btn-notes" onclick="jumpToStudentNotes('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="الملاحظات والواجبات">
                                 <span>${lucideIcon('sticky-note', {size: 13})}</span> <span>ملاحظة</span>
                             </button>
-                            <button type="button" class="dash-quick-action-btn btn-wa" onclick="openDashboardDecisionModal('${escapeHtml(s.id)}', '${escapeHtml(s.className)}', 'wa')" title="مراسلة عبر واتساب">
+                            <button type="button" class="dash-quick-action-btn btn-wa" onclick="openDashboardDecisionModal('${window.escapeJsAttr(s.id)}', '${window.escapeJsAttr(s.className)}', 'wa')" title="مراسلة عبر واتساب">
                                 <span>${lucideIcon('message-circle', {size: 13})}</span> <span>واتساب</span>
                             </button>
-                            <button type="button" class="dash-quick-action-btn btn-profile" onclick="openStudentQuickModal('${escapeHtml(s.className)}', '${escapeHtml(s.id)}')" title="معاينة البطاقة الشاملة">
+                            <button type="button" class="dash-quick-action-btn btn-profile" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="معاينة البطاقة الشاملة">
                                 <span>${lucideIcon('user', {size: 13})}</span> <span>بطاقة</span>
                             </button>
                         </div>
@@ -56140,7 +56163,7 @@ ${log.notes || 'سير الحصة عادي'}
             const decisionActionButtonsHtml = decActions.map(act => `
                 <button type="button" onclick="${act.onclick}" style="background: ${act.bg}; color: ${act.color}; border: none; padding: 6px 12px; border-radius: 7px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: transform 0.15s ease;">
                     <span data-lucide="${act.icon}" data-size="13"></span>
-                    <span>${act.label}</span>
+                    <span>${window.escapeHtml(act.label)}</span>
                 </button>
             `).join('');
 
@@ -59919,8 +59942,8 @@ ${log.notes || 'سير الحصة عادي'}
                 sentiment: rawSent !== 'auto' ? rawSent : undefined
             });
             previewEl.innerHTML = `
-                <span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">${dim.catMeta.icon} ${dim.catMeta.label}</span>
-                <span style="background:${dim.sentMeta.bg}; color:${dim.sentMeta.color}; border:1px solid ${dim.sentMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">${dim.sentMeta.icon} ${dim.sentMeta.label}</span>
+                <span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">${dim.catMeta.icon} ${window.escapeHtml(dim.catMeta.label)}</span>
+                <span style="background:${dim.sentMeta.bg}; color:${dim.sentMeta.color}; border:1px solid ${dim.sentMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">${dim.sentMeta.icon} ${window.escapeHtml(dim.sentMeta.label)}</span>
             `;
         }
         window.onNewNoteCategoryOrTextChange = onNewNoteCategoryOrTextChange;
@@ -61184,8 +61207,8 @@ ${log.notes || 'سير الحصة عادي'}
                         html += `
                             <div onclick="document.getElementById('globalCommandPaletteModal').style.display='none'; if(typeof switchTab==='function') switchTab('absence'); const cs=document.getElementById('classSelect'); if(cs){cs.value='${safeCls}'; cs.dispatchEvent(new Event('change'));}" style="padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:5px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; background:#f8fafc;">
                                 <div>
-                                    <strong style="font-size:0.84rem; color:#0f172a;">${item.student.name}</strong>
-                                    <span style="font-size:0.72rem; color:#475569; margin-right:6px;">(${item.student.massar || 'بدون رمز'})</span>
+                                    <strong style="font-size:0.84rem; color:#0f172a;">${window.escapeHtml(item.student.name)}</strong>
+                                    <span style="font-size:0.72rem; color:#475569; margin-right:6px;">(${window.escapeHtml(item.student.massar || 'بدون رمز')})</span>
                                 </div>
                                 <span style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:5px; font-size:0.72rem; font-weight:800;">القسم: ${item.className}</span>
                             </div>
@@ -61203,7 +61226,7 @@ ${log.notes || 'سير الحصة عادي'}
                     <div onclick="document.getElementById('globalCommandPaletteModal').style.display='none'; if(window['_cmdPaletteAction_${idx}']) window['_cmdPaletteAction_${idx}']();" style="padding:8px 10px; border-radius:8px; border:1px solid #f1f5f9; margin-bottom:5px; cursor:pointer; display:flex; align-items:center; gap:10px; background:#ffffff;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#ffffff'">
                         <span style="font-size:1.15rem;">${cmd.icon}</span>
                         <div>
-                            <div style="font-size:0.83rem; font-weight:800; color:#0f172a;">${cmd.title}</div>
+                            <div style="font-size:0.83rem; font-weight:800; color:#0f172a;">${window.escapeHtml(cmd.title)}</div>
                             <div style="font-size:0.72rem; color:#64748b; font-weight:600;">${cmd.desc}</div>
                         </div>
                     </div>

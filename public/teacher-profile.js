@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * =========================================================================
  * وحدة الملف المهني الشخصي للأستاذ (Teacher Professional Profile View)
@@ -454,7 +457,7 @@
                                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 800; color: #1e293b;">
                                                     <span style="display: flex; align-items: center; gap: 5px;">
                                                         <span style="width: 8px; height: 8px; border-radius: 2px; background: ${cat.color}; display: inline-block;"></span>
-                                                        <span>${cat.label}</span>
+                                                        <span>${window.escapeHtml(cat.label)}</span>
                                                     </span>
                                                     <span style="color: ${cat.color}; font-family: monospace;">${cat.count} (${pct}%)</span>
                                                 </div>
@@ -1416,11 +1419,11 @@
                     </button>
                 </div>
                 <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-                    <input type="text" id="achTitle_${ach.id}" value="${ach.title || ''}" placeholder="عنوان الإنجاز أو النشاط" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; font-weight: 700;">
+                    <input type="text" id="achTitle_${ach.id}" value="${window.escapeHtml(ach.title || '')}" placeholder="عنوان الإنجاز أو النشاط" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; font-weight: 700;">
                     <input type="text" id="achCat_${ach.id}" value="${ach.category || ''}" placeholder="الصنف (نادي، موارد، دعم...)" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                     <input type="text" id="achDate_${ach.id}" value="${ach.date || ''}" placeholder="السنة / التاريخ" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                 </div>
-                <textarea id="achDesc_${ach.id}" placeholder="تفاصيل ومخرجات الإنجاز التربوي..." rows="2" style="width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; resize: vertical;">${ach.description || ''}</textarea>
+                <textarea id="achDesc_${ach.id}" placeholder="تفاصيل ومخرجات الإنجاز التربوي..." rows="2" style="width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; resize: vertical;">${window.escapeHtml(ach.description || '')}</textarea>
             </div>
         `).join('');
     }
@@ -1440,11 +1443,11 @@
                     </button>
                 </div>
                 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 8px;">
-                    <input type="text" id="qualTitle_${q.id}" value="${q.title || ''}" placeholder="اسم الشهادة الجامعية أو التأهيلية" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; font-weight: 700;">
+                    <input type="text" id="qualTitle_${q.id}" value="${window.escapeHtml(q.title || '')}" placeholder="اسم الشهادة الجامعية أو التأهيلية" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; font-weight: 700;">
                     <input type="text" id="qualField_${q.id}" value="${q.field || ''}" placeholder="التخصص / المسلك" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                 </div>
                 <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px;">
-                    <input type="text" id="qualInst_${q.id}" value="${q.institution || ''}" placeholder="الجامعة أو المركز أو المؤسسة" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
+                    <input type="text" id="qualInst_${q.id}" value="${window.escapeHtml(q.institution || '')}" placeholder="الجامعة أو المركز أو المؤسسة" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                     <input type="text" id="qualYear_${q.id}" value="${q.year || ''}" placeholder="سنة الحصول" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                     <input type="text" id="qualGrade_${q.id}" value="${q.grade || ''}" placeholder="الميزة (حسن جداً...)" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                 </div>
@@ -1493,7 +1496,7 @@
                     </button>
                 </div>
                 <div style="display: grid; grid-template-columns: 2fr 1.2fr 0.8fr 0.8fr; gap: 8px;">
-                    <input type="text" id="trTitle_${tr.id}" value="${tr.title || ''}" placeholder="موضوع الدورة التكوينية" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; font-weight: 700;">
+                    <input type="text" id="trTitle_${tr.id}" value="${window.escapeHtml(tr.title || '')}" placeholder="موضوع الدورة التكوينية" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; font-weight: 700;">
                     <input type="text" id="trProv_${tr.id}" value="${tr.provider || ''}" placeholder="الجهة المنظمة" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                     <input type="text" id="trYear_${tr.id}" value="${tr.year || ''}" placeholder="السنة (مثال: 2025)" style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
                     <input type="number" id="trHours_${tr.id}" value="${hrs}" min="1" max="400" placeholder="الساعات" title="عدد ساعات التكوين المستمر" style="padding: 6px 10px; border: 1px solid #a7f3d0; border-radius: 6px; font-size: 0.82rem; font-weight: 800; color: #065f46;">
@@ -2181,7 +2184,7 @@
                                             <div style="display: flex; justify-content: space-between; font-weight: 800; color: #1e293b;">
                                                 <span style="display: inline-flex; align-items: center; gap: 4px;">
                                                     <span style="width: 7px; height: 7px; border-radius: 2px; background: ${cat.color}; display: inline-block;"></span>
-                                                    <span>${cat.label}</span>
+                                                    <span>${window.escapeHtml(cat.label)}</span>
                                                 </span>
                                                 <span style="color: ${cat.color};">${cat.count} (${pct}%)</span>
                                             </div>

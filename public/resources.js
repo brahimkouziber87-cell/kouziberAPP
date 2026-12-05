@@ -1,3 +1,7 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
         // ضمان توفر كائن قاعدة البيانات المعتمدة في كافة السياقات دون أي أخطاء
         var db = (typeof window !== "undefined" && window.db) ? window.db : ((typeof db !== "undefined") ? db : {});
@@ -818,7 +822,7 @@
                         <span data-lucide="folder" data-size="16" style="color: #2563eb;"></span>
                         <div style="display: flex; flex-direction: column; line-height: 1.3;">
                             <div style="display: flex; align-items: center; gap: 6px;">
-                                <strong style="color: #1e3a8a; font-size: 0.86rem;">📁 ${folder.name}</strong>
+                                <strong style="color: #1e3a8a; font-size: 0.86rem;">📁 ${window.escapeHtml(folder.name)}</strong>
                             </div>
                             <div style="font-size: 0.72rem; color: #64748b; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
                                 <span>المستوى: <strong>${folder.level || 'عام'}</strong></span>
@@ -942,7 +946,7 @@
                             </div>
                             <div>
                                 <div id="driveFolderNameInline_${folder.id}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <div style="font-weight: 800; font-size: 0.95rem; color: #1e3a8a;">📁 ${folder.name}</div>
+                                    <div style="font-weight: 800; font-size: 0.95rem; color: #1e3a8a;">📁 ${window.escapeHtml(folder.name)}</div>
                                     <button type="button" onclick="editFolderName('${folder.id}')" style="background: none; border: none; color: #2563eb; cursor: pointer; padding: 1px 4px; font-size: 0.72rem; text-decoration: underline;" title="تعديل اسم المجلد">تعديل الاسم</button>
                                 </div>
                                 <div style="font-size: 0.76rem; color: #64748b; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px;">
@@ -2827,7 +2831,7 @@
                     return `
                         <button type="button" onclick="onLibCategoryFilterChange('${p.id}')" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9999px; font-size: 0.82rem; font-weight: 700; border: 1.5px solid #cbd5e1; cursor: pointer; transition: all 0.2s; white-space: nowrap; ${activeStyle}">
                             <span>${p.icon}</span>
-                            <span>${p.label}</span>
+                            <span>${window.escapeHtml(p.label)}</span>
                             <span style="font-size: 0.72rem; padding: 1px 6px; border-radius: 9999px; background: ${isActive ? 'rgba(255,255,255,0.25)' : '#f1f5f9'}; color: ${isActive ? '#ffffff' : '#64748b'};">
                                 ${p.count}
                             </span>
@@ -2861,7 +2865,7 @@
 
                 let topicOptions = '<option value="all">كل الدروس والمحاور</option>';
                 Array.from(topics).sort().forEach(topic => {
-                    topicOptions += `<option value="${topic}">${topic}</option>`;
+                    topicOptions += `<option value="${window.escapeHtml(topic)}">${window.escapeHtml(topic)}</option>`;
                 });
 
                 filterTopicSelect.innerHTML = topicOptions;
@@ -2945,7 +2949,7 @@
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span style="font-size: 0.78rem; font-weight: 800; color: ${activeMeta.color}; display: flex; align-items: center; gap: 5px;">
                                     <span>📂 الموارد المعروضة حالياً:</span>
-                                    <span style="background: #ffffff; padding: 2px 10px; border-radius: 9999px; border: 1px solid ${activeMeta.border};">${activeMeta.label}</span>
+                                    <span style="background: #ffffff; padding: 2px 10px; border-radius: 9999px; border: 1px solid ${activeMeta.border};">${window.escapeHtml(activeMeta.label)}</span>
                                 </span>
                                 ${filterLevel !== 'all' ? `<span style="font-size: 0.74rem; font-weight: 800; background: #ffffff; color: #047857; padding: 2px 8px; border-radius: 9999px; border: 1px solid #a7f3d0;">المستوى: ${filterLevel}</span>` : ''}
                                 <span style="font-size: 0.75rem; font-weight: 800; background: ${activeMeta.color}; color: #ffffff; padding: 2px 9px; border-radius: 9999px;">
@@ -3072,8 +3076,8 @@
                                     ${icon}
                                 </span>
                                 <div style="min-width: 0; flex: 1;">
-                                    <h4 class="lib-card-title" style="margin: 0; color: #0f172a; font-size: 0.96rem; font-weight: 800; word-break: break-word; line-height: 1.35; transition: color 0.2s ease;" title="${item.title}">${item.title}</h4>
-                                    ${item.topic ? `<div style="font-size: 0.73rem; color: #64748b; margin-top: 2px;">المحور: <strong style="color: #334155;">${item.topic}</strong></div>` : ''}
+                                    <h4 class="lib-card-title" style="margin: 0; color: #0f172a; font-size: 0.96rem; font-weight: 800; word-break: break-word; line-height: 1.35; transition: color 0.2s ease;" title="${window.escapeHtml(item.title)}">${window.escapeHtml(item.title)}</h4>
+                                    ${item.topic ? `<div style="font-size: 0.73rem; color: #64748b; margin-top: 2px;">المحور: <strong style="color: #334155;">${window.escapeHtml(item.topic)}</strong></div>` : ''}
                                 </div>
                             </div>
 
@@ -3103,7 +3107,7 @@
                                             </div>
                                             <div class="lib-tooltip-row">
                                                 <span class="label">التصنيف البيداغوجي:</span>
-                                                <span class="val" style="direction: rtl; text-align: right; color: #ffffff; font-weight: 700;">${catBadge.label}</span>
+                                                <span class="val" style="direction: rtl; text-align: right; color: #ffffff; font-weight: 700;">${window.escapeHtml(catBadge.label)}</span>
                                             </div>
                                             ${item.level && item.level !== 'عام' ? `
                                                 <div class="lib-tooltip-row">
@@ -3124,11 +3128,11 @@
                         <!-- Classification Badges & Linked Lesson Strip -->
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <span class="lib-card-badge" onclick="promptChangeItemCategory('${item.id}', '${itemCat}')" style="background: ${catBadge.bg}; color: ${catBadge.color}; border: 1.5px solid ${catBadge.border}; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);" title="انقر للتبديل السريع بين التصنيفات">
-                                <span>${catBadge.label}</span>
+                                <span>${window.escapeHtml(catBadge.label)}</span>
                                 <span style="font-size: 0.65rem; opacity: 0.8;" title="تبديل التصنيف">↻</span>
                             </span>
                             ${primaryLinkedLesson ? `
-                                <span class="lib-card-badge" onclick="openBrowseLessonSidePanel('${primaryLinkedLesson.lesson.id}', '${escapeHtml(primaryLinkedLesson.matchedAxis || '')}')" style="background: #f0fdfa; color: #0f766e; border: 1px solid #5eead4; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="انقر لعرض موارد هذا الدرس في اللوحة الجانبية">
+                                <span class="lib-card-badge" onclick="openBrowseLessonSidePanel('${primaryLinkedLesson.lesson.id}', '${window.escapeJsAttr(primaryLinkedLesson.matchedAxis || '')}')" style="background: #f0fdfa; color: #0f766e; border: 1px solid #5eead4; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="انقر لعرض موارد هذا الدرس في اللوحة الجانبية">
                                     <span>📚 ${escapeHtml(primaryLinkedLesson.lesson.title)}</span>
                                 </span>
                             ` : `
@@ -3197,7 +3201,7 @@
                                             <span>${isVideo ? lucideIcon('play', {size: 13}) : (isPdf ? lucideIcon('file-text', {size: 13}) : lucideIcon('eye', {size: 13}))}</span>
                                             <span>${isVideo ? 'تشغيل الفيديو' : (isPdf ? 'معاينة PDF' : 'معاينة')}</span>
                                         </button>
-                                        <button type="button" onclick="copyResourceLink('${safeUrl}', '${escapeHtml(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ رابط المورد">
+                                        <button type="button" onclick="copyResourceLink('${safeUrl}', '${window.escapeJsAttr(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ رابط المورد">
                                             <span>${lucideIcon('copy', {size: 12})}</span>
                                         </button>
                                         <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; text-decoration: none; font-size: 0.82rem; font-weight: 600;" title="فتح في Google Drive">
@@ -3217,7 +3221,7 @@
                                             <span>${isVideo ? lucideIcon('play', {size: 13}) : (isPdf ? lucideIcon('file-text', {size: 13}) : lucideIcon('eye', {size: 13}))}</span>
                                             <span>${isVideo ? 'تشغيل الفيديو' : (isPdf ? 'معاينة PDF' : 'معاينة')}</span>
                                         </button>
-                                        <button type="button" onclick="copyLocalResourceInfo('${item.id}', '${escapeHtml(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ بيانات المورد">
+                                        <button type="button" onclick="copyLocalResourceInfo('${item.id}', '${window.escapeJsAttr(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ بيانات المورد">
                                             <span>${lucideIcon('copy', {size: 12})}</span>
                                         </button>
                                         <button type="button" onclick="openLocalResource('${item.id}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #059669; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: background 0.2s;" title="تحميل الملف إلى جهازك">
@@ -3237,7 +3241,7 @@
                                                 <span>📐</span>
                                             </button>
                                         ` : ''}
-                                        <button type="button" onclick="copyResourceLink('${safeUrl}', '${escapeHtml(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ رابط المورد">
+                                        <button type="button" onclick="copyResourceLink('${safeUrl}', '${window.escapeJsAttr(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ رابط المورد">
                                             <span>${lucideIcon('copy', {size: 12})}</span>
                                         </button>
                                         <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; text-decoration: none; font-size: 0.82rem; font-weight: 600;" title="فتح في علامة تبويب جديدة">
@@ -3653,7 +3657,7 @@
                         <div onclick="selectLibraryCategoryFromGrowthChart('${cat}', 'sidebar_list')" style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 8px; background: ${isSelected ? c.color : c.bg}; border: ${isSelected ? '2px solid #0f172a' : '1px solid ' + c.border}; cursor: pointer; transition: all 0.15s; box-shadow: ${isSelected ? '0 3px 8px rgba(0,0,0,0.12)' : 'none'};" title="انقر لعرض موارد فئة: ${cat}">
                             <div style="display: flex; align-items: center; gap: 7px;">
                                 <span style="font-size: 1rem;">${c.icon}</span>
-                                <span style="font-size: 0.79rem; font-weight: 800; color: ${isSelected ? '#ffffff' : '#1e293b'};">${c.label}</span>
+                                <span style="font-size: 0.79rem; font-weight: 800; color: ${isSelected ? '#ffffff' : '#1e293b'};">${window.escapeHtml(c.label)}</span>
                                 ${isSelected ? `<span style="font-size: 0.65rem; background: rgba(255,255,255,0.25); color: #fff; padding: 1px 5px; border-radius: 9999px; font-weight: 800;">معروض ✓</span>` : ''}
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px;">
@@ -3807,7 +3811,7 @@
                 kpiGrid.innerHTML = kpis.map(k => {
                     const isSelected = currentLibCategoryFilter === k.filter;
                     return `
-                        <div onclick="selectLibraryCategoryFromGrowthChart('${k.filter}', 'kpi_card');" style="background: ${k.bg}; border: ${isSelected ? '2.5px solid ' + k.color : '1.5px solid ' + k.border}; border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: all 0.2s; box-shadow: ${isSelected ? '0 4px 12px rgba(37,99,235,0.14)' : '0 1px 3px rgba(0,0,0,0.02)'}; transform: ${isSelected ? 'translateY(-2px)' : 'none'};" title="انقر لعرض الموارد التابعة لفئة: ${k.title}">
+                        <div onclick="selectLibraryCategoryFromGrowthChart('${k.filter}', 'kpi_card');" style="background: ${k.bg}; border: ${isSelected ? '2.5px solid ' + k.color : '1.5px solid ' + k.border}; border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: all 0.2s; box-shadow: ${isSelected ? '0 4px 12px rgba(37,99,235,0.14)' : '0 1px 3px rgba(0,0,0,0.02)'}; transform: ${isSelected ? 'translateY(-2px)' : 'none'};" title="انقر لعرض الموارد التابعة لفئة: ${window.escapeHtml(k.title)}">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
                                 <span style="font-size: 1.3rem;">${k.icon}</span>
                                 <span style="font-size: 0.72rem; font-weight: 800; background: ${k.color}18; color: ${k.color}; padding: 2px 7px; border-radius: 9999px;">
@@ -3818,7 +3822,7 @@
                                 ${k.count}
                             </div>
                             <div style="font-size: 0.78rem; font-weight: 800; color: #334155; margin-top: 4px; display: flex; align-items: center; justify-content: space-between;">
-                                <span>${k.title}</span>
+                                <span>${window.escapeHtml(k.title)}</span>
                                 ${isSelected ? `<span style="font-size: 0.66rem; color: ${k.color};">✓ محدد</span>` : `<span style="font-size: 0.66rem; color: #94a3b8;">عرض ←</span>`}
                             </div>
                         </div>
@@ -3937,7 +3941,7 @@
                         return `
                             <button type="button" onclick="selectLibraryCategoryFromGrowthChart('${cat}', 'chart_strip')" style="padding: 4px 10px; border-radius: 9999px; font-size: 0.73rem; font-weight: 800; cursor: pointer; border: 1.5px solid ${isSel ? c.color : c.border}; background: ${isSel ? c.color : c.bg}; color: ${isSel ? '#ffffff' : '#1e293b'}; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;">
                                 <span>${c.icon}</span>
-                                <span>${c.label}</span>
+                                <span>${window.escapeHtml(c.label)}</span>
                                 <span style="background: ${isSel ? 'rgba(255,255,255,0.25)' : '#ffffff'}; color: ${isSel ? '#ffffff' : c.color}; padding: 0 5px; border-radius: 9999px; font-size: 0.68rem;">${count}</span>
                             </button>
                         `;
@@ -4169,8 +4173,8 @@
                     }
 
                     return `
-                        <tr onclick="selectLibraryCategoryFromGrowthChart('${cat}', 'analytics_table')" style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s; cursor: pointer; background: ${isSelected ? c.bg : 'transparent'};" title="انقر لعرض موارد فئة: ${c.label}">
-                            <td style="padding: 12px 14px; font-weight: 800; color: #1e293b;">${c.label} ${isSelected ? `<span style="font-size: 0.68rem; color: ${c.color}; font-weight: 900;">(معروض ✓)</span>` : ''}</td>
+                        <tr onclick="selectLibraryCategoryFromGrowthChart('${cat}', 'analytics_table')" style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s; cursor: pointer; background: ${isSelected ? c.bg : 'transparent'};" title="انقر لعرض موارد فئة: ${window.escapeHtml(c.label)}">
+                            <td style="padding: 12px 14px; font-weight: 800; color: #1e293b;">${window.escapeHtml(c.label)} ${isSelected ? `<span style="font-size: 0.68rem; color: ${c.color}; font-weight: 900;">(معروض ✓)</span>` : ''}</td>
                             <td style="padding: 12px 14px;"><span style="font-size: 1.2rem;">${c.icon}</span></td>
                             <td style="padding: 12px 14px; font-weight: 900; font-size: 1rem; color: ${c.color};">${count}</td>
                             <td style="padding: 12px 14px; font-weight: 700; color: #475569;">${pct}%</td>
@@ -4426,7 +4430,7 @@
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
                             <span style="font-size: 0.74rem; color: #6d28d9; font-weight: 700;">محاور بديلة:</span>
                             ${res.alternativeTopics.map(alt => `
-                                <button type="button" onclick="applyAiSuggestion('${mode}', '${alt.replace(/'/g, "\\'")}', '', '')" style="background: #ffffff; border: 1px solid #c4b5fd; color: #6d28d9; border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; cursor: pointer; transition: all 0.15s; font-weight: 600;" onmouseover="this.style.background='#f3e8ff'" onmouseout="this.style.background='#ffffff'">
+                                <button type="button" onclick="applyAiSuggestion('${mode}', '${window.escapeJsAttr(alt)}', '', '')" style="background: #ffffff; border: 1px solid #c4b5fd; color: #6d28d9; border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; cursor: pointer; transition: all 0.15s; font-weight: 600;" onmouseover="this.style.background='#f3e8ff'" onmouseout="this.style.background='#ffffff'">
                                     ${alt}
                                 </button>
                             `).join('')}
@@ -4440,14 +4444,14 @@
                             <div style="display: flex; align-items: center; gap: 6px; color: #5b21b6; font-weight: 800; font-size: 0.88rem; flex-wrap: wrap;">
                                 <span style="color: #7c3aed; font-size: 1rem;">✨</span>
                                 <span>المحور المقترح:</span>
-                                <button type="button" onclick="applyAiSuggestion('${mode}', '${res.suggestedTopic.replace(/'/g, "\\'")}', '', '')" style="background: #ede9fe; color: #6d28d9; padding: 3px 10px; border-radius: 6px; border: 1px solid #c4b5fd; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="انقر لتطبيق هذا المحور">
+                                <button type="button" onclick="applyAiSuggestion('${mode}', '${window.escapeJsAttr(res.suggestedTopic)}', '', '')" style="background: #ede9fe; color: #6d28d9; padding: 3px 10px; border-radius: 6px; border: 1px solid #c4b5fd; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="انقر لتطبيق هذا المحور">
                                     <span>${res.suggestedTopic}</span>
                                     <span style="font-size: 0.72rem; color: #7c3aed;">(تطبيق)</span>
                                 </button>
                                 ${res.confidence === 'high' ? '<span style="font-size: 0.7rem; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; border-radius: 4px; padding: 1px 6px; font-weight: 700;">دقة عالية</span>' : ''}
                             </div>
                             <div style="display: flex; gap: 6px; align-items: center;">
-                                <button type="button" onclick="applyAiSuggestion('${mode}', '${res.suggestedTopic.replace(/'/g, "\\'")}', '${(res.suggestedLevel || '').replace(/'/g, "\\'")}', '${(res.suggestedType || '').replace(/'/g, "\\'")}', true)" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; border: none; border-radius: 6px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(124, 58, 237, 0.2);">
+                                <button type="button" onclick="applyAiSuggestion('${mode}', '${window.escapeJsAttr(res.suggestedTopic)}', '${window.escapeJsAttr(res.suggestedLevel || '')}', '${window.escapeJsAttr(res.suggestedType || '')}', true)" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white; border: none; border-radius: 6px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(124, 58, 237, 0.2);">
                                     <span>تطبيق الكل</span>
                                 </button>
                                 <button type="button" onclick="dismissAiSuggestion('${mode}')" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 2px;" title="إخفاء">&times;</button>
@@ -4676,10 +4680,10 @@
                             <input type="checkbox" class="batch-ai-checkbox" data-id="${item.id}" checked onchange="updateBatchAiSelectionSummary()">
                         </td>
                         <td style="padding: 10px;">
-                            <div style="font-weight: 700; color: #1e293b; font-size: 0.86rem; word-break: break-word;">${item.title}</div>
+                            <div style="font-weight: 700; color: #1e293b; font-size: 0.86rem; word-break: break-word;">${window.escapeHtml(item.title)}</div>
                             <div style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">
                                 ${item.fileName ? `ملف: ${item.fileName} | ` : ''}
-                                ${item.topic ? `المحور الحالي: <span style="color: #475569;">${item.topic}</span>` : '<span style="color: #dc2626; font-weight: 600;">(بدون محور)</span>'}
+                                ${item.topic ? `المحور الحالي: <span style="color: #475569;">${window.escapeHtml(item.topic)}</span>` : '<span style="color: #dc2626; font-weight: 600;">(بدون محور)</span>'}
                             </div>
                         </td>
                         <td style="padding: 10px;">
@@ -5854,7 +5858,7 @@
                                     <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${std.id}')" style="font-weight:800; font-size:0.96rem; color:#1e293b; text-decoration:none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='#1e293b'">${safeName}</a>
                                     <span class="tutoring-status-tag ${statusCfg.key}" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:20px; font-size:0.72rem; font-weight:800; background:${statusCfg.bgColor}; color:${statusCfg.color}; border:1px solid ${statusCfg.borderColor}; white-space:nowrap;" title="حالة الأداء المالي لشهر ${month}: ${statusCfg.longLabel}">
                                         <span class="ui-icon" style="margin:0; color:${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="12"></span></span>
-                                        <span>${statusCfg.label}</span>
+                                        <span>${window.escapeHtml(statusCfg.label)}</span>
                                         ${statusCfg.key === 'partial' ? `<span style="font-size:0.68rem; opacity:0.9; font-family:monospace;">${payInfo.progressPercent}%</span>` : ''}
                                     </span>
                                     ${lastNotifiedChip}
@@ -5966,7 +5970,7 @@
                                         <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${std.id}')" style="font-weight: 800; color: #0f172a; font-size: 1.05rem; text-decoration: none;">${safeName}</a>
                                         <span class="tutoring-status-tag ${statusCfg.key}" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 800; background: ${statusCfg.bgColor}; color: ${statusCfg.color}; border: 1px solid ${statusCfg.borderColor};" title="حالة الأداء المالي: ${statusCfg.longLabel}">
                                             <span class="ui-icon" style="margin: 0; color: ${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="12"></span></span>
-                                            <span>${statusCfg.label}</span>
+                                            <span>${window.escapeHtml(statusCfg.label)}</span>
                                             ${statusCfg.key === 'partial' ? `<span style="font-size: 0.68rem; opacity: 0.9; font-family: monospace;">(${payInfo.progressPercent}%)</span>` : ''}
                                         </span>
                                         ${lastNotifiedChip}
@@ -9150,7 +9154,7 @@
                             <div style="flex: 1.3; min-width: 210px;">
                                 <label style="font-size: 0.82rem; font-weight: 800; color: #0f766e;">🎓 المستوى الدراسي والشعبة:</label>
                                 <select id="tplLevelSelect" style="width: 100%; padding: 9px 10px; border-radius: 8px; border: 1.5px solid #2dd4bf; background: #f0fdfa; font-weight: 800; color: #115e59; margin-top: 4px;">
-                                    ${levelOptions.map(o => `<option value="${o.val}" ${o.val === currentLevel ? 'selected' : ''}>${o.label}</option>`).join('')}
+                                    ${levelOptions.map(o => `<option value="${o.val}" ${o.val === currentLevel ? 'selected' : ''}>${window.escapeHtml(o.label)}</option>`).join('')}
                                 </select>
                             </div>
                             <div style="flex: 1; min-width: 150px;">

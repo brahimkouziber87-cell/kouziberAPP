@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * وحدة السبورة التفاعلية والتدريس عن بعد ومعاينة ملفات PDF
@@ -7153,7 +7156,7 @@
                         ${solidsCatalog.map((s, idx) => `
                             <div class="wb-3d-solid-card" data-solid="${s.id}" style="border:2px solid ${idx === 0 ? '#0284c7' : '#e2e8f0'};background:${idx === 0 ? '#f0f9ff' : '#f8fafc'};border-radius:10px;padding:9px;cursor:pointer;transition:all 0.15s ease;">
                                 <div style="font-size:1.35rem;margin-bottom:3px;">${s.icon}</div>
-                                <div style="font-size:0.76rem;font-weight:900;color:#0f172a;">${s.name}</div>
+                                <div style="font-size:0.76rem;font-weight:900;color:#0f172a;">${window.escapeHtml(s.name)}</div>
                                 <div style="font-size:0.64rem;color:#475569;line-height:1.4;margin-top:2px;">${s.desc}</div>
                             </div>
                         `).join('')}
@@ -7565,7 +7568,7 @@
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;">
                             ${themeCards.map((tc) => `
                                 <button type="button" class="wb-hdr-theme-btn" data-theme="${tc.id}" style="padding:7px 10px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;cursor:pointer;text-align:right;transition:all 0.15s ease;">
-                                    <div style="font-weight:800;font-size:0.78rem;">${tc.label}</div>
+                                    <div style="font-weight:800;font-size:0.78rem;">${window.escapeHtml(tc.label)}</div>
                                     <div style="font-weight:600;font-size:0.69rem;color:#64748b;margin-top:1px;">${tc.sub}</div>
                                 </button>
                             `).join('')}
@@ -8517,7 +8520,7 @@
                     </div>
                     <div>
                         <label style="display:block;font-size:0.75rem;font-weight:800;color:#1e293b;margin-bottom:3px;">محتوى التوجيه أو القاعدة الرياضية:</label>
-                        <textarea id="wbCalloutBodyInput" rows="2" style="width:100%;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:0.8rem;box-sizing:border-box;font-family:inherit;">${presets[0].text}</textarea>
+                        <textarea id="wbCalloutBodyInput" rows="2" style="width:100%;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:0.8rem;box-sizing:border-box;font-family:inherit;">${window.escapeHtml(presets[0].text)}</textarea>
                     </div>
                     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
                         <button type="button" id="wbCalloutCancelBtn" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;padding:7px 14px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;">إلغاء</button>
@@ -9081,7 +9084,7 @@
                         <label style="font-size:0.78rem;font-weight:800;color:#92400e;white-space:nowrap;">📚 المحور الديداكتيكي:</label>
                         <select id="wbQuizBankSelect" style="flex:1;padding:6px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-family:inherit;font-size:0.8rem;font-weight:800;color:#0f172a;background:#fff;">
                             ${Object.keys(MATH_PREREQUISITE_QUIZ_BANKS).map(k => `
-                                <option value="${k}" ${k === mathQuickQuizState.bankKey ? 'selected' : ''}>${MATH_PREREQUISITE_QUIZ_BANKS[k].title}</option>
+                                <option value="${k}" ${k === mathQuickQuizState.bankKey ? 'selected' : ''}>${window.escapeHtml(MATH_PREREQUISITE_QUIZ_BANKS[k].title)}</option>
                             `).join('')}
                         </select>
                     </div>
@@ -9742,7 +9745,7 @@
                         <input type="number" step="any" id="wbSysC2" value="${sysState.c2}" placeholder="c₂" style="background:#020617;border:1px solid #facc15;color:#fef08a;border-radius:5px;padding:4px;text-align:center;font-weight:800;width:100%;box-sizing:border-box;">
                     </div>
                     <div style="background:#020617;border:1px solid #334155;border-radius:8px;padding:7px;font-size:0.74rem;line-height:1.5;text-align:center;">
-                        <div style="font-weight:900;color:#34d399;direction:ltr;">${sRes.summary}</div>
+                        <div style="font-weight:900;color:#34d399;direction:ltr;">${window.escapeHtml(sRes.summary)}</div>
                         <div style="font-size:0.68rem;color:#cbd5e1;direction:ltr;margin-top:2px;">${sRes.subSummary}</div>
                     </div>
                     <button type="button" id="btnStampSysToBoard" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:8px;padding:7px;font-size:0.74rem;font-weight:800;cursor:pointer;font-family:'Cairo',sans-serif;">📌 ختم حل النظمة (طريقة المحددات) على السبورة</button>

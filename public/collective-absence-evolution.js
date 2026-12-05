@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * وحدة مؤشر معدل تطور التغيب الجماعي خلال الفترات الدراسية المختلفة
@@ -631,7 +634,7 @@
                 <button type="button" onclick="window.setCollectiveAbsenceFilter('periodMode', '${tab.id}')"
                     class="btn-dash-mini-action"
                     style="${isActive ? 'background: #ea580c; color: #ffffff; border-color: #c2410c; font-weight: 800;' : 'background: #f8fafc; color: #475569;'}">
-                    <span>${tab.label}</span>
+                    <span>${window.escapeHtml(tab.label)}</span>
                 </button>
             `;
         }).join('');

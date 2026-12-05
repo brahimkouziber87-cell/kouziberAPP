@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ====================================================================
  * ماسح الإدخال السريع المتسلسل والإملاء الصوتي للنقط - مادة الرياضيات
@@ -241,8 +244,8 @@
                         <input type="text" 
                             id="scannerInput_${escapeHtml(std.id)}" 
                             value="${escapeHtml(val)}" 
-                            oninput="window.onScannerGradeInput('${escapeHtml(std.id)}', this.value)"
-                            onkeydown="window.onScannerKeyNavigation(event, ${index}, ${filtered.length}, '${escapeHtml(std.id)}')"
+                            oninput="window.onScannerGradeInput('${window.escapeJsAttr(std.id)}', this.value)"
+                            onkeydown="window.onScannerKeyNavigation(event, ${index}, ${filtered.length}, '${window.escapeJsAttr(std.id)}')"
                             placeholder="0-20 أو غ" 
                             style="width: 65px; height: 26px; padding: 2px 4px; text-align: center; font-weight: 800; font-size: 0.85rem; border-radius: 5px; border: 1.5px solid #cbd5e1; background: ${badgeBg}; color: ${badgeColor}; outline: none; font-family: monospace;"
                             maxlength="5">
@@ -250,11 +253,11 @@
                     <td style="padding: 4px 8px; text-align: center; font-family: monospace; font-size: 0.74rem; color: #475569; direction: ltr; white-space: nowrap;">${escapeHtml(std.massar || std.id || '')}</td>
                     <td style="padding: 4px 8px; text-align: center; white-space: nowrap;">
                         <div style="display: inline-flex; gap: 2px; align-items: center;">
-                            <button type="button" onclick="window.setScannerGradeQuick('${escapeHtml(std.id)}', '20')" style="background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="20">20</button>
-                            <button type="button" onclick="window.setScannerGradeQuick('${escapeHtml(std.id)}', '15')" style="background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="15">15</button>
-                            <button type="button" onclick="window.setScannerGradeQuick('${escapeHtml(std.id)}', '10')" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="10">10</button>
-                            <button type="button" onclick="window.setScannerGradeQuick('${escapeHtml(std.id)}', 'غ')" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="غائب">غ</button>
-                            <button type="button" onclick="window.setScannerGradeQuick('${escapeHtml(std.id)}', '')" style="background: #f1f5f9; color: #64748b; border: 1.5px solid #cbd5e1; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="مسح">✕</button>
+                            <button type="button" onclick="window.setScannerGradeQuick('${window.escapeJsAttr(std.id)}', '20')" style="background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="20">20</button>
+                            <button type="button" onclick="window.setScannerGradeQuick('${window.escapeJsAttr(std.id)}', '15')" style="background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="15">15</button>
+                            <button type="button" onclick="window.setScannerGradeQuick('${window.escapeJsAttr(std.id)}', '10')" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="10">10</button>
+                            <button type="button" onclick="window.setScannerGradeQuick('${window.escapeJsAttr(std.id)}', 'غ')" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="غائب">غ</button>
+                            <button type="button" onclick="window.setScannerGradeQuick('${window.escapeJsAttr(std.id)}', '')" style="background: #f1f5f9; color: #64748b; border: 1.5px solid #cbd5e1; height: 24px; padding: 0 4px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; cursor: pointer;" title="مسح">✕</button>
                         </div>
                     </td>
                 </tr>
