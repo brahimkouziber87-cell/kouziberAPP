@@ -142,14 +142,13 @@ export const AiComparativePerformanceModal: React.FC<StudentAiComparativeModalPr
           ? Number(rawCfg.examsCount)
           : Number(rawCfg);
       if (!isNaN(cfgN) && cfgN >= 2 && cfgN <= 4) return cfgN;
-      const upper = String(selectedClass).toUpperCase();
+      const upper = String(selectedClass).toUpperCase().replace(/_/g, ' ');
       if (upper.includes('SM') || selectedClass.includes('رياضية')) return 4;
       if (
         upper.includes('TCL') ||
         upper.includes('TCO') ||
         upper.includes('LSH') ||
-        /\b[12]?B?ARTS?\b/.test(upper) ||
-        /(?:^|[^A-Z])SH(?:$|[^A-Z])/.test(upper) ||
+        /(?:^|[^A-Z])(?:SH|[12]?B?ARTS?)(?:$|[^A-Z])/.test(upper) ||
         selectedClass.includes('آداب') ||
         selectedClass.includes('اداب') ||
         selectedClass.includes('إنسانية') ||
