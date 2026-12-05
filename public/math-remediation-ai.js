@@ -466,9 +466,9 @@
         const kpiSuccess = document.getElementById('mathRemediationKpiSuccess');
         if (kpiSuccess) kpiSuccess.textContent = stats.successRate;
         const kpiStruggling = document.getElementById('mathRemediationKpiStruggling');
-        if (kpiStruggling) kpiStruggling.textContent = `${stats.strugglingStudents.length} تلميذ (${stats.failureRate})`;
+        if (kpiStruggling) kpiStruggling.textContent = `${window.arCount ? window.arCount(stats.strugglingStudents.length, 'student') : stats.strugglingStudents.length + ' تلميذ'} (${stats.failureRate})`;
         const kpiTotal = document.getElementById('mathRemediationKpiTotal');
-        if (kpiTotal) kpiTotal.textContent = `${stats.evaluatedCount} من ${stats.totalStudents} تلميذ`;
+        if (kpiTotal) kpiTotal.textContent = `${stats.evaluatedCount} من ${window.arCount ? window.arCount(stats.totalStudents, 'student') : stats.totalStudents + ' تلميذ'}`;
 
         // تعبئة مواضيع المقرر للأسدوس لاختيارها
         const topicsListEl = document.getElementById('mathRemediationTopicsList');
@@ -1410,7 +1410,7 @@
                 <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
                     <span style="display: flex; align-items: center; gap: 6px;">
                         <span data-lucide="user-x" data-size="16" style="color: #ef4444;"></span>
-                        <span>لائحة التلاميذ المتعثرين المستهدفين بأنشطة الدعم (${struggling.length} تلميذ):</span>
+                        <span>لائحة التلاميذ المتعثرين المستهدفين بأنشطة الدعم (${window.arCount ? window.arCount(struggling.length, 'student') : struggling.length + ' تلميذ'}):</span>
                     </span>
                     <span style="font-size: 0.72rem; color: #64748b; font-weight: normal;">(المعدل أقل من 10 / 20 بناءً على الفروض المحروسة)</span>
                 </div>

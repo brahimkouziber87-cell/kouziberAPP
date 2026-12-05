@@ -704,7 +704,7 @@ ${teacherName}`;
                 <div class="kpi-row">
                     <div class="kpi-item">
                         <h4>إجمالي المفحوصين</h4>
-                        <p>${data.totalEvaluated} تلميذ</p>
+                        <p>${window.arCount ? window.arCount(data.totalEvaluated, 'student') : data.totalEvaluated + ' تلميذ'}</p>
                     </div>
                     <div class="kpi-item">
                         <h4>متوسط فارق التقدم العام</h4>
@@ -883,7 +883,7 @@ ${teacherName}`;
                     <div style="background: ${data.avgDelta >= 0 ? '#f0fdf4' : '#fef2f2'}; border: 1.5px solid ${data.avgDelta >= 0 ? '#86efac' : '#fecaca'}; border-radius: 11px; padding: 12px 14px;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-size: 0.74rem; font-weight: 800; color: ${data.avgDelta >= 0 ? '#15803d' : '#b91c1c'};">📈 مؤشر التطور الصافي</span>
-                            <span style="font-size: 0.7rem; background: #ffffff; padding: 1px 6px; border-radius: 4px; font-weight: 700; color: #64748b;">${data.totalEvaluated} تلميذ</span>
+                            <span style="font-size: 0.7rem; background: #ffffff; padding: 1px 6px; border-radius: 4px; font-weight: 700; color: #64748b;">${window.arCount ? window.arCount(data.totalEvaluated, 'student') : data.totalEvaluated + ' تلميذ'}</span>
                         </div>
                         <div style="font-size: 1.7rem; font-weight: 900; color: ${data.avgDelta >= 0 ? '#14532d' : '#991b1b'}; margin: 4px 0 2px 0;">
                             ${data.avgDelta > 0 ? '+' : ''}${data.avgDelta} <span style="font-size: 0.85rem; font-weight: 700;">نقطة</span>
@@ -900,7 +900,7 @@ ${teacherName}`;
                             ${data.improversRate}%
                         </div>
                         <div style="font-size: 0.72rem; color: #047857; font-weight: 700;">
-                            ${data.improversCount} تلميذ حققوا زيادة إيجابية
+                            ${window.arCount ? window.arCount(data.improversCount, 'student') : data.improversCount + ' تلميذ'} حققوا زيادة إيجابية
                         </div>
                     </div>
 
@@ -1024,7 +1024,7 @@ ${teacherName}`;
                     html += `
                         <div style="font-size: 0.85rem; font-weight: 800; color: #065f46; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                             <span>⭐ قائمة الشرف لباقي التلاميذ المتقدمين:</span>
-                            <span style="font-size: 0.72rem; color: #64748b; font-weight: normal;">(${restImprovers.length} تلميذ إضافي)</span>
+                            <span style="font-size: 0.72rem; color: #64748b; font-weight: normal;">(${window.arCount ? window.arCount(restImprovers.length, 'student') : restImprovers.length + ' تلميذ'} إضافي)</span>
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; padding-left: 4px;">
                     `;
@@ -1140,7 +1140,7 @@ ${teacherName}`;
                             <span style="font-size: 1.2rem;">⚠️</span>
                             <div>
                                 <div style="font-weight: 800; font-size: 0.86rem; color: #991b1b;">
-                                    رصد ${data.regressedStudents.length} تلميذ تراجعت نقطهم بين الفرضين
+                                    رصد ${window.arCount ? window.arCount(data.regressedStudents.length, 'student') : data.regressedStudents.length + ' تلميذ'} تراجعت نقطهم بين الفرضين
                                 </div>
                                 <div style="font-size: 0.74rem; color: #b91c1c;">
                                     يستحسن برمجة حصة دعم بيداغوجي استدراكي ومعالجة التعثرات قبل الفرض القادم.
@@ -1373,7 +1373,7 @@ ${teacherName}`;
             const eventId = `olympiad_workshop_${wDate}`;
             const eventObj = {
                 id: eventId,
-                title: `🏆 ورشة تأطير نادي أولمبياد الرياضيات والتميز (${data.candidates.length} تلميذ متميز)`,
+                title: `🏆 ورشة تأطير نادي أولمبياد الرياضيات والتميز (${window.arCount ? window.arCount(data.candidates.length, 'student') : data.candidates.length + ' تلميذ'} متميز)`,
                 date: wDate,
                 time: wTime,
                 type: 'olympiad_club',
@@ -1483,7 +1483,7 @@ ${teacherName}`;
                         <div style="font-size: 1.35rem; font-weight: 900; color: #b45309; margin-top: 2px;">
                             ${data.candidates.length} <span style="font-size: 0.76rem; font-weight: 700;">تلميذ(ة) متميز(ة)</span>
                         </div>
-                        <div style="font-size: 0.69rem; color: #78350f;">من أصل ${data.totalEvaluatedStudents} تلميذ مقيّم</div>
+                        <div style="font-size: 0.69rem; color: #78350f;">من أصل ${window.arCount ? window.arCount(data.totalEvaluatedStudents, 'student') : data.totalEvaluatedStudents + ' تلميذ'} مقيّم</div>
                     </div>
 
                     <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 10px 12px;">
@@ -1704,13 +1704,13 @@ ${teacherName}`;
                     </div>
                     <div style="text-align: left; line-height: 1.4;">
                         <strong>المادة:</strong> الرياضيات<br>
-                        <strong>الأقسام الممثلة:</strong> ${data.representedClassesCount} أقسام<br>
+                        <strong>الأقسام الممثلة:</strong> ${window.arCount ? window.arCount(data.representedClassesCount, 'class') : data.representedClassesCount + ' أقسام'}<br>
                         <strong>الأستاذ(ة) المؤطر(ة):</strong> ${escapeHtml(teacher)}
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #ffffff; border: 1px solid #fde68a; border-radius: 6px; padding: 5px 10px; font-size: 8.2pt;">
-                    <div><strong style="color:#92400e;">عدد المرشحين:</strong> <strong>${data.candidates.length} تلميذ(ة)</strong></div>
+                    <div><strong style="color:#92400e;">عدد المرشحين:</strong> <strong>${window.arCount ? window.arCount(data.candidates.length, 'student') : data.candidates.length + ' تلميذ'}(ة)</strong></div>
                     <div><strong style="color:#15803d;">أعلى نقطة مسجلة:</strong> <strong>${data.maxScore !== null ? data.maxScore.toFixed(2) : '--'} / 20</strong></div>
                     <div><strong style="color:#1e3a8a;">معدل النخبة:</strong> <strong>${data.clubAvg} / 20</strong></div>
                     <div><strong style="color:#6d28d9;">تاريخ ورشة التأطير:</strong> <strong>${escapeHtml(workshop.date)}</strong></div>
@@ -1776,7 +1776,7 @@ ${teacherName}`;
             window.openCustomPrintPreviewModal(htmlContent, {
                 title: `لائحة_مرشحي_أولمبياد_الرياضيات_${sanitizeFilenamePart(school)}`,
                 orientation: 'portrait',
-                subtitle: `اللائحة الرسمية للتلاميذ المقترحين لنادي أولمبياد الرياضيات والتميز (${data.candidates.length} تلميذ متميز)`
+                subtitle: `اللائحة الرسمية للتلاميذ المقترحين لنادي أولمبياد الرياضيات والتميز (${window.arCount ? window.arCount(data.candidates.length, 'student') : data.candidates.length + ' تلميذ'} متميز)`
             });
         }
     }

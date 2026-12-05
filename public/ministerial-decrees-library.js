@@ -524,7 +524,7 @@
 
         // 5. بناء الصيغة الرسمية المختصرة والملخص القانوني الكامل للاستشهاد والنسخ والطباعة
         const curriculumPositionStr = matchedLesson
-            ? `الدرس رقم ${lessonOrder} بالمنهاج الرسمي (${matchedLesson.title}) — ${semesterName} — الغلاف الزمني الرسمي: ${officialHours} ساعات`
+            ? `الدرس رقم ${lessonOrder} بالمنهاج الرسمي (${matchedLesson.title}) — ${semesterName} — الغلاف الزمني الرسمي: ${window.arCount ? window.arCount(officialHours, 'hour') : officialHours + ' ساعات'}`
             : `الدرس: ${cleanTitle || 'درس مبرمج'} — المجال: ${domainName} (${levelName})`;
 
         const examFrameworkStr = examFrameworkTitle
@@ -743,7 +743,7 @@
                                     </span>
                                     ${ref.lessonOrder ? `
                                         <span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 0.71rem; font-weight: 800; padding: 1px 8px; border-radius: 6px;">
-                                            📘 الدرس #${ref.lessonOrder} بـ${ref.semesterName} (${ref.officialHours} ساعات رسمية)
+                                            📘 الدرس #${ref.lessonOrder} بـ${ref.semesterName} (${window.arCount ? window.arCount(ref.officialHours, 'hour') : ref.officialHours + ' ساعات'} رسمية)
                                         </span>
                                     ` : ''}
                                     ${ref.domainWeight ? `

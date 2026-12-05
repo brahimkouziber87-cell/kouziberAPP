@@ -846,7 +846,7 @@
                         ${escapeHtml(stats.text)}
                     </div>
                     <div style="margin-top: 4px; font-size: 0.68rem; color: #64748b;">
-                        عينة الدراسة: ${stats.sampleSize} تلميذ
+                        عينة الدراسة: ${window.arCount ? window.arCount(stats.sampleSize, 'student') : stats.sampleSize + ' تلميذ'}
                     </div>
                 </div>
 
@@ -884,7 +884,7 @@
                 <div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fde68a; border-radius: 12px; padding: 12px 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 0.75rem; font-weight: 800; color: #92400e;">حالات بحاجة لمواكبة عاجلة</span>
-                        <span style="font-size: 0.95rem; font-weight: 900; color: #b45309; font-family: monospace;">${clusters.severe.students.length} تلميذ</span>
+                        <span style="font-size: 0.95rem; font-weight: 900; color: #b45309; font-family: monospace;">${window.arCount ? window.arCount(clusters.severe.students.length, 'student') : clusters.severe.students.length + ' تلميذ'}</span>
                     </div>
                     <div style="margin-top: 4px; font-size: 0.72rem; font-weight: 700; color: #78350f;">
                         غياب أكثر من 12 ساعة مع تعثر في النقط
@@ -1117,7 +1117,7 @@
                         <div class="stat-lbl">متوسط معدل المنضبطين مقابل كثيري الغياب</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-val">${clusters.severe.students.length} تلميذ</div>
+                        <div class="stat-val">${window.arCount ? window.arCount(clusters.severe.students.length, 'student') : clusters.severe.students.length + ' تلميذ'}</div>
                         <div class="stat-lbl">حالات غياب حرج تستوجب الدعم</div>
                     </div>
                 </div>

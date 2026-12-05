@@ -331,7 +331,7 @@
                         </span>
                         <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
                             <span data-lucide="timer" data-size="13"></span>
-                            <span>التكوين المستمر: ${totalTrainingHours} ساعة</span>
+                            <span>التكوين المستمر: ${window.arCount ? window.arCount(totalTrainingHours, 'hour') : totalTrainingHours + ' ساعة'}</span>
                         </span>
                         <button type="button" onclick="window.exportTeacherProfilePDF()" style="background: linear-gradient(135deg, #dc2626, #b91c1c); color: #ffffff; border: none; font-size: 0.75rem; font-weight: 800; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);" title="تصدير الملف المهني بصيغة PDF شاملاً المعلومات الشخصية والرسوم البيانية والمسار">
                             <span data-lucide="file-down" data-size="14"></span>
@@ -489,7 +489,7 @@
                             <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
                                 <div>
                                     <div style="font-size: 0.72rem; color: #64748b; font-weight: 700;">مجموع الساعات التكوينية المعتمدة</div>
-                                    <div style="font-size: 1.3rem; font-weight: 900; color: #059669;">${totalTrainingHours} ساعة تدريبية</div>
+                                    <div style="font-size: 1.3rem; font-weight: 900; color: #059669;">${window.arCount ? window.arCount(totalTrainingHours, 'hour') : totalTrainingHours + ' ساعة'} تدريبية</div>
                                 </div>
                                 <div style="text-align: left;">
                                     <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;">
@@ -508,7 +508,7 @@
                                         const barHeightPx = Math.max(18, Math.round((item.hours / maxCourseHours) * 72));
                                         const barColor = trainingColors[idx % trainingColors.length];
                                         return `
-                                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;" title="${escapeHtml(item.title)} (${item.hours} ساعة - ${escapeHtml(item.provider)})">
+                                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;" title="${escapeHtml(item.title)} (${window.arCount ? window.arCount(item.hours, 'hour') : item.hours + ' ساعة'} - ${escapeHtml(item.provider)})">
                                                 <span style="font-size: 0.68rem; font-weight: 900; color: ${barColor}; margin-bottom: 3px; font-family: monospace;">${item.hours}س</span>
                                                 <div style="width: 100%; max-width: 34px; height: ${barHeightPx}px; background: linear-gradient(180deg, ${barColor}, ${barColor}cc); border-radius: 6px 6px 2px 2px; transition: height 0.4s ease; box-shadow: 0 2px 6px ${barColor}33;"></div>
                                             </div>
@@ -778,10 +778,10 @@
                             <span>الأقسام المسندة للموسم</span>
                         </div>
                         <div style="font-size: 1.25rem; font-weight: 900; color: #0f172a; margin-bottom: 2px;">
-                            ${stats.classesCount} أقسام مسندة
+                            ${window.arCount ? window.arCount(stats.classesCount, 'class') : stats.classesCount + ' أقسام'} مسندة
                         </div>
                         <div style="font-size: 0.74rem; font-weight: 700; color: #059669;">
-                            إجمالي التلاميذ: ${stats.studentsCount} تلميذ
+                            إجمالي التلاميذ: ${window.arCount ? window.arCount(stats.studentsCount, 'student') : stats.studentsCount + ' تلميذ'}
                         </div>
                     </div>
 
@@ -804,7 +804,7 @@
                             <span>حصص وفروض الموسم</span>
                         </div>
                         <div style="font-size: 1.25rem; font-weight: 900; color: #0f172a; margin-bottom: 2px;">
-                            ${stats.lessonsCount} حصة موثقة
+                            ${window.arCount ? window.arCount(stats.lessonsCount, 'session') : stats.lessonsCount + ' حصة'} موثقة
                         </div>
                         <div style="font-size: 0.74rem; font-weight: 700; color: #d97706;">
                             ${stats.examsCount} فروض مبرمجة ومحققة
@@ -1052,7 +1052,7 @@
                                             </div>
                                             <div style="font-size: 0.76rem; color: #475569; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                                                 <span>🏛️ الجهة المنظمة: ${escapeHtml(tr.provider)}</span>
-                                                <span style="font-weight: 800; color: #059669; background: #dcfce7; padding: 2px 8px; border-radius: 6px;">سنة ${escapeHtml(tr.year)} • ⏱️ ${hrs} ساعة</span>
+                                                <span style="font-weight: 800; color: #059669; background: #dcfce7; padding: 2px 8px; border-radius: 6px;">سنة ${escapeHtml(tr.year)} • ⏱️ ${window.arCount ? window.arCount(hrs, 'hour') : hrs + ' ساعة'}</span>
                                             </div>
                                         </div>
                                         <button type="button" onclick="window.deleteTeacherTraining('${tr.id}')" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 7px; border-radius: 6px; font-size: 0.72rem; cursor: pointer;" title="حذف الدورة">
@@ -1586,7 +1586,7 @@
                 if (hoursEl) {
                     const hrs = parseFloat(hoursEl.value) || 12;
                     tr.hours = hrs;
-                    tr.duration = `${hrs} ساعة`;
+                    tr.duration = `${window.arCount ? window.arCount(hrs, 'hour') : hrs + ' ساعة'}`;
                 }
             });
         }
@@ -2195,7 +2195,7 @@
                     <!-- رسم 3: ساعات التكوين المستمر -->
                     <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
                         <div style="font-weight: 900; font-size: 10.5px; color: #047857; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
-                            3. ساعات التكوين المستمر (${totalTrainingHours} ساعة معتمدة)
+                            3. ساعات التكوين المستمر (${window.arCount ? window.arCount(totalTrainingHours, 'hour') : totalTrainingHours + ' ساعة'} معتمدة)
                         </div>
                         <div style="display: flex; align-items: flex-end; justify-content: space-around; height: 68px; gap: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; background: #ffffff; border-radius: 6px 6px 0 0; padding: 6px;">
                             ${trainingItemsWithHours.slice(0, 5).map((item, idx) => {
@@ -2301,11 +2301,11 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${stats.classesCount} أقسام</td>
-                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${stats.studentsCount} تلميذ</td>
-                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${stats.lessonsCount} حصة</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.classesCount, 'class') : stats.classesCount + ' أقسام'}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.studentsCount, 'student') : stats.studentsCount + ' تلميذ'}</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.lessonsCount, 'session') : stats.lessonsCount + ' حصة'}</td>
                             <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${stats.examsCount} فرض</td>
-                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900; color: #047857;">${totalTrainingHours} ساعة تدريبية</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900; color: #047857;">${window.arCount ? window.arCount(totalTrainingHours, 'hour') : totalTrainingHours + ' ساعة'} تدريبية</td>
                         </tr>
                     </tbody>
                 </table>

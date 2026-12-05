@@ -118,7 +118,7 @@
             const prevInfo = (prevCtx && prevCtx.studentStatusMap) ? prevCtx.studentStatusMap.get(std.id) : null;
 
             if (status === 'غائب') {
-                let durationText = `${recDuration} ساعة`;
+                let durationText = `${window.arCount ? window.arCount(recDuration, 'hour') : recDuration + ' ساعة'}`;
                 if (part === 'h1') durationText = 'ساعة أولى (س1 - غياب 1س)';
                 else if (part === 'h2') durationText = 'ساعة ثانية (س2 - غياب 1س)';
                 else if (recDuration === 2) durationText = 'ساعتان (2س)';
@@ -138,7 +138,7 @@
                     consecutiveCount: prevInfo ? prevInfo.consecutiveCount : 0
                 });
             } else if (status === 'مبرر') {
-                let durationText = `${recDuration} ساعة`;
+                let durationText = `${window.arCount ? window.arCount(recDuration, 'hour') : recDuration + ' ساعة'}`;
                 if (part === 'h1') durationText = 'ساعة أولى (س1 - غياب 1س)';
                 else if (part === 'h2') durationText = 'ساعة ثانية (س2 - غياب 1س)';
                 else if (recDuration === 2) durationText = 'ساعتان (2س)';
@@ -384,7 +384,7 @@
                     </div>
                     <div style="background: ${data.absentCount > 0 ? '#fef2f2' : '#f8fafc'}; padding: 6px 4px; border-radius: 6px; border: 1px solid ${data.absentCount > 0 ? '#fecaca' : '#e2e8f0'};">
                         <div style="font-size: 0.7rem; color: ${data.absentCount > 0 ? '#dc2626' : '#64748b'}; font-weight: 700;">الغائبون (ساعات الغياب)</div>
-                        <div style="font-size: 1.05rem; font-weight: 800; color: ${data.absentCount > 0 ? '#dc2626' : '#1e293b'};">${data.absentCount} تلميذ (${data.totalAbsentHours}س)</div>
+                        <div style="font-size: 1.05rem; font-weight: 800; color: ${data.absentCount > 0 ? '#dc2626' : '#1e293b'};">${window.arCount ? window.arCount(data.absentCount, 'student') : data.absentCount + ' تلميذ'} (${data.totalAbsentHours}س)</div>
                     </div>
                     <div style="background: ${data.lateCount > 0 ? '#fff7ed' : '#f8fafc'}; padding: 6px 4px; border-radius: 6px; border: 1px solid ${data.lateCount > 0 ? '#fed7aa' : '#e2e8f0'};">
                         <div style="font-size: 0.7rem; color: ${data.lateCount > 0 ? '#c2410c' : '#64748b'}; font-weight: 700;">المتأخرون</div>
@@ -395,7 +395,7 @@
                 <!-- جدول الغائبين -->
                 <div style="margin-bottom: 12px;">
                     <div style="font-size: 0.85rem; font-weight: 800; color: #1e293b; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                        <span>❌ لائحة التلاميذ الغائبين في هذه الحصة (${data.absentCount} تلميذ • مجموع الغياب: ${data.totalAbsentHours} ساعة):</span>
+                        <span>❌ لائحة التلاميذ الغائبين في هذه الحصة (${window.arCount ? window.arCount(data.absentCount, 'student') : data.absentCount + ' تلميذ'} • مجموع الغياب: ${window.arCount ? window.arCount(data.totalAbsentHours, 'hour') : data.totalAbsentHours + ' ساعة'}):</span>
                         <span style="font-size: 0.75rem; color: #64748b; font-weight: normal;">(يُسلم فوراً للحراسة العامة)</span>
                     </div>
 

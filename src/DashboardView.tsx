@@ -52,6 +52,7 @@ import {
 import AttendanceAndBehaviorHub from './AttendanceAndBehaviorHub.tsx';
 import AcademicYearPerformanceTrends from './AcademicYearPerformanceTrends.tsx';
 import StrategicRoadmapSuite from './StrategicRoadmapSuite.tsx';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 interface Student {
   id: string;
@@ -1863,7 +1864,7 @@ export default function DashboardView() {
       const attendanceImpactDiagnosis =
         cls.totalAbsenceHours === 0
           ? `يسجل القسم ${cls.className} مواظبة تامة بنسبة حضور 100% وغياب منعدم، مما يتيح توجيه كامل الجهد البيداغوجي لمعالجة منهجية تحرير البراهين وحل المسائل المركبة.`
-          : `سجل القسم نسبة مواظبة ${cls.attendanceRate}% مقابل ${cls.totalAbsenceHours} ساعة غياب (${cls.unjustifiedHours} س غير مبررة، ${cls.justifiedHours} س مبررة، و${cls.lateCount} تأخرات)، مع وجود ${cls.atRiskAbsenceCount} تلاميذ تجاوزوا عتبة الخطر (≥4 ساعات)${cls.dualRiskCount > 0 ? ` بينهم ${cls.dualRiskCount} تلاميذ في خطر مزدوج (غياب متكرر + معدل فرض ممسوح <10/20)` : ''}. يظهر الأثر المباشر للغياب في ضياع التسلسل المنطقي للفقرات الرياضية المترابطة.`;
+          : `سجل القسم نسبة مواظبة ${cls.attendanceRate}% مقابل ${arCount(cls.totalAbsenceHours, ARABIC_NOUNS.hour)} غياب (${cls.unjustifiedHours} س غير مبررة، ${cls.justifiedHours} س مبررة، و${cls.lateCount} تأخرات)، مع وجود ${arCount(cls.atRiskAbsenceCount, ARABIC_NOUNS.student)} تجاوزوا عتبة الخطر (≥4 ساعات)${cls.dualRiskCount > 0 ? ` بينهم ${arCount(cls.dualRiskCount, ARABIC_NOUNS.student)} في خطر مزدوج (غياب متكرر + معدل فرض ممسوح <10/20)` : ''}. يظهر الأثر المباشر للغياب في ضياع التسلسل المنطقي للفقرات الرياضية المترابطة.`;
 
       const detectedMathGaps =
         cls.streamLevel === '2bac'
@@ -1885,7 +1886,7 @@ export default function DashboardView() {
             ];
 
       const remediationActionPlan = [
-        `برمجة حصة دعم مدمجة (45-60 دقيقة) لفائدة المتعثرين (${cls.strugglingCount} تلميذ) لتفكيك الأخطاء المرصودة في ${scannedSourceLabel} عبر بطاقات التصحيح الموجه.`,
+        `برمجة حصة دعم مدمجة (45-60 دقيقة) لفائدة المتعثرين (${arCount(cls.strugglingCount, ARABIC_NOUNS.student)}) لتفكيك الأخطاء المرصودة في ${scannedSourceLabel} عبر بطاقات التصحيح الموجه.`,
         `تفعيل التعلم بالقرين (Tutorat par les pairs) بإقران المتعثرين بالتلاميذ المتميزين (≥14/20) لإنجاز وضعيات متدرجة تحاكي الفرض المحروس.`,
         cls.totalAbsenceHours > 0
           ? `التنسيق مع الحراسة العامة وأولياء أمور التلاميذ المتجاوزين لعتبة الغياب (${cls.atRiskAbsenceCount} حالات) لضبط المواظبة وإلزامهم باستدراك الدروس والتمارين الفائتة.`
@@ -1911,7 +1912,7 @@ export default function DashboardView() {
 
     const gAvg = gradedAll > 0 ? (weightedSum / gradedAll).toFixed(2) : '--';
     const gPass = gradedAll > 0 ? ((totalPass / gradedAll) * 100).toFixed(1) : '0';
-    const executiveSummary = `شمل التحليل التشخيصي الذكي ${targetClasses.length} أقسام مسندة (${totalStd} تلميذاً) بناءً على نتائج ${scannedSourceLabel} وسجلات المواظبة. بلغ المعدل العام المجمع ${gAvg}/20 بنسبة استيفاء ${gPass}% وإجمالي ${totalAbsHours} ساعة غياب. يتصدر القسم (${bestCls.name}) مؤشرات التحكم والاستقرار، في حين يُصنَّف القسم (${urgentCls.name}) كأولوية قصوى للتدخل البيداغوجي والدعم الاستدراكي المندمج وضبط المواظبة قبل الفرض المحروس المقبل.`;
+    const executiveSummary = `شمل التحليل التشخيصي الذكي ${arCount(targetClasses.length, ARABIC_NOUNS.class)} مسندة (${totalStd} تلميذاً) بناءً على نتائج ${scannedSourceLabel} وسجلات المواظبة. بلغ المعدل العام المجمع ${gAvg}/20 بنسبة استيفاء ${gPass}% وإجمالي ${arCount(totalAbsHours, ARABIC_NOUNS.hour)} غياب. يتصدر القسم (${bestCls.name}) مؤشرات التحكم والاستقرار، في حين يُصنَّف القسم (${urgentCls.name}) كأولوية قصوى للتدخل البيداغوجي والدعم الاستدراكي المندمج وضبط المواظبة قبل الفرض المحروس المقبل.`;
 
     return {
       executiveSummary,
@@ -2040,7 +2041,7 @@ export default function DashboardView() {
     const strugglingNames = clsStats.priorityStudents.map((s) => s.name).join('، ');
     const prefillData = {
       title: `حصة دعم ومعالجة بيداغوجية للقسم ${clsStats.className} (بناءً على تشخيص الفروض الممسوحة والمواظبة)`,
-      reason: `تقرير التشخيص بالذكاء الاصطناعي (${report.levelBadge} — مؤشر الأداء ${report.healthScore}%): ${clsStats.strugglingCount} متعثرين و${clsStats.totalAbsenceHours} ساعة غياب`,
+      reason: `تقرير التشخيص بالذكاء الاصطناعي (${report.levelBadge} — مؤشر الأداء ${report.healthScore}%): ${clsStats.strugglingCount} متعثرين و${arCount(clsStats.totalAbsenceHours, ARABIC_NOUNS.hour)} غياب`,
       beneficiaries: strugglingNames || `تلاميذ القسم ${clsStats.className} المحتاجون للدعم`,
       type: 'soutien',
       summary: `• تشخيص الفروض الممسوحة: ${report.scannedExamsDiagnosis}\n• تشخيص المواظبة: ${report.attendanceImpactDiagnosis}\n• الفجوات الرياضية المستهدفة:\n  - ${report.detectedMathGaps.join('\n  - ')}\n• خطة التدخل المطبقة:\n  1) ${report.remediationActionPlan[0] || ''}\n  2) ${report.remediationActionPlan[1] || ''}\n• الهدف المسطر: ${report.targetMilestone}`,
@@ -2731,10 +2732,10 @@ export default function DashboardView() {
                   }}
                   className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-900 text-xs shadow-2xs focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                 >
-                  <option value="all">جميع الأقسام المعروضة ({filteredClassesStats.length} أقسام)</option>
+                  <option value="all">جميع الأقسام المعروضة ({arCount(filteredClassesStats.length, ARABIC_NOUNS.class)})</option>
                   {allClassesStats.map((c) => (
                     <option key={c.className} value={c.className}>
-                      قسم {c.className} — {c.streamLabel} ({c.studentCount} تلميذ)
+                      قسم {c.className} — {c.streamLabel} ({arCount(c.studentCount, ARABIC_NOUNS.student)})
                     </option>
                   ))}
                 </select>
@@ -2855,7 +2856,7 @@ export default function DashboardView() {
                               {rep.streamLabel}
                             </span>
                             <span className="text-[11px] font-bold text-slate-500">
-                              • المعامل {clsStats.coef} • {clsStats.studentCount} تلميذ(ة)
+                              • المعامل {clsStats.coef} • {arCount(clsStats.studentCount, ARABIC_NOUNS.student)}(ة)
                             </span>
                           </div>
                         </div>
@@ -2937,7 +2938,7 @@ export default function DashboardView() {
                             {clsStats.attendanceRate}%
                           </span>
                           <span className="text-[11px] font-extrabold text-rose-700">
-                            {clsStats.totalAbsenceHours} ساعة غياب
+                            {arCount(clsStats.totalAbsenceHours, ARABIC_NOUNS.hour)} غياب
                           </span>
                         </div>
                         <div className="mt-1 text-[10px] font-bold text-slate-500">
@@ -2959,7 +2960,7 @@ export default function DashboardView() {
                           </span>
                         </div>
                         <div className="mt-1 text-[10px] font-bold text-slate-500">
-                          تجاوز عتبة الغياب (≥4س): {clsStats.atRiskAbsenceCount} تلاميذ
+                          تجاوز عتبة الغياب (≥4س): {arCount(clsStats.atRiskAbsenceCount, ARABIC_NOUNS.student)}
                         </div>
                       </div>
                     </div>
@@ -2987,7 +2988,7 @@ export default function DashboardView() {
                             <div>
                               <div className="flex items-center justify-between text-[11px] font-extrabold mb-1">
                                 <span style={{ color: ax.color }}>نسبة التحكم: {ax.masteryPct}%</span>
-                                <span className="text-rose-600">تعثر: {ax.strugglingCount} تلميذ</span>
+                                <span className="text-rose-600">تعثر: {arCount(ax.strugglingCount, ARABIC_NOUNS.student)}</span>
                               </div>
                               <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                                 <div
@@ -3284,7 +3285,7 @@ export default function DashboardView() {
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-black text-slate-900">{globalTotals.totalStudents}</span>
                   <span className="text-xs font-bold text-slate-500">
-                    تلميذ(ة) في {globalTotals.classesCount} أقسام
+                    تلميذ(ة) في {arCount(globalTotals.classesCount, ARABIC_NOUNS.class)}
                   </span>
                 </div>
                 <div className="mt-2 pt-2 border-t border-slate-200/80 text-[11px] text-slate-500 flex items-center justify-between">
@@ -3321,7 +3322,7 @@ export default function DashboardView() {
                   </span>
                 </div>
                 <div className="mt-2 pt-2 border-t border-emerald-200/70 text-[11px] text-emerald-800 flex items-center justify-between">
-                  <span>مستوفون (≥10): {globalTotals.passCount} تلميذ</span>
+                  <span>مستوفون (≥10): {arCount(globalTotals.passCount, ARABIC_NOUNS.student)}</span>
                   <span>تميز (≥16): {globalTotals.excellenceCount}</span>
                 </div>
               </div>
@@ -3532,7 +3533,7 @@ export default function DashboardView() {
                         <span className="text-xs font-bold text-slate-600">{cls.streamLabel}</span>
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 font-mono tabular-nums">
-                        <span>{cls.studentCount} تلميذ</span>
+                        <span>{arCount(cls.studentCount, ARABIC_NOUNS.student)}</span>
                         <span aria-hidden="true">·</span>
                         <span>المعامل {cls.coef}</span>
                         <span aria-hidden="true">·</span>
@@ -3703,7 +3704,7 @@ export default function DashboardView() {
                       التشخيص المعمق لأداء القسم ({activeClassStats.className}) حسب المجالات المعرفية للرياضيات
                     </h4>
                     <span className="text-xs text-slate-300 font-mono tabular-nums">
-                      {activeClassStats.streamLabel} · المعامل {activeClassStats.coef} · {activeClassStats.studentCount} تلميذ
+                      {activeClassStats.streamLabel} · المعامل {activeClassStats.coef} · {arCount(activeClassStats.studentCount, ARABIC_NOUNS.student)}
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 mt-1">
@@ -3974,7 +3975,7 @@ export default function DashboardView() {
                           </div>
                           <div>
                             <span className="text-[10px] font-sans text-slate-500 block">المتعثرون بالمجال</span>
-                            <span className="font-black text-rose-700">{dom.strugglingCount} تلميذ</span>
+                            <span className="font-black text-rose-700">{arCount(dom.strugglingCount, ARABIC_NOUNS.student)}</span>
                           </div>
                           <div>
                             <span className="text-[10px] font-sans text-slate-500 block">نسبة الاستيعاب</span>
@@ -4564,7 +4565,7 @@ export default function DashboardView() {
                       textAlign: 'right',
                       direction: 'rtl'
                     }}
-                    formatter={(val: any, name: any) => [`${val} ساعة`, name]}
+                    formatter={(val: any, name: any) => [`${arCount(val, ARABIC_NOUNS.hour)}`, name]}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 700, paddingTop: '4px' }} />
                   <ReferenceLine
@@ -4823,7 +4824,7 @@ export default function DashboardView() {
                       textAlign: 'right',
                       direction: 'rtl'
                     }}
-                    formatter={(val: any, name: any) => [`${val} ساعة`, name]}
+                    formatter={(val: any, name: any) => [`${arCount(val, ARABIC_NOUNS.hour)}`, name]}
                   />
                   <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 700, paddingTop: '6px' }} />
                   <Bar
@@ -4887,7 +4888,7 @@ export default function DashboardView() {
                 />
                 <Tooltip
                   formatter={(value: any, _name: any, props: any) => [
-                    `${value} تلميذ (${props?.payload?.pct || 0}%)`,
+                    `${arCount(value, ARABIC_NOUNS.student)} (${props?.payload?.pct || 0}%)`,
                     'العدد والنسبة'
                   ]}
                   contentStyle={{

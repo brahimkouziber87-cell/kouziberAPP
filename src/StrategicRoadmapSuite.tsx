@@ -47,6 +47,7 @@ import {
   formatStudentNameForDisplay,
   formatMassarForDisplay
 } from './services/indexedDbEngine.ts';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 interface StrategicRoadmapSuiteProps {
   dbProp?: any;
@@ -334,7 +335,7 @@ export default function StrategicRoadmapSuite({ dbProp, classNamesProp }: Strate
           riskLabel =
             peakDayAbsences >= 2
               ? `نزيف غياب متكرر يوم ${WEEKDAY_NAMES_AR[peakDay] || 'الذروة'} (${peakDayAbsences} س)`
-              : `تراكم غياب (${totalAbsenceHours} ساعات)`;
+              : `تراكم غياب (${arCount(totalAbsenceHours, ARABIC_NOUNS.hour)})`;
           recommendedAction = 'إشعار استباقي لولي الأمر عبر واتساب وتطبيق رائز قصير (Flash Test) لضمان المواظبة';
         }
 

@@ -334,7 +334,7 @@
                                             تشخيص الذروة: يوم <span style="color: #c2410c; text-decoration: underline;">${escapeHtml(peak.dayName)}</span> يسجل أعلى معدل غياب أسبوعي
                                         </h4>
                                         <span style="background: #ea580c; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 1px 7px; border-radius: 6px;">
-                                            ${peak.totalHours} ساعة (${peak.percentOfTotal}%)
+                                            ${window.arCount ? window.arCount(peak.totalHours, 'hour') : peak.totalHours + ' ساعة'} (${peak.percentOfTotal}%)
                                         </span>
                                     </div>
                                     <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #7c2d12; line-height: 1.45;">
@@ -440,7 +440,7 @@
                         <!-- Card Footer -->
                         <div style="padding: 7px 12px; background: #fafafa; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: #64748b;">
                             <span>${day.incidentCount} تسجيل</span>
-                            <span style="font-weight: 700; color: #3b82f6;">${day.uniqueStudentsCount} تلميذ</span>
+                            <span style="font-weight: 700; color: #3b82f6;">${window.arCount ? window.arCount(day.uniqueStudentsCount, 'student') : day.uniqueStudentsCount + ' تلميذ'}</span>
                         </div>
                     </div>
                 `;
@@ -660,7 +660,7 @@
                         <span data-lucide="users" data-size="16"></span>
                     </span>
                     <h4 style="margin: 0; font-size: 0.9rem; font-weight: 800; color: #0f172a;">
-                        قائمة التلاميذ الغائبين يوم <span style="color: #2563eb;">${escapeHtml(dayData.dayName)}</span> (${dayData.students.length} تلميذ • مجموع ${dayData.totalHours} ساعة)
+                        قائمة التلاميذ الغائبين يوم <span style="color: #2563eb;">${escapeHtml(dayData.dayName)}</span> (${window.arCount ? window.arCount(dayData.students.length, 'student') : dayData.students.length + ' تلميذ'} • مجموع ${window.arCount ? window.arCount(dayData.totalHours, 'hour') : dayData.totalHours + ' ساعة'})
                     </h4>
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px;">
@@ -799,7 +799,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 0.8rem; font-weight: 800; color: #9a3412; display: flex; align-items: center; gap: 6px;">
                             <span data-lucide="user-x" data-size="14"></span>
-                            أبرز التلاميذ المعنيين بتكرار الغياب في يوم ${dayName} (${targetDay.students.length} تلميذ):
+                            أبرز التلاميذ المعنيين بتكرار الغياب في يوم ${dayName} (${window.arCount ? window.arCount(targetDay.students.length, 'student') : targetDay.students.length + ' تلميذ'}):
                         </span>
                         <span style="font-size: 0.72rem; color: #ea580c;">ينصح بإنصات فردي وتنبيه ولي الأمر</span>
                     </div>
@@ -811,7 +811,7 @@
                             <div style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
                                 <div>
                                     <div style="font-weight: 800; font-size: 0.8rem; color: #0f172a;">${escapeHtml(s.name)}</div>
-                                    <div style="font-size: 0.7rem; color: #7c2d12;">${escapeHtml(s.className)} • <strong>${s.hours} ساعة</strong> (${s.count} مرات)</div>
+                                    <div style="font-size: 0.7rem; color: #7c2d12;">${escapeHtml(s.className)} • <strong>${window.arCount ? window.arCount(s.hours, 'hour') : s.hours + ' ساعة'}</strong> (${s.count} مرات)</div>
                                 </div>
                                 <button type="button" onclick="sendIndividualDayAlertWhatsApp('${escapeJsAttr(s.name)}', '${escapeJsAttr(s.className)}', '${escapeJsAttr(sPhone)}', '${escapeJsAttr(dayName)}', ${s.hours})" style="background: #25d366; color: #fff; border: none; border-radius: 6px; padding: 4px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="مراسلة سريعة لولي الأمر">
                                     <span data-lucide="message-circle" data-size="11"></span>
@@ -871,12 +871,12 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px;">
                     <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px;">
                         <div style="font-size: 0.72rem; color: #047857; font-weight: 700;">ساعات الغياب المسجلة بيوم ${dayName}</div>
-                        <div style="font-size: 1.4rem; font-weight: 900; color: #065f46; margin-top: 2px;">${dayHours} ساعة</div>
+                        <div style="font-size: 1.4rem; font-weight: 900; color: #065f46; margin-top: 2px;">${window.arCount ? window.arCount(dayHours, 'hour') : dayHours + ' ساعة'}</div>
                         <div style="font-size: 0.68rem; color: #166534;">يمثل ${dayPct}% من مجموع غيابات الأسبوع</div>
                     </div>
                     <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px;">
                         <div style="font-size: 0.72rem; color: #047857; font-weight: 700;">عدد التلاميذ المتأثرين</div>
-                        <div style="font-size: 1.4rem; font-weight: 900; color: #065f46; margin-top: 2px;">${affectedStudentsCount} تلميذ</div>
+                        <div style="font-size: 1.4rem; font-weight: 900; color: #065f46; margin-top: 2px;">${window.arCount ? window.arCount(affectedStudentsCount, 'student') : affectedStudentsCount + ' تلميذ'}</div>
                         <div style="font-size: 0.68rem; color: #166534;">في الفصول المشمولة بالتحليل</div>
                     </div>
                     <div style="background: #fff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px;">
@@ -968,7 +968,7 @@
 
         let text = `السلام عليكم ورحمة الله وبركاته،\n`;
         text += `السادة أولياء أمور التلميذ(ة): *${studentName}* (${className})\n\n`;
-        text += `نحيطكم علماً بأن التلميذ(ة) قد سجل(ت) تكراراً في الغياب خلال حصص *يوم ${dayName}* بمجموع (*${hours} ساعات*)، مما يؤثر سلباً على مواكبة الدروس والتحضير للفروض.\n\n`;
+        text += `نحيطكم علماً بأن التلميذ(ة) قد سجل(ت) تكراراً في الغياب خلال حصص *يوم ${dayName}* بمجموع (*${window.arCount ? window.arCount(hours, 'hour') : hours + ' ساعات'}*)، مما يؤثر سلباً على مواكبة الدروس والتحضير للفروض.\n\n`;
         text += `نهيب بكم مرافقة ابنكم/ابنتكم والتأكيد على ضرورة المواظبة والحضور التام لحصة *يوم ${dayName}* القادمة حفاظاً على مساره(ا) الدراسي.\n\n`;
         if (schoolName) text += `🏫 *المؤسسة:* ${schoolName}\n`;
         text += `👨‍🏫 *الأستاذ(ة):* ${teacherName}`;
@@ -1114,9 +1114,9 @@
 
         md += `📊 أولاً: التشخيص والمعطيات الإحصائية:\n`;
         if (targetDay) {
-            md += `- مجموع ساعات الغياب المسجلة بيوم ${dayName}: ${targetDay.totalHours} ساعة.\n`;
+            md += `- مجموع ساعات الغياب المسجلة بيوم ${dayName}: ${window.arCount ? window.arCount(targetDay.totalHours, 'hour') : targetDay.totalHours + ' ساعة'}.\n`;
             md += `- النسبة من مجموع الغياب الأسبوعي: ${targetDay.percentOfTotal}%.\n`;
-            md += `- عدد التلاميذ المتأثرين: ${targetDay.uniqueStudentsCount} تلميذ.\n`;
+            md += `- عدد التلاميذ المتأثرين: ${window.arCount ? window.arCount(targetDay.uniqueStudentsCount, 'student') : targetDay.uniqueStudentsCount + ' تلميذ'}.\n`;
             md += `- طبيعة الغياب: ${targetDay.unjustifiedHours} س غير مبرر، ${targetDay.justifiedHours} س مبرر.\n\n`;
         }
 
@@ -1138,7 +1138,7 @@
         md += `👥 خامساً: التتبع الفردي للتلاميذ:\n`;
         if (targetDay && targetDay.students.length > 0) {
             targetDay.students.slice(0, 5).forEach((s, idx) => {
-                md += `   ${idx + 1}. ${s.name} (${s.className}) - ${s.hours} ساعة غياب\n`;
+                md += `   ${idx + 1}. ${s.name} (${s.className}) - ${window.arCount ? window.arCount(s.hours, 'hour') : s.hours + ' ساعة'} غياب\n`;
             });
         }
 

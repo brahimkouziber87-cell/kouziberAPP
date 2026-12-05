@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { HelpCircle, Info, Sparkles } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 export interface BoxPlotItem {
   id: string;
@@ -425,7 +426,7 @@ export const BoxPlotChart: React.FC<BoxPlotChartProps> = ({
                   fill="#94a3b8"
                   fontFamily="monospace"
                 >
-                  ({stat.count} تلميذ)
+                  ({arCount(stat.count, ARABIC_NOUNS.student)})
                 </text>
               </g>
             );
@@ -457,7 +458,7 @@ export const BoxPlotChart: React.FC<BoxPlotChartProps> = ({
                   <span className="font-black text-xs text-slate-900">{stat.name}</span>
                 </div>
                 <span className="text-[11px] font-mono font-bold text-slate-500">
-                  {stat.count} تلميذ
+                  {arCount(stat.count, ARABIC_NOUNS.student)}
                 </span>
               </div>
 

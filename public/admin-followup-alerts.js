@@ -48,9 +48,9 @@
             // صياغة النص الزمني بالعربية
             let timeElapsedText = '';
             if (elapsedDays > 0) {
-                timeElapsedText = `منذ ${elapsedDays} ${elapsedDays === 1 ? 'يوم' : (elapsedDays === 2 ? 'يومين' : 'أيام')}${remainingHoursInDay > 0 ? ` و${remainingHoursInDay} س` : ''} (${elapsedHours} ساعة)`;
+                timeElapsedText = `منذ ${elapsedDays} ${elapsedDays === 1 ? 'يوم' : (elapsedDays === 2 ? 'يومين' : 'أيام')}${remainingHoursInDay > 0 ? ` و${remainingHoursInDay} س` : ''} (${window.arCount ? window.arCount(elapsedHours, 'hour') : elapsedHours + ' ساعة'})`;
             } else {
-                timeElapsedText = `منذ ${elapsedHours} ساعة`;
+                timeElapsedText = `منذ ${window.arCount ? window.arCount(elapsedHours, 'hour') : elapsedHours + ' ساعة'}`;
             }
 
             return {
@@ -428,7 +428,7 @@
 
         document.getElementById('remindSlipNumberDisplay').textContent = processedSlip.slipNumber;
         document.getElementById('remindSlipTitleDisplay').textContent = `${processedSlip.title} - ${processedSlip.className}`;
-        document.getElementById('remindSlipElapsedDisplay').textContent = `المدة المنقضية: ${processedSlip.timeElapsedText} (تجاوز الأجل بـ ${processedSlip.delayOverdueHours} ساعة)`;
+        document.getElementById('remindSlipElapsedDisplay').textContent = `المدة المنقضية: ${processedSlip.timeElapsedText} (تجاوز الأجل بـ ${window.arCount ? window.arCount(processedSlip.delayOverdueHours, 'hour') : processedSlip.delayOverdueHours + ' ساعة'})`;
         document.getElementById('remindMessageTextarea').value = defaultReminderText;
         document.getElementById('remindTargetSlipId').value = slipId;
 
@@ -709,7 +709,7 @@
             classes.forEach(c => {
                 const rawCls = window.db.classes[c];
                 const list = Array.isArray(rawCls) ? rawCls : (rawCls && Array.isArray(rawCls.students) ? rawCls.students : []);
-                opts += `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${list.length} تلميذ)</option>`;
+                opts += `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${window.arCount ? window.arCount(list.length, 'student') : list.length + ' تلميذ'})</option>`;
             });
             classSelect.innerHTML = opts;
             if (preselectedClass) classSelect.value = preselectedClass;

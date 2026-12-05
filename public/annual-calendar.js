@@ -2221,15 +2221,15 @@
                                 <div style="background: #ffffff; border: 1px solid #fde68a; border-right: 4px solid #f59e0b; border-radius: 10px; padding: 10px 12px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                                         <span style="font-weight: 900; font-size: 0.9rem; color: #0f172a;">🏫 قسم ${escapeHtml(cb.className)}</span>
-                                        <span style="font-size: 0.7rem; font-weight: 800; background: #eff6ff; color: #1d4ed8; padding: 2px 7px; border-radius: 999px;">${cb.weeklySessions} حصص/أسبوع${cb.isEstimated ? ' (تقديري)' : ''}</span>
+                                        <span style="font-size: 0.7rem; font-weight: 800; background: #eff6ff; color: #1d4ed8; padding: 2px 7px; border-radius: 999px;">${window.arCount ? window.arCount(cb.weeklySessions, 'session') : cb.weeklySessions + ' حصص'}/أسبوع${cb.isEstimated ? ' (تقديري)' : ''}</span>
                                     </div>
                                     <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #334155; font-weight: 700;">
                                         <span>🟢 الحصص الصافية المتبقية:</span>
-                                        <strong style="color: #15803d;">${cb.remainingSessions} حصة</strong>
+                                        <strong style="color: #15803d;">${window.arCount ? window.arCount(cb.remainingSessions, 'session') : cb.remainingSessions + ' حصة'}</strong>
                                     </div>
                                     <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-top: 3px;">
                                         <span>🏖️ حصص مصادفة للعطل:</span>
-                                        <strong style="color: #b45309;">${cb.lostSessionsToHolidays} حصة</strong>
+                                        <strong style="color: #b45309;">${window.arCount ? window.arCount(cb.lostSessionsToHolidays, 'session') : cb.lostSessionsToHolidays + ' حصة'}</strong>
                                     </div>
                                 </div>
                             `).join('')}
@@ -4601,7 +4601,7 @@
                             <td colspan="${colSpan}" style="border: 1px solid #94a3b8; padding: 4px 8px; font-weight: 900; font-size: 9px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                                     <span>🗓️ الأسبوع التربوي ${r.weekNum} (<span dir="ltr" style="font-family: monospace;">${escapeHtml(ws.startDate)} ⬅ ${escapeHtml(ws.endDate)}</span>)</span>
-                                    <span style="color: #1e3a8a; font-size: 8.5px;">🏫 ${ws.sessionsCount} حصة (${formatHoursLabel(ws.hoursCount)} س) • 🎯 ${ws.eventsCount} موعد/حدث</span>
+                                    <span style="color: #1e3a8a; font-size: 8.5px;">🏫 ${window.arCount ? window.arCount(ws.sessionsCount, 'session') : ws.sessionsCount + ' حصة'} (${formatHoursLabel(ws.hoursCount)} س) • 🎯 ${ws.eventsCount} موعد/حدث</span>
                                 </div>
                             </td>
                         </tr>
@@ -4712,7 +4712,7 @@
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #0284c7; border-radius: 6px; padding: 5px 8px; background: #f8fafc;">
                         <div style="font-size: 8.5px; color: #64748b; font-weight: 800;">الحصص والحجم الساعي</div>
-                        <div style="font-size: 12px; font-weight: 900; color: #0369a1;">${totalSessionsCount} حصة (${formatHoursLabel(totalHours)} س)</div>
+                        <div style="font-size: 12px; font-weight: 900; color: #0369a1;">${window.arCount ? window.arCount(totalSessionsCount, 'session') : totalSessionsCount + ' حصة'} (${formatHoursLabel(totalHours)} س)</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #dc2626; border-radius: 6px; padding: 5px 8px; background: #f8fafc;">
                         <div style="font-size: 8.5px; color: #64748b; font-weight: 800;">أيام الفروض والمحطات</div>
@@ -5951,7 +5951,7 @@
 
         // الخيار الأول: جميع المستويات والأقسام
         const totalCount = classes.length;
-        html += `<option value="all" ${selectedLevel === 'all' ? 'selected' : ''}>🏫 جميع المستويات والأقسام المسندة (${totalCount} قسم)</option>`;
+        html += `<option value="all" ${selectedLevel === 'all' ? 'selected' : ''}>🏫 جميع المستويات والأقسام المسندة (${window.arCount ? window.arCount(totalCount, 'class') : totalCount + ' قسم'})</option>`;
 
         // المستويات المسندة فعلياً للأستاذ أولاً
         const assignedLevelKeys = Object.keys(groups).filter(k => k !== 'all');
@@ -6047,7 +6047,7 @@
         // 1. تعبئة القائمة المنسدلة بالأقسام المسندة
         let selectHtml = '';
         if (targetClassesList.length > 0) {
-            selectHtml += `<option value="all_level">✨ جميع أقسام ${levelMeta.shortName} (${targetClassesList.length} قسم)</option>`;
+            selectHtml += `<option value="all_level">✨ جميع أقسام ${levelMeta.shortName} (${window.arCount ? window.arCount(targetClassesList.length, 'class') : targetClassesList.length + ' قسم'})</option>`;
             targetClassesList.forEach(cls => {
                 selectHtml += `<option value="${escapeHtml(cls.name)}">📌 قسم ${escapeHtml(cls.name)} (${cls.count} تلميذاً)</option>`;
             });
@@ -6082,7 +6082,7 @@
                         <input type="checkbox" class="milestone-class-checkbox" value="${escapeHtml(cls.name)}" onchange="window.onMilestoneClassCheckboxChange()" ${isPre ? 'checked' : ''} style="accent-color: #2563eb; width: 15px; height: 15px; cursor: pointer;">
                         <span style="font-weight: 800; color: #0f172a;">${escapeHtml(cls.name)}</span>
                     </div>
-                    <span style="font-size: 0.7rem; color: #0369a1; background: #e0f2fe; padding: 1px 6px; border-radius: 4px; font-weight: 800;">${cls.count} تلميذ</span>
+                    <span style="font-size: 0.7rem; color: #0369a1; background: #e0f2fe; padding: 1px 6px; border-radius: 4px; font-weight: 800;">${window.arCount ? window.arCount(cls.count, 'student') : cls.count + ' تلميذ'}</span>
                 `;
                 multiContainer.appendChild(label);
             });
@@ -6220,7 +6220,7 @@
         const levelMeta = MOROCCAN_LEVELS_META[levelKey] || { shortName: 'المستوى', label: 'المستوى' };
 
         if (levelKey === 'all' && (checkedClasses.length === checkboxes.length || checkboxes.length === 0)) {
-            summary.textContent = `🏫 المحدد: جميع الأقسام المسندة (${checkedClasses.length} أقسام)`;
+            summary.textContent = `🏫 المحدد: جميع الأقسام المسندة (${window.arCount ? window.arCount(checkedClasses.length, 'class') : checkedClasses.length + ' أقسام'})`;
             summary.style.color = '#1e3a8a';
             summary.style.background = '#eff6ff';
             summary.style.borderColor = '#bfdbfe';
@@ -6235,7 +6235,7 @@
             summary.style.background = '#f0fdf4';
             summary.style.borderColor = '#86efac';
         } else if (checkedClasses.length > 1) {
-            summary.textContent = `☑️ المحدد (${checkedClasses.length} أقسام من ${levelMeta.shortName}): ${checkedClasses.join('، ')}`;
+            summary.textContent = `☑️ المحدد (${window.arCount ? window.arCount(checkedClasses.length, 'class') : checkedClasses.length + ' أقسام'} من ${levelMeta.shortName}): ${checkedClasses.join('، ')}`;
             summary.style.color = '#0284c7';
             summary.style.background = '#f0f9ff';
             summary.style.borderColor = '#7dd3fc';

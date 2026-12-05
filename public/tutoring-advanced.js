@@ -275,7 +275,7 @@
         if (typeof saveDB === 'function') saveDB();
 
         if (typeof showToast === 'function') {
-            showToast(`تم تسجيل الأداء بنجاح لـ ${updatedCount} تلميذ لشهر ${month}`, 'success');
+            showToast(`تم تسجيل الأداء بنجاح لـ ${window.arCount ? window.arCount(updatedCount, 'student') : updatedCount + ' تلميذ'} لشهر ${month}`, 'success');
         }
 
         window.clearTutoringBatchSelection();
@@ -350,7 +350,7 @@
         window.clearTutoringBatchSelection();
 
         if (typeof showToast === 'function') {
-            showToast(`تم نقل ${movedCount} تلميذ بنجاح إلى مجموعة: ${newGroup}`, 'success');
+            showToast(`تم نقل ${window.arCount ? window.arCount(movedCount, 'student') : movedCount + ' تلميذ'} بنجاح إلى مجموعة: ${newGroup}`, 'success');
         }
 
         if (typeof window.renderTutoringStudents === 'function') {
@@ -426,7 +426,7 @@
                     <div class="receipt-grid">
                         <div><b>اسم التلميذ(ة):</b> ${escHtml(std.name)}</div>
                         <div><b>المجموعة / المستوى:</b> ${escHtml(std.group || 'دعم فردي')} ${std.level ? `(${escHtml(std.level)})` : ''}</div>
-                        <div><b>الحصص المنجزة:</b> ${sessions.length} حصص (${totalHours} س)</div>
+                        <div><b>الحصص المنجزة:</b> ${window.arCount ? window.arCount(sessions.length, 'session') : sessions.length + ' حصص'} (${totalHours} س)</div>
                         <div><b>نظام الفوترة:</b> ${escHtml(billingTypeLabel)}${discount > 0 ? ` (تخفيض: ${discount} د.م)` : ''}</div>
                         <div><b>المبلغ الصافي المستحق:</b> ${totalDue} درهم</div>
                         <div><b>المبلغ المؤدى:</b> <span style="color:#16a34a; font-weight:800;">${pInfo.paidAmount} درهم</span></div>
@@ -473,7 +473,7 @@
         const count = window.selectedTutoringStudentIds.size;
         if (count === 0) return;
 
-        if (!(await window.showConfirmDialog(`هل أنت متأكد من حذف ${count} تلميذ محدد نهائياً مع كافة حصصهم وسجلاتهم؟ لا يمكن التراجع عن هذا الإجراء.`))) {
+        if (!(await window.showConfirmDialog(`هل أنت متأكد من حذف ${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'} محدد نهائياً مع كافة حصصهم وسجلاتهم؟ لا يمكن التراجع عن هذا الإجراء.`))) {
             return;
         }
 
@@ -482,7 +482,7 @@
 
         window.clearTutoringBatchSelection();
         if (typeof showToast === 'function') {
-            showToast(`تم حذف ${count} تلميذ بنجاح.`, 'info');
+            showToast(`تم حذف ${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'} بنجاح.`, 'info');
         }
 
         if (typeof window.renderTutoringStudents === 'function') {
@@ -1187,10 +1187,10 @@
         if (diffMin <= 0) return 'غير محدد';
         const hours = Math.floor(diffMin / 60);
         const mins = diffMin % 60;
-        if (hours > 0 && mins > 0) return `${hours} ساعة و ${mins} د`;
+        if (hours > 0 && mins > 0) return `${window.arCount ? window.arCount(hours, 'hour') : hours + ' ساعة'} و ${mins} د`;
         if (hours === 1) return 'ساعة واحدة (1 س)';
         if (hours === 2) return 'ساعتان (2 س)';
-        if (hours > 2) return `${hours} ساعات`;
+        if (hours > 2) return `${window.arCount ? window.arCount(hours, 'hour') : hours + ' ساعات'}`;
         return `${mins} دقيقة`;
     };
 
@@ -1348,11 +1348,11 @@
                 </span>
                 <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="users" data-size="12"></span></span>
-                    ${groupSlots} حصص جماعية
+                    ${window.arCount ? window.arCount(groupSlots, 'session') : groupSlots + ' حصص'} جماعية
                 </span>
                 <span style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="user-check" data-size="12"></span></span>
-                    ${indivSlots} حصص دعم فردي 👤
+                    ${window.arCount ? window.arCount(indivSlots, 'session') : indivSlots + ' حصص'} دعم فردي 👤
                 </span>
                 <span style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="clock" data-size="12"></span></span>
@@ -1383,7 +1383,7 @@
                 optsHtml += '<optgroup label="👥 مجموعات الدعم">';
                 Array.from(groupSet).sort().forEach(gName => {
                     const count = allSlots.filter(s => s.slotType !== 'individual' && !s.studentId && s.group === gName).length;
-                    optsHtml += `<option value="grp:${gName}" ${currentVal === ('grp:' + gName) || currentVal === gName ? 'selected' : ''}>${gName} (${count} حصص)</option>`;
+                    optsHtml += `<option value="grp:${gName}" ${currentVal === ('grp:' + gName) || currentVal === gName ? 'selected' : ''}>${gName} (${window.arCount ? window.arCount(count, 'session') : count + ' حصص'})</option>`;
                 });
                 optsHtml += '</optgroup>';
             }
@@ -1392,7 +1392,7 @@
                 optsHtml += '<optgroup label="👤 تلاميذ الدعم الفردي">';
                 Array.from(indivSet.entries()).forEach(([sId, sName]) => {
                     const count = allSlots.filter(s => (s.slotType === 'individual' || s.studentId) && (s.studentId === sId || s.studentName === sName || s.group === sName)).length;
-                    optsHtml += `<option value="ind:${sId}" ${currentVal === ('ind:' + sId) ? 'selected' : ''}>👤 ${sName} (${count} حصص)</option>`;
+                    optsHtml += `<option value="ind:${sId}" ${currentVal === ('ind:' + sId) ? 'selected' : ''}>👤 ${sName} (${window.arCount ? window.arCount(count, 'session') : count + ' حصص'})</option>`;
                 });
                 optsHtml += '</optgroup>';
             }
@@ -1512,7 +1512,7 @@
                         <div style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem;">
                             <span style="font-weight: 800; color: #fbbf24;">${s.group}</span>
                             <span dir="ltr" style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem;">${s.startTime} - ${s.endTime}</span>
-                            <span>👥 ${stds.length} تلاميذ</span>
+                            <span>👥 ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'}</span>
                             <button type="button" onclick="if(typeof openTutoringGroupSessionModal==='function') openTutoringGroupSessionModal('${s.group}', {durationHours: ${durationHours}, notes: '${s.notes || ''}', time: '${s.startTime}'});" style="background: #10b981; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل حضور وإنجاز هذه الحصة الآن">
                                 ✍️ تسجيل الحصة
                             </button>
@@ -1525,7 +1525,7 @@
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; color: #f8fafc;">
                                 <span class="ui-icon" style="color: #38bdf8; margin: 0;"><span data-lucide="calendar-check" data-size="20"></span></span>
-                                <span>حصص اليوم (${todayDateStr}) - مبرمج ${todaySlots.length} حصة:</span>
+                                <span>حصص اليوم (${todayDateStr}) - مبرمج ${window.arCount ? window.arCount(todaySlots.length, 'session') : todaySlots.length + ' حصة'}:</span>
                             </div>
                             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
                                 ${slotsBadges}
@@ -1728,7 +1728,7 @@
                             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: #64748b; margin-top: 4px;">
                                 <span>${slot.room ? `📍 ${slot.room}` : 'المقر الرئيسي'}</span>
                                 <button type="button" onclick="openTutoringScheduleStudentsModal('${slot.group}', '${slot.startTime}', '${slot.endTime}')" style="background: none; border: none; padding: 0; color: #059669; font-weight: 800; font-size: 0.74rem; cursor: pointer; text-decoration: underline;" title="عرض قائمة تلاميذ هذه المجموعة">
-                                    👥 ${stds.length} تلاميذ
+                                    👥 ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'}
                                 </button>
                             </div>
 
@@ -1804,7 +1804,7 @@
                             ${isToday ? '<span style="background: #2563eb; color: #fff; font-size: 0.68rem; padding: 2px 8px; border-radius: 12px; font-weight: 800; margin-right: 6px;">اليوم 📍</span>' : ''}
                         </div>
                         <span style="background: ${isToday ? '#dbeafe' : '#f1f5f9'}; color: ${isToday ? '#1d4ed8' : '#475569'}; font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 12px;">
-                            ${daySlots.length} حصص
+                            ${window.arCount ? window.arCount(daySlots.length, 'session') : daySlots.length + ' حصص'}
                         </span>
                     </div>
                     <div style="padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px;">
@@ -1900,7 +1900,7 @@
                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #64748b; margin-top: 6px;">
                                     <span>${slot.room ? `📍 ${slot.room}` : 'المقر المعتاد'}</span>
                                     <button type="button" onclick="openTutoringScheduleStudentsModal('${slot.group}', '${slot.startTime}', '${slot.endTime}')" style="background: none; border: none; color: #059669; font-weight: 800; font-size: 0.78rem; cursor: pointer; text-decoration: underline;">
-                                        👥 ${stds.length} تلاميذ
+                                        👥 ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'}
                                     </button>
                                 </div>
 
@@ -2063,7 +2063,7 @@
                             <div style="background: #f8fafc; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.82rem; color: #334155; display: flex; flex-direction: column; gap: 4px;">
                                 <div>📍 <b>القاعة / المكان:</b> ${slot.room || 'المقر الرئيسي المعتاد'}</div>
                                 <div>⏱️ <b>المدة:</b> ${window.calculateDurationText(slot.startTime, slot.endTime)}</div>
-                                <div>👥 <b>التلاميذ المسجلون:</b> ${stds.length} تلاميذ بالمجموعة</div>
+                                <div>👥 <b>التلاميذ المسجلون:</b> ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'} بالمجموعة</div>
                                 ${slot.notes ? `<div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed #cbd5e1; font-style: italic;">📝 <b>ملاحظات:</b> ${slot.notes}</div>` : ''}
                             </div>
                         </div>
@@ -2681,7 +2681,7 @@
         const students = (db.tutoring.students || []).filter(s => s.group === groupName);
 
         if (titleEl) titleEl.innerText = `تلاميذ المجموعة: ${groupName}`;
-        if (subtitleEl) subtitleEl.innerText = `التوقيت المبرمج: ${startTime || ''} إلى ${endTime || ''} • إجمالي المسجلين: ${students.length} تلميذ`;
+        if (subtitleEl) subtitleEl.innerText = `التوقيت المبرمج: ${startTime || ''} إلى ${endTime || ''} • إجمالي المسجلين: ${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'}`;
 
         if (listContainer) {
             if (students.length === 0) {
@@ -2819,7 +2819,7 @@
                             <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #475569; margin-top: 2px;">
                                 <span dir="ltr" style="font-family: monospace; font-weight: bold;">⏰ ${s.startTime} - ${s.endTime}</span>
                                 <span>${s.room || 'المقر'}</span>
-                                <span>(${stds.length} تلاميذ)</span>
+                                <span>(${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'})</span>
                             </div>
                             ${s.notes ? `<div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">📝 ${s.notes}</div>` : ''}
                         </div>
@@ -3419,7 +3419,7 @@
 
         if (typeof showToast === 'function') {
             const msg = addedStudentsCount > 0
-                ? `تم حفظ المجموعة بنجاح وإضافة ${addedStudentsCount} تلميذ إليها!`
+                ? `تم حفظ المجموعة بنجاح وإضافة ${window.arCount ? window.arCount(addedStudentsCount, 'student') : addedStudentsCount + ' تلميذ'} إليها!`
                 : 'تم حفظ بيانات المجموعة المستقلة بنجاح!';
             showToast(msg, 'success');
         }
@@ -3614,7 +3614,7 @@
                 <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
                     <div style="font-size: 0.8rem; color: #64748b; font-weight: bold; margin-bottom: 4px;">المبالغ المتبقية غير المستخلصة</div>
                     <div style="font-size: 1.5rem; font-weight: 900; color: #dc2626;">${grandRemaining} <span style="font-size: 0.9rem; font-weight: bold; color: #64748b;">د.م</span></div>
-                    <div style="font-size: 0.75rem; color: #dc2626; margin-top: 4px;">${unpaidStudentsList.length} تلميذ بذمتهم مستحقات</div>
+                    <div style="font-size: 0.75rem; color: #dc2626; margin-top: 4px;">${window.arCount ? window.arCount(unpaidStudentsList.length, 'student') : unpaidStudentsList.length + ' تلميذ'} بذمتهم مستحقات</div>
                 </div>
                 <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
                     <div style="font-size: 0.8rem; color: #64748b; font-weight: bold; margin-bottom: 4px;">المواظبة العامة والانضباط</div>
@@ -3804,7 +3804,7 @@
                                             <td style="padding: 10px; font-weight: 800; color: #0f172a;">
                                                 ${mKey} ${isCurrentViewed ? '<span style="background: #2563eb; color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; margin-right: 4px;">المعروض حالياً</span>' : ''}
                                             </td>
-                                            <td style="padding: 10px; color: #475569;">${mData.studentsCount} تلميذ</td>
+                                            <td style="padding: 10px; color: #475569;">${window.arCount ? window.arCount(mData.studentsCount, 'student') : mData.studentsCount + ' تلميذ'}</td>
                                             <td style="padding: 10px; color: #1e293b;">${mData.hours} س</td>
                                             <td style="padding: 10px; font-weight: 800; color: #0f172a;">${mData.due} د.م</td>
                                             <td style="padding: 10px; font-weight: 800; color: #16a34a;">${mData.collected} د.م</td>
@@ -4072,7 +4072,7 @@
                             <div style="border-right: 2px solid #cbd5e1; padding-right: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                                 <div>
                                     <div style="font-size: 0.74rem; color: #1d4ed8; font-weight: 800;">📦 رصيد باقة الحصص (دورة #${packStatus.currentCycle}${packStatus.startDate ? ` من ${escHtml(packStatus.startDate)}` : ''})</div>
-                                    <div style="font-size: 0.84rem; font-weight: 900; color: ${packStatus.isLow ? '#dc2626' : '#1e40af'}; margin-top: 2px;">أنجز ${packStatus.usedInCurrentPack} من ${packStatus.packSize} حصص (المتبقي: ${packStatus.remaining})</div>
+                                    <div style="font-size: 0.84rem; font-weight: 900; color: ${packStatus.isLow ? '#dc2626' : '#1e40af'}; margin-top: 2px;">أنجز ${packStatus.usedInCurrentPack} من ${window.arCount ? window.arCount(packStatus.packSize, 'session') : packStatus.packSize + ' حصص'} (المتبقي: ${packStatus.remaining})</div>
                                 </div>
                                 <button type="button" onclick="if(window.renewStudentSessionPack) window.renewStudentSessionPack('${safeStdIdAttr}', true);" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;" title="تجديد الباقة وبدء دورة جديدة من اليوم">🔄 تجديد الباقة</button>
                             </div>` : ''}
@@ -4373,7 +4373,7 @@
                 <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 16px;">
                     <div style="font-size: 0.78rem; color: #1e40af; font-weight: bold;">إجمالي ساعات العمل المنجزة</div>
                     <div style="font-size: 1.65rem; font-weight: 900; color: #1d4ed8; margin-top: 4px;">${grandAllTimeHours} <span style="font-size: 0.9rem; font-weight: bold;">ساعة</span></div>
-                    <div style="font-size: 0.72rem; color: #2563eb; margin-top: 4px;">${totalSessionsCount} حصة مسجلة</div>
+                    <div style="font-size: 0.72rem; color: #2563eb; margin-top: 4px;">${window.arCount ? window.arCount(totalSessionsCount, 'session') : totalSessionsCount + ' حصة'} مسجلة</div>
                 </div>
             </div>
 
@@ -4420,7 +4420,7 @@
                                 return `
                                     <tr style="border-bottom: 1px solid #f1f5f9;">
                                         <td style="padding: 10px; font-weight: 800; color: #0f172a;">${mKey}</td>
-                                        <td style="padding: 10px; color: #475569;">${m.activeStudents} تلميذ</td>
+                                        <td style="padding: 10px; color: #475569;">${window.arCount ? window.arCount(m.activeStudents, 'student') : m.activeStudents + ' تلميذ'}</td>
                                         <td style="padding: 10px; font-weight: bold; color: #1e293b;">${m.hours} س</td>
                                         <td style="padding: 10px; font-weight: 800; color: #0f172a;">${m.due} د.م</td>
                                         <td style="padding: 10px; font-weight: 800; color: #16a34a;">${m.collected} د.م</td>
@@ -4457,7 +4457,7 @@
                             <div style="background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px;">
                                     <div style="font-weight: 800; color: #0f172a; font-size: 0.95rem;">${grp}</div>
-                                    <span style="font-size: 0.72rem; background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${g.studentsCount} تلميذ</span>
+                                    <span style="font-size: 0.72rem; background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${window.arCount ? window.arCount(g.studentsCount, 'student') : g.studentsCount + ' تلميذ'}</span>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
                                     <span style="color: #64748b;">المداخيل المستخلصة:</span>
@@ -5475,7 +5475,7 @@
                         <span style="color: #4f46e5;"><span data-lucide="award" data-size="16"></span></span>
                     </div>
                     <div style="font-size: 1.7rem; font-weight: 900; color: ${attRate >= 85 ? '#059669' : (attRate >= 70 ? '#d97706' : '#dc2626')};">${attRate}%</div>
-                    <div style="font-size: 0.74rem; color: #64748b; margin-top: 3px;">من أصل ${totalSessions} حصة مبرمجة في الفترة</div>
+                    <div style="font-size: 0.74rem; color: #64748b; margin-top: 3px;">من أصل ${window.arCount ? window.arCount(totalSessions, 'session') : totalSessions + ' حصة'} مبرمجة في الفترة</div>
                 </div>
 
                 <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
@@ -5564,7 +5564,7 @@
                     <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.03);">
                         <div style="padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                             <span style="font-weight: 800; font-size: 0.88rem; color: #1e293b;">
-                                📜 سجل الحصص والمواظبة الفردية التفصيلية (${studentSessions.length} حصة مسجلة في الفترة):
+                                📜 سجل الحصص والمواظبة الفردية التفصيلية (${window.arCount ? window.arCount(studentSessions.length, 'session') : studentSessions.length + ' حصة'} مسجلة في الفترة):
                             </span>
                             <span style="font-size: 0.78rem; color: #64748b;">
                                 الفترة: <b>${periodInfo.label}</b>
@@ -6333,7 +6333,7 @@
                         <div class="kpi-card" style="border-top: 3px solid #2563eb;">
                             <div class="kpi-label">نسبة المواظبة العامة</div>
                             <div class="kpi-val" style="color: ${attRate >= 85 ? '#059669' : (attRate >= 70 ? '#d97706' : '#dc2626')};">${attRate}%</div>
-                            <div style="font-size: 7.5pt; color: #64748b;">${effectiveAttended} من أصل ${totalSessions} حصة</div>
+                            <div style="font-size: 7.5pt; color: #64748b;">${effectiveAttended} من أصل ${window.arCount ? window.arCount(totalSessions, 'session') : totalSessions + ' حصة'}</div>
                         </div>
                         <div class="kpi-card" style="border-top: 3px solid #059669;">
                             <div class="kpi-label">ساعات الدعم المستفاد منها</div>
@@ -6571,7 +6571,7 @@
             ``,
             `📌 *ملخص الحصص والمواظبة:*`,
             `• عدد الحصص المبرمجة: *${total}* حصة`,
-            `• الحضور الفعلي: *${present + late}* حصة (${hours} ساعة دعم)`,
+            `• الحضور الفعلي: *${present + late}* حصة (${window.arCount ? window.arCount(hours, 'hour') : hours + ' ساعة'} دعم)`,
             `• الغيابات: *${absent}* غير مبرر | *${excused}* بعذر`,
             `• نسبة المواظبة العامة: *${rate}%*`,
             ``,
@@ -6785,7 +6785,7 @@
         const checkboxes = document.querySelectorAll('.batch-import-checkbox:checked');
         const countBadge = document.getElementById('batchImportCountBadge');
         if (countBadge) {
-            countBadge.textContent = `تم تحديد: ${checkboxes.length} تلميذ`;
+            countBadge.textContent = `تم تحديد: ${window.arCount ? window.arCount(checkboxes.length, 'student') : checkboxes.length + ' تلميذ'}`;
         }
     };
 
@@ -6882,7 +6882,7 @@
         // Success Alert Toast
         const toast = document.createElement('div');
         toast.style.cssText = 'position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#0284c7;color:white;padding:12px 24px;border-radius:25px;z-index:99999;font-family:"Cairo",sans-serif;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,0.25);display:flex;align-items:center;gap:8px;';
-        toast.innerHTML = `✓ تم استيراد ${addedCount} تلميذ جديد وتحديث ${updatedCount} تلميذ إلى مجموعة الدعم بنجاح!`;
+        toast.innerHTML = `✓ تم استيراد ${window.arCount ? window.arCount(addedCount, 'student') : addedCount + ' تلميذ'} جديد وتحديث ${window.arCount ? window.arCount(updatedCount, 'student') : updatedCount + ' تلميذ'} إلى مجموعة الدعم بنجاح!`;
         document.body.appendChild(toast);
         setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3500);
     };
@@ -7106,7 +7106,7 @@
                 <div>
                     <div style="font-size: 0.73rem; color: #166534; font-weight: 800;">📈 الأثر البيداغوجي للدعم (ROI)</div>
                     <div style="font-size: 0.92rem; font-weight: 900; color: #14532d; margin-top: 2px;">
-                        ${avgDelta !== null ? `متوسط التحسن: ${avgDelta >= 0 ? '+' : ''}${avgDelta} نقطة (${improvedCount}/${roiCount} تلميذ)` : 'أدخل نقط قبل/بعد الدعم لقياس الأثر'}
+                        ${avgDelta !== null ? `متوسط التحسن: ${avgDelta >= 0 ? '+' : ''}${avgDelta} نقطة (${improvedCount}/${window.arCount ? window.arCount(roiCount, 'student') : roiCount + ' تلميذ'})` : 'أدخل نقط قبل/بعد الدعم لقياس الأثر'}
                     </div>
                 </div>
                 <span style="font-size: 1.3rem;">🏆</span>
@@ -7116,7 +7116,7 @@
                 <div>
                     <div style="font-size: 0.73rem; color: #b45309; font-weight: 800;">🎯 فروض محروسة قادمة للتلاميذ (7 أيام)</div>
                     <div style="font-size: 0.85rem; font-weight: 800; color: #78350f; margin-top: 2px;">
-                        ${upcomingExams.length > 0 ? `${upcomingExams.length} تلاميذ: ${upcomingExams.slice(0, 2).map(e => `${escHtml(e.name)} (${e.days === 0 ? 'اليوم' : e.days + 'ي'})`).join('، ')}` : 'لا توجد فروض معلنة خلال هذا الأسبوع'}
+                        ${upcomingExams.length > 0 ? `${window.arCount ? window.arCount(upcomingExams.length, 'student') : upcomingExams.length + ' تلاميذ'}: ${upcomingExams.slice(0, 2).map(e => `${escHtml(e.name)} (${e.days === 0 ? 'اليوم' : e.days + 'ي'})`).join('، ')}` : 'لا توجد فروض معلنة خلال هذا الأسبوع'}
                     </div>
                 </div>
                 <span style="font-size: 1.3rem;">📝</span>
@@ -7126,7 +7126,7 @@
                 <div>
                     <div style="font-size: 0.73rem; color: #0369a1; font-weight: 800;">📦 تتبع باقات الحصص (Pack Balance)</div>
                     <div style="font-size: 0.85rem; font-weight: 800; color: #0c4a6e; margin-top: 2px;">
-                        ${lowPacks.length > 0 ? `⚠️ ${lowPacks.length} تلاميذ شارفت باقتهم على الانتهاء` : 'جميع باقات التلاميذ برصيد كافٍ'}
+                        ${lowPacks.length > 0 ? `⚠️ ${window.arCount ? window.arCount(lowPacks.length, 'student') : lowPacks.length + ' تلاميذ'} شارفت باقتهم على الانتهاء` : 'جميع باقات التلاميذ برصيد كافٍ'}
                     </div>
                 </div>
                 <span style="font-size: 1.3rem;">📦</span>
@@ -7237,7 +7237,7 @@
 📅 *التاريخ:* ${dateVal} (المدة: ${hoursVal} س)
 📖 *محور الحصة المنجز:* ${topicVal}
 ✍️ *الواجب المطلوب للحصة القادمة:* ${hwVal}
-✅ *المواظبة:* حضور ${presentCount} تلميذ(ة)${absentCount > 0 ? ` | غياب ${absentCount}` : ''}${resBlock}
+✅ *المواظبة:* حضور ${window.arCount ? window.arCount(presentCount, 'student') : presentCount + ' تلميذ'}(ة)${absentCount > 0 ? ` | غياب ${absentCount}` : ''}${resBlock}
 ━━━━━━━━━━━━━━━━━━
 مع تحيات ${teacherName} 🌟`;
 
@@ -8005,7 +8005,7 @@
 ━━━━━━━━━━━━━━━━━━
 👤 *التلميذ(ة):* ${std.name}
 🏫 *المجموعة:* ${std.group || 'حصص فردية'} (${std.level || 'عام'})
-⏱️ *الحصص المنجزة:* ${attended.length} حصص (${totalHours} ساعة)${absent.length > 0 ? ` | الغياب: ${absent.length}` : ' | مواظبة ممتازة 100%'}${progressLine}${examLine}
+⏱️ *الحصص المنجزة:* ${window.arCount ? window.arCount(attended.length, 'session') : attended.length + ' حصص'} (${window.arCount ? window.arCount(totalHours, 'hour') : totalHours + ' ساعة'})${absent.length > 0 ? ` | الغياب: ${absent.length}` : ' | مواظبة ممتازة 100%'}${progressLine}${examLine}
 💳 *الوضعية المالية للشهر:* المستحق ${effDue} د.م | المؤدى ${effPaid} د.م | المتبقي ${payInfo.remaining || 0} د.م
 ${std.notes ? `📝 *ملاحظة تربوية:* ${std.notes}\n` : ''}━━━━━━━━━━━━━━━━━━
 شكراً لتعاونكم وحرصكم على تتبع مسار ابنكم/ابنتكم 🌟`;

@@ -43,6 +43,7 @@ import {
   Target,
   Compass
 } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 // Types for student and grades structure
 interface Student {
@@ -1712,7 +1713,7 @@ export default function ReportsEvolutionChart() {
         `في إطار التتبع التربوي الاستباقي لـ *${certInfo.badge}* في مادة الرياضيات، نحيطكم علماً بملخص مؤشر الجاهزية الإشهادية لابنكم/ابنتكم:\n` +
         `• *مؤشر الجاهزية التركيبي:* ${student.readinessIndex}% (${student.readinessLabel})\n` +
         `• *معدل الفروض المحروسة:* ${student.annualAvg !== null ? `${student.annualAvg} / 20` : 'قيد الرصد'} (كفاية الفروض: ${student.gradesPillarScore}%)\n` +
-        `• *نسبة المواظبة والحضور:* ${student.attendancePillarScore}% (مجموع الغياب: ${student.totalAbsenceHours} ساعة)\n` +
+        `• *نسبة المواظبة والحضور:* ${student.attendancePillarScore}% (مجموع الغياب: ${arCount(student.totalAbsenceHours, ARABIC_NOUNS.hour)})\n` +
         `• *الالتزام بسلاسل التمارين المنزلية:* ${student.homeworkPillarScore}%\n\n` +
         `📌 *التوجيه البيداغوجي الموصى به:* ${student.mathPrescription}\n\n` +
         `مع تحيات: منظومة التدبير التربوي - مادة الرياضيات - الأستاذ ${db?.teacherProfile?.name || 'إبراهيم قزيبر'}`
@@ -1725,7 +1726,7 @@ export default function ReportsEvolutionChart() {
     const text = encodeURIComponent(
       `السلام عليكم ورحمة الله، ولي أمر التلميذ(ة) ${student.name} (${selectedClass}).\n` +
         `نحيطكم علماً بأن المنظومة البيداغوجية لمادة الرياضيات قد رصدت مؤشر خطورة تعثر دراسي (${student.failureRiskScore}%) ناتج عن:\n` +
-        `- تسجيل (${student.totalAbsenceHours} ساعة غياب تراكمية منها ${student.unjustifiedHours}س غير مبررة).\n` +
+        `- تسجيل (${arCount(student.totalAbsenceHours, ARABIC_NOUNS.hour)} غياب تراكمية منها ${student.unjustifiedHours}س غير مبررة).\n` +
         `- معدل الفروض المحروسة: ${student.annualAvg !== null ? `${student.annualAvg} / 20` : 'دون المعدل'}.\n` +
         (student.deltaTrajectory !== null && student.deltaTrajectory < 0
           ? `- تراجع النتيجة بين الدورتين بمقدار (${student.deltaTrajectory} نقطة).\n`
@@ -1880,7 +1881,7 @@ export default function ReportsEvolutionChart() {
             <div className="flex justify-between">
               <span className="text-slate-500">ساعات الغياب التراكمية:</span>
               <strong className="text-rose-600 font-bold">
-                {data.totalAbsenceHours} ساعة ({data.unjustifiedHours}س غير مبرر)
+                {arCount(data.totalAbsenceHours, ARABIC_NOUNS.hour)} ({data.unjustifiedHours}س غير مبرر)
               </strong>
             </div>
 
@@ -2268,7 +2269,7 @@ export default function ReportsEvolutionChart() {
                 {classExamLevelsEvolution.summary.latestPassRate}%
               </div>
               <div className="text-[11px] text-slate-600 mt-1">
-                فئة التميز الذهبي (≥14): <strong className="text-[#b45309]">{classExamLevelsEvolution.summary.latestExcellenceCount} تلميذ</strong>
+                فئة التميز الذهبي (≥14): <strong className="text-[#b45309]">{arCount(classExamLevelsEvolution.summary.latestExcellenceCount, ARABIC_NOUNS.student)}</strong>
               </div>
             </div>
           </div>
@@ -2774,7 +2775,7 @@ export default function ReportsEvolutionChart() {
                 <div className="text-2xl font-black text-slate-900 font-mono mt-1">
                   {classBacReadinessAnalytics.summary.avgReadiness}%
                 </div>
-                <div className="text-[11px] text-slate-500 mt-0.5">من أصل {classBacReadinessAnalytics.summary.total} تلميذ</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">من أصل {arCount(classBacReadinessAnalytics.summary.total, ARABIC_NOUNS.student)}</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
@@ -2939,7 +2940,7 @@ export default function ReportsEvolutionChart() {
             <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-3 mb-4 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3 flex-wrap">
                 <h4 className="text-sm font-black text-slate-900">
-                  جدول التنبؤ المبكر والجاهزية للامتحان الإشهادي ({filteredBacReadinessList.length} تلميذ)
+                  جدول التنبؤ المبكر والجاهزية للامتحان الإشهادي ({arCount(filteredBacReadinessList.length, ARABIC_NOUNS.student)})
                 </h4>
                 <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
                   <button
@@ -3694,7 +3695,7 @@ export default function ReportsEvolutionChart() {
                   progressionSubMode === 'all_classes' ? 'bg-[#b45309] text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-amber-50'
                 }`}
               >
-                مقارنة جميع الأقسام معاً ({classNames.length} أقسام)
+                مقارنة جميع الأقسام معاً ({arCount(classNames.length, ARABIC_NOUNS.class)})
               </button>
             </div>
 

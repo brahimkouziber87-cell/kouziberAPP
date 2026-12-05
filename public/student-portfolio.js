@@ -135,7 +135,7 @@
 
         if (riskScore >= 70) {
             if (totalAbsentHours >= 8 && annualAvg !== null && annualAvg < 10) {
-                diagnosticSummary = `رصد النظام ارتباطاً سببياً مباشراً بين تراكم (${totalAbsentHours} ساعة غياب) وانخفاض معدل الفروض إلى (${annualAvg !== null ? annualAvg.toFixed(2) : '-'}/20). هذا الغياب المتكرر فكك ترابط الدروس وتسبب في تعثر حرج.`;
+                diagnosticSummary = `رصد النظام ارتباطاً سببياً مباشراً بين تراكم (${window.arCount ? window.arCount(totalAbsentHours, 'hour') : totalAbsentHours + ' ساعة'} غياب) وانخفاض معدل الفروض إلى (${annualAvg !== null ? annualAvg.toFixed(2) : '-'}/20). هذا الغياب المتكرر فكك ترابط الدروس وتسبب في تعثر حرج.`;
                 recommendedIntervention = 'استدعاء فوري ومباشر لولي الأمر، إبرام ميثاق التزام بالانضباط، وإدراج التلميذ في خطة الاستدراك والدعم الفردي المستعجل.';
             } else if (totalAbsentHours >= 8) {
                 diagnosticSummary = `تسجيل حصيلة مقلقة من الغيابات (${totalAbsentHours}س) تؤثر سلباً على وتيرة الاستيعاب وتهدد مسار التلميذ الدراسي.`;
@@ -146,7 +146,7 @@
             }
         } else if (riskScore >= 45) {
             if (trajectoryDirection === 'declining' && deltaTrajectory !== null) {
-                diagnosticSummary = `رصد انحدار ملحوظ بين الدورتين بفارق (${deltaTrajectory} نقطة)، تزامناً مع تراكم (${totalAbsentHours} ساعة غياب).`;
+                diagnosticSummary = `رصد انحدار ملحوظ بين الدورتين بفارق (${deltaTrajectory} نقطة)، تزامناً مع تراكم (${window.arCount ? window.arCount(totalAbsentHours, 'hour') : totalAbsentHours + ' ساعة'} غياب).`;
                 recommendedIntervention = 'جلسة استماع وتوجيه لمعالجة أسباب الانحدار، وتكليف التلميذ باستدراك الدفاتر والتمارين الضائعة.';
             } else if (totalAbsentHours >= 4) {
                 diagnosticSummary = `تراكم (${totalAbsentHours}س) من الغياب ساهم في تذبذب المستوى والاقتراب من منطقة الخطر.`;
@@ -1215,7 +1215,7 @@
                                     بطاقات QR — قسم: <span style="color: #1e3a8a;">${escapeHtml(className)}</span>
                                 </div>
                                 <div style="font-size: 0.66rem; font-weight: 800; color: #475569;">
-                                    العدد: ${preparedCards.length} تلميذ(ة) • صفحة ${p + 1}/${totalPages} • ${todayFormatted}
+                                    العدد: ${window.arCount ? window.arCount(preparedCards.length, 'student') : preparedCards.length + ' تلميذ'}(ة) • صفحة ${p + 1}/${totalPages} • ${todayFormatted}
                                 </div>
                             </div>
 
@@ -1837,7 +1837,7 @@
                                 if (ds.yAxisID === 'yGrades') {
                                     return ` ${ds.label}: ${val !== null && val !== undefined ? val.toFixed(2) + ' / 20' : 'غير مسجل'}`;
                                 } else {
-                                    return ` ${ds.label}: ${val} ساعة تراكمية`;
+                                    return ` ${ds.label}: ${window.arCount ? window.arCount(val, 'hour') : val + ' ساعة'} تراكمية`;
                                 }
                             }
                         }
@@ -1858,7 +1858,7 @@
         const text = encodeURIComponent(
             `السلام عليكم ورحمة الله، ولي أمر التلميذ(ة) ${std.name} (${d.className}).\n` +
             `نحيطكم علماً بأن منظومة التتبع البيداغوجي لمادة الرياضيات قد رصدت مؤشر خطورة تعثر دراسي (${fr.riskScore}%) (${fr.riskLevelAr}) للتلميذ، معطيات التتبع:\n` +
-            `- مجموع ساعات الغياب التراكمية: (${d.totalAbsentHours} ساعة منها ${d.unjustifiedHours}س غير مبررة).\n` +
+            `- مجموع ساعات الغياب التراكمية: (${window.arCount ? window.arCount(d.totalAbsentHours, 'hour') : d.totalAbsentHours + ' ساعة'} منها ${d.unjustifiedHours}س غير مبررة).\n` +
             `- معدل الفروض: ${d.annualAvg !== null ? `${d.annualAvg.toFixed(2)}/20` : 'دون المعدل المطلوب'}.\n` +
             (fr.deltaTrajectory !== null && fr.deltaTrajectory < 0 ? `- تراجع النتيجة بين الدورتين بمقدار (${fr.deltaTrajectory} نقطة).\n` : '') +
             `- التشخيص البيداغوجي: ${fr.diagnosticSummary}\n` +
@@ -2308,7 +2308,7 @@
                     endDate: nowStr,
                     allDay: true,
                     category: 'behavior',
-                    description: `تنبيه ملف الإنجاز الرقمي:\nسجل التلميذ(ة) ${studentName} (${className}) غياباً متكرراً بلغ ${d.totalAbsentHours} ساعة (${d.unjustifiedHours}س غير مبررة).\nالمطلوب: التواصل مع الأسرة واستدعاء ولي الأمر لمعالجة أثر الانقطاع الدراسي قبل موعد الفروض.`
+                    description: `تنبيه ملف الإنجاز الرقمي:\nسجل التلميذ(ة) ${studentName} (${className}) غياباً متكرراً بلغ ${window.arCount ? window.arCount(d.totalAbsentHours, 'hour') : d.totalAbsentHours + ' ساعة'} (${d.unjustifiedHours}س غير مبررة).\nالمطلوب: التواصل مع الأسرة واستدعاء ولي الأمر لمعالجة أثر الانقطاع الدراسي قبل موعد الفروض.`
                 });
             }
         }
@@ -2862,7 +2862,7 @@
                         ثانياً: حصيلة المواظبة والغيابات المرصودة:
                     </div>
                     <div style="font-size: 0.82rem; line-height: 1.6; color: #334155;">
-                        • مجموع ساعات الغياب المسجلة: <strong>${d.totalAbsentHours} ساعة</strong> (${d.unjustifiedHours} غير مبررة + ${d.justifiedHours} مبررة).<br>
+                        • مجموع ساعات الغياب المسجلة: <strong>${window.arCount ? window.arCount(d.totalAbsentHours, 'hour') : d.totalAbsentHours + ' ساعة'}</strong> (${d.unjustifiedHours} غير مبررة + ${d.justifiedHours} مبررة).<br>
                         • عدد التأخرات المسجلة: <strong>${d.lateCount} مرات</strong>.<br>
                         • نسبة المواظبة العامة: <strong>${d.attendanceRate}%</strong>.
                     </div>

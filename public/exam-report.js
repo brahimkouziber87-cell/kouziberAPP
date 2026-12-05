@@ -663,7 +663,7 @@
 
         if (notifyUser && typeof window.showNotification === 'function') {
             if (stats.presentCount > 0) {
-                window.showNotification(`⚡ تم استيراد واحتساب إحصائيات ${stats.presentCount} تلميذ بنجاح (معدل القسم: ${stats.avgMark}/20).`, 'success');
+                window.showNotification(`⚡ تم استيراد واحتساب إحصائيات ${window.arCount ? window.arCount(stats.presentCount, 'student') : stats.presentCount + ' تلميذ'} بنجاح (معدل القسم: ${stats.avgMark}/20).`, 'success');
             } else {
                 window.showNotification(`⚠️ لم يتم العثور على نقط مسجلة للفرض ${examNum} بهذا القسم.`, 'warning');
             }
@@ -684,8 +684,8 @@
         setText('examStatMax', stats.presentCount > 0 ? stats.maxMark : '--');
         setText('examStatMin', stats.presentCount > 0 ? stats.minMark : '--');
         setText('examStatAvg', stats.presentCount > 0 ? `${stats.avgMark}/20` : '--');
-        setText('examStatPassRate', `${stats.passRate}% (${stats.passCount} تلميذ)`);
-        setText('examStatFailRate', `${stats.failRate}% (${stats.failCount} تلميذ)`);
+        setText('examStatPassRate', `${stats.passRate}% (${window.arCount ? window.arCount(stats.passCount, 'student') : stats.passCount + ' تلميذ'})`);
+        setText('examStatFailRate', `${stats.failRate}% (${window.arCount ? window.arCount(stats.failCount, 'student') : stats.failCount + ' تلميذ'})`);
         setText('examStatMedian', stats.presentCount > 0 && stats.medianMark !== undefined ? `${stats.medianMark}/20` : '--');
         setText('examStatStdDev', stats.presentCount > 0 && stats.stdDev !== undefined ? stats.stdDev : '--');
 
@@ -815,7 +815,7 @@
                 const pathD = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x2_in.toFixed(2)} ${y2_in.toFixed(2)} A ${innerR} ${innerR} 0 ${largeArc} 0 ${x1_in.toFixed(2)} ${y1_in.toFixed(2)} Z`;
 
                 pathsHtml += `<path d="${pathD}" fill="${s.color}" stroke="#ffffff" stroke-width="${isForPrint ? '1.2' : '1.8'}">
-                    <title>${s.label}: ${s.percent}% (${s.count} تلميذ)</title>
+                    <title>${s.label}: ${s.percent}% (${window.arCount ? window.arCount(s.count, 'student') : s.count + ' تلميذ'})</title>
                 </path>`;
 
                 // Position percentage text in middle of slice
@@ -988,7 +988,7 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid #fecdd3; padding-bottom: 8px;">
                             <div>
                                 <strong style="color: #9f1239; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
-                                    <span>⚠️ نظام تدبير الفرض المحروس التعويضي للمتغيبين (${absents.length} تلميذ) — المذكرة الوزارية 142-08</span>
+                                    <span>⚠️ نظام تدبير الفرض المحروس التعويضي للمتغيبين (${window.arCount ? window.arCount(absents.length, 'student') : absents.length + ' تلميذ'}) — المذكرة الوزارية 142-08</span>
                                 </strong>
                                 <div style="font-size: 0.73rem; color: #be123c; font-weight: 700; margin-top: 2px;">
                                     يمكنك تحديد تبرير الغياب، برمجة تاريخ الفرض التعويضي ومزامنته مع التقويم، أو مسك النقطة التعويضية مباشرة:
@@ -1311,7 +1311,7 @@
                 <div style="border: 1.2px solid #ea580c; border-radius: 5px; background: #fff7ed; padding: 3px 8px; font-size: 7.2pt; margin-top: 4px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #fed7aa; padding-bottom: 2px; margin-bottom: 2px;">
                         <span style="font-weight: 800; color: #9a3412;">
-                            🎯 رصد عتبة النجاح (10/20) والتلاميذ المعنيين بالدعم البيداغوجي الاستدراكي (${failingStudents.length} تلميذ دون المعدل):
+                            🎯 رصد عتبة النجاح (10/20) والتلاميذ المعنيين بالدعم البيداغوجي الاستدراكي (${window.arCount ? window.arCount(failingStudents.length, 'student') : failingStudents.length + ' تلميذ'} دون المعدل):
                         </span>
                         <span style="color: #c2410c; font-weight: 700; font-size: 6.8pt;">
                             صيغة المعالجة: حصص الدعم والتقوية (1h30) والأنشطة العلاجية الممركزة
@@ -1332,7 +1332,7 @@
                         🎉 تميز وتحكم شامل: جميع التلاميذ الحاضرين تجاوزوا عتبة 10/20 بنسبة نجاح 100%.
                     </span>
                     <span style="font-weight: 700;">
-                        عدد الحاصلين على ميزة حسن فما فوق: <strong style="color: #15803d;">${excStudents.length} تلميذ(ة)</strong>
+                        عدد الحاصلين على ميزة حسن فما فوق: <strong style="color: #15803d;">${window.arCount ? window.arCount(excStudents.length, 'student') : excStudents.length + ' تلميذ'}(ة)</strong>
                     </span>
                 </div>
             `;
@@ -1343,11 +1343,11 @@
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; font-size: 7.2pt;">
                     <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; padding: 3px 6px; text-align: center;">
                         <span style="color: #166534; font-weight: 700;">المتحكمون (>=10):</span>
-                        <strong style="color: #15803d; font-size: 8pt; display: block;">${stats.passCount} تلميذ (${stats.passRate}%)</strong>
+                        <strong style="color: #15803d; font-size: 8pt; display: block;">${window.arCount ? window.arCount(stats.passCount, 'student') : stats.passCount + ' تلميذ'} (${stats.passRate}%)</strong>
                     </div>
                     <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 4px; padding: 3px 6px; text-align: center;">
                         <span style="color: #991b1b; font-weight: 700;">غير المتحكمين (<10):</span>
-                        <strong style="color: #dc2626; font-size: 8pt; display: block;">${stats.failCount} تلميذ (${stats.failRate}%)</strong>
+                        <strong style="color: #dc2626; font-size: 8pt; display: block;">${window.arCount ? window.arCount(stats.failCount, 'student') : stats.failCount + ' تلميذ'} (${stats.failRate}%)</strong>
                     </div>
                     <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 3px 6px; text-align: center;">
                         <span style="color: #1e40af; font-weight: 700;">المدى النقطي (Étendue):</span>
@@ -1366,7 +1366,7 @@
             ? `
                 <div style="border: 1.2px solid #dc2626; border-radius: 5px; padding: 3px 8px; background: #fef2f2; font-size: 7.5pt;">
                     <div style="font-weight: 800; color: #991b1b; margin-bottom: 2px;">
-                        ⚠️ لائحة التلاميذ الغائبين عن الفرض (${absents.length} تلميذ - تدبير الفرض التعويضي وفق المذكرة 142-08):
+                        ⚠️ لائحة التلاميذ الغائبين عن الفرض (${window.arCount ? window.arCount(absents.length, 'student') : absents.length + ' تلميذ'} - تدبير الفرض التعويضي وفق المذكرة 142-08):
                     </div>
                     <div style="display: flex; flex-wrap: wrap; gap: 5px;">
                         ${absents.map(std => {
@@ -1682,7 +1682,7 @@
                     <div class="meta-item"><span class="meta-label">تاريخ التصحيح:</span> <span>${escapeHtml(correctionDate)}</span></div>
                     <div class="meta-item"><span class="meta-label">مدة الإنجاز:</span> <span>${escapeHtml(duration)}</span></div>
                     <div class="meta-item"><span class="meta-label">معامل الفرض:</span> <span>${escapeHtml(coef)}</span></div>
-                    <div class="meta-item"><span class="meta-label">عدد المسجلين:</span> <span>${stats.totalStudents} تلميذ</span></div>
+                    <div class="meta-item"><span class="meta-label">عدد المسجلين:</span> <span>${window.arCount ? window.arCount(stats.totalStudents, 'student') : stats.totalStudents + ' تلميذ'}</span></div>
                     <div class="meta-item"><span class="meta-label">نسبة الحاصلين على المعدل:</span> <span style="font-weight: 800; color: #15803d;">${stats.passRate}% (${stats.avgMark}/20)</span></div>
                 </div>
             </div>
@@ -2316,7 +2316,7 @@
                     <!-- 2. جدول التلاميذ الغائبين ومسك النقط التعويضية -->
                     <div style="border:1.5px solid #fecdd3; border-radius:12px; overflow:hidden;">
                         <div style="background:#fff1f2; padding:9px 14px; border-bottom:1px solid #fecdd3; display:flex; justify-content:space-between; align-items:center;">
-                            <strong style="color:#9f1239; font-size:0.86rem;">📋 2. لائحة التلاميذ المعنيين بالفرض التعويضي ومسك النقط (${absents.length} تلميذ)</strong>
+                            <strong style="color:#9f1239; font-size:0.86rem;">📋 2. لائحة التلاميذ المعنيين بالفرض التعويضي ومسك النقط (${window.arCount ? window.arCount(absents.length, 'student') : absents.length + ' تلميذ'})</strong>
                             <span style="font-size:0.73rem; color:#be123c; font-weight:700;">إدخال النقطة هنا يحدّث سجل النقط والتقرير آلياً</span>
                         </div>
                         ${absents.length === 0 ? `
@@ -2451,7 +2451,7 @@
         if (syncWithCalendar && window.db) {
             if (!Array.isArray(window.db.agenda)) window.db.agenda = [];
             const eventId = `makeup_${className}_${semester}_${examKey}`;
-            const eventTitle = `فرض محروس تعويضي رقم ${examNum} (${className}) — ${absents.length} تلميذ`;
+            const eventTitle = `فرض محروس تعويضي رقم ${examNum} (${className}) — ${window.arCount ? window.arCount(absents.length, 'student') : absents.length + ' تلميذ'}`;
             const eventObj = {
                 id: eventId,
                 title: eventTitle,
@@ -3232,7 +3232,7 @@
 
         if (notify && typeof window.showToast === 'function') {
             if (addedCount > 0) {
-                window.showToast(`✅ تم رصد وإدراج ${addedCount} تلميذ(ة) مستفيد من الفرض التعويضي وربطهم بأقرب حصة متوافقة (${defaultDate} - ${defaultTime})!`, 'success');
+                window.showToast(`✅ تم رصد وإدراج ${window.arCount ? window.arCount(addedCount, 'student') : addedCount + ' تلميذ'}(ة) مستفيد من الفرض التعويضي وربطهم بأقرب حصة متوافقة (${defaultDate} - ${defaultTime})!`, 'success');
             } else if (absents.length === 0) {
                 window.showToast('لم يتم رصد أي تلميذ متغيب بعذر أو مسجل بـ (غ) في هذا الفرض؛ يمكنك إدراج تلميذ يدوياً من القائمة أدناه.', 'info');
             } else {
@@ -3470,7 +3470,7 @@
         if (window.db && className && classEntries.length > 0) {
             if (!Array.isArray(window.db.agenda)) window.db.agenda = [];
             const eventId = `makeup_${className}_${semester}_${examKey}`;
-            const eventTitle = `فرض تعويضي رقم ${examNum} (${className}) — ${classEntries.length} تلميذ`;
+            const eventTitle = `فرض تعويضي رقم ${examNum} (${className}) — ${window.arCount ? window.arCount(classEntries.length, 'student') : classEntries.length + ' تلميذ'}`;
             const eventObj = {
                 id: eventId,
                 title: eventTitle,
@@ -3554,7 +3554,7 @@
         if (kpiScheduled) kpiScheduled.textContent = String(scheduledCount);
         if (kpiCompleted) kpiCompleted.textContent = String(completedCount);
 
-        if (countPill) countPill.textContent = `${entries.length} تلميذ`;
+        if (countPill) countPill.textContent = `${window.arCount ? window.arCount(entries.length, 'student') : entries.length + ' تلميذ'}`;
         if (!container) return;
 
         if (entries.length === 0) {
@@ -3750,7 +3750,7 @@
             const highCount = (stats.distribution?.good?.count || 0) + (stats.distribution?.excellent?.count || 0);
 
             if (stats.avgMark < 10) {
-                diffLines.push(`• تدنّي المعدل العام للقسم (${stats.avgMark}/20) مع ارتفاع نسبة المتعثرين دون المعدل إلى ${stats.failRate}% (${stats.failCount} تلميذ).`);
+                diffLines.push(`• تدنّي المعدل العام للقسم (${stats.avgMark}/20) مع ارتفاع نسبة المتعثرين دون المعدل إلى ${stats.failRate}% (${window.arCount ? window.arCount(stats.failCount, 'student') : stats.failCount + ' تلميذ'}).`);
             } else if (stats.avgMark < 12) {
                 diffLines.push(`• تحكم متوسط للقسم (المعدل: ${stats.avgMark}/20، القيمة الوسطية: ${stats.medianMark}/20) يتطلب تعزيز مهارات التوليف والبرهان.`);
             } else {
@@ -3764,10 +3764,10 @@
             }
 
             if (severeCount > 0) {
-                diffLines.push(`• تعثر حاد في التعلمات الأساسية لدى ${severeCount} تلميذ(ة) في مجال [0 - 4.99]، خصوصاً في تطبيق القواعد والمنهجية الرياضية.`);
+                diffLines.push(`• تعثر حاد في التعلمات الأساسية لدى ${window.arCount ? window.arCount(severeCount, 'student') : severeCount + ' تلميذ'}(ة) في مجال [0 - 4.99]، خصوصاً في تطبيق القواعد والمنهجية الرياضية.`);
             }
             if (lowCount > 0) {
-                diffLines.push(`• صعوبات مرحلية لدى ${lowCount} تلميذ(ة) ضمن فئة [5 - 9.99] في توظيف المفاهيم والانتقال من الحساب المباشر إلى الاستدلال.`);
+                diffLines.push(`• صعوبات مرحلية لدى ${window.arCount ? window.arCount(lowCount, 'student') : lowCount + ' تلميذ'}(ة) ضمن فئة [5 - 9.99] في توظيف المفاهيم والانتقال من الحساب المباشر إلى الاستدلال.`);
             }
             if (topics) {
                 diffLines.push(`• المحاور التي تستلزم تثبيتاً إضافياً: ${topics}.`);
@@ -3776,16 +3776,16 @@
             // خطة المعالجة
             remLines.push(`• تخصيص حصة تصحيح تفاعلية وفق المذكرة 142-08 للوقوف على الأخطاء المنهجية الشائعة وإعادة بناء الحل النموذجي.`);
             if (stats.failCount > 0) {
-                remLines.push(`• تكوين مجموعات دعم علاجي مركزة لفائدة التلاميذ دون المعدل (${stats.failCount} تلميذ) مع بطاقات تمارين متدرجة الصعوبة.`);
+                remLines.push(`• تكوين مجموعات دعم علاجي مركزة لفائدة التلاميذ دون المعدل (${window.arCount ? window.arCount(stats.failCount, 'student') : stats.failCount + ' تلميذ'}) مع بطاقات تمارين متدرجة الصعوبة.`);
             }
             if (stats.cvPct > 30) {
-                remLines.push(`• اعتماد بيداغوجيا الفارقية وتنشيط التعلم بالقرين (Tutorat par les pairs) بين الفئة المتفوقة (${highCount} تلميذ ≥ 14) والفئة المتعثرة.`);
+                remLines.push(`• اعتماد بيداغوجيا الفارقية وتنشيط التعلم بالقرين (Tutorat par les pairs) بين الفئة المتفوقة (${window.arCount ? window.arCount(highCount, 'student') : highCount + ' تلميذ'} ≥ 14) والفئة المتعثرة.`);
             }
             if (absents.length > 0) {
-                remLines.push(`• برمجة فرض محروس تعويضي مكافئ لفائدة ${absents.length} تلميذ(ة) متغيب(ة) بمبرر مقبول ومزامنته مع الحراسة العامة.`);
+                remLines.push(`• برمجة فرض محروس تعويضي مكافئ لفائدة ${window.arCount ? window.arCount(absents.length, 'student') : absents.length + ' تلميذ'}(ة) متغيب(ة) بمبرر مقبول ومزامنته مع الحراسة العامة.`);
             }
             if (highCount > 0) {
-                remLines.push(`• اقتراح مسائل أولمبية وتوليفية مفتوحة لإغناء رصيد التلاميذ المتفوقين (${highCount} تلميذ).`);
+                remLines.push(`• اقتراح مسائل أولمبية وتوليفية مفتوحة لإغناء رصيد التلاميذ المتفوقين (${window.arCount ? window.arCount(highCount, 'student') : highCount + ' تلميذ'}).`);
             }
         }
 

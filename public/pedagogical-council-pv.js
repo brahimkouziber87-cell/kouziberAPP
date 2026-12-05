@@ -423,7 +423,7 @@
             <div style="background: #fdf4ff; border: 1.5px solid #f0abfc; border-radius: 8px; padding: 10px 14px; margin-bottom: 15px; font-size: 0.8rem; line-height: 1.6;">
                 <div style="font-weight: 800; color: #86198f; margin-bottom: 4px;">📌 خلاصات وتوصيات أستاذ المادة المرفوعة لمجلس القسم:</div>
                 <ul style="margin: 0; padding-right: 20px; color: #4a044e;">
-                    <li><strong>الدعم البيداغوجي:</strong> برمجة حصص معالجة مركزة لفائدة المتعثرين (${stats.criticalCount} تلاميذ دون عتبة 8) في المفاهيم الأساسية والأدوات الجبرية والتحليلية.</li>
+                    <li><strong>الدعم البيداغوجي:</strong> برمجة حصص معالجة مركزة لفائدة المتعثرين (${window.arCount ? window.arCount(stats.criticalCount, 'student') : stats.criticalCount + ' تلاميذ'} دون عتبة 8) في المفاهيم الأساسية والأدوات الجبرية والتحليلية.</li>
                     <li><strong>المواظبة والانضباط:</strong> تنبيه أولياء أمور التلاميذ المسجلين لغيابات غير مبررة تفوق 4 ساعات تفادياً لتأثيرها المباشر على التحصيل.</li>
                     <li><strong>التوجيه والمواكبة:</strong> تشجيع المتعلمين ذوي المعدلات المتميزة (≥13.5) للالتحاق بشعب العلوم الرياضية والمسالك العلمية الدقيقة.</li>
                 </ul>

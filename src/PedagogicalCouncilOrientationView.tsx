@@ -22,6 +22,7 @@ import {
   Lightbulb
 } from 'lucide-react';
 import { StudentMetric } from './Analysis';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 export interface PedagogicalCouncilOrientationViewProps {
   db: any;
@@ -1692,7 +1693,7 @@ export default function PedagogicalCouncilOrientationView({
                     <span>تهنئة وتنويه (≥ 16/20)</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white">
-                    {councilCategories.feliciations.length} تلميذ(ة)
+                    {arCount(councilCategories.feliciations.length, ARABIC_NOUNS.student)}(ة)
                   </span>
                 </div>
                 <p className="text-[11px] text-emerald-800">
@@ -1717,7 +1718,7 @@ export default function PedagogicalCouncilOrientationView({
                     <span>تشجيع (14.00 إلى 15.99)</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-600 text-white">
-                    {councilCategories.encouragements.length} تلميذ(ة)
+                    {arCount(councilCategories.encouragements.length, ARABIC_NOUNS.student)}(ة)
                   </span>
                 </div>
                 <p className="text-[11px] text-sky-800">
@@ -1742,7 +1743,7 @@ export default function PedagogicalCouncilOrientationView({
                     <span>لوحة الشرف (12.00 إلى 13.99)</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white">
-                    {councilCategories.tableauHonneur.length} تلميذ(ة)
+                    {arCount(councilCategories.tableauHonneur.length, ARABIC_NOUNS.student)}(ة)
                   </span>
                 </div>
                 <p className="text-[11px] text-indigo-800">
@@ -1767,7 +1768,7 @@ export default function PedagogicalCouncilOrientationView({
                     <span>تحكم متوسط ومستوفٍ (10 إلى 11.99)</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-700 text-white">
-                    {councilCategories.passable.length} تلميذ(ة)
+                    {arCount(councilCategories.passable.length, ARABIC_NOUNS.student)}(ة)
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600">
@@ -1789,7 +1790,7 @@ export default function PedagogicalCouncilOrientationView({
                     <span>دعم استدراكي إلزامي (08 إلى 09.99)</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-600 text-white">
-                    {councilCategories.mandatorySupport.length} تلميذ(ة)
+                    {arCount(councilCategories.mandatorySupport.length, ARABIC_NOUNS.student)}(ة)
                   </span>
                 </div>
                 <p className="text-[11px] text-amber-900">
@@ -1811,7 +1812,7 @@ export default function PedagogicalCouncilOrientationView({
                     <span>تعثر حاد وتدخل مستعجل (&lt; 08/20)</span>
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white">
-                    {councilCategories.criticalAlert.length} تلميذ(ة)
+                    {arCount(councilCategories.criticalAlert.length, ARABIC_NOUNS.student)}(ة)
                   </span>
                 </div>
                 <p className="text-[11px] text-rose-900">
@@ -1925,15 +1926,15 @@ export default function PedagogicalCouncilOrientationView({
                 </div>
                 <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
                   <div className="text-[10px] font-bold text-emerald-800">الفئة (أ) متمكن ≥12</div>
-                  <div className="text-sm font-black text-emerald-700 font-mono mt-0.5">{diagnosticLiveSummary.groupA} تلميذ</div>
+                  <div className="text-sm font-black text-emerald-700 font-mono mt-0.5">{arCount(diagnosticLiveSummary.groupA, ARABIC_NOUNS.student)}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-center">
                   <div className="text-[10px] font-bold text-sky-800">الفئة (ب) طور التمكن</div>
-                  <div className="text-sm font-black text-sky-700 font-mono mt-0.5">{diagnosticLiveSummary.groupB} تلميذ</div>
+                  <div className="text-sm font-black text-sky-700 font-mono mt-0.5">{arCount(diagnosticLiveSummary.groupB, ARABIC_NOUNS.student)}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
                   <div className="text-[10px] font-bold text-rose-800">الفئة (ج) متعثر &lt;8</div>
-                  <div className="text-sm font-black text-rose-700 font-mono mt-0.5">{diagnosticLiveSummary.groupC} تلميذ</div>
+                  <div className="text-sm font-black text-rose-700 font-mono mt-0.5">{arCount(diagnosticLiveSummary.groupC, ARABIC_NOUNS.student)}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-center">
                   <div className="text-[10px] font-bold text-slate-500">الحساب العددي (/5)</div>

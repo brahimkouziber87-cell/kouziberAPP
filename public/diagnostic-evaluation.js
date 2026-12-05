@@ -251,8 +251,8 @@
         const countBadge = document.getElementById('diagnosticStudentsCountBadge');
         if (countBadge) {
             countBadge.textContent = isMultiResolved
-                ? `${className} · ${students.length} تلميذ`
-                : `${students.length} تلميذ`;
+                ? `${className} · ${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'}`
+                : `${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'}`;
         }
 
         if (students.length === 0) {

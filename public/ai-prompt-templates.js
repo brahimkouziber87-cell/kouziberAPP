@@ -835,7 +835,7 @@
                     absByStudent.sort((a, b) => b.hours - a.hours);
                     if (absByStudent.length > 0) {
                         firstStudentName = absByStudent[0].name;
-                        detectedAbsentNames = absByStudent.slice(0, 5).map(item => `${item.name} (${item.hours} ساعات غياب)`);
+                        detectedAbsentNames = absByStudent.slice(0, 5).map(item => `${item.name} (${window.arCount ? window.arCount(item.hours, 'hour') : item.hours + ' ساعات'} غياب)`);
                     } else {
                         detectedAbsentNames = clsStudents.slice(0, 3).map(st => st.name).filter(Boolean);
                     }
