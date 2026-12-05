@@ -5246,6 +5246,8 @@
                 progressPercent: progressPercent,
                 status: status,
                 isPaid: status === 'paid',
+                // لا حصص ولا مستحقات هذا الشهر: تبقى الحالة 'paid' للتصفية، لكن العرض يقول "لا مستحقات" بدل "مؤدى بالكامل"
+                noDue: totalDue <= 0 && paidAmount <= 0,
                 isPartial: status === 'partial',
                 isUnpaid: status === 'unpaid',
                 history: history,
@@ -5355,6 +5357,26 @@
             const paidAmount = payInfo.paidAmount !== undefined ? payInfo.paidAmount : 0;
             const progressPercent = payInfo.progressPercent !== undefined ? payInfo.progressPercent : 0;
 
+            if (status === 'paid' && payInfo.noDue) {
+                return {
+                    key: 'paid',
+                    status: 'paid',
+                    label: 'لا مستحقات',
+                    longLabel: 'لا مستحقات هذا الشهر',
+                    icon: 'minus-circle',
+                    subIcon: 'minus',
+                    color: '#475569',
+                    bgColor: '#f1f5f9',
+                    borderColor: '#cbd5e1',
+                    accentColor: '#94a3b8',
+                    badgeGradient: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
+                    shadow: '0 2px 5px rgba(100, 116, 139, 0.12)',
+                    avatarBg: '#f1f5f9',
+                    avatarColor: '#475569',
+                    tooltip: 'لا حصص ولا مستحقات مسجلة لهذا الشهر',
+                    summaryText: 'لا مستحقات'
+                };
+            }
             if (status === 'paid') {
                 return {
                     key: 'paid',
@@ -5760,8 +5782,8 @@
                     paymentBadge = `
                         <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:6px 14px; border-radius:24px; font-size:0.82rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow};" title="تم الأداء بالكامل (${payInfo.paidAmount} د.م) - انقر لعرض التفاصيل أو التعديل">
                             <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="check" data-size="12"></span></span>
-                            <span>مؤدى بالكامل</span>
-                            <span style="font-size:0.72rem; font-weight:800; color:#166534; background:#bbf7d0; padding:1px 7px; border-radius:10px;">${payInfo.paidAmount} د.م</span>
+                            <span>${payInfo.noDue ? 'لا مستحقات هذا الشهر' : 'مؤدى بالكامل'}</span>
+                            ${payInfo.noDue ? '' : `<span style="font-size:0.72rem; font-weight:800; color:#166534; background:#bbf7d0; padding:1px 7px; border-radius:10px;">${payInfo.paidAmount} د.م</span>`}
                         </button>
                     `;
                 } else if (payInfo.status === 'partial') {
@@ -5893,7 +5915,7 @@
                     if (payInfo.status === 'paid') {
                         cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn paid" onclick="openTutoringPaymentModal('${std.id}', '${month}')" title="انقر لتعديل الدفعات">
                             <span class="ui-icon" style="margin:0; background:#16a34a; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="check" data-size="13"></span></span>
-                            <span>تم الأداء بالكامل (${payInfo.paidAmount} د.م) • انقر للتعديل</span>
+                            <span>${payInfo.noDue ? 'لا حصص ولا مستحقات هذا الشهر' : `تم الأداء بالكامل (${payInfo.paidAmount} د.م)`} • انقر للتعديل</span>
                            </button>`;
                     } else if (payInfo.status === 'partial') {
                         cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn partial" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:#fffbeb; color:#92400e; border:1.5px solid #fde68a;" title="انقر لتسجيل دفعة جديدة">
@@ -5980,10 +6002,10 @@
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; margin-bottom: 4px;">
                                 <span style="font-weight: 800; color: #334155;">نسبة الاستخلاص:</span>
-                                <span style="font-weight: 900; color: ${progressBarColor}; font-family: monospace;">${payInfo.progressPercent}% (${payInfo.paidAmount} د.م)</span>
+                                <span style="font-weight: 900; color: ${progressBarColor}; font-family: monospace;">${payInfo.noDue ? '—' : `${payInfo.progressPercent}% (${payInfo.paidAmount} د.م)`}</span>
                             </div>
                             <div style="background: #e2e8f0; border-radius: 9999px; height: 6px; overflow: hidden;">
-                                <div style="width: ${payInfo.progressPercent}%; height: 100%; background: ${progressBarColor}; border-radius: 9999px;"></div>
+                                <div style="width: ${payInfo.noDue ? 0 : payInfo.progressPercent}%; height: 100%; background: ${progressBarColor}; border-radius: 9999px;"></div>
                             </div>
                             ${payInfo.remaining > 0 ? `<div style="font-size: 0.72rem; color: #b91c1c; font-weight: 800; margin-top: 4px; text-align: left;" dir="rtl">⚠️ المبلغ المتبقي: ${payInfo.remaining} د.م</div>` : ''}
                         </div>
