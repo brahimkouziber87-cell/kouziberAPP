@@ -226,20 +226,43 @@
             }, true);
         })();
 
+        // البطاقات خارج الشاشة في لوحة القيادة والتقارير تستعمل content-visibility:auto (انظر style.css)،
+        // فأحجامها تقديرية قبل عرضها. قبل أي تمرير برمجي إلى بطاقة داخلها نحسب أحجامها الفعلية مرة واحدة
+        // حتى يصل التمرير إلى البطاقة الصحيحة.
+        (function patchScrollIntoViewForDeferredCards() {
+            if (typeof Element === 'undefined' || !Element.prototype.scrollIntoView || Element.prototype.__cvScrollPatched) return;
+            const nativeScrollIntoView = Element.prototype.scrollIntoView;
+            Element.prototype.scrollIntoView = function (...args) {
+                const view = (typeof this.closest === 'function') ? this.closest('#dashboardView, #reportsView') : null;
+                if (view && !view.classList.contains('cv-force-visible')) {
+                    view.classList.add('cv-force-visible');
+                    void view.offsetHeight;
+                    const result = nativeScrollIntoView.apply(this, args);
+                    // الأحجام المحسوبة تبقى محفوظة (contain-intrinsic-size: auto) فلا تتحرك الصفحة بعد الإزالة
+                    setTimeout(() => view.classList.remove('cv-force-visible'), 1500);
+                    return result;
+                }
+                return nativeScrollIntoView.apply(this, args);
+            };
+            Element.prototype.__cvScrollPatched = true;
+        })();
+
         // ==========================================
         // ضبط ومزامنة ساعة المنظومة مع الهاتف وتوقيت المغرب (GMT+1)
         // المزامنة الذكية التلقائية تضمن تطابقاً تاماً 100% مع ساعة الهاتف الرسمية بالمغرب
         // وتمنع تأخر الساعة الناتج عن اختلاف المنطقة الزمنية للمتصفح
         // ==========================================
+        // إنشاء منسّق Intl مكلف جداً: نُنشئه مرة واحدة ونعيد استعماله (getAppNow تُستدعى آلاف المرات)
+        let _casablancaDateFormatter = null;
         function getMoroccoLiveDate() {
             try {
                 const now = new Date();
-                const formatter = new Intl.DateTimeFormat('en-US', {
+                const formatter = _casablancaDateFormatter || (_casablancaDateFormatter = new Intl.DateTimeFormat('en-US', {
                     timeZone: 'Africa/Casablanca',
                     year: 'numeric', month: 'numeric', day: 'numeric',
                     hour: 'numeric', minute: 'numeric', second: 'numeric',
                     hour12: false
-                });
+                }));
                 const parts = formatter.formatToParts(now);
                 const map = {};
                 parts.forEach(p => map[p.type] = p.value);
@@ -257,7 +280,18 @@
         }
         window.getMoroccoLiveDate = getMoroccoLiveDate;
 
+        // الإزاحة لا تتغير إلا عند تبديل الساعة القانونية: نخزنها مؤقتاً 30 ثانية بدل حسابها في كل استدعاء
+        let _moroccoOffsetCache = { value: 0, at: 0 };
         function getMoroccoAutoOffsetMinutes() {
+            const nowMs = Date.now();
+            if (_moroccoOffsetCache.at && Math.abs(nowMs - _moroccoOffsetCache.at) < 30000) {
+                return _moroccoOffsetCache.value;
+            }
+            const value = _computeMoroccoAutoOffsetMinutes();
+            _moroccoOffsetCache = { value, at: nowMs };
+            return value;
+        }
+        function _computeMoroccoAutoOffsetMinutes() {
             try {
                 const now = new Date();
                 const casaDate = getMoroccoLiveDate();
@@ -10503,8 +10537,14 @@
             if(document.getElementById('todayScheduleBlock')) document.getElementById('todayScheduleBlock').style.display = isAbsence ? 'block' : 'none';
             if(document.getElementById('dashboardAlertBanner')) document.getElementById('dashboardAlertBanner').style.display = 'none';
 
+            // تأجيل تحديث شارات الفروض إلى ما بعد رسم التبويب: كانت تفرض حساب تخطيط الصفحة قبل عرض المحتوى
             if (typeof window.checkSmartExamAlerts === 'function') {
-                window.checkSmartExamAlerts();
+                const runSmartExamAlerts = () => { try { window.checkSmartExamAlerts(); } catch (e) { console.warn(e); } };
+                if (typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(() => setTimeout(runSmartExamAlerts, 0));
+                } else {
+                    setTimeout(runSmartExamAlerts, 0);
+                }
             }
 
             if (isHome) {

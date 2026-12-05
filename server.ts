@@ -103,7 +103,7 @@ function applySecurityHeaders(req: express.Request, res: express.Response, next:
       'Cache-Control',
       reqPath.startsWith('/api/')
         ? 'no-store, no-cache, must-revalidate, private, max-age=0'
-        : 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'
+        : 'no-cache, must-revalidate, max-age=0'
     );
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
@@ -399,7 +399,7 @@ async function startServer() {
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
   app.use(express.static(path.join(process.cwd(), 'public'), {
     setHeaders: (res) => {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     }
   }));
 
@@ -5026,7 +5026,7 @@ export function createHotContext(ownerPath) {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath, {
       setHeaders: (res) => {
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
       }
     }));
     app.all('/api/*', (_req, res) => {

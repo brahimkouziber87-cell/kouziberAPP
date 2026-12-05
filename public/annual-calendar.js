@@ -1568,6 +1568,13 @@
     function syncAllCalendarUnits(showNotification = false) {
         if (!window.db) return;
         try {
+            const calendarFingerprint = () => {
+                const d = window.db || {};
+                try {
+                    return JSON.stringify([d.calendarEvents, d.academicMilestones, d.upcomingExams, d.events, d.officialHolidays, d.teacherLeaves]);
+                } catch (_) { return Math.random().toString(); }
+            };
+            const fingerprintBeforeSync = calendarFingerprint();
             syncOfficialHolidaysWithCalendarEvents();
             syncAcademicMilestonesWithCalendarEvents();
             syncTeacherLeavesWithCalendarEvents();
@@ -1598,7 +1605,8 @@
                 if (window.renderLucide) window.renderLucide();
             }
 
-            if (typeof window.saveDB === 'function') {
+            // الحفظ فقط عند تغيّر بيانات التقويم فعلياً (فتح التبويب وحده لا يستدعي حفظاً كاملاً)
+            if (typeof window.saveDB === 'function' && calendarFingerprint() !== fingerprintBeforeSync) {
                 window.saveDB();
             }
 

@@ -14799,3 +14799,22 @@ body.dark-mode .toggle-btn.active {
     color: #ffffff !important;
     box-shadow: 0 0 0 1px #3b82f6;
 }
+
+/* ===== أداء: تأجيل تخطيط البطاقات خارج الشاشة في التبويبات الثقيلة =====
+   (لوحة القيادة: ~330ms → ~15ms، التقارير: ~180ms → ~15ms عند فتح التبويب)
+   تُستثنى أول بطاقتين وبطاقة البحث السريع لأن قوائمها المنسدلة تتجاوز حدود البطاقة. */
+#dashboardView > :nth-child(n+3):not(#dashQuickStudentSearchCard),
+#reportsView > :nth-child(n+3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+}
+@media print {
+    #dashboardView > *,
+    #reportsView > * {
+        content-visibility: visible;
+    }
+}
+#dashboardView.cv-force-visible > *,
+#reportsView.cv-force-visible > * {
+    content-visibility: visible;
+}
