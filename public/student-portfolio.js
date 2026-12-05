@@ -239,7 +239,7 @@
         let justifiedHours = 0;
         let lateCount = 0;
         let missedHomeworkCount = 0;
-        let doneHomeworkCount = 0;
+        let absentSessionsCount = 0;
 
         const absencesTimeline = [];
 
@@ -252,6 +252,7 @@
             if (part === 'h1') partText = ' (س1: غائب ساعة 1 / حاضر ساعة 2)';
             else if (part === 'h2') partText = ' (س2: حاضر ساعة 1 / غائب ساعة 2)';
 
+            if (r.status === 'غائب' || r.status === 'مبرر') absentSessionsCount++;
             if (r.status === 'غائب') {
                 totalAbsentHours += dur;
                 unjustifiedHours += dur;
@@ -288,8 +289,6 @@
 
             if (r.homework === 'لم ينجز') {
                 missedHomeworkCount++;
-            } else if (r.homework === 'منجز') {
-                doneHomeworkCount++;
             }
         });
 
@@ -405,8 +404,12 @@
         const attendanceRate = Math.max(0, Math.min(100, Math.round(((estimatedTotalClassHours - totalAbsentHours) / estimatedTotalClassHours) * 100)));
 
         // نسبة إنجاز الواجبات
-        const totalHwGiven = missedHomeworkCount + doneHomeworkCount;
-        const homeworkRate = totalHwGiven > 0 ? Math.round((doneHomeworkCount / totalHwGiven) * 100) : 100;
+        // سجل الغياب يحمل افتراضياً homework='منجز' والحاضر المنجز لا سجل له: المقام هو حصص
+        // القسم التي حضرها التلميذ، لا عدد سجلاته (كانت أيام الغياب تحسب واجبات منجزة)
+        const attendedSessions = Math.max(missedHomeworkCount, classSessionDates.size - absentSessionsCount);
+        const homeworkRate = attendedSessions > 0
+            ? Math.max(0, Math.min(100, Math.round(((attendedSessions - missedHomeworkCount) / attendedSessions) * 100)))
+            : 100;
 
         // 4. مؤشر احتمالية التعثر والربط التلقائي بين الغياب التراكمي وتطور الفروض
         const failureRiskData = calculateStudentFailureRiskIndex({

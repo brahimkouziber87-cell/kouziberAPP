@@ -23283,14 +23283,14 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             }
 
             // 2. نسبة إنجاز الواجبات المنزلية
-            const hwRecords = allClassRecords.filter(r => r.homework);
+            // السجلات لا تنشأ إلا عند حدث (غياب، تأخر، واجب غير منجز): التلميذ الحاضر الذي أنجز
+            // واجبه لا سجل له. المقام إذن هو كل حضور التلاميذ بالحصص المسجلة (كنسبة المواظبة)،
+            // وليس عدد السجلات (كانت 28 إخلالاً من 32 سجلاً = 12.5% إنجاز بدل 28 من 120 حضوراً)
             const missedHwCount = allClassRecords.filter(r => r.homework === 'لم ينجز').length;
+            const hwEligible = allClassRecords.length > 0 ? actualPresentCount : 0;
             let hwRate = 100;
-            if (hwRecords.length > 0) {
-                const doneHw = Math.max(0, hwRecords.length - missedHwCount);
-                hwRate = (doneHw / hwRecords.length) * 100;
-            } else if (missedHwCount > 0) {
-                hwRate = Math.max(0, 100 - (missedHwCount * 5));
+            if (hwEligible > 0) {
+                hwRate = Math.max(0, Math.min(100, ((hwEligible - missedHwCount) / hwEligible) * 100));
             }
 
             if (hwRateEl) {
