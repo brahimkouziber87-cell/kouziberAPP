@@ -30489,9 +30489,18 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             };
 
             let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
-            sortedAgenda.forEach(item => {
+            // عناصر من وحدات أخرى (الفرض التعويضي في exam-report.js) تستعمل title/time/category
+            // ونوعاً تقنياً (exam_makeup) بدل text/timeSlot/type العربي: توحيد قبل العرض
+            const technicalTypeLabels = { exam_makeup: 'فرض محروس تعويضي' };
+            const technicalTypeStyle = { exam_makeup: 'فرض محروس' };
+            sortedAgenda.forEach(rawItem => {
+                const item = Object.assign({}, rawItem, {
+                    type: technicalTypeLabels[rawItem.type] || rawItem.type,
+                    text: rawItem.text || rawItem.title || '',
+                    timeSlot: rawItem.timeSlot || rawItem.time || ''
+                });
                 const isPast = item.date && item.date < todayStr;
-                const styleMeta = badgeColors[item.type] || { bg: '#334155', light: '#f8fafc', border: '#e2e8f0', icon: '📌' };
+                const styleMeta = badgeColors[technicalTypeStyle[rawItem.type] || item.type] || { bg: '#334155', light: '#f8fafc', border: '#e2e8f0', icon: '📌' };
                 const isHomework = item.type === 'فرض منزلي' || item.isHomework;
                 const hasEndDate = item.endDate && item.endDate !== item.date;
 
@@ -30503,7 +30512,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                     <span>${styleMeta.icon}</span>
                                     <span>${item.type || 'محطة بيداغوجية'}</span>
                                 </span>
-                                <span style="font-size:0.76rem; font-weight:900; color:#0f172a;">${item.text}</span>
+                                <span style="font-size:0.76rem; font-weight:900; color:#0f172a;">${escapeHtml(item.text)}</span>
                                 ${item.className ? `<span style="background:#ffffff; color:#4338ca; border:1px solid #c7d2fe; padding:1px 7px; border-radius:6px; font-size:0.7rem; font-weight:800;">🏫 ${item.className}</span>` : ''}
                                 ${isHomework ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:1px 7px; border-radius:999px; font-size:0.68rem; font-weight:900;">🚫 تقويم تكويني — لا يُمسك في مسار</span>` : ''}
                             </div>
