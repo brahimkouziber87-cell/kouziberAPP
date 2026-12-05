@@ -6097,12 +6097,13 @@
             if (btn3) btn3.classList.toggle('active', count === 3);
             if (btn4) btn4.classList.toggle('active', count === 4);
 
+            // لا نستبدل قيمة حقل يكتب فيه الأستاذ حالياً
             const coefInput = document.getElementById('subjectCoefInput');
-            if (coefInput) {
+            if (coefInput && document.activeElement !== coefInput) {
                 coefInput.value = coef;
             }
             const weeklyHoursInput = document.getElementById('weeklyHoursInput');
-            if (weeklyHoursInput) {
+            if (weeklyHoursInput && document.activeElement !== weeklyHoursInput) {
                 weeklyHoursInput.value = weeklyHours;
             }
 
@@ -17606,6 +17607,9 @@
 
         function renderStudents() {
             const className = document.getElementById('classSelect').value;
+            // مزامنة لوحة إعدادات القسم (عدد الفروض، الساعات، المعامل) مع القسم المعروض فعلياً،
+            // لأن عدة مسارات تغيّر قيمة classSelect برمجياً دون المرور عبر onClassChange.
+            try { updateExamCountUI(); } catch (_) {}
             const container = document.getElementById('studentsList');
             const date = document.getElementById('datePicker').value;
             const session = document.getElementById('sessionSelect').value;

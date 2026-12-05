@@ -14776,3 +14776,26 @@ body.dark-mode textarea {
 
 
 
+
+/* ===== Dark mode: readable labels & toggle buttons inside dark cards =====
+   Generic labels use var(--primary) (#1e293b), which is invisible on the dark
+   card background (#111827). Labels with their own inline color keep it. */
+body.dark-mode .card label {
+    color: #cbd5e1;
+}
+body.dark-mode .duration-toggle,
+body.dark-mode .exam-count-toggle {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+body.dark-mode .toggle-btn {
+    color: #94a3b8;
+}
+body.dark-mode .toggle-btn:hover {
+    color: #e2e8f0;
+}
+body.dark-mode .toggle-btn.active {
+    background-color: #1e3a8a !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 1px #3b82f6;
+}
