@@ -4679,7 +4679,7 @@ test('Cahier de Textes Deep Pedagogical Audit, Bug Fixes & UI/UX Upgrade v5.0.1:
     win.updateLessonLogStats('1BAC-LSH-1');
     assert.equal(doc.getElementById('lessonLogSessionNum').value, '6', 'Next session number after sessions #1 & #5 must be #6 (no collision)');
     const trackPillText = doc.getElementById('llTrackSpecPill')?.textContent || '';
-    assert.ok(trackPillText.includes('2 س/أسبوع') && trackPillText.includes('2 فروض × 1س'), `llTrackSpecPill must display 1BAC-LSH official specs (got: ${trackPillText})`);
+    assert.ok(trackPillText.includes('2 س/أسبوع') && trackPillText.includes('فرضان × 1س'), `llTrackSpecPill must display 1BAC-LSH official specs (got: ${trackPillText})`);
 
     // 5. Selector View UI: Sticky Footer Bar + Instant Filter Search (#scSelectorTreeSearch)
     win.StructuredCahier.refresh('2BAC-PC-1');

@@ -1037,7 +1037,7 @@ export default function AiRemediationView({
         <div class="box">
             <div>• <b>الهدف التعلمي الإجرائي:</b> ${esc(act.objective)}</div>
             <div style="margin-top: 3px;">• <b>استراتيجية الإنجاز:</b> ${esc(act.strategy)}</div>
-            <div style="margin-top: 3px;">• <b>الغلاف الزمني التقديري:</b> ${act.durationMinutes} دقيقة بحصة الدعم الاستدراكية</div>
+            <div style="margin-top: 3px;">• <b>الغلاف الزمني التقديري:</b> ${arCount(act.durationMinutes, ARABIC_NOUNS.minute)} بحصة الدعم الاستدراكية</div>
         </div>
 
         <div class="section-title">📝 3. النشاط الرياضي التطبيقي المباشر (تمرين المعالجة والاستدراك):</div>
@@ -1827,7 +1827,7 @@ export default function AiRemediationView({
                         <span>📝 تمرين المعالجة التطبيقي المخصص:</span>
                         <span className="inline-flex items-center gap-1 text-[10px] text-amber-800 font-mono">
                           <Clock className="w-3 h-3" />
-                          <span>{activity.durationMinutes} دقيقة</span>
+                          <span>{arCount(activity.durationMinutes, ARABIC_NOUNS.minute)}</span>
                         </span>
                       </div>
                       <div className="text-[11px] font-semibold text-slate-800 whitespace-pre-wrap leading-relaxed">

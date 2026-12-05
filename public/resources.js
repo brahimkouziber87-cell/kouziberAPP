@@ -3637,7 +3637,7 @@
             // 1. Sidebar Total Badge
             const sidebarTotalEl = document.getElementById('sidebarLibTotalBadge');
             if (sidebarTotalEl) {
-                sidebarTotalEl.textContent = currentLibCategoryFilter === 'all' ? `${total} مورد (الكل)` : `إلغاء التصفية (${total})`;
+                sidebarTotalEl.textContent = currentLibCategoryFilter === 'all' ? `${window.arCount ? window.arCount(total, 'resource') : total + ' مورد'} (الكل)` : `إلغاء التصفية (${total})`;
                 sidebarTotalEl.style.background = currentLibCategoryFilter === 'all' ? '#2563eb' : '#ef4444';
             }
 
@@ -3776,7 +3776,7 @@
                                             const realArr = ctx.dataset.realCounts || [];
                                             const val = realArr[ctx.dataIndex] !== undefined ? realArr[ctx.dataIndex] : (ctx.raw || 0);
                                             const p = total > 0 ? Math.round((val / total) * 100) : 0;
-                                            return ` ${ctx.label}: ${val} مورد (${p}%) — انقر للعرض المباشر`;
+                                            return ` ${ctx.label}: ${window.arCount ? window.arCount(val, 'resource') : val + ' مورد'} (${p}%) — انقر للعرض المباشر`;
                                         }
                                     }
                                 }
@@ -3911,7 +3911,7 @@
                                             const realArr = ctx.dataset.realCounts || [];
                                             const val = realArr[ctx.dataIndex] !== undefined ? realArr[ctx.dataIndex] : (ctx.raw || 0);
                                             const p = total > 0 ? Math.round((val / total) * 100) : 0;
-                                            return ` ${ctx.label}: ${val} مورد (${p}%) — انقر لعرض موارد الفئة مباشرة`;
+                                            return ` ${ctx.label}: ${window.arCount ? window.arCount(val, 'resource') : val + ' مورد'} (${p}%) — انقر لعرض موارد الفئة مباشرة`;
                                         }
                                     }
                                 }
@@ -4016,7 +4016,7 @@
                                     rtl: true,
                                     callbacks: {
                                         label: function(ctx) {
-                                            return ` عدد الموارد: ${ctx.raw} ملف/رابط — انقر لعرض موارد هذا المستوى`;
+                                            return ` عدد الموارد: ${window.arCount ? window.arCount(ctx.raw, 'file') : ctx.raw + ' ملف'}/رابط — انقر لعرض موارد هذا المستوى`;
                                         }
                                     }
                                 }
@@ -4088,7 +4088,7 @@
                                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                         <h4 style="margin: 0; font-size: 1rem; font-weight: 900; color: #0f172a;">${headerTitle}</h4>
                                         <span style="background: ${headerBadgeColor}; color: #ffffff; font-size: 0.74rem; font-weight: 800; padding: 2px 10px; border-radius: 9999px;">
-                                            ${matchingResources.length} مورد
+                                            ${window.arCount ? window.arCount(matchingResources.length, 'resource') : matchingResources.length + ' مورد'}
                                         </span>
                                     </div>
                                     <p style="margin: 2px 0 0 0; font-size: 0.76rem; color: #64748b;">
@@ -4725,7 +4725,7 @@
             const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
             const summary = document.getElementById('batchAiSelectionSummary');
             if (summary) {
-                summary.textContent = `تم تحديد ${checkedCount} من أصل ${checkboxes.length} مورد`;
+                summary.textContent = `تم تحديد ${checkedCount} من أصل ${window.arCount ? window.arCount(checkboxes.length, 'resource') : checkboxes.length + ' مورد'}`;
             }
         }
 
@@ -4750,7 +4750,7 @@
                 statusBox.style.color = '#6d28d9';
                 statusBox.innerHTML = `
                     <span class="ui-icon" style="animation: spin 1.2s linear infinite; display: inline-flex;"><span data-lucide="loader-2" data-size="16"></span></span>
-                    <span>جاري تحليل ${itemsToAnalyze.length} مورد بالذكاء الاصطناعي واقتراح المحاور والدروس...</span>
+                    <span>جاري تحليل ${window.arCount ? window.arCount(itemsToAnalyze.length, 'resource') : itemsToAnalyze.length + ' مورد'} بالذكاء الاصطناعي واقتراح المحاور والدروس...</span>
                 `;
                 if (window.lucide) lucide.createIcons();
             }
@@ -4829,7 +4829,7 @@
                 statusBox.style.border = '1px solid #a7f3d0';
                 statusBox.style.color = '#047857';
                 statusBox.innerHTML = `
-                    <span>✓ تم بنجاح تحليل واقتراح التصنيفات لـ ${successCount} مورد! يمكنك مراجعة وتعديل أي اقتراح أدناه ثم الضغط على "اعتماد وحفظ التصنيفات".</span>
+                    <span>✓ تم بنجاح تحليل واقتراح التصنيفات لـ ${window.arCount ? window.arCount(successCount, 'resource') : successCount + ' مورد'}! يمكنك مراجعة وتعديل أي اقتراح أدناه ثم الضغط على "اعتماد وحفظ التصنيفات".</span>
                 `;
             }
 
@@ -4870,7 +4870,7 @@
                 saveDB();
                 renderLibrary();
                 closeBatchAiClassificationModal();
-                window.notifySafeToast(`✓ تم بنجاح اعتماد وتطبيق التصنيف الذكي لـ ${updatedCount} مورد في المكتبة!`);
+                window.notifySafeToast(`✓ تم بنجاح اعتماد وتطبيق التصنيف الذكي لـ ${window.arCount ? window.arCount(updatedCount, 'resource') : updatedCount + ' مورد'} في المكتبة!`);
             } else {
                 window.notifySafeToast('لم يتم تحديد أي تصنيفات لحفظها.');
             }
@@ -5764,7 +5764,7 @@
                     ? `<button type="button" onclick="event.stopPropagation(); if(window.renewStudentSessionPack) window.renewStudentSessionPack('${std.id}');" style="background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; padding:1px 7px; border-radius:99px; font-size:0.67rem; font-weight:800; cursor:pointer;" title="تجديد باقة الحصص وبدء دورة جديدة من اليوم">🔄 تجديد الباقة</button>`
                     : '';
                 const resChip = monthResourcesCount > 0
-                    ? `<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:99px; font-size:0.66rem; font-weight:800;" title="موارد رقمية مرفقة بحصص هذا الشهر">📚 ${monthResourcesCount} مورد</span>`
+                    ? `<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:99px; font-size:0.66rem; font-weight:800;" title="موارد رقمية مرفقة بحصص هذا الشهر">📚 ${window.arCount ? window.arCount(monthResourcesCount, 'resource') : monthResourcesCount + ' مورد'}</span>`
                     : '';
 
                 // Table row
@@ -8356,7 +8356,7 @@
                 }
 
                 if (typeof showAppToast === 'function') {
-                    showAppToast(`تم استيراد ${added} حدث/محطة ومزامنتها مع التقويم السنوي والشهري والمسار البيداغوجي بنجاح! 📅`, 'success');
+                    showAppToast(`تم استيراد ${window.arCount ? window.arCount(added, 'event') : added + ' حدث'}/محطة ومزامنتها مع التقويم السنوي والشهري والمسار البيداغوجي بنجاح! 📅`, 'success');
                 }
                 if (window.renderLucide) window.renderLucide();
             } catch (error) {
@@ -9860,7 +9860,7 @@
                     <div>
                         <div style="font-size: 0.74rem; font-weight: 800; color: #334155; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between;">
                             <span>📌 المحور الدراسي المرتبط:</span>
-                            <span style="font-size: 0.69rem; color: #64748b;">(${res.totalBeforeAxisFilter} مورد إجمالاً)</span>
+                            <span style="font-size: 0.69rem; color: #64748b;">(${window.arCount ? window.arCount(res.totalBeforeAxisFilter, 'resource') : res.totalBeforeAxisFilter + ' مورد'} إجمالاً)</span>
                         </div>
                         <div style="display: flex; flex-wrap: wrap; gap: 5px;">
                             <button type="button" onclick="${selectAxisFn}('all')" style="padding: 4px 9px; border-radius: 9999px; font-size: 0.71rem; font-weight: 800; cursor: pointer; border: 1px solid ${activeAxis === 'all' ? '#0d9488' : '#cbd5e1'}; background: ${activeAxis === 'all' ? '#0d9488' : '#ffffff'}; color: ${activeAxis === 'all' ? '#ffffff' : '#334155'};">
@@ -9991,7 +9991,7 @@
                         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                             <span style="font-size: 0.78rem; font-weight: 900; color: #134e4a; background: #f0fdfa; padding: 3px 10px; border-radius: 9999px; border: 1px solid #99f6e4;">📚 ${lessons.length} درساً</span>
                             <span style="font-size: 0.78rem; font-weight: 800; color: #047857; background: #ecfdf5; padding: 3px 10px; border-radius: 9999px; border: 1px solid #a7f3d0;">✅ ${window.arCount ? window.arCount(coveredLessons, 'lesson') : coveredLessons + ' درس'} مزود بموارد</span>
-                            <span style="font-size: 0.78rem; font-weight: 800; color: #b91c1c; background: #fef2f2; padding: 3px 10px; border-radius: 9999px; border: 1px solid #fecaca;">📄 ${totalPdfs} ملف PDF</span>
+                            <span style="font-size: 0.78rem; font-weight: 800; color: #b91c1c; background: #fef2f2; padding: 3px 10px; border-radius: 9999px; border: 1px solid #fecaca;">📄 ${window.arCount ? window.arCount(totalPdfs, 'file') : totalPdfs + ' ملف'} PDF</span>
                             <span style="font-size: 0.78rem; font-weight: 800; color: #1d4ed8; background: #eff6ff; padding: 3px 10px; border-radius: 9999px; border: 1px solid #bfdbfe;">🎬 ${totalVideos} فيديو توضيحي</span>
                         </div>
                         <span style="font-size: 0.74rem; color: #475569; font-weight: 700;">انقر على أي درس أو محور لعرض ملفات PDF والفيديوهات في اللوحة الجانبية ⬅️</span>

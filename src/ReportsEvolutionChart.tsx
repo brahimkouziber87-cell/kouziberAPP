@@ -909,7 +909,7 @@ export default function ReportsEvolutionChart() {
         if (attendancePillarScore < 75) {
           mathPrescription = `الغياب المتكرر (${totalAbsenceHours}س) أحدث فجوات في تراكم المفاهيم؛ يلزم استدراك الدروس المفقودة فوراً.`;
         } else if (homeworkPillarScore < 75) {
-          mathPrescription = `إهمال سلاسل التمارين (${missedHw} مرات) يضعف مهارة البرهان؛ إلزام التلميذ بحل تمارين تطبيقية متدرجة.`;
+          mathPrescription = `إهمال سلاسل التمارين (${arCount(missedHw, ARABIC_NOUNS.time)}) يضعف مهارة البرهان؛ إلزام التلميذ بحل تمارين تطبيقية متدرجة.`;
         } else {
           mathPrescription = 'إدماج في مجموعات الدعم الموجه للتركيز على الأسئلة الكلاسيكية المضمونة في الامتحان الإشهادي.';
         }

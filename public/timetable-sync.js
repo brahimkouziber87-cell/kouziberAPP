@@ -435,7 +435,7 @@
                 } else if (diffToStart === 1) {
                     timeRemainingLabel = 'تبدأ بعد دقيقة واحدة';
                 } else {
-                    timeRemainingLabel = `تبدأ بعد ${diffToStart} دقيقة (${sess.startTime})`;
+                    timeRemainingLabel = `تبدأ بعد ${window.arCount ? window.arCount(diffToStart, 'minute') : diffToStart + ' دقيقة'} (${sess.startTime})`;
                 }
                 break;
             }
@@ -585,7 +585,7 @@
         if (banner) banner.style.display = 'none';
 
         if (typeof window.showAppToast === 'function') {
-            window.showAppToast(`تم تأجيل التنبيه لمدة ${minutes} دقائق ⏱️`, 'info');
+            window.showAppToast(`تم تأجيل التنبيه لمدة ${window.arCount ? window.arCount(minutes, 'minute') : minutes + ' دقائق'} ⏱️`, 'info');
         }
     }
 

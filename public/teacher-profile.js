@@ -126,7 +126,7 @@
             let parts = [];
             if (years > 0) parts.push(`${years} ${years === 1 ? 'سنة' : years === 2 ? 'سنتان' : years <= 10 ? 'سنوات' : 'سنة'}`);
             if (months > 0) parts.push(`${months} ${months === 1 ? 'شهر' : months === 2 ? 'شهران' : months <= 10 ? 'أشهر' : 'شهراً'}`);
-            if (days > 0 && years === 0) parts.push(`${days} يوم`);
+            if (days > 0 && years === 0) parts.push(`${window.arCount ? window.arCount(days, 'day') : days + ' يوم'}`);
 
             const formatted = parts.length > 0 ? parts.join(' و ') : 'أقل من شهر';
             const decimalYears = Math.max(0, +(years + (months / 12)).toFixed(1));
@@ -327,7 +327,7 @@
                         </span>
                         <span style="background: #faf5ff; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
                             <span data-lucide="graduation-cap" data-size="13"></span>
-                            <span>إجمالي الشواهد: ${totalCertificatesCount} شواهد</span>
+                            <span>إجمالي الشواهد: ${window.arCount ? window.arCount(totalCertificatesCount, 'certificate') : totalCertificatesCount + ' شواهد'}</span>
                         </span>
                         <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
                             <span data-lucide="timer" data-size="13"></span>
@@ -2160,7 +2160,7 @@
                     <!-- رسم 2: توزيع الشواهد المحصل عليها -->
                     <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
                         <div style="font-weight: 900; font-size: 10.5px; color: #6d28d9; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
-                            2. توزيع الشواهد والمؤهلات (${totalCertificatesCount} شواهد)
+                            2. توزيع الشواهد والمؤهلات (${window.arCount ? window.arCount(totalCertificatesCount, 'certificate') : totalCertificatesCount + ' شواهد'})
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <div style="position: relative; width: 104px; height: 104px; flex-shrink: 0;">
@@ -2304,7 +2304,7 @@
                             <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.classesCount, 'class') : stats.classesCount + ' أقسام'}</td>
                             <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.studentsCount, 'student') : stats.studentsCount + ' تلميذ'}</td>
                             <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.lessonsCount, 'session') : stats.lessonsCount + ' حصة'}</td>
-                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${stats.examsCount} فرض</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900;">${window.arCount ? window.arCount(stats.examsCount, 'exam') : stats.examsCount + ' فرض'}</td>
                             <td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 900; color: #047857;">${window.arCount ? window.arCount(totalTrainingHours, 'hour') : totalTrainingHours + ' ساعة'} تدريبية</td>
                         </tr>
                     </tbody>

@@ -720,7 +720,7 @@
                     </div>
                     <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 7px; padding: 7px 8px; text-align: center;">
                         <div style="font-size: 9px; color: #b91c1c; font-weight: 800;">حالات التنبيه الإداري</div>
-                        <div style="font-size: 13.5px; font-weight: 900; color: #991b1b;">${t.totalAlerts} حالة</div>
+                        <div style="font-size: 13.5px; font-weight: 900; color: #991b1b;">${window.arCount ? window.arCount(t.totalAlerts, 'case') : t.totalAlerts + ' حالة'}</div>
                     </div>
                 </div>
 

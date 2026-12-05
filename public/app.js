@@ -7,7 +7,28 @@
                 session: ['حصة', 'حصتان', 'حصص'],
                 lesson: ['درس', 'درسان', 'دروس'],
                 axis: ['محور', 'محوران', 'محاور'],
-                class: ['قسم', 'قسمان', 'أقسام']
+                class: ['قسم', 'قسمان', 'أقسام'],
+                exam: ['فرض', 'فرضان', 'فروض'],
+                note: ['ملاحظة', 'ملاحظتان', 'ملاحظات'],
+                day: ['يوم', 'يومان', 'أيام'],
+                month: ['شهر', 'شهران', 'أشهر'],
+                homework: ['واجب', 'واجبان', 'واجبات'],
+                late: ['تأخر', 'تأخران', 'تأخرات'],
+                minute: ['دقيقة', 'دقيقتان', 'دقائق'],
+                time: ['مرة', 'مرتان', 'مرات'],
+                case: ['حالة', 'حالتان', 'حالات'],
+                milestone: ['محطة', 'محطتان', 'محطات'],
+                resource: ['مورد', 'موردان', 'موارد'],
+                record: ['سجل', 'سجلان', 'سجلات'],
+                item: ['عنصر', 'عنصران', 'عناصر'],
+                appointment: ['موعد', 'موعدان', 'مواعيد'],
+                event: ['حدث', 'حدثان', 'أحداث'],
+                learner: ['متعلم', 'متعلمان', 'متعلمين'],
+                file: ['ملف', 'ملفان', 'ملفات'],
+                alert: ['تنبيه', 'تنبيهان', 'تنبيهات'],
+                certificate: ['شهادة', 'شهادتان', 'شواهد'],
+                course: ['دورة', 'دورتان', 'دورات'],
+                group: ['مجموعة', 'مجموعتان', 'مجموعات'],
             };
             window.arabicNounFor = function(n, forms) {
                 if (typeof forms === 'string') forms = window.ARABIC_NOUNS[forms];
@@ -4914,7 +4935,7 @@
                                     ${isOld ? `<span style="font-size: 0.66rem; padding: 1px 6px; background: #fee2e2; color: #b91c1c; border-radius: 4px; font-weight: 600;">أكثر من موسم (${escapeHtml(analysis.season)})</span>` : ''}
                                 </div>
                                 <div style="font-size: 0.74rem; color: #64748b;">
-                                    ${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'}(ة)${analysis.recordsCount > 0 ? ` • ${analysis.recordsCount} سجل` : ''}${analysis.gradesCount > 0 ? ` • ${analysis.gradesCount} نقط` : ''}${analysis.season !== 'غير محدد' ? ` • ${escapeHtml(analysis.season)}` : ''}
+                                    ${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'}(ة)${analysis.recordsCount > 0 ? ` • ${window.arCount ? window.arCount(analysis.recordsCount, 'record') : analysis.recordsCount + ' سجل'}` : ''}${analysis.gradesCount > 0 ? ` • ${analysis.gradesCount} نقط` : ''}${analysis.season !== 'غير محدد' ? ` • ${escapeHtml(analysis.season)}` : ''}
                                 </div>
                             </div>
                         </div>
@@ -5049,7 +5070,7 @@
                                     <span style="font-size: 0.68rem; padding: 1px 6px; background: #fee2e2; color: #991b1b; border-radius: 4px; font-weight: 600;">${cand.season}</span>
                                 </div>
                                 <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">
-                                    ${window.arCount ? window.arCount(cand.studentsCount, 'student') : cand.studentsCount + ' تلميذ'}(ة) • ${cand.recordsCount} سجل غياب • ${cand.gradesCount} نقطة
+                                    ${window.arCount ? window.arCount(cand.studentsCount, 'student') : cand.studentsCount + ' تلميذ'}(ة) • ${window.arCount ? window.arCount(cand.recordsCount, 'record') : cand.recordsCount + ' سجل'} غياب • ${cand.gradesCount} نقطة
                                 </div>
                             </div>
                         </div>
@@ -5281,7 +5302,7 @@
             if (typeof renderStudents === 'function' && activeTab === 'absence') renderStudents();
 
             closePurgeOldArchiveModal();
-            showAppToast(`تم بنجاح حذف ${window.arCount ? window.arCount(count, 'class') : count + ' قسم'}(اً) قديماً وتفريغ ${deletedRecords} سجل غياب و${deletedGrades} نقطة فرض. تم تحسين أداء المنظومة!`, 'success');
+            showAppToast(`تم بنجاح حذف ${window.arCount ? window.arCount(count, 'class') : count + ' قسم'}(اً) قديماً وتفريغ ${window.arCount ? window.arCount(deletedRecords, 'record') : deletedRecords + ' سجل'} غياب و${deletedGrades} نقطة فرض. تم تحسين أداء المنظومة!`, 'success');
         }
 
         window.openPurgeOldArchiveModal = openPurgeOldArchiveModal;
@@ -5547,7 +5568,7 @@
 
                 const message = repaired > 0
                     ? `اكتمل فحص وتدقيق البيانات بنجاح: تم فحص ${Object.keys(db.classes).length} قسماً و${totalStudents} تلميذاً، وتم تنظيف وتصحيح (${repaired}) عنصر مكرر أو غير متسق لضمان سلامة وكفاءة المنظومة 100%!`
-                    : `اكتمل فحص اتساق البيانات بنجاح: تم تدقيق ${Object.keys(db.classes).length} قسماً و${totalStudents} تلميذاً و${totalRecords} سجل حضور؛ جميع الروابط والسجلات متسقة وخالية من التكرار 100%!`;
+                    : `اكتمل فحص اتساق البيانات بنجاح: تم تدقيق ${Object.keys(db.classes).length} قسماً و${totalStudents} تلميذاً و${window.arCount ? window.arCount(totalRecords, 'record') : totalRecords + ' سجل'} حضور؛ جميع الروابط والسجلات متسقة وخالية من التكرار 100%!`;
                 showAppToast(message, 'success');
             } catch(e) {
                 console.error('Data integrity check failed:', e);
@@ -6392,7 +6413,7 @@
             renderStudents();
             if (typeof renderTimetableMatrix === 'function') renderTimetableMatrix();
             if (!silent && typeof showToast === 'function') {
-                showToast(`تم التعرف التلقائي على قسم «${className}»: ${window.arCount ? window.arCount(rec.weeklyHours, 'hour') : rec.weeklyHours + ' ساعات'} أسبوعياً • ${rec.examsCount} فروض • المعامل ${rec.coef}`, 'success');
+                showToast(`تم التعرف التلقائي على قسم «${className}»: ${window.arCount ? window.arCount(rec.weeklyHours, 'hour') : rec.weeklyHours + ' ساعات'} أسبوعياً • ${window.arCount ? window.arCount(rec.examsCount, 'exam') : rec.examsCount + ' فروض'} • المعامل ${rec.coef}`, 'success');
             }
         }
         function autoApplyCurrentClassCurriculum() {
@@ -12380,11 +12401,11 @@
                     </td>
                     <td style="padding: 8px 10px; text-align: center; font-size: 0.78rem;">
                         <span style="color: ${profile.absentHours > 0 ? '#dc2626' : '#15803d'}; font-weight: 800;">${profile.absentHours} س غياب</span>
-                        ${profile.lateCount > 0 ? `<div style="color: #d97706; font-size: 0.7rem;">${profile.lateCount} تأخر</div>` : ''}
+                        ${profile.lateCount > 0 ? `<div style="color: #d97706; font-size: 0.7rem;">${window.arCount ? window.arCount(profile.lateCount, 'late') : profile.lateCount + ' تأخر'}</div>` : ''}
                     </td>
                     <td style="padding: 8px 10px; text-align: center; font-size: 0.78rem;">
                         <span style="color: #334155; font-weight: 700;">${escNotesHtml(profile.behaviorStatus)}</span>
-                        ${profile.missedHw > 0 ? `<div style="color: #7c3aed; font-size: 0.7rem; font-weight: bold;">أهمل ${profile.missedHw} واجب</div>` : ''}
+                        ${profile.missedHw > 0 ? `<div style="color: #7c3aed; font-size: 0.7rem; font-weight: bold;">أهمل ${window.arCount ? window.arCount(profile.missedHw, 'homework') : profile.missedHw + ' واجب'}</div>` : ''}
                     </td>
                     <td style="padding: 8px 10px; text-align: center; font-size: 0.74rem;">
                         <span style="background:${dim.catMeta.bg}; color:${dim.catMeta.color}; border:1px solid ${dim.catMeta.border}; padding:2px 7px; border-radius:6px; font-weight:800;">${dim.catMeta.icon} ${dim.catMeta.label}</span>
@@ -12481,7 +12502,7 @@
             renderNotes();
             closeBatchClassRemarksModal();
             if (typeof showNotification === 'function') {
-                showNotification(`تم اعتماد ${addedCount} ملاحظة جديدة وتحديث ${updatedCount} ملاحظة في سجل القسم بنجاح`, 'success');
+                showNotification(`تم اعتماد ${addedCount} ملاحظة جديدة وتحديث ${window.arCount ? window.arCount(updatedCount, 'note') : updatedCount + ' ملاحظة'} في سجل القسم بنجاح`, 'success');
             } else {
                 window.notifySafeToast(`تم حفظ الملاحظات التربوية بنجاح.`);
             }
@@ -12849,7 +12870,7 @@
             const totalClassNotes = db.notes[className].length;
             const totalClassHw = getUnifiedClassHomeworkList(className).length;
             if (quickStatsEl) {
-                quickStatsEl.textContent = `🏫 ${className}: ${totalClassNotes} ملاحظة · ${totalClassHw} واجب منزلي`;
+                quickStatsEl.textContent = `🏫 ${className}: ${window.arCount ? window.arCount(totalClassNotes, 'note') : totalClassNotes + ' ملاحظة'} · ${totalClassHw} واجب منزلي`;
             }
 
             if (typeof renderNotesCategoryPills === 'function') {
@@ -12909,7 +12930,7 @@
                 });
             }
 
-            if (countBadge) countBadge.textContent = `${filteredNotes.length} ملاحظة`;
+            if (countBadge) countBadge.textContent = `${window.arCount ? window.arCount(filteredNotes.length, 'note') : filteredNotes.length + ' ملاحظة'}`;
 
             if (filteredNotes.length === 0) {
                 list.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 20px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">لا توجد ملاحظات مسجلة مطابقة للبحث أو الفلترة الحالية.</div>';
@@ -15459,7 +15480,7 @@
                         if (typeof renderNotes === 'function') renderNotes();
                         if (typeof onNotesStudentSelectChange === 'function') onNotesStudentSelectChange();
                         if (typeof showFeedbackToast === 'function') {
-                            showFeedbackToast(`تم استيراد ${totalUpdatedGrades} نقطة و ${totalUpdatedRemarks} ملاحظة لـ ${window.arCount ? window.arCount(totalUpdatedStudents, 'student') : totalUpdatedStudents + ' تلميذ'} من قالب مسار بنجاح! 📥✨`);
+                            showFeedbackToast(`تم استيراد ${totalUpdatedGrades} نقطة و ${window.arCount ? window.arCount(totalUpdatedRemarks, 'note') : totalUpdatedRemarks + ' ملاحظة'} لـ ${window.arCount ? window.arCount(totalUpdatedStudents, 'student') : totalUpdatedStudents + ' تلميذ'} من قالب مسار بنجاح! 📥✨`);
                         } else {
                             window.notifySafeToast(`✓ تم استيراد بيانات قالب مسار بنجاح!\n• الأقسام: ${targetClassesUpdated.join('، ')}\n• التلاميذ المحيّنون: ${totalUpdatedStudents}\n• النقط المستوردة: ${totalUpdatedGrades}\n• الملاحظات المستوردة: ${totalUpdatedRemarks}`);
                         }
@@ -18500,7 +18521,7 @@
             }
             saveDB();
             refreshAlertsByType(type);
-            showAppToast(`تمت استعادة ${restored} تنبيهات بنجاح`, 'success');
+            showAppToast(`تمت استعادة ${window.arCount ? window.arCount(restored, 'alert') : restored + ' تنبيهات'} بنجاح`, 'success');
         }
 
         function snoozeAlert(containerId, alertType) {
@@ -19647,7 +19668,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 if (selList.length >= 2) {
                     summaryEl.innerHTML = `
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                            <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:900;">✓ وضع الدمج نشط (${selList.length} مجموعات)</span>
+                            <span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:900;">✓ وضع الدمج نشط (${window.arCount ? window.arCount(selList.length, 'group') : selList.length + ' مجموعات'})</span>
                             <span>الأقسام المدمجة: <strong>${selList.map(c => escapeHtml(c)).join(' + ')}</strong></span>
                         </div>
                         <span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 9px; border-radius:6px; font-size:0.72rem; font-weight:900;">إجمالي التلاميذ المدمجين: ${window.arCount ? window.arCount(totalStudents, 'student') : totalStudents + ' تلميذ'}(ة)</span>
@@ -20833,12 +20854,12 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
             if (totalAllTimeAbsent === 0 && totalAllTimeLate > 0) {
                 patternType = 'late_only';
-                patternTitle = `حضور منتظم مع تأخرات (${totalAllTimeLate} مرات)`;
+                patternTitle = `حضور منتظم مع تأخرات (${window.arCount ? window.arCount(totalAllTimeLate, 'time') : totalAllTimeLate + ' مرات'})`;
                 patternBadge = 'تنبيه المواقيت';
                 patternColor = '#b45309';
                 patternBg = '#fef3c7';
                 patternBorder = '#fcd34d';
-                patternDesc = `التلميذ(ة) مواظب على الحضور غير أنه سجل ${totalAllTimeLate} تأخرات (أغلبها يوم ${peakDay.name})؛ يُنصح بالحرص على الالتحاق المبكر بالقسم.`;
+                patternDesc = `التلميذ(ة) مواظب على الحضور غير أنه سجل ${window.arCount ? window.arCount(totalAllTimeLate, 'late') : totalAllTimeLate + ' تأخرات'} (أغلبها يوم ${peakDay.name})؛ يُنصح بالحرص على الالتحاق المبكر بالقسم.`;
             } else if (totalAllTimeAbsent > 0) {
                 if (peakDay.pct >= 45 && peakDay.hours >= 2) {
                     patternType = 'selective_weekday';
@@ -21175,7 +21196,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             badgeSymbol = '📚';
                         }
 
-                        const dTip = `${wd.name} ${day.dateStr} (أسبوع ${w.weekNum}): ` + (hrs > 0 ? `${hrs}س غياب (${unjust}س غير مبرر)` : (late > 0 ? `${late} تأخر` : (hw > 0 ? `${hw} واجب غير منجز` : (isHol ? 'عطلة رسمية' : 'حضور تام'))));
+                        const dTip = `${wd.name} ${day.dateStr} (أسبوع ${w.weekNum}): ` + (hrs > 0 ? `${hrs}س غياب (${unjust}س غير مبرر)` : (late > 0 ? `${window.arCount ? window.arCount(late, 'late') : late + ' تأخر'}` : (hw > 0 ? `${hw} واجب غير منجز` : (isHol ? 'عطلة رسمية' : 'حضور تام'))));
 
                         return `
                             <td class="shm-timeline-cell"
@@ -22292,7 +22313,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 <div id="studentAttendancePrintComponent" style="display: ${(typeof getStudentPrintModeOptions === 'function' ? getStudentPrintModeOptions().incidentsLog !== false : true) ? 'block' : 'none'}; background: #ffffff; border: 1.5px solid #1e293b; border-radius: 6px; padding: 12px; margin-bottom: 14px;" class="student-incidents-log-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px;">
                         <strong style="color: #0f172a; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;">
-                            <span>📅</span> جدول سجل الوقائع والمواظبة الزمني (${periodAbsences.length} غياب بـ ${absentHours} س · ${lateCount} تأخر · ${missedHw} إخلال بالواجب · ${emptyDateEntries.length} تواريخ بدون وقائع)
+                            <span>📅</span> جدول سجل الوقائع والمواظبة الزمني (${periodAbsences.length} غياب بـ ${absentHours} س · ${window.arCount ? window.arCount(lateCount, 'late') : lateCount + ' تأخر'} · ${missedHw} إخلال بالواجب · ${emptyDateEntries.length} تواريخ بدون وقائع)
                         </strong>
                         <span style="font-size: 0.76rem; color: #475569; font-weight: 700;">
                             مصنف زمنياً بتواريخ الوقائع والتواريخ الفارغة بتنسيق موحد
@@ -23306,7 +23327,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 absenceRateEl.style.color = absenceRate > 10 ? '#dc2626' : (absenceRate > 0 ? '#ea580c' : '#16a34a');
             }
             if (absenceHoursEl) {
-                absenceHoursEl.textContent = `${absentHoursTotal} س غياب (${absentCount} حالة)`;
+                absenceHoursEl.textContent = `${absentHoursTotal} س غياب (${window.arCount ? window.arCount(absentCount, 'case') : absentCount + ' حالة'})`;
             }
 
             // 2. نسبة إنجاز الواجبات المنزلية
@@ -26332,7 +26353,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                 <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                                     <span>منحنى تطور متوسط نقط التلاميذ لكل مادة وفرض ودرس على حدة</span>
                                     <span style="font-size: 0.72rem; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 999px; font-weight: 700; border: 1px solid #bae6fd;">
-                                        ${allExamItems.length} محطات تقويم
+                                        ${window.arCount ? window.arCount(allExamItems.length, 'milestone') : allExamItems.length + ' محطات'} تقويم
                                     </span>
                                 </h3>
                                 <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: #64748b;">
@@ -29363,7 +29384,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             <div style="background: white; border: 1px solid #cbd5e1; border-radius: 4px; padding: ${isA5 ? '4px' : '6px'};">
                                 <div style="color: #64748b; font-size: ${isA5 ? '8.2px' : '9.8px'};">عدم إنجاز الواجب المنزلي</div>
                                 <div style="font-size: ${isA5 ? '10.5px' : '12.5px'}; font-weight: bold; color: ${missedHw > 0 ? '#7e22ce' : '#16a34a'}; margin-top: 2px;">
-                                    ${missedHw} مرات
+                                    ${window.arCount ? window.arCount(missedHw, 'time') : missedHw + ' مرات'}
                                 </div>
                             </div>
                         </div>
@@ -30884,7 +30905,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     if (!notifiedClasses[notifyKey]) {
                         notifiedClasses[notifyKey] = true;
 
-                        let bodyMsg = `حان وقت التحضير لحصة ${slot.class} التي ستبدأ بعد ${diffMins} دقيقة (على الساعة ${slot.time}).`;
+                        let bodyMsg = `حان وقت التحضير لحصة ${slot.class} التي ستبدأ بعد ${window.arCount ? window.arCount(diffMins, 'minute') : diffMins + ' دقيقة'} (على الساعة ${slot.time}).`;
                         if (slot.note) bodyMsg += `\nملاحظة للحصة: ${slot.note}`;
 
                         new Notification("تذكير باقتراب موعد الحصة", {
@@ -30994,7 +31015,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         if (evt.type === 'meeting') typeText = "اجتماع/لقاء";
                         if (evt.type === 'holiday') typeText = "عطلة/مناسبة وطنية";
 
-                        let dayText = diffDays === 0 ? "اليوم" : (diffDays === 1 ? "غداً" : `بعد ${diffDays} أيام`);
+                        let dayText = diffDays === 0 ? "اليوم" : (diffDays === 1 ? "غداً" : `بعد ${window.arCount ? window.arCount(diffDays, 'day') : diffDays + ' أيام'}`);
 
                         try {
                             new Notification(`تذكير: ${typeText}`, {
@@ -32408,11 +32429,11 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                         </div>
                         <div style="background: #fef2f2; border: 1px solid #fecaca; border-right: 4px solid #dc2626; border-radius: 9px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-size: 0.76rem; color: #991b1b; font-weight: 700;">أيام الفروض والمحطات:</span>
-                            <strong style="font-size: 0.92rem; color: #dc2626; font-weight: 900;">${milestoneDaysCount} يوم</strong>
+                            <strong style="font-size: 0.92rem; color: #dc2626; font-weight: 900;">${window.arCount ? window.arCount(milestoneDaysCount, 'day') : milestoneDaysCount + ' يوم'}</strong>
                         </div>
                         <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-right: 4px solid #7c3aed; border-radius: 9px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-size: 0.76rem; color: #6b21a8; font-weight: 700;">أيام العطل والرخص:</span>
-                            <strong style="font-size: 0.92rem; color: #7c3aed; font-weight: 900;">${holidayDaysCount} يوم</strong>
+                            <strong style="font-size: 0.92rem; color: #7c3aed; font-weight: 900;">${window.arCount ? window.arCount(holidayDaysCount, 'day') : holidayDaysCount + ' يوم'}</strong>
                         </div>
                     </div>
 
@@ -33532,7 +33553,7 @@ window.isPresentationMode = isPresentationMode;
             if ("Notification" in window && Notification.permission === "granted") {
                 try {
                     const notifTitle = `🔔 تذكير الثامنة صباحاً: ملخص مهام اليوم`;
-                    let notifBody = `لديك اليوم في التقويم: ${data.exams.length} فروض، ${data.meetings.length} اجتماعات، ${data.tasks.length} واجبات.`;
+                    let notifBody = `لديك اليوم في التقويم: ${data.exams.length} فروض، ${data.meetings.length} اجتماعات، ${window.arCount ? window.arCount(data.tasks.length, 'homework') : data.tasks.length + ' واجبات'}.`;
                     if (data.totalCount === 0) {
                         notifBody = `لا توجد مهام أو فروض مجدولة لليوم. نتمنى لك يوماً سعيداً!`;
                     }
@@ -35077,7 +35098,7 @@ window.isPresentationMode = isPresentationMode;
                 if (track) {
                     const exCount = Number(track.examsPerSemester) || 3;
                     const exDur = Number(track.examDuration) || 2;
-                    trackSpecPill.textContent = `${track.shortName || lvl} · ${track.weeklyHours || 5} س/أسبوع · المعامل ${track.coefficient || 4} · ${exCount} فروض × ${exDur}س`;
+                    trackSpecPill.textContent = `${track.shortName || lvl} · ${track.weeklyHours || 5} س/أسبوع · المعامل ${track.coefficient || 4} · ${window.arCount ? window.arCount(exCount, 'exam') : exCount + ' فروض'} × ${exDur}س`;
                     trackSpecPill.style.display = 'inline-flex';
                 } else {
                     trackSpecPill.style.display = 'none';
@@ -37652,7 +37673,7 @@ window.isPresentationMode = isPresentationMode;
                 }
             }
 
-            if (countBadge) countBadge.textContent = `${collected.length} مورد`;
+            if (countBadge) countBadge.textContent = `${window.arCount ? window.arCount(collected.length, 'resource') : collected.length + ' مورد'}`;
 
             // Filter by active tab
             const activeFilter = window._activeSidebarResourceFilter || 'all';
@@ -40846,7 +40867,7 @@ window.isPresentationMode = isPresentationMode;
                             <span>•</span>
                             <span>المعامل: <strong style="color:#1e3a8a;">${streamCfg.coefficient}</strong></span>
                             <span>•</span>
-                            <span>فروض الدورة: <strong style="color:#6d28d9;">${streamCfg.examsPerSemester} فروض (${streamCfg.examDurationHours}س)</strong></span>
+                            <span>فروض الدورة: <strong style="color:#6d28d9;">${window.arCount ? window.arCount(streamCfg.examsPerSemester, 'exam') : streamCfg.examsPerSemester + ' فروض'} (${streamCfg.examDurationHours}س)</strong></span>
                             <span>•</span>
                             <span>الدروس المستوفاة: <strong style="color:#15803d;">${completedLessonsCount}</strong> / ${totalTargetLessonsCount} ${inProgressLessonsCount > 0 ? `(+${inProgressLessonsCount} قيد الإنجاز)` : ''}</span>
                         </div>
@@ -45878,7 +45899,7 @@ ${log.notes || 'سير الحصة عادي'}
                         </div>
                         <div>المادة المدرسة: <strong style="color: #1e3a8a;">${pSubject} (Mathématiques)</strong></div>
                         <div>الأستاذ(ة): <strong style="color: #0f172a;">${pName}</strong></div>
-                        ${className ? `<div>القسم: <strong style="color: #1e3a8a; font-size: 0.92rem;">${className}</strong> ${classCoef ? `<span style="font-size: 0.72rem; color: #475569;">(المعامل: ${classCoef} · ${classExams} فروض)</span>` : ''}</div>` : ''}
+                        ${className ? `<div>القسم: <strong style="color: #1e3a8a; font-size: 0.92rem;">${className}</strong> ${classCoef ? `<span style="font-size: 0.72rem; color: #475569;">(المعامل: ${classCoef} · ${window.arCount ? window.arCount(classExams, 'exam') : classExams + ' فروض'})</span>` : ''}</div>` : ''}
                         <div style="color: #64748b; font-size: 0.72rem; margin-top: 2px;">تاريخ الإصدار والتوثيق: <strong style="color: #0f172a;">${docDate || formatLocalDate()}</strong></div>
                     </div>
                 </div>
@@ -47477,8 +47498,8 @@ ${log.notes || 'سير الحصة عادي'}
                             <tr style="background: #f8fafc;">
                                 <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #0f172a;">${students.length} تلميذاً وتلميذة</td>
                                 <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #1d4ed8;">${window.arCount ? window.arCount(totalSessions, 'session') : totalSessions + ' حصة'} رسمية</td>
-                                <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #dc2626;">${absentCount} حالة</td>
-                                <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #d97706;">${lateCount} حالة</td>
+                                <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #dc2626;">${window.arCount ? window.arCount(absentCount, 'case') : absentCount + ' حالة'}</td>
+                                <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #d97706;">${window.arCount ? window.arCount(lateCount, 'case') : lateCount + ' حالة'}</td>
                                 <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #16a34a;">${successRate}</td>
                             </tr>
                         </tbody>
@@ -47508,7 +47529,7 @@ ${log.notes || 'سير الحصة عادي'}
                         </div>
                         <div style="background: #fdf2f8; border: 1px solid #fbcfe8; padding: 6px; border-radius: 6px;">
                             <div style="color: #64748b; font-size: 0.72rem;">موارد رقمية مستثمرة</div>
-                            <div style="font-weight: 900; color: #be185d; font-size: 1.05rem;">${classResources.length} مورد</div>
+                            <div style="font-weight: 900; color: #be185d; font-size: 1.05rem;">${window.arCount ? window.arCount(classResources.length, 'resource') : classResources.length + ' مورد'}</div>
                         </div>
                     </div>
                     ${logs.some(l => l.isExtraSession || l.isRemedial || l.outOfSchedule || l.sessionType === 'soutien' || l.sessionType === 'rattrapage') ? `
@@ -51439,7 +51460,7 @@ ${log.notes || 'سير الحصة عادي'}
                             severityKey = 'hw_late';
                             severityLabel = (lateCount >= 3 && missedHw >= 3)
                                 ? 'إهمال واجبات وتأخر متكرر'
-                                : (missedHw >= 3 ? `إهمال واجبات (${missedHw} مرات)` : `تأخرات متكررة (${lateCount} مرات)`);
+                                : (missedHw >= 3 ? `إهمال واجبات (${window.arCount ? window.arCount(missedHw, 'time') : missedHw + ' مرات'})` : `تأخرات متكررة (${window.arCount ? window.arCount(lateCount, 'time') : lateCount + ' مرات'})`);
                             severityBadgeClass = 'dash-badge-info';
                         }
 
@@ -51865,7 +51886,7 @@ ${log.notes || 'سير الحصة عادي'}
                 if (remSessionsEl) {
                     remSessionsEl.textContent = totalRemainingSessions > 0
                         ? `${window.arCount ? window.arCount(totalRemainingSessions, 'session') : totalRemainingSessions + ' حصة'} فعلية متبقية`
-                        : `${netSchoolDaysElapsed} يوم دراسة فعلي منقضٍ`;
+                        : `${window.arCount ? window.arCount(netSchoolDaysElapsed, 'day') : netSchoolDaysElapsed + ' يوم'} دراسة فعلي منقضٍ`;
                 }
 
                 const progressFillEl = document.getElementById('dashSchoolYearProgressFill');
@@ -51962,16 +51983,16 @@ ${log.notes || 'سير الحصة عادي'}
                 if (endEl) endEl.textContent = `إلى ${formatArDate(endDate)}`;
 
                 const elapsedEl = document.getElementById('dashSchoolYearDaysElapsed');
-                if (elapsedEl) elapsedEl.textContent = `${elapsedDays} يوم (${pctElapsed.toFixed(0)}%)`;
+                if (elapsedEl) elapsedEl.textContent = `${window.arCount ? window.arCount(elapsedDays, 'day') : elapsedDays + ' يوم'} (${pctElapsed.toFixed(0)}%)`;
 
                 const netTotalSubEl = document.getElementById('dashNetSchoolDaysTotalSub');
-                if (netTotalSubEl) netTotalSubEl.textContent = `صافي الموسم: ${netSchoolDaysTotal} يوم دراسة`;
+                if (netTotalSubEl) netTotalSubEl.textContent = `صافي الموسم: ${window.arCount ? window.arCount(netSchoolDaysTotal, 'day') : netSchoolDaysTotal + ' يوم'} دراسة`;
 
                 const remainingEl = document.getElementById('dashSchoolYearDaysRemaining');
-                if (remainingEl) remainingEl.textContent = `${remainingDays} يوم (${pctRemaining.toFixed(0)}%)`;
+                if (remainingEl) remainingEl.textContent = `${window.arCount ? window.arCount(remainingDays, 'day') : remainingDays + ' يوم'} (${pctRemaining.toFixed(0)}%)`;
 
                 const semBreakdownEl = document.getElementById('dashSemesterBreakdownSub');
-                if (semBreakdownEl) semBreakdownEl.textContent = `د1: ${s1NetDays} يوم | د2: ${s2NetDays} يوم`;
+                if (semBreakdownEl) semBreakdownEl.textContent = `د1: ${window.arCount ? window.arCount(s1NetDays, 'day') : s1NetDays + ' يوم'} | د2: ${window.arCount ? window.arCount(s2NetDays, 'day') : s2NetDays + ' يوم'}`;
 
                 // تحديث العطل المتبقية والرادار المصغر
                 let holStats = null;
@@ -51981,7 +52002,7 @@ ${log.notes || 'سير الحصة عادي'}
                 const remHolEl = document.getElementById('dashRemainingHolidaysCount');
                 if (remHolEl) {
                     const remHolDays = (holStats && typeof holStats.remainingHolidayDays === 'number') ? holStats.remainingHolidayDays : 0;
-                    remHolEl.textContent = `${remHolDays} يوم عطلة متبقٍ`;
+                    remHolEl.textContent = `${window.arCount ? window.arCount(remHolDays, 'day') : remHolDays + ' يوم'} عطلة متبقٍ`;
                 }
 
                 const nextHolInfo = (typeof window.getActiveOrUpcomingHoliday === 'function') ? window.getActiveOrUpcomingHoliday() : null;
@@ -51994,7 +52015,7 @@ ${log.notes || 'سير الحصة عادي'}
                         const isHolActive = (nextHolInfo.status === 'active' || nextHolInfo.type === 'active');
                         nextHolMiniEl.textContent = isHolActive
                             ? `جارية الآن (متبقي ${holDays}ي)`
-                            : `الأقرب بعد ${holDays} يوم`;
+                            : `الأقرب بعد ${window.arCount ? window.arCount(holDays, 'day') : holDays + ' يوم'}`;
                     } else {
                         nextHolMiniEl.textContent = `موسم مكتمل`;
                     }
@@ -52012,7 +52033,7 @@ ${log.notes || 'سير الحصة عادي'}
                             : '';
                         const badgeTxt = isHolActive
                             ? `<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">جارية (${holDays}ي)</span>`
-                            : `<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">بعد ${holDays} يوم</span>`;
+                            : `<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">بعد ${window.arCount ? window.arCount(holDays, 'day') : holDays + ' يوم'}</span>`;
                         radarHolEl.innerHTML = `<span>🌴</span> <span style="color:#0f172a;">${hTitle}</span> ${dateSpan} ${badgeTxt}`;
                     } else {
                         radarHolEl.innerHTML = `<span>🌴</span> <span>لا توجد عطل متبقية في هذا الموسم</span>`;
@@ -52032,7 +52053,7 @@ ${log.notes || 'سير الحصة عادي'}
                             : '';
                         const mBadge = isMsActive
                             ? `<span style="background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">جارية الآن</span>`
-                            : `<span style="background:#ede9fe;color:#6d28d9;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">بعد ${msDays} يوم</span>`;
+                            : `<span style="background:#ede9fe;color:#6d28d9;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">بعد ${window.arCount ? window.arCount(msDays, 'day') : msDays + ' يوم'}</span>`;
                         radarMsEl.innerHTML = `<span>📌</span> <span title="${mTitle}">${shortTitle}</span> ${msDateSpan} ${mBadge}`;
                     } else {
                         radarMsEl.innerHTML = `<span>📌</span> <span>كافة المحطات التربوية منجزة</span>`;
@@ -53175,12 +53196,12 @@ ${log.notes || 'سير الحصة عادي'}
                 const classSelect = document.getElementById('dashClassFilter');
                 if (classSelect) {
                     const currentVal = _dashboardFilter.class;
-                    let optsHtml = `<option value="all">جميع الأقسام معاً (${stats.totalCount} حالة)</option>`;
+                    let optsHtml = `<option value="all">جميع الأقسام معاً (${window.arCount ? window.arCount(stats.totalCount, 'case') : stats.totalCount + ' حالة'})</option>`;
                     const classes = Object.keys(db.classes || {});
                     classes.forEach(c => {
                         const count = stats.classStatsMap[c]?.total || 0;
                         const isSel = (c === currentVal) ? 'selected' : '';
-                        optsHtml += `<option value="${c}" ${isSel}>${c} (${count} حالة)</option>`;
+                        optsHtml += `<option value="${c}" ${isSel}>${c} (${window.arCount ? window.arCount(count, 'case') : count + ' حالة'})</option>`;
                     });
                     classSelect.innerHTML = optsHtml;
                     if (currentVal && (classes.includes(currentVal) || currentVal === 'all')) {
@@ -53238,7 +53259,7 @@ ${log.notes || 'سير الحصة عادي'}
                                         <div style="width: ${cStat.total > 0 ? (cStat.hwLate / cStat.total) * percent : 0}%; background: #0284c7;" title="واجب/تأخر"></div>
                                     </div>
                                     <div style="width: 60px; text-align: left; font-size: 0.75rem; font-weight: 800; color: ${cStat.total > 0 ? '#0f172a' : '#94a3b8'};">
-                                        ${cStat.total} حالة
+                                        ${window.arCount ? window.arCount(cStat.total, 'case') : cStat.total + ' حالة'}
                                     </div>
                                 </div>
                             `;
@@ -53723,7 +53744,7 @@ ${log.notes || 'سير الحصة عادي'}
                         alertSeverityClass = 'dash-badge-warning';
                     } else if (s.isHwLate) {
                         alertTitle = `تكرار إهمال الواجبات والتأخر`;
-                        alertDetails = `واجبات مهملة: ${s.missedHw} مرات | تأخرات: ${s.lateCount} مرات`;
+                        alertDetails = `واجبات مهملة: ${window.arCount ? window.arCount(s.missedHw, 'time') : s.missedHw + ' مرات'} | تأخرات: ${window.arCount ? window.arCount(s.lateCount, 'time') : s.lateCount + ' مرات'}`;
                         alertType = 'alert_hw_late';
                         alertSeverityClass = 'dash-badge-info';
                     }
@@ -53939,7 +53960,7 @@ ${log.notes || 'سير الحصة عادي'}
             }
             if (diffDays < 0) {
                 const daysOver = Math.abs(diffDays);
-                const dayWord = (daysOver === 1) ? 'يوم' : (daysOver === 2 ? 'يومين' : (daysOver <= 10 ? `${daysOver} أيام` : `${daysOver} يوماً`));
+                const dayWord = (daysOver === 1) ? 'يوم' : (daysOver === 2 ? 'يومين' : (daysOver <= 10 ? `${window.arCount ? window.arCount(daysOver, 'day') : daysOver + ' أيام'}` : `${daysOver} يوماً`));
                 return {
                     key: 'overdue',
                     label: `فات موعد التسليم (متأخر بـ ${dayWord})`,
@@ -53984,8 +54005,8 @@ ${log.notes || 'سير الحصة عادي'}
             if (diffDays <= 3) {
                 return {
                     key: 'soon',
-                    label: `📌 يُسلّم خلال ${diffDays} أيام`,
-                    shortLabel: `خلال ${diffDays} أيام`,
+                    label: `📌 يُسلّم خلال ${window.arCount ? window.arCount(diffDays, 'day') : diffDays + ' أيام'}`,
+                    shortLabel: `خلال ${window.arCount ? window.arCount(diffDays, 'day') : diffDays + ' أيام'}`,
                     badgeBg: '#eff6ff',
                     badgeColor: '#2563eb',
                     badgeBorder: '#bfdbfe',
@@ -53998,7 +54019,7 @@ ${log.notes || 'سير الحصة عادي'}
             return {
                 key: 'later',
                 label: `🗓️ متبقي ${diffDays} يوماً`,
-                shortLabel: `${diffDays} أيام`,
+                shortLabel: `${window.arCount ? window.arCount(diffDays, 'day') : diffDays + ' أيام'}`,
                 badgeBg: '#f8fafc',
                 badgeColor: '#64748b',
                 badgeBorder: '#e2e8f0',
@@ -54124,11 +54145,11 @@ ${log.notes || 'سير الحصة عادي'}
 
             let alertSummaryText = '';
             if (todayCount > 0 && overdueCount > 0) {
-                alertSummaryText = `توجد <strong>${todayCount} واجبات تستحق التسليم اليوم</strong> و <strong>${overdueCount} واجبات متأخرة</strong> لم يتم استلامها بعد.`;
+                alertSummaryText = `توجد <strong>${window.arCount ? window.arCount(todayCount, 'homework') : todayCount + ' واجبات'} تستحق التسليم اليوم</strong> و <strong>${overdueCount} واجبات متأخرة</strong> لم يتم استلامها بعد.`;
             } else if (todayCount > 0) {
-                alertSummaryText = `توجد <strong>${todayCount} واجب(اً) منزلياً يستحق التسليم اليوم</strong>. يرجى التحقق من إنجاز التلاميذ بالقسم.`;
+                alertSummaryText = `توجد <strong>${window.arCount ? window.arCount(todayCount, 'homework') : todayCount + ' واجب'}(اً) منزلياً يستحق التسليم اليوم</strong>. يرجى التحقق من إنجاز التلاميذ بالقسم.`;
             } else {
-                alertSummaryText = `توجد <strong>${overdueCount} واجب(اً) منزلياً متأخراً</strong> عن موعد التسليم المحدد بحاجة للمتابعة.`;
+                alertSummaryText = `توجد <strong>${window.arCount ? window.arCount(overdueCount, 'homework') : overdueCount + ' واجب'}(اً) منزلياً متأخراً</strong> عن موعد التسليم المحدد بحاجة للمتابعة.`;
             }
 
             banner.style.display = 'block';
@@ -54775,7 +54796,7 @@ ${log.notes || 'سير الحصة عادي'}
             }
 
             if (badgeCount) {
-                badgeCount.textContent = `${filteredEvents.length} حدث`;
+                badgeCount.textContent = `${window.arCount ? window.arCount(filteredEvents.length, 'event') : filteredEvents.length + ' حدث'}`;
             }
 
             if (filteredEvents.length === 0) {
@@ -55246,7 +55267,7 @@ ${log.notes || 'سير الحصة عادي'}
                 // Grades badge
                 const gradeBadge = s.gradeAvg !== null
                     ? `<span style="font-size: 0.72rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 999px; font-weight: 700;">معدل: ${s.gradeAvg.toFixed(2)}/20</span>`
-                    : (s.gradesCount > 0 ? `<span style="font-size: 0.72rem; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 2px 7px; border-radius: 999px; font-weight: 700;">${s.gradesCount} فروض</span>` : '');
+                    : (s.gradesCount > 0 ? `<span style="font-size: 0.72rem; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 2px 7px; border-radius: 999px; font-weight: 700;">${window.arCount ? window.arCount(s.gradesCount, 'exam') : s.gradesCount + ' فروض'}</span>` : '');
 
                 const firstLetter = (s.name || 'ت').charAt(0);
 
@@ -56006,7 +56027,7 @@ ${log.notes || 'سير الحصة عادي'}
                 decBorder = '#fecdd3';
                 decBadge = '⚖️ ضبط ومواكبة سلوكية';
                 decTitle = 'تشخيص سلوكي: تنبيه انضباطي ومتابعة التكليفات المنزلية';
-                decDiagnosis = `تسجيل وضعية (${beh.status || 'تنبيه'}) مع تكرار إهمال الواجبات (${missedHw} حالات). هذه السلوكيات تشوش على تركيز التلميذ وجماعة القسم.`;
+                decDiagnosis = `تسجيل وضعية (${beh.status || 'تنبيه'}) مع تكرار إهمال الواجبات (${window.arCount ? window.arCount(missedHw, 'case') : missedHw + ' حالات'}). هذه السلوكيات تشوش على تركيز التلميذ وجماعة القسم.`;
                 decRecommendation = 'الإجراء التربوي الموصى به: عقد حوار تربوي ثنائي لتذكير التلميذ بميثاق القسم وإشراك الأسرة لمتابعة المذاكرة وإنجاز الواجبات اليومية.';
                 decActions.push({
                     label: 'تعديل السلوك والملاحظة',
@@ -56512,8 +56533,8 @@ ${log.notes || 'سير الحصة عادي'}
                         <ul style="margin: 8px 0; padding-right: 20px; font-weight: 600;">
                             ${atRiskData.totalAbsent > 0 ? `<li>تراكم ساعات الغياب: <strong>${window.arCount ? window.arCount(atRiskData.totalAbsent, 'hour') : atRiskData.totalAbsent + ' ساعة'}</strong> (منها ${atRiskData.unjustifiedHours} س غير مبررة) - آخر غياب: ${escapeHtml(atRiskData.lastAbsentDate || 'مؤخراً')}</li>` : ''}
                             ${atRiskData.isBadBehavior ? `<li>الملاحظة السلوكية داخل الفصل: <strong>${escapeHtml(atRiskData.behaviorStatus)}</strong> ${atRiskData.behaviorNote ? `(${escapeHtml(atRiskData.behaviorNote)})` : ''}</li>` : ''}
-                            ${atRiskData.missedHw > 0 ? `<li>إهمال متكرر لإنجاز الواجبات المنزلية (${atRiskData.missedHw} مرات)</li>` : ''}
-                            ${atRiskData.lateCount > 0 ? `<li>تأخرات متكررة عن موعد الحصة (${atRiskData.lateCount} مرات)</li>` : ''}
+                            ${atRiskData.missedHw > 0 ? `<li>إهمال متكرر لإنجاز الواجبات المنزلية (${window.arCount ? window.arCount(atRiskData.missedHw, 'time') : atRiskData.missedHw + ' مرات'})</li>` : ''}
+                            ${atRiskData.lateCount > 0 ? `<li>تأخرات متكررة عن موعد الحصة (${window.arCount ? window.arCount(atRiskData.lateCount, 'time') : atRiskData.lateCount + ' مرات'})</li>` : ''}
                         </ul>
                         ونظراً للأثر السلبي المباشر لهذه السلوكيات على المسار الدراسي للتلميذ(ة)، نهيب بكم الحضور العاجل إلى مقر المؤسسة التعليمية لمقابلة الإدارة التربوية وأستاذ المادة.
                     </div>
@@ -58225,7 +58246,7 @@ ${log.notes || 'سير الحصة عادي'}
             _activeStudentWaState.patternStats = p;
 
             const freqBadge = (p.mostFrequentDay && p.mostFrequentDayCount >= 2)
-                ? `<span style="background:#fef3c7; color:#b45309; border:1px solid #fde68a; padding:1px 7px; border-radius:6px; font-weight:800; font-size:0.72rem;">⚠️ تكرار يوم ${p.mostFrequentDay} (${p.mostFrequentDayCount} مرات)</span>`
+                ? `<span style="background:#fef3c7; color:#b45309; border:1px solid #fde68a; padding:1px 7px; border-radius:6px; font-weight:800; font-size:0.72rem;">⚠️ تكرار يوم ${p.mostFrequentDay} (${window.arCount ? window.arCount(p.mostFrequentDayCount, 'time') : p.mostFrequentDayCount + ' مرات'})</span>`
                 : `<span style="background:#f1f5f9; color:#475569; padding:1px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">لا يوجد تركز يومي حاد</span>`;
 
             const consecBadge = (p.consecutiveCount >= 2)
@@ -58313,7 +58334,7 @@ ${log.notes || 'سير الحصة عادي'}
                     banner.innerHTML = `
                         <strong>📌 ملخص الواجبات والانضباط:</strong>
                         واجب اليوم: <strong>${s.hwStatus === 'لم ينجز' ? 'لم يُنجَز ❌' : 'مُنجَز ✓'}</strong> •
-                        إخلال بالواجب المسجل: <strong>${s.totalMissedHw} مرة</strong> •
+                        إخلال بالواجب المسجل: <strong>${window.arCount ? window.arCount(s.totalMissedHw, 'time') : s.totalMissedHw + ' مرة'}</strong> •
                         التقييم السلوكي: <strong>${s.behaviorData.status}</strong>
                     `;
                 } else if (type === 'grades') {
@@ -58366,7 +58387,7 @@ ${log.notes || 'سير الحصة عادي'}
             if (p.consecutiveCount >= 2) {
                 patternAlert = `رصد غياب متتالٍ (${window.arCount ? window.arCount(p.consecutiveCount, 'session') : p.consecutiveCount + ' حصص'} متتابعة) يؤثر على الترابط المنطقي لدروس الرياضيات`;
             } else if (p.mostFrequentDay && p.mostFrequentDayCount >= 2) {
-                patternAlert = `نمط غياب دوري متكرر يوم ${p.mostFrequentDay} (${p.mostFrequentDayCount} مرات)`;
+                patternAlert = `نمط غياب دوري متكرر يوم ${p.mostFrequentDay} (${window.arCount ? window.arCount(p.mostFrequentDayCount, 'time') : p.mostFrequentDayCount + ' مرات'})`;
             } else if (p.unjustifiedHours >= 6) {
                 patternAlert = `تراكم مقلق لساعات الغياب غير المبرر (${window.arCount ? window.arCount(p.unjustifiedHours, 'hour') : p.unjustifiedHours + ' ساعة'} غير مبررة)`;
             } else if (p.totalHours > 0) {
@@ -58380,7 +58401,7 @@ ${log.notes || 'سير الحصة عادي'}
                 diagParts.push(`التلميذ(ة) ${studentName} مواظب(ة) بانتظام وتندرج هذه المراسلة في إطار التواصل التربوي الإيجابي.`);
             }
             if (p.mostFrequentDay && p.mostFrequentDayCount >= 2) {
-                diagParts.push(`يُلاحظ تركز الغياب بشكل متكرر يوم (${p.mostFrequentDay}) بـ ${p.mostFrequentDayCount} مرات.`);
+                diagParts.push(`يُلاحظ تركز الغياب بشكل متكرر يوم (${p.mostFrequentDay}) بـ ${window.arCount ? window.arCount(p.mostFrequentDayCount, 'time') : p.mostFrequentDayCount + ' مرات'}.`);
             }
             if (p.consecutiveCount >= 2) {
                 diagParts.push(`سُجّل انقطاع متتالٍ خلال ${p.consecutiveCount} حصص، مما قد يحدث فجوة في استيعاب التسلسل الرياضي.`);
@@ -58397,13 +58418,13 @@ ${log.notes || 'سير الحصة عادي'}
                 ? `• *تواريخ الغياب المسجلة:* ${p.recentDates.slice(0, 5).join(' ، ')}${p.recentDates.length > 5 ? ` (+${p.recentDates.length - 5} تواريخ أخرى)` : ''}.\n`
                 : '';
             const patternBullet = (p.mostFrequentDay && p.mostFrequentDayCount >= 2)
-                ? `• *مؤشر التكرار الزمني:* تكرر الغياب يوم *${p.mostFrequentDay}* (${p.mostFrequentDayCount} مرات).\n`
+                ? `• *مؤشر التكرار الزمني:* تكرر الغياب يوم *${p.mostFrequentDay}* (${window.arCount ? window.arCount(p.mostFrequentDayCount, 'time') : p.mostFrequentDayCount + ' مرات'}).\n`
                 : (p.consecutiveCount >= 2 ? `• *مؤشر التتابع:* غياب في *${window.arCount ? window.arCount(p.consecutiveCount, 'session') : p.consecutiveCount + ' حصص'} متتالية*.\n` : '');
             const lessonsBullet = p.missedLessons.length > 0
                 ? `• *الدروس والمحاور التي فاتت التلميذ(ة):* ${p.missedLessons.slice(0, 3).join(' | ')}.\n`
                 : '';
             const hwLateBullet = (p.lateCount > 0 || p.missedHomeworkCount > 0)
-                ? `• *الانضباط والواجبات:* تأخرات (${p.lateCount}) | عدم إنجاز الواجب (${p.missedHomeworkCount} مرات).\n`
+                ? `• *الانضباط والواجبات:* تأخرات (${p.lateCount}) | عدم إنجاز الواجب (${window.arCount ? window.arCount(p.missedHomeworkCount, 'time') : p.missedHomeworkCount + ' مرات'}).\n`
                 : '';
             const customBullet = customNote ? `\n📝 *ملاحظة خاصة من الأستاذ:*\n${customNote}\n` : '';
 
@@ -58558,7 +58579,7 @@ ${log.notes || 'سير الحصة عادي'}
             if (type === 'absence') {
                 const p = s.patternStats || analyzeStudentAbsenceHistoryAndPatterns(s.className, s.studentId);
                 const datesLine = p.recentDates.length > 0 ? `• تواريخ الغياب المسجلة: ${p.recentDates.slice(0, 4).join(' ، ')}.\n` : '';
-                const freqLine = (p.mostFrequentDay && p.mostFrequentDayCount >= 2) ? `• ملاحظة التكرار: تكرر الغياب يوم *${p.mostFrequentDay}* (${p.mostFrequentDayCount} مرات).\n` : '';
+                const freqLine = (p.mostFrequentDay && p.mostFrequentDayCount >= 2) ? `• ملاحظة التكرار: تكرر الغياب يوم *${p.mostFrequentDay}* (${window.arCount ? window.arCount(p.mostFrequentDayCount, 'time') : p.mostFrequentDayCount + ' مرات'}).\n` : '';
                 if (s.currentStatus === 'غائب' || s.currentStatus === 'متأخر') {
                     text = `السلام عليكم ورحمة الله وبركاته،\nإلى ولي أمر التلميذ(ة): *${s.student.name}* بالقسم: *${s.className}* (${s.schoolName}).\n\n🔔 *تنبيه غياب ومواظبة:*\nنحيطكم علماً بأن التلميذ(ة) سُجّل(ت) *${s.currentStatus === 'غائب' ? 'غائباً(ة)' : 'متأخراً(ة)'}* في حصة اليوم (${s.date} - الحصة ${s.session}).\n• إجمالي ساعات الغياب المتراكمة: *${window.arCount ? window.arCount(s.totalAbsentHours, 'hour') : s.totalAbsentHours + ' ساعة'}* (${p.unjustifiedHours} س غير مبررة / ${p.justifiedHours} س مبررة).\n${datesLine}${freqLine}${s.behaviorData.note ? `• ملاحظة: ${s.behaviorData.note}\n` : ''}\n⚠️ نرجو التفضل بموافاة إدارة المؤسسة بمبرر الغياب القانوني في أقرب وقت، وتوجيه التلميذ(ة) لتعويض ما فاته حفاظاً على مستواه الدراسي.\n\nمع خالص التقدير،\n*منظومة التدبير التربوي - مادة الرياضيات - ${waTeacherSign}*`;
                 } else {
@@ -58566,7 +58587,7 @@ ${log.notes || 'سير الحصة عادي'}
                 }
             } else if (type === 'homework') {
                 const hwStatusText = s.hwStatus === 'لم ينجز' ? '❌ لم يُنجَز' : '✓ مُنجَز';
-                text = `السلام عليكم ورحمة الله وبركاته،\nإلى ولي أمر التلميذ(ة): *${s.student.name}* بالقسم: *${s.className}* (${s.schoolName}).\n\n📚 *تذكير بالواجبات المدرسية والانضباط:*\nنود لفت عنايتكم الكريمة إلى الوضعية الحالية للتلميذ(ة):\n• واجب الحصة (${s.date}): *${hwStatusText}*.\n• مجموع حالات الإخلال بالواجب المنزلي: *${s.totalMissedHw} مرة*.\n• تقييم الانضباط الصفي: *${s.behaviorData.status}* ${s.behaviorData.note ? `(${s.behaviorData.note})` : ''}.\n\n📌 نرجو منكم حث التلميذ(ة) على إنجاز الواجبات المنزلية بجدية وإحضار اللوازم والدفاتر بانتظام لما لذلك من أثر مباشر على نتائجه.\n\nمع خالص التقدير،\n*منظومة التدبير التربوي - مادة الرياضيات - ${waTeacherSign}*`;
+                text = `السلام عليكم ورحمة الله وبركاته،\nإلى ولي أمر التلميذ(ة): *${s.student.name}* بالقسم: *${s.className}* (${s.schoolName}).\n\n📚 *تذكير بالواجبات المدرسية والانضباط:*\nنود لفت عنايتكم الكريمة إلى الوضعية الحالية للتلميذ(ة):\n• واجب الحصة (${s.date}): *${hwStatusText}*.\n• مجموع حالات الإخلال بالواجب المنزلي: *${window.arCount ? window.arCount(s.totalMissedHw, 'time') : s.totalMissedHw + ' مرة'}*.\n• تقييم الانضباط الصفي: *${s.behaviorData.status}* ${s.behaviorData.note ? `(${s.behaviorData.note})` : ''}.\n\n📌 نرجو منكم حث التلميذ(ة) على إنجاز الواجبات المنزلية بجدية وإحضار اللوازم والدفاتر بانتظام لما لذلك من أثر مباشر على نتائجه.\n\nمع خالص التقدير،\n*منظومة التدبير التربوي - مادة الرياضيات - ${waTeacherSign}*`;
             } else if (type === 'grades') {
                 const f1 = s.grades.f1 !== undefined ? s.grades.f1 : '-';
                 const f2 = s.grades.f2 !== undefined ? s.grades.f2 : '-';
@@ -60935,7 +60956,7 @@ ${log.notes || 'سير الحصة عادي'}
                                     <td style="padding:5px 4px; border:1px solid #64748b; text-align:center; color:#dc2626; white-space:nowrap;">${totals.unjustifiedHours} س</td>
                                     <td style="padding:5px 4px; border:1px solid #64748b; text-align:center; color:#d97706; white-space:nowrap;">${totals.lateCount}</td>
                                     <td style="padding:5px 6px; border:1px solid #64748b; text-align:center; color:${overallColor}; font-size:8.4pt; white-space:nowrap;">${totals.overallAttendanceRate}%</td>
-                                    <td style="padding:5px 7px; border:1px solid #64748b; text-align:right; font-size:7.2pt;">إجمالي الملاحظات المسجلة بجميع الأقسام: ${totals.recordedNotesCount} ملاحظة</td>
+                                    <td style="padding:5px 7px; border:1px solid #64748b; text-align:right; font-size:7.2pt;">إجمالي الملاحظات المسجلة بجميع الأقسام: ${window.arCount ? window.arCount(totals.recordedNotesCount, 'note') : totals.recordedNotesCount + ' ملاحظة'}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -61729,7 +61750,7 @@ ${log.notes || 'سير الحصة عادي'}
                     <!-- ثانياً: السجل الزمني التفصيلي الموحد لجميع وقائع الغياب والتأخرات المسجلة -->
                     <div style="margin-bottom:10px;">
                         <div style="background:#991b1b; color:#ffffff; padding:4.5px 10px; border-radius:6px 6px 0 0; font-weight:900; font-size:8.2pt; display:flex; justify-content:space-between; align-items:center;">
-                            <span>🕒 ثانياً: السجل الزمني التفصيلي الموحد لوقائع الغياب والتأخرات المسجلة في القسم (${totals.totalIncidentsCount} حالة)</span>
+                            <span>🕒 ثانياً: السجل الزمني التفصيلي الموحد لوقائع الغياب والتأخرات المسجلة في القسم (${window.arCount ? window.arCount(totals.totalIncidentsCount, 'case') : totals.totalIncidentsCount + ' حالة'})</span>
                             <span style="font-size:7pt; color:#fecaca;">مرجع رسمي للمصادقة الإدارية لدى الحراسة العامة للخارجية</span>
                         </div>
                         <table style="width:100%; border-collapse:collapse; font-size:7.3pt; border:1.2px solid #991b1b; table-layout:auto;">

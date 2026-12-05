@@ -1127,7 +1127,7 @@
                 </div>
                 <div style="background: #fef2f2; border: 1.5px solid #fecaca; padding: 8px; border-radius: 8px;">
                     <div style="font-size: 0.75rem; color: #991b1b; font-weight: 700;">فئة الدعم ذات الأولوية</div>
-                    <div style="font-size: 1.15rem; font-weight: 900; color: #dc2626;">${strugglingList.length} متعلم</div>
+                    <div style="font-size: 1.15rem; font-weight: 900; color: #dc2626;">${window.arCount ? window.arCount(strugglingList.length, 'learner') : strugglingList.length + ' متعلم'}</div>
                 </div>
                 <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; padding: 8px; border-radius: 8px;">
                     <div style="font-size: 0.75rem; color: #1e40af; font-weight: 700;">التلاميذ الخاضعون للتقييم</div>
@@ -1397,7 +1397,7 @@
                 <!-- Stats summary badge -->
                 <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums;">
                     <span style="background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; padding: 4px 10px; border-radius: 6px;">
-                        ⚠️ ${struggling.length} متعلم بحاجة لدعم عاجل
+                        ⚠️ ${window.arCount ? window.arCount(struggling.length, 'learner') : struggling.length + ' متعلم'} بحاجة لدعم عاجل
                     </span>
                     <span style="background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px;">
                         معدل الفروض العام: ${stats ? (stats.classAverage ?? stats.overallAverage ?? '—') : '—'} / 20
