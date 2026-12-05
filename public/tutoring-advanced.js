@@ -226,7 +226,7 @@
         const monthInput = document.getElementById('tutoringMonth');
         const month = monthInput ? monthInput.value : (window.formatLocalMonth ? window.formatLocalMonth() : (window.formatLocalDate ? window.formatLocalDate().slice(0, 7) : new Date().toLocaleDateString('en-CA').slice(0, 7)));
 
-        if (!(await window.showConfirmDialog(`هل أنت متأكد من رغبتك في تسجيل الأداء الكامل لشهر (${month}) لجميع التلاميذ المحددين (${count} تلميذ) دفعة واحدة؟`))) {
+        if (!(await window.showConfirmDialog(`هل أنت متأكد من رغبتك في تسجيل الأداء الكامل لشهر (${month}) لجميع التلاميذ المحددين (${window.arCount ? window.arCount(count, 'student') : count}) دفعة واحدة؟`))) {
             return;
         }
 
@@ -452,7 +452,7 @@
             window.openCustomPrintPreviewModal(combinedHtml, {
                 title: `توصيل_أداء_مجمع_${month}`,
                 orientation: 'portrait',
-                subtitle: `وصولات استخلاص واجبات الدعم الخصوصي (${studentsToPrint.length} تلميذ) — شهر ${month}`
+                subtitle: `وصولات استخلاص واجبات الدعم الخصوصي (${window.arCount ? window.arCount(studentsToPrint.length, 'student') : studentsToPrint.length}) — شهر ${month}`
             });
         } else if (typeof window.printDocumentDirectly === 'function') {
             window.printDocumentDirectly(combinedHtml, `توصيل_أداء_مجمع_${month}`, 'portrait');
@@ -635,7 +635,7 @@
                     </div>
                     <div>
                         <div style="font-weight: 800; font-size: 0.95rem; color: #065f46;">
-                            النطاق: ${escHtml(groupDisplayLabel)} (${studentCount} تلميذ)
+                            النطاق: ${escHtml(groupDisplayLabel)} (${window.arCount ? window.arCount(studentCount, 'student') : studentCount})
                         </div>
                         <div style="font-size: 0.78rem; color: #047857;">
                             شهر: ${escHtml(targetMonth)} • إجمالي الساعات: ${totalHoursAll} س • مجموع المستحقات: ${totalFeesAll} د.م
@@ -918,7 +918,7 @@
                         <div class="kpi-row">
                             <div class="kpi-cell">
                                 <div class="kpi-label">الحصص المنجزة</div>
-                                <div class="kpi-val" style="color: #2563eb;">${attendedSessions.length} حصص</div>
+                                <div class="kpi-val" style="color: #2563eb;">${window.arCount ? window.arCount(attendedSessions.length, 'session') : attendedSessions.length}</div>
                             </div>
                             <div class="kpi-cell">
                                 <div class="kpi-label">مجموع الساعات</div>
@@ -4485,7 +4485,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                     <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                         <span data-lucide="users" data-size="18" style="color: #059669;"></span>
-                        <span>كشف الحساب التراكمي الشامل لكل تلميذ (${studentsSummary.length} تلميذ)</span>
+                        <span>كشف الحساب التراكمي الشامل لكل تلميذ (${window.arCount ? window.arCount(studentsSummary.length, 'student') : studentsSummary.length})</span>
                     </h4>
                     <span style="font-size: 0.78rem; color: #64748b;">مرتبة حسب المتأخرات ثم المبالغ المستخلصة</span>
                 </div>
@@ -6697,7 +6697,7 @@
             const classKeys = Object.keys(db.classes || {}).sort();
             classKeys.forEach(cls => {
                 const count = (db.classes[cls] && Array.isArray(db.classes[cls])) ? db.classes[cls].length : 0;
-                options += `<option value="${escapeTutoringHtml(cls)}">${escapeTutoringHtml(cls)} (${count} تلميذ)</option>`;
+                options += `<option value="${escapeTutoringHtml(cls)}">${escapeTutoringHtml(cls)} (${window.arCount ? window.arCount(count, 'student') : count})</option>`;
             });
             classSelect.innerHTML = options;
         }

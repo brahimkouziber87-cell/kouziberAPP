@@ -5712,7 +5712,7 @@
                 if (revenueElement) revenueElement.textContent = grandTotal;
                 if (collectedRevenueElement) collectedRevenueElement.textContent = collectedTotal;
                 if (unpaidRevenueElement) unpaidRevenueElement.textContent = unpaidTotal;
-                if (unpaidCountBadge) unpaidCountBadge.textContent = '(' + pendingStudentsCount + ' تلميذ)';
+                if (unpaidCountBadge) unpaidCountBadge.textContent = '(' + (window.arCount ? window.arCount(pendingStudentsCount, 'student') : pendingStudentsCount) + ')';
                 if (totalStudentsElement) totalStudentsElement.textContent = totalStudentsCount;
                 if (totalHoursElement) totalHoursElement.textContent = totalHoursAll;
                 if (collectionRateLabel) collectionRateLabel.textContent = collectionRateEmpty + '%';
@@ -5729,7 +5729,7 @@
                 if (alertBanner && alertText) {
                     if (unpaidTotal > 0) {
                         alertBanner.style.display = 'flex';
-                        alertText.textContent = `توجد مبالغ مستحقة ومتبقية بذمة ${pendingStudentsCount} تلاميذ بمجموع ${unpaidTotal} درهم لهذا الشهر (${month}) لم يتم استخلاصها بعد.`;
+                        alertText.textContent = `توجد مبالغ مستحقة ومتبقية بذمة ${window.arCount ? window.arCount(pendingStudentsCount, 'student') : pendingStudentsCount} بمجموع ${unpaidTotal} درهم لهذا الشهر (${month}) لم يتم استخلاصها بعد.`;
                     } else {
                         alertBanner.style.display = 'none';
                     }
@@ -6054,7 +6054,7 @@
             if (revenueElement) revenueElement.textContent = grandTotal;
             if (collectedRevenueElement) collectedRevenueElement.textContent = collectedTotal;
             if (unpaidRevenueElement) unpaidRevenueElement.textContent = unpaidTotal;
-            if (unpaidCountBadge) unpaidCountBadge.textContent = '(' + pendingStudentsCount + ' تلميذ)';
+            if (unpaidCountBadge) unpaidCountBadge.textContent = '(' + (window.arCount ? window.arCount(pendingStudentsCount, 'student') : pendingStudentsCount) + ')';
             if (totalStudentsElement) totalStudentsElement.textContent = totalStudentsCount;
             if (totalHoursElement) totalHoursElement.textContent = totalHoursAll;
             if (collectionRateLabel) collectionRateLabel.textContent = collectionRate + '%';
@@ -6073,7 +6073,7 @@
             if (alertBanner && alertText) {
                 if (unpaidTotal > 0) {
                     alertBanner.style.display = 'flex';
-                    alertText.textContent = `توجد مبالغ مستحقة ومتبقية بذمة ${pendingStudentsCount} تلاميذ بمجموع ${unpaidTotal} درهم لهذا الشهر (${month}) لم يتم استخلاصها بعد.`;
+                    alertText.textContent = `توجد مبالغ مستحقة ومتبقية بذمة ${window.arCount ? window.arCount(pendingStudentsCount, 'student') : pendingStudentsCount} بمجموع ${unpaidTotal} درهم لهذا الشهر (${month}) لم يتم استخلاصها بعد.`;
                 } else {
                     alertBanner.style.display = 'none';
                 }

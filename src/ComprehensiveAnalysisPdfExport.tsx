@@ -1,6 +1,7 @@
 import React, { useState, useRef, useImperativeHandle, forwardRef } from 'react';
 import { FileText, Activity } from 'lucide-react';
 import { StudentMetric } from './Analysis';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 export interface ComprehensivePdfExportHandle {
   exportPdf: () => Promise<void>;
@@ -325,7 +326,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
                   opacity="0.9"
                 />
                 <text x={slotX} y={Math.max(16, barY - 7)} fontSize="11" fill="#1e293b" textAnchor="middle" fontWeight="bold">
-                  {d.count} تلميذ ({d.pct}%)
+                  {arCount(d.count, ARABIC_NOUNS.student)} ({d.pct}%)
                 </text>
                 <text x={slotX} y={h - 10} fontSize="10.5" fill="#475569" textAnchor="middle" fontWeight="600">
                   {d.label.split(' ')[0]}
@@ -947,7 +948,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
                           {c.overallTestedStudents === 0 ? 'لا نقط بعد' : `${c.overallSuccessRate}%`}
                         </td>
                         <td style={{ padding: '6px 10px', fontFamily: 'monospace' }}>
-                          {c.totalAbsentHours} ساعة
+                          {arCount(c.totalAbsentHours, ARABIC_NOUNS.hour)}
                         </td>
                         <td style={{ padding: '6px 10px', fontFamily: 'monospace' }}>
                           {c.avgAbsentHoursPerStudent ?? (c as any).avgAbsentHours ?? 0} س / تلميذ
@@ -1112,7 +1113,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
                       {atRiskStudents.length > 0 && (
                         <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: '8px', padding: '8px 12px', marginBottom: '14px' }}>
                           <div style={{ fontSize: '11px', fontWeight: 800, color: '#9f1239', marginBottom: '3px' }}>
-                            حصر حالات التعثر الأولوية الموجهة لأنشطة الدعم المندمج والمؤسساتي ({atRiskStudents.length} تلميذ):
+                            حصر حالات التعثر الأولوية الموجهة لأنشطة الدعم المندمج والمؤسساتي ({arCount(atRiskStudents.length, ARABIC_NOUNS.student)}):
                           </div>
                           <div style={{ fontSize: '10px', color: '#be123c', lineHeight: '1.5' }}>
                             {atRiskStudents.map(s => `${s.name} (${s.avg}/20)`).join(' · ')}

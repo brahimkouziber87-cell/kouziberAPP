@@ -5995,7 +5995,7 @@
                         </span>
                         <label style="display:inline-flex; align-items:center; gap:5px; background:#f0f9ff; border:1px solid #bae6fd; padding:4px 9px; border-radius:7px; color:#0369a1; font-weight:800; cursor:pointer;">
                             <input type="checkbox" ${state.massarAutoSync ? 'checked' : ''} onchange="window.StructuredCahier.toggleMassarAutoSync(this.checked)" style="width:14px; height:14px; accent-color:#0284c7; margin:0; cursor:pointer;" />
-                            <span>ربط تلقائي بمسار (${massarStats.syncedLogs}/${massarStats.totalLogs} حصة · ${massarStats.syncedAxes} محور)</span>
+                            <span>ربط تلقائي بمسار (${massarStats.syncedLogs}/${window.arCount ? window.arCount(massarStats.totalLogs, 'session') : massarStats.totalLogs} · ${window.arCount ? window.arCount(massarStats.syncedAxes, 'axis') : massarStats.syncedAxes})</span>
                         </label>
                         <label style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 9px; border-radius:7px; color:#1d4ed8; font-weight:800; cursor:pointer;">
                             <input type="checkbox" id="scIncludeGuidanceNotesInAdminReportCheck" ${state.includeGuidanceNotesInAdminReport ? 'checked' : ''} onchange="window.StructuredCahier.toggleIncludeGuidanceNotesInAdminReport(this.checked)" style="width:14px; height:14px; accent-color:#1d4ed8; margin:0; cursor:pointer;" />
@@ -6099,7 +6099,7 @@
 
         // بناء خيارات المحاور
         const axisOptions = [
-            `<option value="all" ${state.selectedAxisId === 'all' ? 'selected' : ''}>جميع المحاور (${axesList.length} محور)</option>`,
+            `<option value="all" ${state.selectedAxisId === 'all' ? 'selected' : ''}>جميع المحاور (${window.arCount ? window.arCount(axesList.length, 'axis') : axesList.length})</option>`,
             ...axesList.map((ax, idx) => `<option value="${esc(ax.id)}" ${state.selectedAxisId === ax.id ? 'selected' : ''}>${idx + 1}. ${esc(ax.title)}</option>`)
         ].join('');
 
