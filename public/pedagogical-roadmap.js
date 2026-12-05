@@ -45,7 +45,7 @@
      * حساب وتحديث حالة المحطة (جارية، قادمة، منجزة، منقضية) مع العد التنازلي
      */
     function evaluateMilestoneStatus(ms) {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const start = ms.startDate || ms.date || todayStr;
         const end = ms.endDate || start;
 

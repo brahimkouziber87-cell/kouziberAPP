@@ -3356,7 +3356,7 @@
             });
         }
 
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         // Process fast independent roster import if text provided
         const rosterText = rosterInput ? rosterInput.value.trim() : '';
         let addedStudentsCount = 0;
@@ -7191,7 +7191,7 @@
         const hwEl = document.getElementById('groupSessionHomework');
 
         const grpName = grpSelect ? grpSelect.value : '';
-        const dateVal = dateEl ? dateEl.value : new Date().toISOString().slice(0, 10);
+        const dateVal = dateEl ? dateEl.value : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const hoursVal = hoursEl ? hoursEl.value : '2';
         const topicVal = (topicEl && topicEl.value.trim()) ? topicEl.value.trim() : 'حصة دعم وتقوية وتطبيقات منهجية';
         const hwVal = (hwEl && hwEl.value.trim()) ? hwEl.value.trim() : 'مراجعة فقرات الحصة وإنجاز التمارين التطبيقية المحددة';
@@ -7270,7 +7270,7 @@
             return;
         }
         let copied = 0;
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         recurringFromPrev.forEach(src => {
             const alreadyExists = db.tutoring.expenses.some(e =>
                 e.month === month &&
@@ -7499,7 +7499,7 @@
             group: group,
             recurring: recurring,
             month: month,
-            date: new Date().toISOString().slice(0, 10)
+            date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))
         });
         saveDB();
         if (typeof window.__rerenderTutoringExpModal === 'function') window.__rerenderTutoringExpModal(month);
@@ -7605,7 +7605,7 @@
             title,
             meta,
             status,
-            date: new Date().toISOString().slice(0, 10)
+            date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))
         });
         saveDB();
         if (typeof window.__rerenderGroupSeriesModal === 'function') window.__rerenderGroupSeriesModal();
@@ -7748,7 +7748,7 @@
         }
 
         const isGroupCtx = context === 'group_modal';
-        const todayStr = window.formatLocalDate ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+        const todayStr = window.formatLocalDate ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const nowTime = new Date().toTimeString().slice(0, 5);
 
         modal.innerHTML = `

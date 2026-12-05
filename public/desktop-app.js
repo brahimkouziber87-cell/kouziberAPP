@@ -1014,7 +1014,7 @@
     async function saveDatabaseBackupLocally() {
         const rawData = window.db || {};
         const jsonStr = JSON.stringify(rawData, null, 2);
-        const fileName = `نسخة_منظومة_الرياضيات_${new Date().toISOString().slice(0, 10)}.json`;
+        const fileName = `نسخة_منظومة_الرياضيات_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.json`;
 
         if (isElectronApp() && typeof window.desktopBridge.saveBackupFile === 'function') {
             const result = await window.desktopBridge.saveBackupFile(jsonStr, fileName);

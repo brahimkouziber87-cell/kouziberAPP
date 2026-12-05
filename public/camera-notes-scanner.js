@@ -1595,7 +1595,7 @@
                 title: 'سلسلة تمارين تطبيقية حول محاور درس «' + extracted.title + '»',
                 type: 'homework',
                 topic: extracted.title,
-                dueDate: new Date().toISOString().split('T')[0]
+                dueDate: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))
             }
         };
 
@@ -2000,7 +2000,7 @@
 
         var llDate = document.getElementById('lessonLogDate');
         if (llDate && !llDate.value) {
-            llDate.value = new Date().toISOString().split('T')[0];
+            llDate.value = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         }
 
         var llNumber = document.getElementById('lessonLogNumber');
@@ -2100,7 +2100,7 @@
             : [];
 
         var axesTitles = planAxes.map(function (a) { return a && a.title ? a.title : ''; }).filter(Boolean);
-        var todayIso = new Date().toISOString().split('T')[0];
+        var todayIso = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
 
         var newSessionRecord = {
             id: Date.now(),
@@ -2165,7 +2165,7 @@
             id: 'hw_cam_' + Date.now(),
             title: hwText,
             type: (_lastTranscriptionResult && _lastTranscriptionResult.homeworkItem && _lastTranscriptionResult.homeworkItem.type) || 'homework',
-            dueDate: (_lastTranscriptionResult && _lastTranscriptionResult.homeworkItem && _lastTranscriptionResult.homeworkItem.dueDate) || new Date().toISOString().split('T')[0],
+            dueDate: (_lastTranscriptionResult && _lastTranscriptionResult.homeworkItem && _lastTranscriptionResult.homeworkItem.dueDate) || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
             topic: lessonTitle,
             createdAt: new Date().toISOString(),
             studentChecks: {}

@@ -3399,7 +3399,7 @@
         a.href = dataUrl;
         const fileName = isPdfOrWorksheetActive()
             ? `سبورة_الرياضيات_${currentPdfFileName.replace(/\.pdf$/i, '')}_صفحة_${currentPdfPageNum}.png`
-            : `سبورة_الرياضيات_صفحة_${currentPageIndex + 1}_${new Date().toISOString().slice(0, 10)}.png`;
+            : `سبورة_الرياضيات_صفحة_${currentPageIndex + 1}_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.png`;
         a.download = fileName;
         a.click();
 
@@ -3549,7 +3549,7 @@
                         if (idx > 0) pdfDoc.addPage('a4', 'landscape');
                         pdfDoc.addImage(imgData, 'JPEG', 6, 6, pageW - 12, pageH - 12);
                     });
-                    const safeDate = new Date().toISOString().slice(0, 10);
+                    const safeDate = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                     pdfDoc.save(`دفتر_السبورة_الرقمية_${className}_${safeDate}.pdf`);
                     if (typeof window.showNotification === 'function') {
                         window.showNotification(`✅ تم تصدير دفتر السبورة الشامل (${pageImages.length} صفحات) بصيغة PDF بنجاح!`, 'success');
@@ -6096,7 +6096,7 @@
         const dataUrl = offscreen.toDataURL('image/png');
         const link = document.createElement('a');
         const sName = (homeworkCorrectionState.currentStudent || 'تلميذ').replace(/[\s()]/g, '_');
-        link.download = `تصحيح_فرض_${sName}_${new Date().toISOString().slice(0, 10)}.png`;
+        link.download = `تصحيح_فرض_${sName}_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.png`;
         link.href = dataUrl;
         link.click();
 
@@ -6338,7 +6338,7 @@
             if (!canvas) return null;
             persistWhiteboardState();
             const comp = createCompositedCanvas();
-            const today = (typeof window.formatLocalDate === 'function') ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const today = (typeof window.formatLocalDate === 'function') ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const defaultTitle = isPdfOrWorksheetActive()
                 ? `تصحيح_${(currentPdfFileName || 'سلسلة_تمارين').replace(/\.pdf$/i, '')}_ص${currentPdfPageNum}`
                 : `ملخص_السبورة_ص${currentPageIndex + 1}_${today}`;
@@ -6403,7 +6403,7 @@
                 const classKeys = (activeClassKey && window.db.classes[activeClassKey]) ? [activeClassKey, ...Object.keys(window.db.classes).filter(k => k !== activeClassKey)] : Object.keys(window.db.classes);
                 const todayStr = (typeof window.formatLocalDate === 'function')
                     ? window.formatLocalDate()
-                    : new Date().toISOString().slice(0, 10);
+                    : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                 for (const cKey of classKeys) {
                     const c = window.db.classes[cKey];
                     const arr = Array.isArray(c) ? c : (c && Array.isArray(c.students) ? c.students : []);
@@ -8158,7 +8158,7 @@
                 const blob = new Blob(videoRecorderState.recordedChunks, { type: 'video/webm' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                const dateTag = new Date().toISOString().slice(0, 10);
+                const dateTag = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                 a.href = url;
                 a.download = `تسجيل_حصة_الرياضيات_السبورة_${dateTag}.webm`;
                 a.click();

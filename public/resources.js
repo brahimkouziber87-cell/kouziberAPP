@@ -5058,7 +5058,7 @@
             if (!db || !db.tutoring || !Array.isArray(db.tutoring.students)) return;
             const std = db.tutoring.students.find(s => s.id === studentId);
             if (!std) return;
-            const todayStr = window.formatLocalDate ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const todayStr = window.formatLocalDate ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const archived = new Set(Array.isArray(std.packArchivedIds) ? std.packArchivedIds : []);
             (std.sessions || []).forEach(s => {
                 if (s && s.id && s.date && s.date <= todayStr) {
@@ -8021,7 +8021,7 @@
             if (typeof window.toggleTutoringBillingModeFields === 'function') {
                 window.toggleTutoringBillingModeFields('hourly');
             }
-            const todayStr = window.formatLocalDate ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const todayStr = window.formatLocalDate ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const setVal = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val; };
             setVal('tutoringMonthlyFixedFee', '');
             setVal('tutoringPackSessions', '4');
@@ -8181,7 +8181,7 @@
                     monthlyFixedFee: monthlyFixedFee,
                     packSessions: packSessions,
                     packPrice: packPrice,
-                    packStartDate: packStartDate || (window.formatLocalDate ? window.formatLocalDate() : new Date().toISOString().slice(0, 10)),
+                    packStartDate: packStartDate || (window.formatLocalDate ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))),
                     packArchivedIds: [],
                     discountPercent: discountPercent,
                     gradeBefore: gradeBefore,

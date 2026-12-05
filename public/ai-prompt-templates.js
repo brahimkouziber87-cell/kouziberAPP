@@ -3355,7 +3355,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `قوالب_أوامر_الذكاء_الاصطناعي_الرياضيات_${new Date().toISOString().split('T')[0]}.json`;
+        a.download = `قوالب_أوامر_الذكاء_الاصطناعي_الرياضيات_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
