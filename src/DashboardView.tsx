@@ -236,7 +236,7 @@ function detectStreamMeta(className: string, db: any): {
     className.includes('كهربائ') ||
     className.includes('ميكانيك');
   const isArt =
-    /\bARTS?\b/i.test(upper) ||
+    /\bARTS?\b/i.test(upper.replace(/_/g, ' ')) ||
     className.includes('فنون تطبيقية') ||
     className.includes('الفنون التطبيقية');
 

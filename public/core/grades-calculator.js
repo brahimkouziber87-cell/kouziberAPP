@@ -24,7 +24,7 @@
         { pattern: /علوم الحياة والأرض|علوم الحياة والارض|حياة وأرض|ح\.أ|\b[12]?b?svt\b/i, code: 'SVT', label: 'مسلك علوم الحياة والأرض (عام ودولي)', coefficient: 7, examsPerSemester: 3, examDurationHours: 2, weeklyHours: 5, annualHours: 170, homeworkPerSemester: 3, continuousWeight: 0 },
         { pattern: /علوم تجريبية|العلوم التجريبية|ع\.?\s*تجريبية|س\.ت|\b1?b?se\b|\b1?b?exp\b|\b1?b?sx\b|sc\.?\s*exp|1bac\s*sc/i, code: 'SE', label: 'شعبة العلوم التجريبية (الأولى بكالوريا)', coefficient: 7, examsPerSemester: 3, examDurationHours: 2, weeklyHours: 5, annualHours: 170, homeworkPerSemester: 3, continuousWeight: 0 },
         { pattern: /علوم زراعية|زراعية|agro/i, code: 'AGRO', label: 'مسلك العلوم الزراعية', coefficient: 7, examsPerSemester: 3, examDurationHours: 2, weeklyHours: 5, annualHours: 170, homeworkPerSemester: 3, continuousWeight: 0 },
-        { pattern: /علوم وتكنولوجيات|تكنولوجي|كهربائية|ميكانيكية|كهرباء|ميكانيك|\b[12]?b?ste\b|\b[12]?b?stm\b/i, code: 'TECH', label: 'شعبة العلوم والتكنولوجيات (الكهربائية / الميكانيكية)', coefficient: 7, examsPerSemester: 3, examDurationHours: 2, weeklyHours: 5, annualHours: 170, homeworkPerSemester: 3, continuousWeight: 0 },
+        { pattern: /علوم وتكنولوجيات|تكنولوجي|كهربائية|ميكانيكية|كهرباء|ميكانيك|\b[12]?b?ste\b|\b[12]?b?stm\b|\b[12]?\s*bac[\s\-_]*tech\b|\b[12]b?tech\b/i, code: 'TECH', label: 'شعبة العلوم والتكنولوجيات (الكهربائية / الميكانيكية)', coefficient: 7, examsPerSemester: 3, examDurationHours: 2, weeklyHours: 5, annualHours: 170, homeworkPerSemester: 3, continuousWeight: 0 },
         { pattern: /اقتصاد|إقتصاد|تدبير|محاسباتي|\b[12]?b?eco\b|\b[12]?b?seg\b|\b[12]?b?sgc\b|\b[12]?b?tgc\b|\bgct\b|\bsgec\b|\bgest/i, code: 'ECO', label: 'شعبة العلوم الاقتصادية والتدبير', coefficient: 4, examsPerSemester: 3, examDurationHours: 2, weeklyHours: 4, annualHours: 136, homeworkPerSemester: 3, continuousWeight: 0 },
         { pattern: /فنون تطبيقية|فنون|\b[12]?b?arts?\b/i, code: 'ART', label: 'شعبة الفنون التطبيقية', coefficient: 4, examsPerSemester: 2, examDurationHours: 1, weeklyHours: 3, annualHours: 102, homeworkPerSemester: 2, continuousWeight: 0 },
         { pattern: /[12]\s*(?:ème|eme|ère|ere)?\s*bac.*(?:آداب|اداب|إنسانية|انسانية|أصيل|اصيل|lsh|lettres|let|lit|sh)|(?:أولى|اولى|ثانية|الأولى|الثانية)\s*(?:باك|بكالوريا)?.*(?:آداب|اداب|إنسانية|انسانية|أصيل|اصيل)|\b[12]b?(?:lsh|sh|let|lit)\b/i, code: 'BAC_LSH', label: 'الأولى والثانية بكالوريا آداب وعلوم إنسانية وتعليم أصيل', coefficient: 1, examsPerSemester: 2, examDurationHours: 1, weeklyHours: 2, annualHours: 68, homeworkPerSemester: 2, continuousWeight: 0 },
@@ -121,7 +121,7 @@
      * استنتاج المعامل الرسمي وعدد الفروض المحروسة لقسم معين بناءً على اسمه أو سلكه
      */
     function getStreamOfficialConfig(classNameOrStream) {
-        const text = String(classNameOrStream || '').trim();
+        const text = String(classNameOrStream || '').replace(/_/g, ' ').trim();
         for (let i = 0; i < MOROCCAN_MATH_STREAM_CONFIGS.length; i++) {
             const cfg = MOROCCAN_MATH_STREAM_CONFIGS[i];
             if (cfg.pattern.test(text)) {

@@ -1274,7 +1274,7 @@
             bgGradient = 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)';
             badgeBg = '#2563eb';
         } else {
-            countdownText = `تم تسجيل الفرض بتاريخ: ${exam.startDate}`;
+            countdownText = `تم تسجيل الفرض بتاريخ: ${escapeHtml(exam.startDate)}`;
             borderColor = '#64748b';
             bgGradient = 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)';
             badgeBg = '#64748b';
@@ -1293,7 +1293,7 @@
                                 ${countdownText}
                             </span>
                             <span style="font-size: 0.8rem; font-weight: 700; color: #475569;">
-                                ${exam.title} (${exam.startDate})
+                                ${escapeHtml(exam.title)} (${escapeHtml(exam.startDate)})
                             </span>
                         </div>
                         <div style="font-size: 0.84rem; color: #1e293b; margin-top: 4px; font-weight: 700; line-height: 1.4;">

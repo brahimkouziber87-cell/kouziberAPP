@@ -6112,19 +6112,19 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <div style="width: 38px; height: 38px; border-radius: 50%; background: ${avatarBg}; color: ${avatarColor}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0;">
-                                ${std.name.charAt(0)}
+                                ${escapeTutoringHtml((std.name || 'ت').charAt(0))}
                             </div>
                             <div>
-                                <div style="font-weight: 800; color: #0f172a; font-size: 1rem;">${std.name}</div>
+                                <div style="font-weight: 800; color: #0f172a; font-size: 1rem;">${escapeTutoringHtml(std.name)}</div>
                                 <div style="font-size: 0.76rem; color: #64748b; display: flex; align-items: center; gap: 6px;">
-                                    <span>${std.group || 'عام'}</span>
+                                    <span>${escapeTutoringHtml(std.group || 'عام')}</span>
                                     •
-                                    <span dir="ltr" style="font-family: monospace;">${std.phone || 'بدون هاتف'}</span>
+                                    <span dir="ltr" style="font-family: monospace;">${escapeTutoringHtml(std.phone || 'بدون هاتف')}</span>
                                 </div>
                             </div>
                         </div>
                         <div style="background: #fff; padding: 4px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-weight: bold; font-size: 0.82rem; color: #334155;">
-                            شهر: <span dir="ltr" style="color: #2563eb; font-weight: 800;">${currentPayMonth}</span>
+                            شهر: <span dir="ltr" style="color: #2563eb; font-weight: 800;">${escapeTutoringHtml(currentPayMonth)}</span>
                         </div>
                     </div>
                 `;

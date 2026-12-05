@@ -2182,9 +2182,9 @@
      */
     function getCurriculumLevelForClass(className) {
         if (!className) return 'TCS';
-        const clean = String(className).trim().toUpperCase();
+        const clean = String(className).trim().toUpperCase().replace(/_/g, ' ');
         const isLitToken =
-            /\b(?:LSH|LET|LIT|SH|1B?L|2B?L|1B?SH|2B?SH|1B?LSH|2B?LSH)\b/i.test(clean) ||
+            /\b(?:LSH|LETTRES?|LET|LIT|SH|1B?L|2B?L|1B?SH|2B?SH|1B?LSH|2B?LSH)\b/i.test(clean) ||
             clean.includes('1BACSH') ||
             clean.includes('2BACSH') ||
             clean.includes('1BACLSH') ||
@@ -2269,7 +2269,7 @@
         if (/\bSM\b/i.test(clean) || clean.includes('MATH') || clean.includes('علوم رياضية') || clean.includes('العلوم الرياضية')) {
             return '1BAC_SM';
         }
-        if (/\b(?:SE|SX|EXP|STE|STM)\b/i.test(clean) || clean.includes('تجريبية') || clean.includes('كهربائية') || clean.includes('ميكانيكية') || clean.includes('علوم وتكنولوجيات')) {
+        if (/\b(?:SE|SX|EXP|STE|STM|TECH)\b/i.test(clean) || clean.includes('تجريبية') || clean.includes('كهربائية') || clean.includes('ميكانيكية') || clean.includes('علوم وتكنولوجيات')) {
             return (clean.includes('ثانية') || clean.includes('الثانية')) ? '2BAC_EXP' : '1BAC_EXP';
         }
         if (/\b(?:SGC|TGC|GCT)\b/i.test(clean) || clean.includes('تدبير محاسباتي')) {
@@ -2836,7 +2836,7 @@
                 window.loadOrBuildReportForForm(targetClass || '');
             }
 
-            const isTargetArt = /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(targetClass || ''));
+            const isTargetArt = /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(targetClass || '').replace(/_/g, ' '));
             if (durEl) durEl.value = (isTargetArt || lvl.examDuration === 1 || ex?.durationHours === 1) ? '1h' : '2h';
             if (coefEl) {
                 const resolvedCoef = (isTargetArt && typeof window.getSubjectCoefForClass === 'function')
@@ -2893,7 +2893,7 @@
             if (semSelect) semSelect.value = semKey || 's1';
             if (numSelect) numSelect.value = String(examNum || 1);
             if (typeSelect) typeSelect.value = 'فرض محروس';
-            const isTargetArt = /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(targetClass || ''));
+            const isTargetArt = /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(targetClass || '').replace(/_/g, ' '));
             if (durSelect) durSelect.value = (isTargetArt || lvl.examDuration === 1 || ex?.durationHours === 1) ? '1h' : '2h';
             if (topicsInput && ex) topicsInput.value = ex.topics || ex.officialWeights || '';
 
