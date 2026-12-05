@@ -257,7 +257,7 @@ const precomputedClassCache = new Map<string, PrecomputedClassAnalytics>();
 
 function computeAvgFromGradesObj(gradesObj: PedagogicalStudentGrades | undefined): number | null {
   if (!gradesObj || typeof gradesObj !== 'object') return null;
-  const keys = ['f1', 'f2', 'f3', 'exam1', 'exam2', 'exam3'];
+  const keys = ['f1', 'f2', 'f3', 'f4', 'exam1', 'exam2', 'exam3', 'exam4'];
   const vals: number[] = [];
   for (let i = 0; i < keys.length; i++) {
     const raw = gradesObj[keys[i]];
@@ -267,15 +267,8 @@ function computeAvgFromGradesObj(gradesObj: PedagogicalStudentGrades | undefined
     }
   }
   if (vals.length === 0) return null;
-  const examAvg = vals.reduce((a, b) => a + b, 0) / vals.length;
-  const rawAct = gradesObj.act ?? gradesObj.activity;
-  if (rawAct !== undefined && rawAct !== null && rawAct !== '') {
-    const actN = typeof rawAct === 'number' ? rawAct : parseFloat(String(rawAct).replace(',', '.'));
-    if (!Number.isNaN(actN) && actN >= 0 && actN <= 20) {
-      return Number((examAvg * 0.75 + actN * 0.25).toFixed(2));
-    }
-  }
-  return Number(examAvg.toFixed(2));
+  // المذكرة 142-08: المعدل الدوري = 100% من الفروض المحروسة (لا وزن للأنشطة المندمجة)
+  return Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
 }
 
 /**

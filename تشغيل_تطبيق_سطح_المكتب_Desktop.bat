@@ -12,7 +12,7 @@ echo.
 where node >nul 2>nul
 if %errorlevel% equ 0 (
     echo [1/2] جاري تشغيل الخادم المحلي المدمج (Standalone Server)...
-    start /b "" node standalone-server.cjs
+    if exist "dist\server.cjs" if exist "node_modules" (set "NODE_ENV=production" & start /b "" node dist\server.cjs) else (start /b "" node standalone-server.cjs)
     timeout /t 2 >nul
     echo [2/2] جاري إطلاق نافذة التطبيق المستقلة...
     start msedge --app=http://localhost:3000 --start-maximized 2>nul || start chrome --app=http://localhost:3000 --start-maximized 2>nul || start http://localhost:3000

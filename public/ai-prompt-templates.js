@@ -544,17 +544,17 @@
      */
     function generateSampleMassarExcelData() {
         return [
-            ['رقم مسار', 'الاسم والنسب', 'الفرض 1', 'الفرض 2', 'الفرض 3', 'الأنشطة المندمجة', 'المعدل الدوري', 'مجموع ساعات الغياب', 'غياب غير مبرر'],
-            ['D135894102', 'ياسين المنصوري', '16.50', '17.00', '15.50', '18.00', '16.75', '0', '0'],
-            ['G142098315', 'فاطمة الزهراء العمراني', '14.25', '15.00', '13.50', '16.00', '14.68', '2', '0'],
-            ['K130982441', 'محمد أمين التازي', '07.50', '08.00', '06.50', '10.00', '08.00', '8', '6'],
-            ['M139044812', 'سارة بنجلون', '18.50', '19.00', '18.00', '19.50', '18.75', '0', '0'],
-            ['J134567890', 'حمزة الإدريسي', '05.00', '06.50', '04.00', '08.00', '05.88', '14', '12'],
-            ['R140129384', 'مريم الفاسي', '11.00', '12.50', '10.50', '14.00', '12.00', '1', '0'],
-            ['D132890123', 'عمر بنكيران', '09.00', '09.50', '08.50', '11.00', '09.50', '6', '4'],
-            ['G139821045', 'زينب الوردي', '13.00', '13.50', '12.00', '15.00', '13.38', '0', '0'],
-            ['K144019283', 'أنس المرابط', '03.50', '04.00', '03.00', '07.00', '04.38', '18', '16'],
-            ['M138402195', 'سلمى العلمي', '15.50', '16.00', '14.50', '17.00', '15.75', '2', '0']
+            ['رقم مسار', 'الاسم والنسب', 'الفرض 1', 'الفرض 2', 'الفرض 3', 'المعدل الدوري (100% فروض)', 'مجموع ساعات الغياب', 'غياب غير مبرر'],
+            ['D135894102', 'ياسين المنصوري', '16.50', '17.00', '15.50', '16.33', '0', '0'],
+            ['G142098315', 'فاطمة الزهراء العمراني', '14.25', '15.00', '13.50', '14.25', '2', '0'],
+            ['K130982441', 'محمد أمين التازي', '07.50', '08.00', '06.50', '07.33', '8', '6'],
+            ['M139044812', 'سارة بنجلون', '18.50', '19.00', '18.00', '18.50', '0', '0'],
+            ['J134567890', 'حمزة الإدريسي', '05.00', '06.50', '04.00', '05.17', '14', '12'],
+            ['R140129384', 'مريم الفاسي', '11.00', '12.50', '10.50', '11.33', '1', '0'],
+            ['D132890123', 'عمر بنكيران', '09.00', '09.50', '08.50', '09.00', '6', '4'],
+            ['G139821045', 'زينب الوردي', '13.00', '13.50', '12.00', '12.83', '0', '0'],
+            ['K144019283', 'أنس المرابط', '03.50', '04.00', '03.00', '03.50', '18', '16'],
+            ['M138402195', 'سلمى العلمي', '15.50', '16.00', '14.50', '15.33', '2', '0']
         ].map(row => row.join('\t')).join('\n');
     }
 
@@ -589,14 +589,18 @@
      * استيراد بيانات التلاميذ المسجلين في القسم الحالي وتنسيقها كجدول مسار
      */
     function importActiveStudentsToExcelData(targetElementId = null) {
-        let rows = [
-            ['رقم مسار', 'الاسم والنسب', 'الفرض 1', 'الفرض 2', 'الفرض 3', 'الأنشطة المندمجة', 'المعدل الدوري', 'مجموع ساعات الغياب', 'غياب غير مبرر']
-        ];
-
         let foundStudents = false;
         const activeClass = document.getElementById('lessonLogClassSelect')?.value ||
                            document.getElementById('classSelect')?.value ||
                            (window.db?.classes ? Object.keys(window.db.classes)[0] : '');
+        const examCount = (activeClass && typeof window.getExamsCountForClass === 'function')
+            ? (Number(window.getExamsCountForClass(activeClass)) || 3)
+            : 3;
+        const headerCols = ['رقم مسار', 'الاسم والنسب', 'الفرض 1', 'الفرض 2'];
+        if (examCount >= 3) headerCols.push('الفرض 3');
+        if (examCount >= 4) headerCols.push('الفرض 4');
+        headerCols.push('المعدل الدوري (100% فروض)', 'مجموع ساعات الغياب', 'غياب غير مبرر');
+        let rows = [headerCols];
 
         if (activeClass && window.db?.classes && window.db.classes[activeClass]) {
             const classObj = window.db.classes[activeClass];
@@ -608,20 +612,28 @@
                     const massarCode = st.massar || st.massarCode || st.id || ('M' + (130000000 + idx * 739));
                     const name = st.name || st.fullName || ('تلميذ ' + (idx + 1));
                     const stGradesRec = classGrades[st.id] || {};
-                    const semRec = stGradesRec.s1 || stGradesRec;
+                    const activeSem = window.activeSemester || 's1';
+                    const semRec = stGradesRec[activeSem] || stGradesRec.s1 || stGradesRec;
 
                     const pickGrade = (key, fallbackVal) => {
-                        if (semRec && semRec[key] !== undefined && semRec[key] !== '' && !isNaN(parseFloat(semRec[key]))) {
-                            return Number(parseFloat(semRec[key])).toFixed(2);
+                        if (semRec && semRec[key] !== undefined && semRec[key] !== '' && !isNaN(parseFloat(String(semRec[key]).replace(',', '.')))) {
+                            return Number(parseFloat(String(semRec[key]).replace(',', '.'))).toFixed(2);
                         }
                         return fallbackVal;
                     };
 
                     const g1 = (st.grades && st.grades[0] !== undefined) ? Number(st.grades[0]).toFixed(2) : pickGrade('f1', (10 + ((idx % 7) * 1.5)).toFixed(2));
                     const g2 = (st.grades && st.grades[1] !== undefined) ? Number(st.grades[1]).toFixed(2) : pickGrade('f2', (11 + ((idx % 6) * 1.4)).toFixed(2));
-                    const g3 = (st.grades && st.grades[2] !== undefined) ? Number(st.grades[2]).toFixed(2) : pickGrade('f3', (10.5 + ((idx % 5) * 1.6)).toFixed(2));
-                    const act = (st.activityGrade !== undefined) ? Number(st.activityGrade).toFixed(2) : pickGrade('act', '15.00');
-                    const avg = ((parseFloat(g1) + parseFloat(g2) + parseFloat(g3)) / 3).toFixed(2);
+                    const examMarks = [g1, g2];
+                    if (examCount >= 3) {
+                        const g3 = (st.grades && st.grades[2] !== undefined) ? Number(st.grades[2]).toFixed(2) : pickGrade('f3', (10.5 + ((idx % 5) * 1.6)).toFixed(2));
+                        examMarks.push(g3);
+                    }
+                    if (examCount >= 4) {
+                        const g4 = (st.grades && st.grades[3] !== undefined) ? Number(st.grades[3]).toFixed(2) : pickGrade('f4', (11.5 + ((idx % 4) * 1.3)).toFixed(2));
+                        examMarks.push(g4);
+                    }
+                    const avg = (examMarks.reduce((acc, v) => acc + parseFloat(v), 0) / examMarks.length).toFixed(2);
 
                     let totalAbsHours = 0;
                     let unexcusedHours = 0;
@@ -636,7 +648,7 @@
                     });
                     const abs = st.absenceHours !== undefined ? String(st.absenceHours) : String(totalAbsHours);
                     const unexcused = st.absenceHours !== undefined ? String(Math.floor(parseInt(abs, 10) * 0.7)) : String(unexcusedHours);
-                    rows.push([massarCode, name, g1, g2, g3, act, avg, abs, unexcused]);
+                    rows.push([massarCode, name, ...examMarks, avg, abs, unexcused]);
                 });
                 foundStudents = true;
             }

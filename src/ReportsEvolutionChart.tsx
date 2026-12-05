@@ -434,9 +434,25 @@ export default function ReportsEvolutionChart() {
       count = typeof cfg === 'object' ? parseInt(cfg.examsCount, 10) || 3 : parseInt(cfg, 10) || 3;
     } else if (db.examsCount && db.examsCount[selectedClass]) {
       count = parseInt(db.examsCount[selectedClass], 10) || 3;
+    } else {
+      const upper = String(selectedClass || '').toUpperCase().replace(/_/g, ' ');
+      if (upper.includes('SM') || String(selectedClass).includes('رياضية')) count = 4;
+      else if (
+        upper.includes('TCL') ||
+        upper.includes('TCO') ||
+        upper.includes('LSH') ||
+        /(?:^|[^A-Z])(?:SH|[12]?B?ARTS?)(?:$|[^A-Z])/.test(upper) ||
+        String(selectedClass).includes('آداب') ||
+        String(selectedClass).includes('اداب') ||
+        String(selectedClass).includes('إنسانية') ||
+        String(selectedClass).includes('فنون') ||
+        String(selectedClass).includes('أصيل')
+      ) {
+        count = 2;
+      }
     }
     if (count === 2) return ['f1', 'f2'];
-    if (count === 4) return ['f1', 'f2', 'f3', 'f4'];
+    if (count >= 4) return ['f1', 'f2', 'f3', 'f4'];
     return ['f1', 'f2', 'f3'];
   }, [db, selectedClass]);
 
