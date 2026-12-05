@@ -8700,22 +8700,29 @@ f(x) = x - 1 + ln(x) / x
 
             <div id="agendaHwAlertContainer" style="display: none; margin-bottom: 15px;"></div>
 
-            <!-- شريط التنقل السريع بين أقسام تبويب الغياب في مستوى أفقي واحد متناسق -->
-            <div class="home-sections-nav" id="homeSectionsNav" aria-label="أقسام الصفحة الرئيسية" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: stretch; width: 100%; background: #f8fafc; padding: 6px; border-radius: 12px; border: 1.5px solid #cbd5e1; box-sizing: border-box; margin-bottom: 12px; overflow: visible;">
-                <button type="button" class="section-nav-pill active" onclick="scrollToHomeSection('studentsSectionAnchor')" data-target="studentsSectionAnchor" title="الانتقال إلى لائحة التلاميذ" style="width: 100%; height: 36px; margin: 0; padding: 0 8px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box;">
-                    <span class="math-symbol-accent">∑</span> <span>لائحة التلاميذ</span>
+            <!-- شريط التنقل السريع بين أقسام تبويب الغياب في مستوى أفقي واحد متناسق وانسيابي -->
+            <div class="home-sections-nav" id="homeSectionsNav" aria-label="أقسام الصفحة الرئيسية">
+                <button type="button" class="section-nav-pill active" onclick="scrollToHomeSection('studentsSectionAnchor')" data-target="studentsSectionAnchor" title="الانتقال السريع إلى لائحة التلاميذ ورصد الحضور والغياب">
+                    <span class="section-nav-icon-chip"><span class="math-symbol-accent">∑</span></span>
+                    <span class="section-nav-label">لائحة التلاميذ</span>
+                    <span id="homeNavStudentsCountBadge" class="section-nav-count-badge" title="عدد تلاميذ القسم الحالي">0</span>
                 </button>
-                <button type="button" class="section-nav-pill" onclick="scrollToHomeSection('quickActionsBar')" data-target="quickActionsBar" title="الانتقال إلى الإجراءات السريعة" style="width: 100%; height: 36px; margin: 0; padding: 0 8px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box;">
-                    <span class="math-symbol-accent">Δt</span> <span>الإجراءات السريعة</span>
+                <button type="button" class="section-nav-pill" onclick="scrollToHomeSection('quickActionsBar')" data-target="quickActionsBar" title="الانتقال إلى شريط الإجراءات السريعة للحصة">
+                    <span class="section-nav-icon-chip"><span class="math-symbol-accent">Δt</span></span>
+                    <span class="section-nav-label">الإجراءات السريعة</span>
                 </button>
-                <button type="button" class="section-nav-pill" onclick="scrollToHomeSection('statsBarView')" data-target="statsBarView" title="الانتقال إلى إحصائيات الحصة" style="width: 100%; height: 36px; margin: 0; padding: 0 8px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box;">
-                    <span class="math-symbol-accent">%</span> <span>إحصائيات الحصة</span>
+                <button type="button" class="section-nav-pill" onclick="scrollToHomeSection('statsBarView')" data-target="statsBarView" title="الانتقال إلى إحصائيات الحصة ومؤشرات المواظبة">
+                    <span class="section-nav-icon-chip"><span class="math-symbol-accent">%</span></span>
+                    <span class="section-nav-label">إحصائيات الحصة</span>
                 </button>
-                <button type="button" class="section-nav-pill" onclick="scrollToHomeSection('alertsSectionAnchor')" data-target="alertsSectionAnchor" title="الانتقال إلى تنبيهات الغياب والواجبات" style="width: 100%; height: 36px; margin: 0; padding: 0 8px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box;">
-                    <span class="math-symbol-accent">!</span> <span>التنبيهات المدرسية</span>
+                <button type="button" class="section-nav-pill" onclick="scrollToHomeSection('alertsSectionAnchor')" data-target="alertsSectionAnchor" title="الانتقال إلى تنبيهات الغياب المتكرر والواجبات">
+                    <span class="section-nav-icon-chip"><span class="math-symbol-accent">!</span></span>
+                    <span class="section-nav-label">التنبيهات المدرسية</span>
                 </button>
-                <button type="button" class="section-nav-pill" id="btnExportClassSmartQr" onclick="if(typeof window.exportClassSmartQrCards==='function'){window.exportClassSmartQrCards();}" title="تصدير بطاقات التتبع الذكية (QR) لتلاميذ القسم كاملة في ملف PDF واحد" style="width: 100%; height: 36px; margin: 0; padding: 0 8px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box;">
-                    <span class="math-symbol-accent">⊞</span> <span>تصدير QR القسم</span>
+                <button type="button" class="section-nav-pill section-nav-pill-qr" id="btnExportClassSmartQr" onclick="if(typeof window.exportClassSmartQrCards==='function'){window.exportClassSmartQrCards();}" title="توليد وتصدير بطاقات التتبع الذكية (QR) لتلاميذ القسم كاملة في ملف PDF واحد جاهز للطباعة">
+                    <span class="section-nav-icon-chip qr-chip"><span class="math-symbol-accent">⊞</span></span>
+                    <span class="section-nav-label">بطاقات QR للقسم</span>
+                    <span class="section-nav-qr-tag">PDF</span>
                 </button>
             </div>
 

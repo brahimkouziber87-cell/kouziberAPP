@@ -17963,8 +17963,13 @@
             const session = document.getElementById('sessionSelect').value;
             const searchContainer = document.getElementById('searchContainer');
             const syncStatusBar = document.getElementById('classListSyncStatusBar');
+            const homeNavCountBadge = document.getElementById('homeNavStudentsCountBadge');
 
             if (!className || !db.classes[className]) {
+                if (homeNavCountBadge) homeNavCountBadge.textContent = '0';
+                if (typeof refreshGradesSemesterToolbarStats === 'function') {
+                    refreshGradesSemesterToolbarStats('', window.activeSemester || 's1');
+                }
                 container.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">اختر قسماً لعرض اللائحة</div>';
                 if (searchContainer) searchContainer.style.display = 'none';
                 if (syncStatusBar) syncStatusBar.style.display = 'none';
@@ -17998,6 +18003,7 @@
             }
 
             const allStudentsInClass = db.classes[className] || [];
+            if (homeNavCountBadge) homeNavCountBadge.textContent = String(allStudentsInClass.length);
             let students = [...allStudentsInClass];
             const examCount = getExamsCountForClass(className);
 

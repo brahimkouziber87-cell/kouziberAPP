@@ -722,7 +722,10 @@
         const std = (opts && opts.std) || {};
         const className = (opts && opts.className) || '';
         const d = (opts && opts.d) || {};
-        const displayAvg = (opts && opts.displayAvg !== undefined) ? opts.displayAvg : d.annualAvg;
+        const fr = (opts && opts.fr) || (d && d.failureRiskData) || {};
+        const displayAvg = (opts && opts.displayAvg !== undefined)
+            ? opts.displayAvg
+            : (d.annualAvg !== null && d.annualAvg !== undefined ? d.annualAvg : (d.s2Avg !== null && d.s2Avg !== undefined ? d.s2Avg : d.s1Avg));
         const studentName = String(
             std.name || std.fullName || std.studentName ||
             [std.firstName, std.lastName].filter(Boolean).join(' ') || 'تلميذ'
@@ -768,26 +771,31 @@
             ? `${Number(displayAvg).toFixed(2)}/20`
             : 'قيد الرصد';
 
-        // حساب وتنسيق عدد ساعات الغياب
+        // حساب وتنسيق عدد ساعات الغياب والمواظبة والواجبات
         const totalAbsent = d.totalAbsentHours !== undefined ? Number(d.totalAbsentHours) : 0;
         const unjustHours = d.unjustifiedHours !== undefined ? Number(d.unjustifiedHours) : 0;
         const justHours = d.justifiedHours !== undefined ? Number(d.justifiedHours) : 0;
         const absenceHoursLine = totalAbsent > 0
-            ? `عدد ساعات الغياب: ${totalAbsent} س (غير مبرر: ${unjustHours}س | مبرر: ${justHours}س)`
-            : `عدد ساعات الغياب: 0 ساعة`;
+            ? `الغياب: ${totalAbsent}س (غير مبرر: ${unjustHours}س | مبرر: ${justHours}س)`
+            : `الغياب: 0 ساعة (حضور منتظم)`;
 
         const behaviorStatus = (d.behaviorRecord && d.behaviorRecord.status) ? d.behaviorRecord.status : 'منضبط';
         const attRate = d.attendanceRate !== undefined ? d.attendanceRate : 100;
+        const hwRate = d.homeworkRate !== undefined ? d.homeworkRate : 100;
+        const vigilanceLabel = (fr && fr.riskLevelAr) ? fr.riskLevelAr : 'آمن';
+        const orderPrefix = (std && std.orderNum) ? `#${std.orderNum} - ` : '';
 
         return [
-            `الاسم: ${studentName}`,
+            `[بطاقة التتبع البيداغوجي - الرياضيات]`,
+            `التلميذ(ة): ${orderPrefix}${studentName}`,
             `القسم: ${className} | مسار: ${massarCode}`,
             ...gradesLines,
-            `المعدل: ${avgLabel}`,
+            `المعدل: ${avgLabel} | اليقظة: ${vigilanceLabel}`,
             absenceHoursLine,
-            `المواظبة: ${attRate}% | السلوك: ${behaviorStatus}`
+            `المواظبة: ${attRate}% | الواجبات: ${hwRate}% | السلوك: ${behaviorStatus}`
         ].join('\n');
     }
+    window.buildReadableStudentQrPayload = buildReadableStudentQrPayload;
 
     /**
      * توليد رمز استجابة سريعة قياسي (ISO/IEC 18004 QR SVG) قابل للمسح مباشرة عبر Google Lens وكاميرا الهاتف
@@ -796,7 +804,7 @@
         if (window.QRCode && typeof window.QRCode.toString === 'function') {
             try {
                 let realSvg = '';
-                window.QRCode.toString(String(payloadText || 'STUDENT-PORTFOLIO'), {
+                const maybeSvg = window.QRCode.toString(String(payloadText || 'STUDENT-PORTFOLIO'), {
                     type: 'svg',
                     width: sizePx,
                     margin: 2,
@@ -805,6 +813,9 @@
                 }, function (err, svg) {
                     if (!err && svg) realSvg = svg;
                 });
+                if (!realSvg && typeof maybeSvg === 'string' && maybeSvg.includes('<svg')) {
+                    realSvg = maybeSvg;
+                }
                 if (realSvg) {
                     return realSvg.replace(
                         '<svg ',
@@ -901,6 +912,7 @@
 
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sizePx} ${sizePx}" width="${sizePx}" height="${sizePx}" style="background:#ffffff; border-radius:8px; border:2px solid #cbd5e1; display:block;">${rects}</svg>`;
     }
+    window.generateDeterministicQrSvg = generateDeterministicQrSvg;
 
     /**
      * تبويب بطاقة التتبع الفردي الذكية برمز الاستجابة السريعة (Student QR Portfolio Pass)
@@ -914,45 +926,87 @@
         const schoolName = profile.school || 'الثانوية التأهيلية';
         const academicYear = profile.academicYear || '2026 / 2027';
         const fr = d.failureRiskData || { riskScore: 0, riskLevelAr: 'آمن', riskColor: '#10b981', riskBg: '#ecfdf5', riskBorder: '#a7f3d0' };
+        const displayAvg = d.annualAvg !== null ? d.annualAvg : (d.s2Avg !== null ? d.s2Avg : d.s1Avg);
 
         const qrPayload = buildReadableStudentQrPayload({
             std,
             className: d.className,
             d,
             fr,
-            displayAvg: d.annualAvg
+            displayAvg
         });
+        window._lastStudentQrPayloadText = qrPayload;
 
-        const qrSvgHtml = generateDeterministicQrSvg(qrPayload, 148);
+        let qrVisualHtml = '';
+        if (window.QRCode && typeof window.QRCode.toDataURL === 'function') {
+            try {
+                const maybeSyncUrl = window.QRCode.toDataURL(qrPayload, {
+                    width: 300,
+                    margin: 2,
+                    errorCorrectionLevel: 'L',
+                    color: { dark: '#0f172a', light: '#ffffff' }
+                }, function (err, dataUrl) {
+                    if (!err && dataUrl) {
+                        const imgTag = `<img src="${dataUrl}" alt="QR Code" style="width: 148px; height: 148px; display: block; border-radius: 8px; border: 2px solid #cbd5e1; background: #ffffff;" />`;
+                        qrVisualHtml = imgTag;
+                        const mountEl = document.getElementById('studentQrPassVisualMount');
+                        if (mountEl) mountEl.innerHTML = imgTag;
+                    }
+                });
+                if (!qrVisualHtml && typeof maybeSyncUrl === 'string' && maybeSyncUrl.startsWith('data:image/')) {
+                    qrVisualHtml = `<img src="${maybeSyncUrl}" alt="QR Code" style="width: 148px; height: 148px; display: block; border-radius: 8px; border: 2px solid #cbd5e1; background: #ffffff;" />`;
+                } else if (maybeSyncUrl && typeof maybeSyncUrl.then === 'function') {
+                    maybeSyncUrl.then(function (dataUrl) {
+                        if (dataUrl && typeof dataUrl === 'string') {
+                            const mountEl = document.getElementById('studentQrPassVisualMount');
+                            if (mountEl) {
+                                mountEl.innerHTML = `<img src="${dataUrl}" alt="QR Code" style="width: 148px; height: 148px; display: block; border-radius: 8px; border: 2px solid #cbd5e1; background: #ffffff;" />`;
+                            }
+                        }
+                    }).catch(function () {});
+                }
+            } catch (_) {}
+        }
+        if (!qrVisualHtml) {
+            qrVisualHtml = generateDeterministicQrSvg(qrPayload, 148);
+        }
 
         container.innerHTML = `
             <div style="display: flex; flex-direction: column; gap: 16px;">
-                <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
                     <div>
-                        <h4 style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                            <span data-lucide="qr-code" data-size="20" style="color: #d97706;"></span>
-                            <span>بطاقة التتبع الفردي الذكية للتلميذ برمز الاستجابة السريعة (Student QR Portfolio Pass)</span>
+                        <h4 style="margin: 0; font-size: 1.02rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                            <span data-lucide="qr-code" data-size="20" style="color: #0284c7;"></span>
+                            <span>بطاقة التتبع الفردي الذكية للتلميذ برمز الاستجابة السريعة (Smart QR Portfolio Pass)</span>
                         </h4>
-                        <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #475569;">
-                            بطاقة رسمية مدمجة قابلة للطباعة وإلصاقها في دفتر التلميذ أو ملفه الإداري للوصول السريع إلى وضعيته التربوية ومواظبته.
+                        <p style="margin: 4px 0 0 0; font-size: 0.79rem; color: #475569; font-weight: 600;">
+                            بطاقة رسمية مدمجة قابلة للمسح المباشر عبر كاميرا الهاتف أو Google Lens وإلصاقها في دفتر التلميذ أو ملفه الإداري.
                         </p>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button type="button" onclick="window.printStudentQrPassCard()" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);">
+                        <button type="button" onclick="window.copyStudentQrPayloadText()" style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 13px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <span data-lucide="copy" data-size="14"></span>
+                            <span>نسخ نص مسح QR</span>
+                        </button>
+                        <button type="button" onclick="window.exportClassSmartQrCards()" style="background: linear-gradient(135deg, #0f766e, #0284c7); color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);">
+                            <span data-lucide="grid" data-size="14"></span>
+                            <span>تصدير بطاقات القسم (20/صفحة)</span>
+                        </button>
+                        <button type="button" onclick="window.printStudentQrPassCard()" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);">
                             <span data-lucide="printer" data-size="15"></span>
                             <span>طباعة / تصدير بطاقة التلميذ (PDF)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- البطاقة القابلة للطباعة -->
-                <div id="printableStudentQrPassContainer" style="display: flex; justify-content: center; padding: 10px;">
-                    <div id="studentQrPassCardElement" style="width: 100%; max-width: 680px; background: #ffffff; border: 2px solid #1e3a8a; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); direction: rtl; font-family: 'Cairo', sans-serif;">
+                <!-- البطاقة القابلة للطباعة + معاينة بيانات المسح الضوئي -->
+                <div id="printableStudentQrPassContainer" style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; align-items: stretch; padding: 6px;">
+                    <div id="studentQrPassCardElement" style="flex: 1 1 520px; max-width: 680px; background: #ffffff; border: 2px solid #1e3a8a; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); direction: rtl; font-family: 'Cairo', sans-serif;">
                         <!-- ترويسة البطاقة -->
                         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #fbbf24;">
                             <div>
                                 <div style="font-size: 0.72rem; color: #fde68a; font-weight: 800;">المملكة المغربية - وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                                <div style="font-size: 1rem; font-weight: 900; margin-top: 2px;">بطاقة التتبع البيداغوجي الفردي - مادة الرياضيات</div>
+                                <div style="font-size: 1rem; font-weight: 900; margin-top: 2px;">بطاقة التتبع البيداغوجي الفردي الذكية - مادة الرياضيات</div>
                                 <div style="font-size: 0.74rem; color: #cbd5e1; margin-top: 1px;">المؤسسة: ${escapeHtml(schoolName)} | الموسم الدراسي: ${escapeHtml(academicYear)}</div>
                             </div>
                             <div style="text-align: left; background: rgba(255,255,255,0.12); padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.4);">
@@ -965,14 +1019,14 @@
                         <div style="padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 900;">
-                                        ${escapeHtml((std.name || 'ت').trim().charAt(0))}
+                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #3b82f6; color: #1e3a8a; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900;">
+                                        ${std.orderNum ? '#' + escapeHtml(String(std.orderNum)) : escapeHtml((std.name || 'ت').trim().charAt(0))}
                                     </div>
                                     <div>
                                         <div style="font-size: 1.15rem; font-weight: 900; color: #0f172a;">${escapeHtml(std.name)}</div>
                                         <div style="font-size: 0.78rem; color: #475569; font-weight: 700;">
                                             رمز مسار: <span style="font-family: monospace; color: #1e3a8a; font-weight: 900;">${escapeHtml(std.massar || 'غير مسجل')}</span>
-                                            ${std.orderNum ? ` | الرقم الترتيبي: <strong>${std.orderNum}</strong>` : ''}
+                                            ${std.orderNum ? ` | الرقم الترتيبي: <strong>#${std.orderNum}</strong>` : ''}
                                         </div>
                                     </div>
                                 </div>
@@ -980,8 +1034,8 @@
                                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;">
                                     <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px;">
                                         <div style="font-size: 0.7rem; color: #64748b; font-weight: 700;">نقط الفروض والمعدل العام</div>
-                                        <div style="font-size: 1.02rem; font-weight: 900; color: ${d.annualAvg !== null && d.annualAvg >= 10 ? '#15803d' : '#dc2626'};">
-                                            ${d.annualAvg !== null ? d.annualAvg.toFixed(2) + ' / 20' : 'قيد الرصد'}
+                                        <div style="font-size: 1.02rem; font-weight: 900; color: ${displayAvg !== null && displayAvg >= 10 ? '#15803d' : '#dc2626'};">
+                                            ${displayAvg !== null ? displayAvg.toFixed(2) + ' / 20' : 'قيد الرصد'}
                                         </div>
                                         <div style="font-size: 0.68rem; color: #334155; font-weight: 800; margin-top: 2px;">
                                             ${(() => {
@@ -1023,11 +1077,13 @@
                                 </div>
                             </div>
 
-                            <!-- رمز QR -->
-                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8fafc; padding: 10px; border-radius: 12px; border: 1.5px dashed #94a3b8;">
-                                ${qrSvgHtml}
-                                <div style="font-size: 0.66rem; font-weight: 800; color: #334155; margin-top: 6px; text-align: center;">بطاقة التتبع الرقمي QR</div>
-                                <div style="font-size: 0.62rem; color: #64748b; font-family: monospace;">ID: ${escapeHtml(String(std.massar || std.id).slice(0, 12))}</div>
+                            <!-- رمز QR مع زوايا توجيه المسح -->
+                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); padding: 12px; border-radius: 12px; border: 1.5px dashed #3b82f6; position: relative;">
+                                <div id="studentQrPassVisualMount" style="background: #ffffff; padding: 4px; border-radius: 8px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);">
+                                    ${qrVisualHtml}
+                                </div>
+                                <div style="font-size: 0.68rem; font-weight: 900; color: #1e3a8a; margin-top: 6px; text-align: center;">📱 امسح الرمز عبر الكاميرا</div>
+                                <div style="font-size: 0.62rem; color: #475569; font-family: monospace; font-weight: 800; direction: ltr;">ID: ${escapeHtml(String(std.massar || std.id).slice(0, 14))}</div>
                             </div>
                         </div>
 
@@ -1037,11 +1093,38 @@
                             <span>منظومة التدبير التربوي - مادة الرياضيات - السلك الثانوي التأهيلي</span>
                         </div>
                     </div>
+
+                    <!-- بطاقة معاينة المحتوى المقروء عند مسح QR -->
+                    <div style="flex: 1 1 250px; max-width: 340px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                        <div>
+                            <div style="font-size: 0.82rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                                <span data-lucide="scan-line" data-size="16" style="color: #0284c7;"></span>
+                                <span>معاينة نتيجة مسح QR (Google Lens)</span>
+                            </div>
+                            <pre style="margin: 0; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-family: 'Cairo', monospace; font-size: 0.74rem; font-weight: 700; color: #1e293b; line-height: 1.65; white-space: pre-wrap; word-break: break-word;">${escapeHtml(qrPayload)}</pre>
+                        </div>
+                        <div style="font-size: 0.7rem; color: #64748b; font-weight: 700; background: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1; border-radius: 8px; padding: 7px 10px;">
+                            💡 يعمل رمز QR القياسي دون إنترنت، ويعرض لولي الأمر أو الإدارة ملخص الفروض والمعدل والغياب والمواظبة فوراً.
+                        </div>
+                    </div>
                 </div>
             </div>
         `;
         if (window.renderLucide) window.renderLucide();
     }
+
+    function copyStudentQrPayloadText() {
+        const text = window._lastStudentQrPayloadText || '';
+        if (!text) return;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(() => {
+                if (typeof window.showAppToast === 'function') {
+                    window.showAppToast('✅ تم نسخ بيانات بطاقة التتبع الذكية (QR) إلى الحافظة.', 'success');
+                }
+            }).catch(() => {});
+        }
+    }
+    window.copyStudentQrPayloadText = copyStudentQrPayloadText;
 
     function printStudentQrPassCard() {
         const cardEl = document.getElementById('studentQrPassCardElement');
@@ -1060,7 +1143,7 @@
     window.printStudentQrPassCard = printStudentQrPassCard;
 
     /**
-     * تصدير بطاقات التتبع الذكية (QR) لتلاميذ القسم كاملة في وثيقة PDF / طباعة موحدة
+     * تصدير بطاقات التتبع الذكية (QR) لتلاميذ القسم كاملة في وثيقة PDF / طباعة موحدة مطورة
      */
     async function exportClassSmartQrCards(targetClassName) {
         const btn = document.getElementById('btnExportClassSmartQr');
@@ -1068,15 +1151,27 @@
 
         try {
             const classSelectEl = document.getElementById('classSelect');
-            const className = (targetClassName && String(targetClassName).trim())
+            let className = (targetClassName && String(targetClassName).trim())
                 || (classSelectEl && classSelectEl.value)
                 || window.activeClass
                 || (window.db && window.db.classes ? Object.keys(window.db.classes)[0] : '');
 
-            const rawList = (window.db && window.db.classes && className) ? window.db.classes[className] : null;
-            const studentsList = Array.isArray(rawList)
-                ? rawList.slice()
-                : (rawList && Array.isArray(rawList.students) ? rawList.students.slice() : []);
+            const extractStudentsArray = (rawCls) => Array.isArray(rawCls)
+                ? rawCls.slice()
+                : (rawCls && Array.isArray(rawCls.students) ? rawCls.students.slice() : []);
+
+            let studentsList = (window.db && window.db.classes && className)
+                ? extractStudentsArray(window.db.classes[className])
+                : [];
+
+            // إن لم يُمرَّر اسم قسم محدد وكان القسم المختار فارغاً بينما يوجد قسم آخر مأهول بالتلاميذ، نستخدمه تلقائياً
+            if (!targetClassName && studentsList.length === 0 && window.db && window.db.classes) {
+                const populatedKey = Object.keys(window.db.classes).find(k => extractStudentsArray(window.db.classes[k]).length > 0);
+                if (populatedKey) {
+                    className = populatedKey;
+                    studentsList = extractStudentsArray(window.db.classes[populatedKey]);
+                }
+            }
 
             if (!className || studentsList.length === 0) {
                 if (typeof window.showAppToast === 'function') {
@@ -1090,7 +1185,7 @@
             if (btn) {
                 btn.disabled = true;
                 btn.style.opacity = '0.75';
-                btn.innerHTML = '<span class="math-symbol-accent">⏳</span> <span>جاري تجهيز QR...</span>';
+                btn.innerHTML = '<span class="section-nav-icon-chip qr-chip"><span class="math-symbol-accent">⏳</span></span><span class="section-nav-label">جاري تجهيز QR...</span>';
             }
 
             // ترتيب التلاميذ وفق الرقم الترتيبي إن وجد
@@ -1100,6 +1195,14 @@
                 if (oa && ob && oa !== ob) return oa - ob;
                 return String(a.name || '').localeCompare(String(b.name || ''), 'ar');
             });
+
+            const profile = (window.db && window.db.teacherProfile) || {};
+            const teacherName = profile.name || 'أستاذ المادة';
+            const schoolName = profile.school || 'الثانوية التأهيلية';
+            const academicYear = profile.academicYear || '2026 / 2027';
+
+            let gradedCount = 0;
+            let gradedSum = 0;
 
             const preparedCards = studentsList.map((std, idx) => {
                 const d = buildStudentPortfolioData(className, std.id) || {
@@ -1116,6 +1219,10 @@
                 };
                 const fr = d.failureRiskData || { riskScore: 0, riskLevelAr: 'آمن', riskColor: '#10b981', riskBg: '#ecfdf5', riskBorder: '#a7f3d0' };
                 const displayAvg = d.annualAvg !== null ? d.annualAvg : (d.s2Avg !== null ? d.s2Avg : d.s1Avg);
+                if (displayAvg !== null && !isNaN(displayAvg)) {
+                    gradedCount++;
+                    gradedSum += Number(displayAvg);
+                }
                 const qrPayload = buildReadableStudentQrPayload({
                     std,
                     className,
@@ -1134,24 +1241,52 @@
                 };
             });
 
-            // توليد رموز QR حقيقية قياسية قابلة للمسح عبر Google Lens محلياً بسرعة فائقة مع بديل الخادم عند الحاجة
+            const classAvgSummary = gradedCount > 0 ? `${(gradedSum / gradedCount).toFixed(2)}/20` : 'قيد الرصد';
+
+            // توليد رموز QR حقيقية قياسية قابلة للمسح عبر Google Lens محلياً بسرعة فائقة مع دعم التوليد المتزامن وغير المتزامن
             const qrMap = {};
             if (window.QRCode && typeof window.QRCode.toDataURL === 'function') {
-                preparedCards.forEach(c => {
+                await Promise.all(preparedCards.map(c => new Promise(resolve => {
+                    let settled = false;
+                    const finish = (dataUrl) => {
+                        if (settled) return;
+                        settled = true;
+                        if (dataUrl && typeof dataUrl === 'string') {
+                            qrMap[c.id] = dataUrl;
+                        }
+                        resolve();
+                    };
+                    const timer = setTimeout(() => finish(null), 1500);
                     try {
-                        window.QRCode.toDataURL(c.qrPayload, {
+                        const maybePromise = window.QRCode.toDataURL(c.qrPayload, {
                             width: 280,
                             margin: 2,
                             errorCorrectionLevel: 'L',
                             color: { dark: '#0f172a', light: '#ffffff' }
                         }, function (err, dataUrl) {
-                            if (!err && dataUrl) qrMap[c.id] = dataUrl;
+                            clearTimeout(timer);
+                            finish(!err && dataUrl ? dataUrl : null);
                         });
-                    } catch (_) {}
-                });
+                        if (typeof maybePromise === 'string' && maybePromise.startsWith('data:image/')) {
+                            clearTimeout(timer);
+                            finish(maybePromise);
+                        } else if (maybePromise && typeof maybePromise.then === 'function') {
+                            maybePromise.then(url => {
+                                clearTimeout(timer);
+                                finish(url);
+                            }).catch(() => {
+                                clearTimeout(timer);
+                                finish(null);
+                            });
+                        }
+                    } catch (_) {
+                        clearTimeout(timer);
+                        finish(null);
+                    }
+                })));
             }
             const missingCards = preparedCards.filter(c => !qrMap[c.id]);
-            if (missingCards.length > 0) {
+            if (missingCards.length > 0 && typeof fetch === 'function') {
                 const batchSize = 100;
                 for (let i = 0; i < missingCards.length; i += batchSize) {
                     const chunk = missingCards.slice(i, i + batchSize).map(c => ({ id: c.id, text: c.qrPayload }));
@@ -1161,7 +1296,7 @@
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ items: chunk, width: 280 })
                         });
-                        if (res.ok) {
+                        if (res && res.ok) {
                             const json = await res.json();
                             if (json && json.qrMap) {
                                 Object.assign(qrMap, json.qrMap);
@@ -1173,7 +1308,7 @@
                 }
             }
 
-            // تقسيم البطاقات إلى صفحات A4 (20 بطاقة في كل صفحة: 4 أعمدة × 5 صفوف مع رمز QR أكبر ومساحة قص مصغرة)
+            // تقسيم البطاقات إلى صفحات A4 (20 بطاقة في كل صفحة: 4 أعمدة × 5 صفوف بتصميم بيداغوجي مطور)
             const CARDS_PER_PAGE = 20;
             const totalPages = Math.ceil(preparedCards.length / CARDS_PER_PAGE);
             const todayFormatted = ((typeof window.getAppNow === 'function') ? window.getAppNow() : new Date()).toLocaleDateString('ar-MA');
@@ -1184,10 +1319,10 @@
                 const isLastPage = p === totalPages - 1;
 
                 const cardsGridHtml = pageCards.map((item, cIdx) => {
-                    const { std, id, qrPayload } = item;
+                    const { std, id, orderNum, d, fr, displayAvg, qrPayload } = item;
                     const qrVisualHtml = qrMap[id]
-                        ? `<img src="${qrMap[id]}" alt="QR" style="width: 114px; height: 114px; display: block; border-radius: 3px; background: #ffffff;" />`
-                        : generateDeterministicQrSvg(qrPayload, 114);
+                        ? `<img src="${qrMap[id]}" alt="QR" style="width: 100px; height: 100px; display: block; border-radius: 3px; background: #ffffff;" />`
+                        : generateDeterministicQrSvg(qrPayload, 100);
 
                     const studentFullName = String(
                         (std && (std.name || std.fullName || std.studentName)) ||
@@ -1195,16 +1330,49 @@
                         `تلميذ #${p * CARDS_PER_PAGE + cIdx + 1}`
                     ).trim();
                     const displayId = String((std && (std.massar || std.id)) || '').slice(0, 14);
+                    const hasAvg = displayAvg !== null && displayAvg !== undefined && !isNaN(displayAvg);
+                    const avgText = hasAvg ? Number(displayAvg).toFixed(2) : '--';
+                    const avgColor = !hasAvg ? '#475569' : (Number(displayAvg) >= 14 ? '#15803d' : (Number(displayAvg) >= 10 ? '#0369a1' : '#dc2626'));
+                    const absentHrs = d && d.totalAbsentHours !== undefined ? Number(d.totalAbsentHours) : 0;
+                    const attRate = d && d.attendanceRate !== undefined ? Number(d.attendanceRate) : 100;
+                    const riskColor = (fr && fr.riskColor) || '#10b981';
+                    const riskBg = (fr && fr.riskBg) || '#ecfdf5';
+                    const riskLabel = (fr && fr.riskLevelAr) || 'آمن';
 
                     return `
-                        <div class="smart-qr-batch-card" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; background: #f8fafc; padding: 4px 4px; border-radius: 7px; border: 1px dashed #94a3b8; box-sizing: border-box; break-inside: avoid; page-break-inside: avoid; min-width: 0;">
-                            <div style="background: #ffffff; border-radius: 5px; border: 1px solid #cbd5e1; padding: 2px; display: inline-flex; align-items: center; justify-content: center;">
-                                ${qrVisualHtml}
+                        <div class="smart-qr-batch-card" style="display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); padding: 4px 5px; border-radius: 8px; border: 1px dashed #64748b; box-sizing: border-box; break-inside: avoid; page-break-inside: avoid; min-width: 0; position: relative;">
+                            <!-- شريط علوي مصغر للبطاقة: الرقم الترتيبي + القسم + مؤشر اليقظة -->
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 3px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; margin-bottom: 3px;">
+                                <span style="background: #1e3a8a; color: #ffffff; font-size: 0.58rem; font-weight: 900; padding: 0 5px; border-radius: 4px; line-height: 1.4;">#${escapeHtml(String(orderNum))}</span>
+                                <span style="font-size: 0.56rem; font-weight: 800; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(className)}</span>
+                                <span style="background: ${riskBg}; color: ${riskColor}; border: 1px solid ${riskColor}; font-size: 0.53rem; font-weight: 900; padding: 0 4px; border-radius: 999px; line-height: 1.35; white-space: nowrap;">${escapeHtml(riskLabel)}</span>
                             </div>
-                            <div class="qr-card-student-name" style="font-size: 0.76rem; font-weight: 900; color: #0f172a; margin-top: 3px; line-height: 1.18; width: 100%; text-align: center; white-space: normal; word-break: break-word; overflow: visible;">
+
+                            <!-- إطار رمز QR المحاط بزوايا المسح -->
+                            <div style="display: flex; justify-content: center; margin: 1px 0;">
+                                <div style="background: #ffffff; border-radius: 6px; border: 1.5px solid #cbd5e1; padding: 2px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);">
+                                    ${qrVisualHtml}
+                                </div>
+                            </div>
+
+                            <!-- اسم التلميذ ورمز مسار -->
+                            <div class="qr-card-student-name" style="font-size: 0.72rem; font-weight: 900; color: #0f172a; margin-top: 2px; line-height: 1.18; width: 100%; text-align: center; white-space: normal; word-break: break-word; overflow: visible;">
                                 ${escapeHtml(studentFullName)}
                             </div>
-                            <div style="font-size: 0.56rem; color: #64748b; font-family: monospace; margin-top: 1px; direction: ltr;">ID: ${escapeHtml(displayId)}</div>
+                            <div style="font-size: 0.54rem; color: #475569; font-family: monospace; font-weight: 800; margin-top: 1px; direction: ltr;">مسار: ${escapeHtml(displayId)}</div>
+
+                            <!-- شريط المؤشرات البيداغوجية الثلاثة المصغر أسفل البطاقة -->
+                            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 3px; padding-top: 2px; border-top: 1px dotted #cbd5e1; font-size: 0.53rem; font-weight: 800;">
+                                <div style="background: #f1f5f9; border-radius: 4px; padding: 1px 2px; color: ${avgColor};">
+                                    معدل: <strong>${avgText}</strong>
+                                </div>
+                                <div style="background: #f1f5f9; border-radius: 4px; padding: 1px 2px; color: ${absentHrs > 0 ? '#dc2626' : '#0f766e'};">
+                                    غياب: <strong>${absentHrs}س</strong>
+                                </div>
+                                <div style="background: #f1f5f9; border-radius: 4px; padding: 1px 2px; color: #1e3a8a;">
+                                    حضور: <strong>${attRate}%</strong>
+                                </div>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -1212,13 +1380,14 @@
                 pagesHtml += `
                     <div class="report-page qr-batch-page" style="background: #ffffff; width: 100%; min-height: 278mm; padding: 3.5mm 4mm; margin: 0 auto 10px auto; box-sizing: border-box; direction: rtl; font-family: 'Cairo', sans-serif; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 24px rgba(15,23,42,0.12); ${isLastPage ? '' : 'page-break-after: always; break-after: page;'}">
                         <div>
-                            <!-- ترويسة مصغرة للصفحة -->
-                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 4px;">
-                                <div style="font-size: 0.82rem; font-weight: 900; color: #0f172a;">
-                                    بطاقات QR — قسم: <span style="color: #1e3a8a;">${escapeHtml(className)}</span>
+                            <!-- ترويسة الصفحة المطورة -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1px solid #cbd5e1; border-right: 4px solid #1e3a8a; border-radius: 6px; padding: 3px 8px; margin-bottom: 4px;">
+                                <div style="font-size: 0.78rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+                                    <span>⊞ بطاقات التتبع البيداغوجي الذكية (QR) — قسم: <span style="color: #1e3a8a;">${escapeHtml(className)}</span></span>
+                                    <span style="font-size: 0.64rem; color: #0f766e; background: #ccfbf1; padding: 1px 6px; border-radius: 999px;">معدل القسم: ${escapeHtml(classAvgSummary)}</span>
                                 </div>
-                                <div style="font-size: 0.66rem; font-weight: 800; color: #475569;">
-                                    العدد: ${window.arCount ? window.arCount(preparedCards.length, 'student') : preparedCards.length + ' تلميذ'}(ة) • صفحة ${p + 1}/${totalPages} • ${todayFormatted}
+                                <div style="font-size: 0.63rem; font-weight: 800; color: #475569;">
+                                    ${escapeHtml(schoolName)} • العدد: ${window.arCount ? window.arCount(preparedCards.length, 'student') : preparedCards.length + ' تلميذ'}(ة) • صفحة ${p + 1}/${totalPages} • ${todayFormatted}
                                 </div>
                             </div>
 
@@ -1229,8 +1398,8 @@
                         </div>
 
                         <!-- تذييل الصفحة الموحد -->
-                        <div class="print-official-footer-bar" style="margin-top: 4px; padding-top: 3px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; font-size: 0.64rem; font-weight: 800; color: #1e3a8a;">
-                            <span>✂️ قص على طول الخط المتقطع للإلصاق</span>
+                        <div class="print-official-footer-bar" style="margin-top: 4px; padding-top: 3px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; font-size: 0.63rem; font-weight: 800; color: #1e3a8a;">
+                            <span>✂️ قص على طول الإطار المتقطع لإلصاق البطاقة في دفتر التلميذ • إشراف الأستاذ(ة): ${escapeHtml(teacherName)} (${escapeHtml(academicYear)})</span>
                             <span>منظومة التدبير التربوي - مادة الرياضيات - السلك الثانوي التأهيلي</span>
                         </div>
                     </div>
