@@ -85,6 +85,14 @@
     /**
      * حساب دقيق للأقدمية العامة (سنوات، أشهر، أيام) من تاريخ التوظيف حتى اليوم
      */
+    function arabicYearsWord(n) {
+        n = Math.abs(parseInt(n, 10) || 0);
+        if (n === 1) return 'سنة';
+        if (n === 2) return 'سنتان';
+        if (n >= 3 && n <= 10) return 'سنوات';
+        return 'سنة';
+    }
+
     function calculateDetailedSeniority(hireDateStr) {
         if (!hireDateStr) {
             return { years: 0, months: 0, days: 0, decimalYears: 0, formatted: 'غير محدد' };
@@ -117,7 +125,7 @@
 
             let parts = [];
             if (years > 0) parts.push(`${years} ${years === 1 ? 'سنة' : years === 2 ? 'سنتان' : years <= 10 ? 'سنوات' : 'سنة'}`);
-            if (months > 0) parts.push(`${months} ${months === 1 ? 'شهر' : months === 2 ? 'شهران' : 'أشهر'}`);
+            if (months > 0) parts.push(`${months} ${months === 1 ? 'شهر' : months === 2 ? 'شهران' : months <= 10 ? 'أشهر' : 'شهراً'}`);
             if (days > 0 && years === 0) parts.push(`${days} يوم`);
 
             const formatted = parts.length > 0 ? parts.join(' و ') : 'أقل من شهر';
@@ -315,7 +323,7 @@
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                         <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
                             <span data-lucide="clock" data-size="13"></span>
-                            <span>الخبرة: ${seniority.years} سنة و ${seniority.months} شهر</span>
+                            <span>الخبرة: ${seniority.formatted}</span>
                         </span>
                         <span style="background: #faf5ff; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
                             <span data-lucide="graduation-cap" data-size="13"></span>
@@ -360,7 +368,7 @@
                                         </defs>
                                     </svg>
                                     <div style="position: absolute; bottom: 4px; text-align: center;">
-                                        <div style="font-size: 1.25rem; font-weight: 900; color: #0f172a; line-height: 1;">${seniority.years}<span style="font-size: 0.72rem; color: #2563eb;"> سنة</span></div>
+                                        <div style="font-size: 1.25rem; font-weight: 900; color: #0f172a; line-height: 1;">${seniority.years}<span style="font-size: 0.72rem; color: #2563eb;"> ${arabicYearsWord(seniority.years)}</span></div>
                                         <div style="font-size: 0.65rem; color: #64748b; font-weight: 700;">منذ ${escapeHtml((tp.hireDate || '').slice(0, 4) || 'التوظيف')}</div>
                                     </div>
                                 </div>
@@ -402,7 +410,7 @@
                                     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px;">
                                         <div style="display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; color: #0f172a; margin-bottom: 3px;">
                                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px;">🏫 ${escapeHtml(st.label)}</span>
-                                            <span style="color: ${st.current ? '#2563eb' : '#64748b'}; font-family: monospace;">${st.years} سنوات (${escapeHtml(st.period)})</span>
+                                            <span style="color: ${st.current ? '#2563eb' : '#64748b'}; font-family: monospace;">${st.years} ${arabicYearsWord(st.years)} (${escapeHtml(st.period)})</span>
                                         </div>
                                         <div style="height: 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden;">
                                             <div style="width: ${Math.max(12, st.pct)}%; height: 100%; background: ${st.current ? '#2563eb' : '#64748b'}; border-radius: 999px;"></div>
@@ -2115,7 +2123,7 @@
                     <!-- رسم 1: مؤشرات الخبرة والأقدمية -->
                     <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc;">
                         <div style="font-weight: 900; font-size: 10.5px; color: #1e3a8a; margin-bottom: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
-                            1. مؤشر سنوات الخبرة والأقدمية (${seniority.years} سنة)
+                            1. مؤشر سنوات الخبرة والأقدمية (${seniority.years} ${arabicYearsWord(seniority.years)})
                         </div>
                         <div style="margin-bottom: 6px;">
                             <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; margin-bottom: 2px;">
