@@ -2186,6 +2186,103 @@
             }
         }
         window.toggleCndpPrivacyQuick = toggleCndpPrivacyQuick;
+
+        // وضع الخصوصية (القانون 09-08): CSS يموه أصنافاً محددة فقط، بينما تظهر الأسماء في جداول
+        // React والتقارير والبطاقات بعناصر بلا صنف (0 من 70 اسماً كان مموهاً في الغياب).
+        // الحل: أثناء تفعيل الوضع، كل عنصر نصي قصير يحتوي اسم تلميذ مسجل أو رقم مسار يوسم
+        // بـ data-privacy-mask المموه في src/index.css، بما فيها العناصر المضافة لاحقاً.
+        (function setupCndpStudentNameMasking() {
+            const ACTIVE_CLASS = 'cndp-privacy-mode-active';
+            let cachedKey = '';
+            let cachedRe = null;
+            let observer = null;
+            let pending = new Set();
+            let scheduled = false;
+
+            function getNamesRegex() {
+                const names = new Set();
+                try {
+                    const classes = (typeof db !== 'undefined' && db && db.classes) ? db.classes : {};
+                    Object.values(classes).forEach(list => {
+                        const arr = Array.isArray(list) ? list : ((list && Array.isArray(list.students)) ? list.students : []);
+                        arr.forEach(s => {
+                            if (!s) return;
+                            const name = String(s.name || '').trim();
+                            if (name.length >= 3) names.add(name);
+                            const massar = String(s.massar || '').trim();
+                            if (massar.length >= 5) names.add(massar);
+                        });
+                    });
+                } catch (e) {}
+                const key = names.size + '|' + Array.from(names).slice(0, 8).join('|');
+                if (key === cachedKey) return cachedRe;
+                cachedKey = key;
+                cachedRe = names.size === 0 ? null : new RegExp(
+                    Array.from(names)
+                        .sort((a, b) => b.length - a.length)
+                        .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+                        .join('|')
+                );
+                return cachedRe;
+            }
+
+            function maskWithin(root, re) {
+                if (!root || root.nodeType !== 1) return;
+                const candidates = root.childElementCount === 0 ? [root] : root.querySelectorAll('*');
+                for (const el of candidates) {
+                    if (el.childElementCount !== 0 || el.hasAttribute('data-privacy-mask')) continue;
+                    const tag = el.tagName;
+                    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION' || tag === 'TEXTAREA') continue;
+                    const text = el.textContent;
+                    if (!text || text.length < 3 || text.length > 160) continue;
+                    if (re.test(text)) el.setAttribute('data-privacy-mask', 'true');
+                }
+            }
+
+            function flush() {
+                scheduled = false;
+                if (!document.body.classList.contains(ACTIVE_CLASS)) { pending.clear(); return; }
+                const re = getNamesRegex();
+                if (!re) { pending.clear(); return; }
+                const roots = Array.from(pending);
+                pending.clear();
+                roots.forEach(r => { if (r.isConnected) maskWithin(r, re); });
+            }
+
+            function queue(node) {
+                const el = node && (node.nodeType === 1 ? node : node.parentElement);
+                if (!el) return;
+                pending.add(el);
+                if (!scheduled) { scheduled = true; requestAnimationFrame(flush); }
+            }
+
+            function sync() {
+                const active = document.body && document.body.classList.contains(ACTIVE_CLASS);
+                if (active && !observer) {
+                    observer = new MutationObserver(muts => {
+                        for (const m of muts) {
+                            if (m.type === 'characterData') queue(m.target);
+                            else m.addedNodes.forEach(queue);
+                        }
+                    });
+                    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+                    queue(document.body);
+                } else if (!active && observer) {
+                    observer.disconnect();
+                    observer = null;
+                    pending.clear();
+                }
+            }
+
+            function start() {
+                if (typeof MutationObserver === 'undefined' || !document.body) return;
+                new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+                sync();
+            }
+            if (document.body) start();
+            else document.addEventListener('DOMContentLoaded', start);
+        })();
+
         window.addEventListener('privacyModeChanged', (e) => {
             syncCndpPrivacyBadgeUI(Boolean(e && e.detail && e.detail.enabled));
         });
