@@ -14876,3 +14876,46 @@ body.dark-mode .toggle-btn.active {
         flex-wrap: wrap !important;
     }
 }
+
+/* ===== الهاتف: شريط التبويبات في صف واحد قابل للتمرير الأفقي =====
+   16 تبويباً في 4 صفوف كانت تشغل ~271px من الشاشة؛ صف واحد (~50px) يترك المحتوى ظاهراً
+   ويبقى الشريط مثبتاً أعلى الشاشة. التبويب النشط يُمرَّر تلقائياً إلى مجال الرؤية (app.js). */
+@media (max-width: 768px) {
+    .nav-tabs,
+    .nav-tabs.is-sticky {
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        height: auto !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        padding: 7px 6px 5px !important;
+        gap: 5px !important;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+    .nav-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-tabs > *,
+    .nav-tabs > #btnMemoryOptimizeQuick.nav-tab-memory-opt {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 36px !important;
+        padding: 2px 10px !important;
+        scroll-snap-align: center;
+    }
+    .nav-tabs .nav-tab-title,
+    .nav-tabs #btnMemoryOptimizeQuick.nav-tab-memory-opt .nav-tab-title {
+        font-size: 0.7rem !important;
+        white-space: nowrap !important;
+    }
+    /* شارات التنبيه فوق الأزرار تبقى داخل حدود الشريط */
+    .nav-tabs .smart-exam-tab-badge {
+        top: -4px !important;
+        left: -2px !important;
+    }
+}

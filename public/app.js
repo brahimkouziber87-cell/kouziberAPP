@@ -10373,6 +10373,22 @@
         }
         window.switchView = switchView;
 
+        // على الهاتف شريط التبويبات صف واحد قابل للتمرير الأفقي (style.css):
+        // نوسّط التبويب النشط داخل الشريط دون تحريك الصفحة عمودياً.
+        function revealActiveNavTab() {
+            requestAnimationFrame(() => {
+                const nav = document.querySelector('.nav-tabs');
+                if (!nav || nav.scrollWidth <= nav.clientWidth + 1) return;
+                const active = nav.querySelector(':scope > .active');
+                if (!active) return;
+                const navRect = nav.getBoundingClientRect();
+                const tabRect = active.getBoundingClientRect();
+                const delta = (tabRect.left + tabRect.width / 2) - (navRect.left + navRect.width / 2);
+                if (Math.abs(delta) > 4) nav.scrollBy({ left: delta, behavior: 'smooth' });
+            });
+        }
+        window.revealActiveNavTab = revealActiveNavTab;
+
         function switchTab(tab, force = false) {
             if (tab === 'whiteboard') tab = 'distanceTeaching';
             if (tab === 'cahier' || tab === 'lessonLog' || tab === 'cahierTextes') tab = 'lessonlog';
@@ -10482,6 +10498,7 @@
             if(document.getElementById('tabDashboardTab')) document.getElementById('tabDashboardTab').classList.toggle('active', isDashboard);
             if(document.getElementById('tabDashboard')) document.getElementById('tabDashboard').classList.toggle('active', isDashboard);
             if(document.getElementById('headerDashboardBtn')) document.getElementById('headerDashboardBtn').classList.toggle('active', isDashboard);
+            revealActiveNavTab();
 
             const viewVisibilityMap = [
                 ['homeIconsView', isHome],
