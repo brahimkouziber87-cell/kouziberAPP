@@ -95,9 +95,16 @@ function applySecurityHeaders(req: express.Request, res: express.Response, next:
     reqPath === '/' ||
     reqPath.endsWith('.html') ||
     reqPath.endsWith('.js') ||
-    reqPath.endsWith('.mjs')
+    reqPath.endsWith('.mjs') ||
+    reqPath.startsWith('/api/cloud-sync/') ||
+    reqPath.startsWith('/api/share/')
   ) {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+    res.setHeader(
+      'Cache-Control',
+      reqPath.startsWith('/api/')
+        ? 'no-store, no-cache, must-revalidate, private, max-age=0'
+        : 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'
+    );
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
   }
@@ -4651,7 +4658,7 @@ ${JSON.stringify(payload, null, 2)}
     });
   });
 
-  app.get('/api/cloud-sync/session', createRateLimiter({ windowMs: 60_000, max: 90 }), (req, res) => {
+  app.get('/api/cloud-sync/session', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 90 }), (req, res) => {
     const verified = verifyCloudSyncRequest(req);
     if (!verified) {
       return res.json({ authenticated: false });
@@ -4851,7 +4858,7 @@ ${JSON.stringify(payload, null, 2)}
     }
   });
 
-  app.get('/api/cloud-sync/pull', createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
+  app.get('/api/cloud-sync/pull', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
     const verified = verifyCloudSyncRequest(req);
     if (!verified) {
       return res.status(401).json({ error: 'يلزم توثيق حساب Gmail أولاً لاسترجاع النسخة السحابية.' });

@@ -545,7 +545,7 @@ export const ExamFrameworkModal: React.FC<ExamFrameworkModalProps> = ({
   initialClass = '2BAC_PC'
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<string>(() => {
-    const raw = (initialClass || '').toUpperCase();
+    const raw = (initialClass || '').toUpperCase().replace(/_/g, ' ');
     if (raw.includes('TCL') || raw.includes('TCO')) return 'TCL';
     if (raw.includes('TCS') || raw.includes('TCT')) return 'TCS';
     const isArtRaw = /\b(?:1B?|2B?)?ARTS?\b/i.test(raw) || raw.includes('فنون تطبيقية') || raw.includes('الفنون التطبيقية');

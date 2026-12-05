@@ -266,7 +266,7 @@ const CATEGORY_KEYS = Object.keys(REMEDIATION_CATALOG);
 // Deterministic heuristic diagnostic to classify student error type based on their marks profile & Moroccan curriculum track
 function diagnoseStudentMathError(std: StudentMetric): string {
   const clsRaw = String(std.className || '');
-  const upper = clsRaw.toUpperCase();
+  const upper = clsRaw.toUpperCase().replace(/_/g, ' ');
   const isLitOrEco =
     upper.includes('TCL') ||
     upper.includes('LSH') ||
@@ -490,7 +490,11 @@ export default function AiRemediationView({
         return examScore !== null && examScore < 10;
       }
       const isLowAvg = s.avg !== null && s.avg < 10;
-      const isLowExams = (s.f1 !== null && s.f1 < 9) || (s.f2 !== null && s.f2 < 9) || (s.f3 !== null && s.f3 < 9);
+      const isLowExams =
+        (s.f1 !== null && s.f1 < 9) ||
+        (s.f2 !== null && s.f2 < 9) ||
+        (s.f3 !== null && s.f3 < 9) ||
+        (s.f4 !== null && s.f4 !== undefined && s.f4 < 9);
       const isDropping = s.delta !== null && s.delta <= -1.5;
       return isLowAvg || isLowExams || isDropping;
     });

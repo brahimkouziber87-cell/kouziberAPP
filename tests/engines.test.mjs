@@ -4888,7 +4888,56 @@ test('Authenticated Gmail Cloud Sync Vault v5.0.4: PBKDF2 passkey auth, AES-256-
     assert.ok(fbSrc.includes('window.authenticateServerGmailVault') && fbSrc.includes('window._pushServerGmailVaultBackup') && fbSrc.includes('window._pullServerGmailVaultBackup'), 'firebase-setup.js must bridge verified Gmail vault auth, push & pull');
     assert.ok(fbSrc.includes('gmailQuickSwitchSyncPin') && htmlSrc.includes('id="loginDriveSyncPin"'), 'Both Gmail quick-switch modal and login screen must include Sync Passkey input');
     assert.ok(fbSrc.includes('function isCurrentHostAuthorizedForDefaultOAuth()'), 'firebase-setup.js must detect localhost/custom hosts before firing dead default OAuth popups');
-    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.4'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.4');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[4-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.4');
+});
+
+test('Full System Audit v5.0.5: Underscore & TECH/Lettres Track Parity, F4 Remediation Detection, DOM Attribute Escaping & Cloud-Sync Cache/Origin Hardening', () => {
+    const { win, sandbox } = createDomSandbox('<!DOCTYPE html><html dir="rtl" lang="ar"><body></body></html>');
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/secondary-math-curriculum.js');
+
+    const GC = win.GradesCalculator;
+    const getCurr = win.getCurriculumLevelForClass;
+
+    // 1. Underscore & TECH/Lettres class code parity across GradesCalculator & SecondaryMathCurriculum
+    assert.equal(GC.getStreamOfficialConfig('1BAC_SM').coefficient, 9);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_SM').examsPerSemester, 4);
+    assert.equal(GC.getStreamOfficialConfig('2BAC_SM_A').coefficient, 9);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_ARTS').coefficient, 4);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_ARTS').examsPerSemester, 2);
+    assert.equal(GC.getStreamOfficialConfig('2BAC_ARTS').examsPerSemester, 2);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_TECH').coefficient, 7);
+    assert.equal(GC.getStreamOfficialConfig('2BAC_STE').coefficient, 7);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_ECO').coefficient, 4);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_ECO').weeklyHours, 4);
+    assert.equal(GC.getStreamOfficialConfig('2BAC_PC').coefficient, 7);
+    assert.equal(GC.getStreamOfficialConfig('1BAC_LSH').coefficient, 1);
+
+    assert.equal(getCurr('1BAC_SM'), '1BAC_SM');
+    assert.equal(getCurr('2BAC_SM'), '2BAC_SM');
+    assert.equal(getCurr('1BAC_ARTS'), '1BAC_ARTS');
+    assert.equal(getCurr('2BAC_ARTS'), '2BAC_ARTS');
+    assert.equal(getCurr('1BAC_ECO'), '1BAC_ECO');
+    assert.equal(getCurr('2BAC_ECO'), '2BAC_ECO');
+    assert.equal(getCurr('1BAC_TECH'), '1BAC_EXP');
+    assert.equal(getCurr('1BAC Lettres 1'), '1BAC_LSH');
+    assert.equal(getCurr('2BAC_LSH'), '2BAC_LSH');
+
+    // 2. Static verification of DOM escaping, F4 remediation check & server headers
+    const appSrc = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+    const resSrc = fs.readFileSync(path.join(ROOT, 'public/resources.js'), 'utf8');
+    const alertsSrc = fs.readFileSync(path.join(ROOT, 'public/smart-exam-alerts.js'), 'utf8');
+    const remSrc = fs.readFileSync(path.join(ROOT, 'src/AiRemediationView.tsx'), 'utf8');
+    const serverSrc = fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(appSrc.includes('value="${escapeHtml(behaviorData.note || \'\')}"'), 'behavior-note-input value must escape HTML quotes/brackets');
+    assert.ok(appSrc.includes('<span class="alert-item-name">${escapeHtml(item.name)}</span>'), 'checkExcessiveAbsences must escape student name');
+    assert.ok(resSrc.includes('${escapeTutoringHtml(std.name)}') && resSrc.includes('${escapeTutoringHtml(std.phone || \'بدون هاتف\')}'), 'payModalStudentBanner must escape student fields');
+    assert.ok(alertsSrc.includes('${escapeHtml(exam.title)} (${escapeHtml(exam.startDate)})'), 'smart-exam-alerts banner must escape exam title and date');
+    assert.ok(remSrc.includes('s.f4 !== null && s.f4 !== undefined && s.f4 < 9'), 'AiRemediationView must include F4 < 9 for 4-exam Sciences Maths classes');
+    assert.ok(serverSrc.includes("reqPath.startsWith('/api/cloud-sync/')") && serverSrc.includes("app.get('/api/cloud-sync/pull', sameOriginGuard"), 'server.ts must enforce private no-store cache headers and sameOriginGuard on cloud-sync GET routes');
+    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.5'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.5');
 });
 
 

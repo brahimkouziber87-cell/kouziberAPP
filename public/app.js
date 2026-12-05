@@ -5878,11 +5878,11 @@
                 };
             }
             const raw = String(className).trim();
-            const upper = raw.toUpperCase();
+            const upper = raw.toUpperCase().replace(/_/g, ' ');
 
             // 1. الجذع المشترك العلمي (TCS) والجذع المشترك التكنولوجي (TCT)
             if (
-                /\bTCS\b|\bTCSF\b|\bTC-S\b|\bTC_S\b|\bTC\s*SCI|\bTCT\b|\bTC-T\b|\bTC\s*TECH/i.test(upper) ||
+                /\bTCS\b|\bTCSF\b|\bTC-S\b|\bTC[\s\-]+S\b|\bTC\s*SCI|\bTCT\b|\bTC-T\b|\bTC[\s\-]+T\b|\bTC\s*TECH/i.test(upper) ||
                 upper.startsWith('TCS') || upper.startsWith('TCT') ||
                 raw.includes('جذع مشترك علمي') || raw.includes('مشترك علمي') || raw.includes('ج.م.ع') ||
                 raw.includes('جذع مشترك تكنولوجي') || raw.includes('مشترك تكنولوجي') || raw.includes('ج.م.ت')
@@ -5903,7 +5903,7 @@
 
             // 2. الجذع المشترك للآداب والعلوم الإنسانية (TCL / LSH) والتعليم الأصيل (TCO)
             if (
-                /\bTCL\b|\bTCLSH\b|\bTC-L\b|\bTCO\b|\bTC\s*LET|\bTC\s*LIT/i.test(upper) ||
+                /\bTCL\b|\bTCLSH\b|\bTC-L\b|\bTC[\s\-]+L\b|\bTCO\b|\bTC\s*LET|\bTC\s*LIT/i.test(upper) ||
                 upper.startsWith('TCL') || upper.startsWith('TCO') ||
                 raw.includes('جذع مشترك آداب') || raw.includes('مشترك آداب') || raw.includes('مشترك اداب') ||
                 raw.includes('جذع مشترك أصيل') || raw.includes('مشترك أصيل') || raw.includes('ج.م.آ')
@@ -5999,7 +5999,7 @@
 
             // 5. شعبة العلوم والتكنولوجيات الكهربائية والميكانيكية (STE / STM) - المذكرة 142-08: 5 ساعات أسبوعياً، المعامل 7، 3 فروض محروسة (2h) + 3 فروض منزلية
             if (
-                /\bSTE\b|\bSTM\b|\b1B?STE\b|\b2B?STE\b|\b1B?STM\b|\b2B?STM\b/i.test(upper) ||
+                /\bSTE\b|\bSTM\b|\bTECH\b|\b1B?STE\b|\b2B?STE\b|\b1B?STM\b|\b2B?STM\b|\b1B?TECH\b|\b2B?TECH\b/i.test(upper) ||
                 upper.startsWith('STE') || upper.startsWith('STM') || upper.startsWith('1STE') || upper.startsWith('2STE') ||
                 raw.includes('كهربائية') || raw.includes('ميكانيكية') || raw.includes('علوم وتكنولوجيات')
             ) {
@@ -18220,8 +18220,8 @@
                         <div class="student-header">
                             <div>
                                 <span class="student-order">${std.orderNum}</span>
-                                <span class="student-name" style="cursor: pointer; text-decoration: underline; color: var(--math-accent); user-select: none; -webkit-user-select: none; touch-action: manipulation;" onpointerdown="startLongPress(event, \'${className}\', \'${std.id}\', \'${std.name.replace(/'/g, "\\'")}\')" onpointerup="endLongPress(event, \'${className}\', \'${std.id}\')" onpointerleave="cancelLongPress()" oncontextmenu="handleContextMenu(event, \'${className}\', \'${std.id}\', \'${std.name.replace(/'/g, "\\'")}\')" title="اضغط مطولاً للإجراءات السريعة">${displayName}</span>
-                                <button class="btn-delete-student" title="حذف التلميذ" ${isPresentationMode() ? 'disabled' : ''} onclick="deleteStudent('${className}', '${std.id}', '${std.name.replace(/'/g, "\\'")}')">${lucideIcon('trash2', {size: 11})}</button>
+                                <span class="student-name" style="cursor: pointer; text-decoration: underline; color: var(--math-accent); user-select: none; -webkit-user-select: none; touch-action: manipulation;" onpointerdown="startLongPress(event, '${escapeQuotes(className)}', '${escapeQuotes(std.id)}', '${escapeQuotes(std.name)}')" onpointerup="endLongPress(event, '${escapeQuotes(className)}', '${escapeQuotes(std.id)}')" onpointerleave="cancelLongPress()" oncontextmenu="handleContextMenu(event, '${escapeQuotes(className)}', '${escapeQuotes(std.id)}', '${escapeQuotes(std.name)}')" title="اضغط مطولاً للإجراءات السريعة">${displayName}</span>
+                                <button class="btn-delete-student" title="حذف التلميذ" ${isPresentationMode() ? 'disabled' : ''} onclick="deleteStudent('${escapeQuotes(className)}', '${escapeQuotes(std.id)}', '${escapeQuotes(std.name)}')">${lucideIcon('trash2', {size: 11})}</button>
                                 <div class="student-meta">
                                     <span>مسار: ${displayMassar}</span>
                                     ${birthDisplay ? `<span>• ${birthDisplay}</span>` : ''}
@@ -18267,8 +18267,8 @@
                             </div>
                         </div>
                         <input type="text" class="behavior-note-input" ${isPresentationMode() ? 'disabled' : ''} placeholder="ملاحظة حول السلوك (اختياري)..."
-                            value="${behaviorData.note || ''}"
-                            onchange="updateBehaviorNote('${className}', '${std.id}', this.value)">
+                            value="${escapeHtml(behaviorData.note || '')}"
+                            onchange="updateBehaviorNote('${escapeQuotes(className)}', '${escapeQuotes(std.id)}', this.value)">
                     `;
                 } else {
                     const activeSem = window.activeSemester || 's1';
@@ -18375,8 +18375,8 @@
                         <div class="student-header">
                             <div>
                                 <span class="student-order">${std.orderNum}</span>
-                                <span class="student-name" style="cursor: pointer; text-decoration: underline; color: var(--math-accent); user-select: none; -webkit-user-select: none; touch-action: manipulation;" onpointerdown="startLongPress(event, \'${className}\', \'${std.id}\', \'${std.name.replace(/'/g, "\\'")}\')" onpointerup="endLongPress(event, \'${className}\', \'${std.id}\')" onpointerleave="cancelLongPress()" oncontextmenu="handleContextMenu(event, \'${className}\', \'${std.id}\', \'${std.name.replace(/'/g, "\\'")}\')" title="اضغط مطولاً للإجراءات السريعة">${displayName}</span>
-                                <button class="btn-delete-student" title="حذف التلميذ" ${isPresentationMode() ? 'disabled' : ''} onclick="deleteStudent('${className}', '${std.id}', '${std.name.replace(/'/g, "\\'")}')">${lucideIcon('trash2', {size: 11})}</button>
+                                <span class="student-name" style="cursor: pointer; text-decoration: underline; color: var(--math-accent); user-select: none; -webkit-user-select: none; touch-action: manipulation;" onpointerdown="startLongPress(event, '${escapeQuotes(className)}', '${escapeQuotes(std.id)}', '${escapeQuotes(std.name)}')" onpointerup="endLongPress(event, '${escapeQuotes(className)}', '${escapeQuotes(std.id)}')" onpointerleave="cancelLongPress()" oncontextmenu="handleContextMenu(event, '${escapeQuotes(className)}', '${escapeQuotes(std.id)}', '${escapeQuotes(std.name)}')" title="اضغط مطولاً للإجراءات السريعة">${displayName}</span>
+                                <button class="btn-delete-student" title="حذف التلميذ" ${isPresentationMode() ? 'disabled' : ''} onclick="deleteStudent('${escapeQuotes(className)}', '${escapeQuotes(std.id)}', '${escapeQuotes(std.name)}')">${lucideIcon('trash2', {size: 11})}</button>
                                 <div class="student-meta">
                                     <span>مسار: ${displayMassar}</span>
                                     ${birthDisplay ? `<span>• ${birthDisplay}</span>` : ''}
@@ -18493,7 +18493,13 @@
 
         function escapeQuotes(str) {
             if (!str) return '';
-            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;');
         }
 
         function showAppToast(msg, type = 'info') {
@@ -18652,7 +18658,7 @@
                             </div>
                             <div class="alert-item-info">
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <span class="alert-item-name">${item.name}</span>
+                                    <span class="alert-item-name">${escapeHtml(item.name)}</span>
                                     <span class="alert-item-badge" style="background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};">
                                         ${labelText}
                                     </span>
@@ -18665,10 +18671,10 @@
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="openStudentWhatsAppReminderModal('${className}', '${item.id}', 'ai_absence')" style="padding: 4px 10px; font-size: 0.74rem; font-weight: 800; background: linear-gradient(135deg, #059669, #16a34a); color: #ffffff; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 4px rgba(5, 150, 105, 0.25);" title="توليد ملخص بيداغوجي ذكي بالذكاء الاصطناعي لغياب التلميذ وإرساله لولي الأمر عبر واتساب">
+                            <button type="button" onclick="openStudentWhatsAppReminderModal('${escapeQuotes(className)}', '${escapeQuotes(item.id)}', 'ai_absence')" style="padding: 4px 10px; font-size: 0.74rem; font-weight: 800; background: linear-gradient(135deg, #059669, #16a34a); color: #ffffff; border: none; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 4px rgba(5, 150, 105, 0.25);" title="توليد ملخص بيداغوجي ذكي بالذكاء الاصطناعي لغياب التلميذ وإرساله لولي الأمر عبر واتساب">
                                 ✨ ملخص ذكي (WhatsApp)
                             </button>
-                            <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('absence', '${item.id}', '${className}', '${escapeQuotes(item.name)}')" title="إخفاء تنبيه هذا التلميذ">
+                            <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('absence', '${escapeQuotes(item.id)}', '${escapeQuotes(className)}', '${escapeQuotes(item.name)}')" title="إخفاء تنبيه هذا التلميذ">
                                 <span>${lucideIcon('eyeoff', {size: 11})}</span> إخفاء
                             </button>
                         </div>
@@ -24992,7 +24998,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         note.innerHTML = `
                             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                                 <div>
-                                    <strong style="color: #6d28d9;">مسار التلميذ: ${std.name}</strong>
+                                    <strong style="color: #6d28d9;">مسار التلميذ: ${escapeHtml(std.name)}</strong>
                                     &nbsp;|&nbsp; معدل د1: <strong>${s1a !== null ? s1a.toFixed(2) : '-'}</strong>
                                     &nbsp;←&nbsp; معدل د2: <strong>${s2a !== null ? s2a.toFixed(2) : '-'}</strong>
                                     &nbsp;|&nbsp; المعدل السنوي: <strong>${ann.annualAvg !== null ? ann.annualAvg.toFixed(2) : '-'}</strong>
@@ -43870,9 +43876,9 @@ window.isPresentationMode = isPresentationMode;
             if (clean.includes('PC') || clean.includes('SP') || clean.includes('PHYSIQUE') || clean.includes('فيزياء') || clean.includes('فيزيائية')) track = 'PC';
             else if (clean.includes('SVT') || clean.includes('علوم الحياة') || clean.includes('BIO') || clean.includes('AGRO') || clean.includes('زراعية')) track = 'SVT';
             else if (clean.includes('SM') || clean.includes('MATH') || clean.includes('رياضية')) track = 'SM';
-            else if (clean.includes('STE') || clean.includes('STM') || clean.includes('TCT') || clean.includes('تكنولوجي') || clean.includes('كهربائية') || clean.includes('ميكانيكية')) track = 'TECH';
-            else if (/\bARTS?\b/i.test(clean) || clean.includes('فنون تطبيقية')) track = 'ART';
-            else if (/\b(?:TCL|TCO|LSH|LET|LIT|SH)\b/i.test(clean) || clean.includes('آداب') || clean.includes('اداب') || clean.includes('إنسانية') || clean.includes('أصيل')) track = 'L';
+            else if (clean.includes('STE') || clean.includes('STM') || clean.includes('TCT') || clean.includes('TECH') || clean.includes('تكنولوجي') || clean.includes('كهربائية') || clean.includes('ميكانيكية')) track = 'TECH';
+            else if (/\bARTS?\b/i.test(clean.replace(/_/g, ' ')) || clean.includes('فنون تطبيقية')) track = 'ART';
+            else if (/\b(?:TCL|TCO|LSH|LET|LIT|SH)\b/i.test(clean.replace(/_/g, ' ')) || clean.includes('آداب') || clean.includes('اداب') || clean.includes('إنسانية') || clean.includes('أصيل')) track = 'L';
             else if (clean.includes('ECO') || clean.includes('SEG') || clean.includes('SGC') || clean.includes('TGC') || clean.includes('اقتصاد') || clean.includes('تدبير')) track = 'ECO';
             else if (clean.includes('SE') || clean.includes('SX') || clean.includes('EXP') || clean.includes('تجريبية')) track = 'SE';
 
@@ -48900,7 +48906,7 @@ ${log.notes || 'سير الحصة عادي'}
             const upper = (className || trackKey || '').toUpperCase();
             const is2Bac = trackKey ? trackKey.startsWith('2BAC') : (upper.includes('2BAC') || upper.includes('2 BAC') || upper.includes('ثانية') || upper.includes('2-BAC') || upper.includes('2-'));
             const is1Bac = trackKey ? trackKey.startsWith('1BAC') : (!is2Bac && (upper.includes('1BAC') || upper.includes('1 BAC') || upper.includes('أولى') || upper.includes('1-BAC') || upper.includes('1-')));
-            const isArt = (trackKey === '1BAC_ARTS' || trackKey === '2BAC_ARTS') || /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(className || '');
+            const isArt = (trackKey === '1BAC_ARTS' || trackKey === '2BAC_ARTS') || /\b[12]?b?arts?\b|فنون تطبيقية|الفنون التطبيقية/i.test(String(className || '').replace(/_/g, ' '));
             const isLit = (trackKey === 'TCL' || trackKey === '1BAC_LSH' || trackKey === '2BAC_LSH')
                 || upper.includes('TCL') || upper.includes('TCO') || upper.includes('LSH') || upper.includes('آداب') || upper.includes('أدبي') || upper.includes('أصيل') || upper.includes('إنسانية') || upper.includes('LET');
             const isLitOrArt = isLit || isArt;
