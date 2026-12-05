@@ -1344,7 +1344,7 @@
             statsContainer.innerHTML = `
                 <span style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="layers" data-size="12"></span></span>
-                    ${totalSlots} مواعيد أسبوعية
+                    ${window.arCount ? window.arCount(totalSlots, ['موعد أسبوعي', 'موعدان أسبوعيان', 'مواعيد أسبوعية']) : totalSlots + ' مواعيد أسبوعية'}
                 </span>
                 <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="users" data-size="12"></span></span>

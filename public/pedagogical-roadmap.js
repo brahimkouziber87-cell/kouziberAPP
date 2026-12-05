@@ -452,7 +452,7 @@
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; page-break-inside: avoid;">
                     <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-right: 4px solid #2563eb; border-radius: 8px; padding: 8px 12px;">
                         <div style="font-size: 0.72rem; color: #475569; font-weight: 800;">إجمالي المحطات المبرمجة</div>
-                        <div style="font-size: 1.15rem; font-weight: 900; color: #1e3a8a;">${totalCount} محطة تربوية</div>
+                        <div style="font-size: 1.15rem; font-weight: 900; color: #1e3a8a;">${window.arCount ? window.arCount(totalCount, ['محطة تربوية', 'محطتان تربويتان', 'محطات تربوية']) : totalCount + ' محطة تربوية'}</div>
                     </div>
                     <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-right: 4px solid #16a34a; border-radius: 8px; padding: 8px 12px;">
                         <div style="font-size: 0.72rem; color: #166534; font-weight: 800;">المحطات المنجزة ونسبة التقدم</div>
@@ -460,7 +460,7 @@
                     </div>
                     <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-right: 4px solid #dc2626; border-radius: 8px; padding: 8px 12px;">
                         <div style="font-size: 0.72rem; color: #991b1b; font-weight: 800;">فروض المراقبة والامتحانات الموحدة</div>
-                        <div style="font-size: 1.15rem; font-weight: 900; color: #dc2626;">${examsCount} محطة تقويمية</div>
+                        <div style="font-size: 1.15rem; font-weight: 900; color: #dc2626;">${window.arCount ? window.arCount(examsCount, ['محطة تقويمية', 'محطتان تقويميتان', 'محطات تقويمية']) : examsCount + ' محطة تقويمية'}</div>
                     </div>
                     <div style="background: #fffbeb; border: 1.5px solid #fde68a; border-right: 4px solid #d97706; border-radius: 8px; padding: 8px 12px;">
                         <div style="font-size: 0.72rem; color: #92400e; font-weight: 800;">المجالس والعمليات الإدارية</div>

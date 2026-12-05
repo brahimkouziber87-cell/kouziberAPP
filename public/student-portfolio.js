@@ -2110,7 +2110,7 @@
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
                     <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
                         <span>الملاحظات والتوجيهات المسجلة في ملف الإنجاز الرقمي:</span>
-                        <span style="font-size: 0.74rem; color: #64748b;">${notes.length} ملاحظة مسجلة</span>
+                        <span style="font-size: 0.74rem; color: #64748b;">${window.arCount ? window.arCount(notes.length, ['ملاحظة مسجلة', 'ملاحظتان مسجلتان', 'ملاحظات مسجلة']) : notes.length + ' ملاحظة مسجلة'}</span>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">

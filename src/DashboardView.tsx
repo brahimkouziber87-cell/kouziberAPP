@@ -3537,7 +3537,7 @@ export default function DashboardView() {
                         <span aria-hidden="true">·</span>
                         <span>المعامل {cls.coef}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{cls.examsCount} فروض محروسة</span>
+                        <span>{arCount(cls.examsCount, ['فرض محروس', 'فرضان محروسان', 'فروض محروسة'] as const)}</span>
                       </div>
                     </div>
 

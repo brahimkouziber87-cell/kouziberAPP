@@ -847,7 +847,7 @@
         const badge = document.getElementById('remediationScheduleClassBadge');
         if (badge) {
             const strugglingCount = _currentClassRemediationData ? _currentClassRemediationData.strugglingStudents.length : 0;
-            badge.textContent = `${className} • ${strugglingCount} متعلم مستهدف`;
+            badge.textContent = `${className} • ${window.arCount ? window.arCount(strugglingCount, ['متعلم مستهدف', 'متعلمان مستهدفان', 'متعلمين مستهدفين']) : strugglingCount + ' متعلم مستهدف'}`;
         }
 
         // حساب مواعيد ذكية مقترحة قريبة (الأربعاء بعد الزوال والسبت صباحاً أو 3 أيام و 7 أيام)

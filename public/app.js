@@ -10479,7 +10479,7 @@
                 if (typeof showAppToast === 'function') {
                     const details = [];
                     if (totalFreedDomAndCharts > 0) details.push(`تفريغ ${totalFreedDomAndCharts} مخطط/عنصر خامل`);
-                    if (totalPrunedItems > 0) details.push(`تنقية ${totalPrunedItems} سجل مؤقت/مكرر`);
+                    if (totalPrunedItems > 0) details.push(`تنقية ${window.arCount ? window.arCount(totalPrunedItems, ['سجل مؤقت/مكرر', 'سجلان مؤقتان/مكرران', 'سجلات مؤقتة/مكررة']) : totalPrunedItems + ' سجل مؤقت/مكرر'}`);
                     details.push(`إعادة فهرسة السجلات وضغط التخزين في ${durationMs}ms`);
                     showAppToast(`⚡ تم تحسين الذاكرة بنجاح (Memory Optimization): ${details.join(' · ')}${heapNote}`, 'success');
                 }
@@ -11551,7 +11551,7 @@
                     saveDB();
                     renderNotes();
                     if (typeof showNotification === 'function') {
-                        showNotification(genCount > 0 ? `✅ تم توليد وحفظ ${genCount} ملاحظة بيداغوجية في سجل الملاحظات!` : 'حدد التلاميذ غير المنجزين أو المتميزين أولاً لتوليد الملاحظات.', genCount > 0 ? 'success' : 'info');
+                        showNotification(genCount > 0 ? `✅ تم توليد وحفظ ${window.arCount ? window.arCount(genCount, ['ملاحظة بيداغوجية', 'ملاحظتان بيداغوجيتان', 'ملاحظات بيداغوجية']) : genCount + ' ملاحظة بيداغوجية'} في سجل الملاحظات!` : 'حدد التلاميذ غير المنجزين أو المتميزين أولاً لتوليد الملاحظات.', genCount > 0 ? 'success' : 'info');
                     }
                 };
 
@@ -12502,7 +12502,7 @@
             renderNotes();
             closeBatchClassRemarksModal();
             if (typeof showNotification === 'function') {
-                showNotification(`تم اعتماد ${addedCount} ملاحظة جديدة وتحديث ${window.arCount ? window.arCount(updatedCount, 'note') : updatedCount + ' ملاحظة'} في سجل القسم بنجاح`, 'success');
+                showNotification(`تم اعتماد ${window.arCount ? window.arCount(addedCount, ['ملاحظة جديدة', 'ملاحظتان جديدتان', 'ملاحظات جديدة']) : addedCount + ' ملاحظة جديدة'} وتحديث ${window.arCount ? window.arCount(updatedCount, 'note') : updatedCount + ' ملاحظة'} في سجل القسم بنجاح`, 'success');
             } else {
                 window.notifySafeToast(`تم حفظ الملاحظات التربوية بنجاح.`);
             }
@@ -12870,7 +12870,7 @@
             const totalClassNotes = db.notes[className].length;
             const totalClassHw = getUnifiedClassHomeworkList(className).length;
             if (quickStatsEl) {
-                quickStatsEl.textContent = `🏫 ${className}: ${window.arCount ? window.arCount(totalClassNotes, 'note') : totalClassNotes + ' ملاحظة'} · ${totalClassHw} واجب منزلي`;
+                quickStatsEl.textContent = `🏫 ${className}: ${window.arCount ? window.arCount(totalClassNotes, 'note') : totalClassNotes + ' ملاحظة'} · ${window.arCount ? window.arCount(totalClassHw, ['واجب منزلي', 'واجبان منزليان', 'واجبات منزلية']) : totalClassHw + ' واجب منزلي'}`;
             }
 
             if (typeof renderNotesCategoryPills === 'function') {
@@ -15330,7 +15330,7 @@
                 summaryMsg += `• النقط المستوردة: تم استيراد نقط المراقبة المستمرة لـ ${window.arCount ? window.arCount(importedGradesCount, 'student') : importedGradesCount + ' تلميذ'} (${targetSem === 's2' ? 'الدورة الثانية' : 'الدورة الأولى'})\n`;
             }
             if (importedRemarksCount > 0) {
-                summaryMsg += `• الملاحظات التربوية المستوردة: تم استيراد ${importedRemarksCount} ملاحظة تربوية إلى سجل الملاحظات\n`;
+                summaryMsg += `• الملاحظات التربوية المستوردة: تم استيراد ${window.arCount ? window.arCount(importedRemarksCount, ['ملاحظة تربوية', 'ملاحظتان تربويتان', 'ملاحظات تربوية']) : importedRemarksCount + ' ملاحظة تربوية'} إلى سجل الملاحظات\n`;
             }
 
             if (!comp.isNewClass && importMode !== 'replace') {
@@ -18643,7 +18643,7 @@
             } else if (hiddenCount > 0) {
                 listEl.innerHTML = `
                     <div style="text-align: center; padding: 12px; color: #15803d; font-size: 0.85rem; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
-                        <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الغياب لهذا القسم (${hiddenCount} تنبيهات مخفية).</span>
+                        <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الغياب لهذا القسم (${window.arCount ? window.arCount(hiddenCount, ['تنبيه مخفي', 'تنبيهان مخفيان', 'تنبيهات مخفية']) : hiddenCount + ' تنبيهات مخفية'}).</span>
                         <button type="button" onclick="restoreHiddenAlerts('absence', '${className}')" style="background: none; border: none; color: #166534; font-weight: bold; text-decoration: underline; cursor: pointer;">
                             إعادة إظهار الكل ${lucideIcon('refreshcw', {size: 11})}
                         </button>
@@ -18755,7 +18755,7 @@
                 if (listEl) {
                     listEl.innerHTML = `
                         <div style="text-align: center; padding: 12px; color: #15803d; font-size: 0.85rem; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
-                            <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الواجبات لهذا القسم (${hiddenCount} تنبيهات مخفية).</span>
+                            <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الواجبات لهذا القسم (${window.arCount ? window.arCount(hiddenCount, ['تنبيه مخفي', 'تنبيهان مخفيان', 'تنبيهات مخفية']) : hiddenCount + ' تنبيهات مخفية'}).</span>
                             <button type="button" onclick="restoreHiddenAlerts('hw', '${escapeQuotes(className)}')" style="background: none; border: none; color: #166534; font-weight: bold; text-decoration: underline; cursor: pointer;">
                                 إعادة إظهار الكل ${lucideIcon('refreshcw', {size: 11})}
                             </button>
@@ -28632,7 +28632,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             <div>السلك: <strong style="color: #0f172a;">الثانوي التأهيلي</strong></div>
                             <div>المادة: <strong style="color: #1e3a8a;">${escapeHtml(pSubject)}</strong> (المعامل: <strong>${coef}</strong>)</div>
                             <div>الأستاذ(ة): <strong style="color: #0f172a;">${escapeHtml(pName)}</strong></div>
-                            <div>نظام الفروض: <strong>${examCount} فروض محروسة</strong></div>
+                            <div>نظام الفروض: <strong>${window.arCount ? window.arCount(examCount, ['فرض محروس', 'فرضان محروسان', 'فروض محروسة']) : examCount + ' فروض محروسة'}</strong></div>
                             <div style="font-size: 0.71rem; color: #64748b; margin-top: 2px;">تاريخ الاستخراج: <strong>${escapeHtml(printDate)}</strong></div>
                         </div>
                     </div>
@@ -30749,7 +30749,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 const emptyNotice = document.createElement('div');
                 emptyNotice.style.cssText = 'text-align: center; padding: 10px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; color: #166534; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; gap: 8px;';
                 emptyNotice.innerHTML = `
-                    <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الأجندة لهذا الأسبوع (${hiddenCount} مواعيد مخفية).</span>
+                    <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الأجندة لهذا الأسبوع (${window.arCount ? window.arCount(hiddenCount, ['موعد مخفي', 'موعدان مخفيان', 'مواعيد مخفية']) : hiddenCount + ' مواعيد مخفية'}).</span>
                     <button type="button" onclick="restoreHiddenAlerts('agenda', 'global')" style="background: none; border: none; color: #15803d; font-weight: bold; text-decoration: underline; cursor: pointer;">
                         إعادة إظهار الكل ${lucideIcon('refreshcw', {size: 11})}
                     </button>
@@ -33051,7 +33051,7 @@ window.isPresentationMode = isPresentationMode;
                 hideLoading();
 
                 if (successCount > 0) {
-                    window.notifySafeToast(`تم تصدير ${successCount} أحداث جديدة إلى Google Calendar بنجاح.`);
+                    window.notifySafeToast(`تم تصدير ${window.arCount ? window.arCount(successCount, ['حدث جديد', 'حدثان جديدان', 'أحداث جديدة']) : successCount + ' أحداث جديدة'} إلى Google Calendar بنجاح.`);
                 } else {
                     window.notifySafeToast("جميع الأحداث القادمة مصدرة مسبقاً.");
                 }
@@ -41251,7 +41251,7 @@ window.isPresentationMode = isPresentationMode;
                             <div><strong>القسم المسند:</strong> <span style="color: #2563eb; font-weight: 900; font-size: 1.02rem;">${escapeHtml(className)}</span></div>
                             <div><strong>الشعبة / المسلك:</strong> <strong style="color: #0f172a;">${escapeHtml(streamCfg.label)}</strong></div>
                             <div><strong>الحصيص والمعامل:</strong> <span style="color: #1e3a8a; font-weight: 800;">${streamCfg.weeklyHours}س أسبوعياً (${streamCfg.annualHours}س سنوياً) • المعامل ${streamCfg.coefficient}</span></div>
-                            <div><strong>نظام المراقبة المستمرة:</strong> <span style="color: #6d28d9; font-weight: 800;">${streamCfg.examsPerSemester} فروض محروسة في الدورة (${streamCfg.examDurationHours}س للفرض)</span></div>
+                            <div><strong>نظام المراقبة المستمرة:</strong> <span style="color: #6d28d9; font-weight: 800;">${window.arCount ? window.arCount(streamCfg.examsPerSemester, ['فرض محروس', 'فرضان محروسان', 'فروض محروسة']) : streamCfg.examsPerSemester + ' فروض محروسة'} في الدورة (${streamCfg.examDurationHours}س للفرض)</span></div>
                             <div><strong>إجمالي الحصص المنجزة:</strong> <span style="color: #15803d; font-weight: 800;">${window.arCount ? window.arCount(logs.length, 'session') : logs.length + ' حصة'} (${window.arCount ? window.arCount(distinctLessonsCount, 'lesson') : distinctLessonsCount + ' دروس'})</span></div>
                             <div><strong>مجموع الغلاف الزمني المنجز:</strong> <span style="color: #15803d; font-weight: 800;">${window.arCount ? window.arCount(totalHours, 'hour') : totalHours + ' ساعة'}</span></div>
                             <div style="grid-column: span 2; border-top: 1px dashed #cbd5e1; padding-top: 8px; font-size: 0.78rem; color: #64748b;">
@@ -53338,7 +53338,7 @@ ${log.notes || 'سير الحصة عادي'}
                                             <span class="dash-metric-val" style="font-size: 0.88rem; color: #334155; font-weight: 800;">
                                                 ${s.missedHw > 0 ? `${s.missedHw} إهمال واجب` : 'واجبات منجزة'}
                                             </span>
-                                            <span class="dash-metric-sub">${s.lateCount > 0 ? `${s.lateCount} تأخر مسجل` : 'لا توجد تأخرات'}</span>
+                                            <span class="dash-metric-sub">${s.lateCount > 0 ? `${window.arCount ? window.arCount(s.lateCount, ['تأخر مسجل', 'تأخران مسجلان', 'تأخرات مسجلة']) : s.lateCount + ' تأخر مسجل'}` : 'لا توجد تأخرات'}</span>
                                         </div>
                                     </div>
 
@@ -54145,7 +54145,7 @@ ${log.notes || 'سير الحصة عادي'}
 
             let alertSummaryText = '';
             if (todayCount > 0 && overdueCount > 0) {
-                alertSummaryText = `توجد <strong>${window.arCount ? window.arCount(todayCount, 'homework') : todayCount + ' واجبات'} تستحق التسليم اليوم</strong> و <strong>${overdueCount} واجبات متأخرة</strong> لم يتم استلامها بعد.`;
+                alertSummaryText = `توجد <strong>${window.arCount ? window.arCount(todayCount, 'homework') : todayCount + ' واجبات'} تستحق التسليم اليوم</strong> و <strong>${window.arCount ? window.arCount(overdueCount, ['واجب متأخر', 'واجبان متأخران', 'واجبات متأخرة']) : overdueCount + ' واجبات متأخرة'}</strong> لم يتم استلامها بعد.`;
             } else if (todayCount > 0) {
                 alertSummaryText = `توجد <strong>${window.arCount ? window.arCount(todayCount, 'homework') : todayCount + ' واجب'}(اً) منزلياً يستحق التسليم اليوم</strong>. يرجى التحقق من إنجاز التلاميذ بالقسم.`;
             } else {
@@ -54165,7 +54165,7 @@ ${log.notes || 'سير الحصة عادي'}
                                     تنبيه المواعيد النهائية للواجبات المنزلية المقررة
                                 </span>
                                 <span style="background: #be123c; color: #ffffff; padding: 1px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;">
-                                    ${urgentItems.length} واجب مستعجل
+                                    ${window.arCount ? window.arCount(urgentItems.length, ['واجب مستعجل', 'واجبان مستعجلان', 'واجبات مستعجلة']) : urgentItems.length + ' واجب مستعجل'}
                                 </span>
                             </div>
                             <div style="font-size: 0.78rem; color: #881337; margin-top: 3px; line-height: 1.45;">
@@ -55631,7 +55631,7 @@ ${log.notes || 'سير الحصة عادي'}
             if (gradesSumEl) gradesSumEl.textContent = annualAvg !== null ? `${annualAvg.toFixed(2)}/20` : (s1Avg !== null ? `${s1Avg.toFixed(2)}/20` : '-');
 
             const gradesCountEl = document.getElementById('dashQuickModalGradesCount');
-            if (gradesCountEl) gradesCountEl.textContent = `${examKeys.length} فروض مسجلة`;
+            if (gradesCountEl) gradesCountEl.textContent = `${window.arCount ? window.arCount(examKeys.length, ['فرض مسجل', 'فرضان مسجلان', 'فروض مسجلة']) : examKeys.length + ' فروض مسجلة'}`;
 
             // Save current student context for inline quick behavior notes and direct report jump
             window._currentQuickModalClass = className;
@@ -55898,7 +55898,7 @@ ${log.notes || 'سير الحصة عادي'}
                                     <span>سجل المواظبة والانضباط التاريخي</span>
                                 </div>
                                 <span style="font-size: 0.74rem; font-weight: 800; color: #0f172a; background: #ffffff; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
-                                    ${attendHistory.length} حالة مسجلة
+                                    ${window.arCount ? window.arCount(attendHistory.length, ['حالة مسجلة', 'حالتان مسجلتان', 'حالات مسجلة']) : attendHistory.length + ' حالة مسجلة'}
                                 </span>
                             </div>
 
@@ -56676,7 +56676,7 @@ ${log.notes || 'سير الحصة عادي'}
             // Update badge count
             const countBadge = document.getElementById('dashReportStudentsCountBadge');
             if (countBadge) {
-                countBadge.textContent = `${students.length} حالة مسجلة`;
+                countBadge.textContent = `${window.arCount ? window.arCount(students.length, ['حالة مسجلة', 'حالتان مسجلتان', 'حالات مسجلة']) : students.length + ' حالة مسجلة'}`;
                 countBadge.style.background = students.length > 0 ? '#fee2e2' : '#f0fdf4';
                 countBadge.style.color = students.length > 0 ? '#b91c1c' : '#15803d';
             }
@@ -57104,7 +57104,7 @@ ${log.notes || 'سير الحصة عادي'}
 
             let text = `📊 ملخص لوحة القيادة والمتابعة التربوية (${today})\n`;
             text += `المؤسسة: ${tp.school || 'المؤسسة التعليمية'} | إعداد: ${teacherName}\n`;
-            text += `إجمالي الحالات قيد المتابعة: ${stats.totalCount} (منها ${stats.dualCount} حالات حرجة تجمع الغياب والسلوك)\n`;
+            text += `إجمالي الحالات قيد المتابعة: ${stats.totalCount} (منها ${window.arCount ? window.arCount(stats.dualCount, ['حالة حرجة', 'حالتان حرجتان', 'حالات حرجة']) : stats.dualCount + ' حالات حرجة'} تجمع الغياب والسلوك)\n`;
             text += `----------------------------------------\n`;
 
             students.forEach((s, idx) => {

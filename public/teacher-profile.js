@@ -493,7 +493,7 @@
                                 </div>
                                 <div style="text-align: left;">
                                     <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;">
-                                        ${trainingItemsWithHours.length} دورات مؤطرة
+                                        ${window.arCount ? window.arCount(trainingItemsWithHours.length, ['دورة مؤطرة', 'دورتان مؤطرتان', 'دورات مؤطرة']) : trainingItemsWithHours.length + ' دورات مؤطرة'}
                                     </span>
                                     <div style="font-size: 0.68rem; color: #64748b; margin-top: 3px; font-weight: 600;">
                                         معدل: ${trainingItemsWithHours.length ? Math.round(totalTrainingHours / trainingItemsWithHours.length) : 0} س / دورة
@@ -807,7 +807,7 @@
                             ${window.arCount ? window.arCount(stats.lessonsCount, 'session') : stats.lessonsCount + ' حصة'} موثقة
                         </div>
                         <div style="font-size: 0.74rem; font-weight: 700; color: #d97706;">
-                            ${stats.examsCount} فروض مبرمجة ومحققة
+                            ${window.arCount ? window.arCount(stats.examsCount, ['فرض مبرمج ومحقق', 'فرضان مبرمجان ومحققان', 'فروض مبرمجة ومحققة']) : stats.examsCount + ' فروض مبرمجة ومحققة'}
                         </div>
                     </div>
                 </div>
@@ -2153,7 +2153,7 @@
                             </div>
                         </div>
                         <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 6px; font-size: 9.5px; font-weight: 800; color: #1e3a8a; text-align: center;">
-                            تاريخ التوظيف: ${escapeHtml(tp.hireDate || '-')} • ${careerStations.length} محطات مهنية
+                            تاريخ التوظيف: ${escapeHtml(tp.hireDate || '-')} • ${window.arCount ? window.arCount(careerStations.length, ['محطة مهنية', 'محطتان مهنيتان', 'محطات مهنية']) : careerStations.length + ' محطات مهنية'}
                         </div>
                     </div>
 
@@ -2215,7 +2215,7 @@
                             `).join('')}
                         </div>
                         <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 3px 6px; font-size: 9.5px; font-weight: 800; color: #065f46; text-align: center;">
-                            ${trainingItemsWithHours.length} دورات تكوينية • مؤشر الكفاية: ${Math.min(100, Math.round((totalTrainingHours / 100) * 100))}%
+                            ${window.arCount ? window.arCount(trainingItemsWithHours.length, ['دورة تكوينية', 'دورتان تكوينيتان', 'دورات تكوينية']) : trainingItemsWithHours.length + ' دورات تكوينية'} • مؤشر الكفاية: ${Math.min(100, Math.round((totalTrainingHours / 100) * 100))}%
                         </div>
                     </div>
 
