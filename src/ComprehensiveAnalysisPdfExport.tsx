@@ -102,6 +102,26 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
     const institutionLogo = teacherProfile.schoolLogo || teacherProfile.institutionLogo || '/institution-logo.svg';
     const teacherLogo = teacherProfile.teacherLogo || teacherProfile.photo || '/logo.svg';
 
+    // استخلاص مبني على المعطيات الفعلية (كان نصاً ثابتاً يدعي نسب نجاح تتجاوز 80% لكل الأقسام المواظبة)
+    const absenceSuccessTakeaway = (() => {
+      const graded = (classAbsenceSuccessComparison || []).filter((c) => c.overallTestedStudents > 0);
+      const advice = ' يبقى التنسيق مع الحراسة العامة وإدارة المؤسسة ضرورياً لتتبع حالات الغياب المتكرر في مهدها.';
+      if (graded.length < 2) {
+        return `لا يمكن بعد استخلاص علاقة بين الغياب ونتائج الفروض: يلزم رصد نقط قسمين على الأقل (الأقسام المرصودة حالياً: ${graded.length}).` + advice;
+      }
+      const byAbsence = [...graded].sort((a, b) => a.absenceRatePercent - b.absenceRatePercent);
+      const most = byAbsence[0];
+      const least = byAbsence[byAbsence.length - 1];
+      const compare = `${most.className}: غياب ${most.absenceRatePercent}% واستيفاء ${most.overallSuccessRate}%، مقابل ${least.className}: غياب ${least.absenceRatePercent}% واستيفاء ${least.overallSuccessRate}%`;
+      if (most.className === least.className || Math.abs(most.absenceRatePercent - least.absenceRatePercent) < 1) {
+        return `نسب الغياب متقاربة بين الأقسام المرصودة (${compare})، فلا يظهر أثر واضح للغياب على النتائج.` + advice;
+      }
+      if (most.overallSuccessRate > least.overallSuccessRate) {
+        return `يسجل القسم الأكثر مواظبة نسبة استيفاء أعلى من القسم الأكثر غياباً (${compare})، ما يرجح أثراً سلبياً للغياب على التحصيل.` + advice;
+      }
+      return `لا تظهر المعطيات الحالية ارتباطاً عكسياً بين الغياب ونتائج الفروض (${compare})، فالفوارق تعود على الأرجح لعوامل أخرى كالمستوى ومحتوى الفرض.` + advice;
+    })();
+
     const [isGenerating, setIsGenerating] = useState(false);
     const [statusMessage, setStatusMessage] = useState('');
     const reportRef = useRef<HTMLDivElement>(null);
@@ -907,7 +927,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
                   <thead>
                     <tr style={{ background: '#f1f5f9', color: '#1e293b', fontWeight: 800, borderBottom: '1px solid #cbd5e1' }}>
                       <th style={{ padding: '7px 10px', textAlign: 'right' }}>اسم القسم</th>
-                      <th style={{ padding: '7px 10px' }}>عدد التلاميذ</th>
+                      <th style={{ padding: '7px 10px' }}>التلاميذ المقيَّمون</th>
                       <th style={{ padding: '7px 10px' }}>نسبة الحاصلين على المعدل (%)</th>
                       <th style={{ padding: '7px 10px' }}>مجموع ساعات الغياب</th>
                       <th style={{ padding: '7px 10px' }}>معدل الغياب لكل تلميذ</th>
@@ -923,8 +943,8 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
                         <td style={{ padding: '6px 10px', fontFamily: 'monospace' }}>
                           {c.overallTestedStudents}
                         </td>
-                        <td style={{ padding: '6px 10px', fontWeight: 800, color: c.overallSuccessRate >= 70 ? '#15803d' : (c.overallSuccessRate >= 50 ? '#0284c7' : '#b91c1c'), fontFamily: 'monospace' }}>
-                          {c.overallSuccessRate}%
+                        <td style={{ padding: '6px 10px', fontWeight: 800, color: c.overallTestedStudents === 0 ? '#64748b' : (c.overallSuccessRate >= 70 ? '#15803d' : (c.overallSuccessRate >= 50 ? '#0284c7' : '#b91c1c')), fontFamily: 'monospace' }}>
+                          {c.overallTestedStudents === 0 ? 'لا نقط بعد' : `${c.overallSuccessRate}%`}
                         </td>
                         <td style={{ padding: '6px 10px', fontFamily: 'monospace' }}>
                           {c.totalAbsentHours} ساعة
@@ -953,7 +973,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
 
               {/* Analytical Takeaway */}
               <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '10px 14px', fontSize: '10.5px', color: '#1e40af', lineHeight: '1.6' }}>
-                <strong>الاستخلاص التربوي:</strong> يُظهر التحليل ارتباطاً وثيقاً وعكسياً بين ساعات الغياب ومعدلات الفروض؛ حيث تسجل الأقسام ذات الانضباط المرتفع نسب نجاح تتجاوز 80%، بينما يتركز التعثر الحاد لدى التلاميذ ذوي الغياب المتكرر، مما يؤكد أهمية التنسيق مع الحراسة العامة وإدارة المؤسسة لمعالجة الغياب في مهده.
+                <strong>الاستخلاص التربوي:</strong> {absenceSuccessTakeaway}
               </div>
             </div>
 
