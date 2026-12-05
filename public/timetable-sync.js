@@ -740,7 +740,7 @@
             <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;">
                 <div style="font-weight: 800; color: #0284c7; font-size: 0.9rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
                     <span>📅 حصص اليوم (${todayInfo.dayName} ${todayInfo.dateStr}):</span>
-                    <span style="font-size: 0.75rem; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 6px; font-weight: 700;">${todayInfo.sessions.length} حصص</span>
+                    <span style="font-size: 0.75rem; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 6px; font-weight: 700;">${window.arCount ? window.arCount(todayInfo.sessions.length, 'session') : todayInfo.sessions.length}</span>
                 </div>
         `;
 
@@ -777,7 +777,7 @@
             <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;">
                 <div style="font-weight: 800; color: #475569; font-size: 0.9rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
                     <span>🗓️ حصص الغد (${escTimetableHtml(tomorrowInfo.dayName)} ${escTimetableHtml(tomorrowInfo.dateStr)}):</span>
-                    <span style="font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 6px; font-weight: 700;">${tomorrowInfo.sessions.length} حصص</span>
+                    <span style="font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 6px; font-weight: 700;">${window.arCount ? window.arCount(tomorrowInfo.sessions.length, 'session') : tomorrowInfo.sessions.length}</span>
                 </div>
         `;
 

@@ -1,4 +1,31 @@
 
+        // العدد والمعدود: 1 حصة · حصتان (المثنى بلا رقم) · 3-10 حصص · 11+ حصة (والصفر بالجمع). الأعداد العشرية تبقى بالمفرد.
+        if (typeof window !== 'undefined' && !window.arCount) {
+            window.ARABIC_NOUNS = {
+                student: ['تلميذ', 'تلميذان', 'تلاميذ'],
+                hour: ['ساعة', 'ساعتان', 'ساعات'],
+                session: ['حصة', 'حصتان', 'حصص'],
+                lesson: ['درس', 'درسان', 'دروس'],
+                axis: ['محور', 'محوران', 'محاور'],
+                class: ['قسم', 'قسمان', 'أقسام']
+            };
+            window.arabicNounFor = function(n, forms) {
+                if (typeof forms === 'string') forms = window.ARABIC_NOUNS[forms];
+                const v = Number(n);
+                if (!forms) return '';
+                if (!Number.isFinite(v) || !Number.isInteger(v)) return forms[0];
+                const a = Math.abs(v);
+                if (a === 1) return forms[0];
+                if (a === 2) return forms[1];
+                if (a === 0 || (a >= 3 && a <= 10)) return forms[2];
+                return forms[0];
+            };
+            window.arCount = function(n, forms) {
+                const word = window.arabicNounFor(n, forms);
+                return Math.abs(Number(n)) === 2 ? word : n + ' ' + word;
+            };
+        }
+
         // Safe External URL Opener & In-App Toast Notification Helper (Iframe-Compatible)
         if (typeof window !== 'undefined') {
             window.openSafeExternalUrl = function(url) {
@@ -13151,7 +13178,7 @@
                     ? window._selectedReportMultiClasses.filter(c => sorted.includes(c))
                     : [];
                 const multiLabel = multiSelected.length >= 2
-                    ? `🗂️ تقرير مدمج (${multiSelected.length} أقسام): ${multiSelected.join(' + ')}`
+                    ? `🗂️ تقرير مدمج (${window.arCount ? window.arCount(multiSelected.length, 'class') : multiSelected.length}): ${multiSelected.join(' + ')}`
                     : '🗂️ أقسام متعددة مدمجة (مجموعتان أو أكثر...)';
                 reportSelect.innerHTML = `<option value="">-- اختر القسم --</option><option value="__ALL__">📊 جميع الأقسام (تقرير إجمالي شامل)</option><option value="__MULTI__">${multiLabel}</option>`;
                 sorted.forEach(c => {
@@ -13422,7 +13449,7 @@
 
             const titleEl = document.getElementById('todayTitle');
             if (titleEl) {
-                titleEl.innerHTML = `<span class="ui-icon" style="margin:0;">${lucideIcon('calendarclock', {size: 16})}</span> <span>حصص يوم ${dayName} (رياضيات)</span> <span style="font-size:0.72rem; background:#0284c7; color:#ffffff; padding:2px 8px; border-radius:999px; font-weight:800;">${sessions.length} ${sessions.length === 1 ? 'حصة' : 'حصص'}</span>`;
+                titleEl.innerHTML = `<span class="ui-icon" style="margin:0;">${lucideIcon('calendarclock', {size: 16})}</span> <span>حصص يوم ${dayName} (رياضيات)</span> <span style="font-size:0.72rem; background:#0284c7; color:#ffffff; padding:2px 8px; border-radius:999px; font-weight:800;">${window.arCount ? window.arCount(sessions.length, 'session') : sessions.length}</span>`;
             }
             const dateStrEl = document.getElementById('currentDateStr');
             if (dateStrEl) dateStrEl.textContent = dateVal;
@@ -18838,7 +18865,7 @@
                     badgeEl.style.color = '#059669';
                     badgeEl.style.borderColor = '#a7f3d0';
                 } else {
-                    badgeEl.textContent = `⚠️ غياب ${totalAbsent} تلميذ (${absentRate}%)`;
+                    badgeEl.textContent = `⚠️ غياب ${arCount(totalAbsent, 'student')} (${absentRate}%)`;
                     badgeEl.style.background = '#fff1f2';
                     badgeEl.style.color = '#be123c';
                     badgeEl.style.borderColor = '#fecdd3';
@@ -19549,7 +19576,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 const multiOpt = Array.from(select.options).find(o => o.value === '__MULTI__');
                 if (multiOpt) {
                     if (window._selectedReportMultiClasses.length >= 2) {
-                        multiOpt.textContent = `🗂️ تقرير مدمج (${window._selectedReportMultiClasses.length} أقسام): ${window._selectedReportMultiClasses.join(' + ')}`;
+                        multiOpt.textContent = `🗂️ تقرير مدمج (${window.arCount ? window.arCount(window._selectedReportMultiClasses.length, 'class') : window._selectedReportMultiClasses.length}): ${window._selectedReportMultiClasses.join(' + ')}`;
                     } else if (window._selectedReportMultiClasses.length === 1) {
                         multiOpt.textContent = `🗂️ أقسام متعددة: (${window._selectedReportMultiClasses[0]} — اختر قسماً إضافياً للدمج)`;
                     } else {
@@ -19747,7 +19774,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 ? window._selectedReportMultiClasses.filter(c => sorted.includes(c))
                 : [];
             const multiLabel = multiSelected.length >= 2
-                ? `🗂️ تقرير مدمج (${multiSelected.length} أقسام): ${multiSelected.join(' + ')}`
+                ? `🗂️ تقرير مدمج (${window.arCount ? window.arCount(multiSelected.length, 'class') : multiSelected.length}): ${multiSelected.join(' + ')}`
                 : '🗂️ أقسام متعددة مدمجة (مجموعتان أو أكثر...)';
 
             select.innerHTML = `<option value="">-- اختر القسم --</option><option value="__ALL__">📊 جميع الأقسام (تقرير إجمالي شامل)</option><option value="__MULTI__">${multiLabel}</option>`;
@@ -26563,7 +26590,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                     <div style="font-size: 0.72rem; color: #64748b; font-weight: 700;">${tier.rangeLabel} • ${tier.hours}</div>
                                 </div>
                                 <div style="text-align: left;">
-                                    <span style="background: ${tier.color}; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;">${count} تلميذ (${pct}%)</span>
+                                    <span style="background: ${tier.color}; color: #ffffff; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 900;">${arCount(count, 'student')} (${pct}%)</span>
                                 </div>
                             </div>
 
@@ -38358,7 +38385,7 @@ window.isPresentationMode = isPresentationMode;
                             addedTitles.add(norm);
                             const opt = document.createElement('option');
                             opt.value = l.title;
-                            opt.label = `📂 مسجل بالقسم: ${l.title} (${l.sessionsCount} حصص • ${l.axesCount} محاور)`;
+                            opt.label = `📂 مسجل بالقسم: ${l.title} (${arCount(l.sessionsCount, 'session')} • ${arCount(l.axesCount, 'axis')})`;
                             datalist.appendChild(opt);
                         }
                     });
@@ -38515,7 +38542,7 @@ window.isPresentationMode = isPresentationMode;
 
             let html = `
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 6px 6px 0 0; margin-bottom: 4px;">
-                    <span style="font-size: 0.74rem; font-weight: 900; color: #1e3a8a;">📚 دروس المنهاج الوزاري — ${statusData.levelObj?.name || ''} (${filtered.length} درس)</span>
+                    <span style="font-size: 0.74rem; font-weight: 900; color: #1e3a8a;">📚 دروس المنهاج الوزاري — ${statusData.levelObj?.name || ''} (${arCount(filtered.length, 'lesson')})</span>
                     <button type="button" onclick="document.getElementById('lessonTitleSmartAutocompleteMenu').style.display='none'" style="background: none; border: none; color: #64748b; font-size: 0.74rem; font-weight: 800; cursor: pointer;">✕ إغلاق</button>
                 </div>
             `;
@@ -39460,9 +39487,9 @@ window.isPresentationMode = isPresentationMode;
             const lessonFilterSelect = document.getElementById('lessonLogLessonFilter');
             if (lessonFilterSelect) {
                 const currentLessonVal = lessonFilterSelect.value;
-                let optHtml = `<option value="all">📚 جميع الدروس والمحاور (${sequenceInfo.lessonTitles.length} درس)</option>`;
+                let optHtml = `<option value="all">📚 جميع الدروس والمحاور (${arCount(sequenceInfo.lessonTitles.length, 'lesson')})</option>`;
                 sequenceInfo.lessonTitles.forEach(lt => {
-                    optHtml += `<option value="${escapeHtml(lt.normKey)}">${escapeHtml(lt.title)} (${lt.sessionsCount} حصص • ${lt.axesCount} محاور)</option>`;
+                    optHtml += `<option value="${escapeHtml(lt.normKey)}">${escapeHtml(lt.title)} (${arCount(lt.sessionsCount, 'session')} • ${arCount(lt.axesCount, 'axis')})</option>`;
                 });
                 lessonFilterSelect.innerHTML = optHtml;
                 if (currentLessonVal && (currentLessonVal === 'all' || sequenceInfo.lessonsMap[currentLessonVal])) {
@@ -39810,7 +39837,7 @@ window.isPresentationMode = isPresentationMode;
 
             const totalFilteredHours = filteredLogs.reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
             if (filteredBadge) {
-                filteredBadge.textContent = `${filteredLogs.length} حصة · ${Math.round(totalFilteredHours * 10) / 10} س`;
+                filteredBadge.textContent = `${arCount(filteredLogs.length, 'session')} · ${Math.round(totalFilteredHours * 10) / 10} س`;
             }
 
             const archiveViewMode = window._lessonLogArchiveViewMode || 'cards';
@@ -39896,7 +39923,7 @@ window.isPresentationMode = isPresentationMode;
                     sum.className = 'll-grouped-lesson-summary';
                     sum.innerHTML = `
                         <span>📘 ${escapeHtml(g.title)}</span>
-                        <span style="font-size:0.76rem; font-weight:800;">${g.items.length} حصة · ${Math.round(g.hours * 10) / 10} ساعة</span>
+                        <span style="font-size:0.76rem; font-weight:800;">${arCount(g.items.length, 'session')} · ${arCount(Math.round(g.hours * 10) / 10, 'hour')}</span>
                     `;
                     const body = document.createElement('div');
                     body.className = 'll-grouped-lesson-body';
@@ -40660,7 +40687,7 @@ window.isPresentationMode = isPresentationMode;
                                         <td style="border: 1px solid #cbd5e1; padding: 5px 8px; color: #334155; line-height: 1.4;">
                                             ${axesList.length > 0 ? axesList.map((a, idx) => `<span style="display: inline-block; margin-left: 8px;">${idx + 1}. ${escapeHtml(a)}</span>`).join(' • ') : '<span style="color: #64748b;">أنشطة وتمارين الدرس</span>'}
                                         </td>
-                                        <td style="border: 1px solid #cbd5e1; padding: 5px 5px; text-align: center; font-weight: 800; color: #1d4ed8;">${g.sessionsCount} حصص</td>
+                                        <td style="border: 1px solid #cbd5e1; padding: 5px 5px; text-align: center; font-weight: 800; color: #1d4ed8;">${window.arCount ? window.arCount(g.sessionsCount, 'session') : g.sessionsCount}</td>
                                         <td style="border: 1px solid #cbd5e1; padding: 5px 5px; text-align: center; font-weight: 800; color: #15803d;">
                                             ${g.hours} س ${g.plannedHours > 0 ? `<span style="color:#64748b;font-weight:600;font-size:0.68rem;">/ ${g.plannedHours}س</span>` : ''}
                                         </td>
@@ -42549,7 +42576,7 @@ window.isPresentationMode = isPresentationMode;
                 const key = `${a.normKey}___${a.normTitle}`;
                 const isSel = (key === `${currentAxis.normKey}___${currentAxis.normTitle}`) ? 'selected' : '';
                 const sCount = a.sessions ? a.sessions.length : 1;
-                return `<option value="${key}" ${isSel}>${sCount > 1 ? '🔄' : '📌'} ${escapeHtml(a.title)} (${sCount} حصص • ${escapeHtml(a.lessonTitle)})</option>`;
+                return `<option value="${key}" ${isSel}>${sCount > 1 ? '🔄' : '📌'} ${escapeHtml(a.title)} (${arCount(sCount, 'session')} • ${escapeHtml(a.lessonTitle)})</option>`;
             }).join('');
 
             const sessionsOfAxis = currentAxis.sessions || [];
@@ -42762,7 +42789,7 @@ window.isPresentationMode = isPresentationMode;
                 allAxes.forEach(a => {
                     const opt = document.createElement('option');
                     opt.value = a.title;
-                    opt.textContent = `${a.title} (${a.sessionsCount} حصص • ${a.lessonTitle})`;
+                    opt.textContent = `${a.title} (${arCount(a.sessionsCount, 'session')} • ${a.lessonTitle})`;
                     axisSelect.appendChild(opt);
                 });
 
@@ -52574,7 +52601,7 @@ ${log.notes || 'سير الحصة عادي'}
             const todaySessions = getTodayScheduledSessionsForWeather();
             let sessionsContextHtml = '';
             if (todaySessions.total > 0) {
-                sessionsContextHtml = ` <span style="display:inline-block;background:rgba(255,255,255,0.85);padding:1px 7px;border-radius:6px;font-weight:800;font-size:0.7rem;border:1px solid rgba(0,0,0,0.08);margin-right:4px;">📅 حصص اليوم (${todaySessions.dayName}): ${todaySessions.total} حصص (${todaySessions.classes.join('، ')})</span>`;
+                sessionsContextHtml = ` <span style="display:inline-block;background:rgba(255,255,255,0.85);padding:1px 7px;border-radius:6px;font-weight:800;font-size:0.7rem;border:1px solid rgba(0,0,0,0.08);margin-right:4px;">📅 حصص اليوم (${todaySessions.dayName}): ${window.arCount ? window.arCount(todaySessions.total, 'session') : todaySessions.total} (${todaySessions.classes.join('، ')})</span>`;
             }
 
             if (advisoryBox && advisoryText) {
