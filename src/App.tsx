@@ -13,7 +13,9 @@ function usePWAInstall() {
       window.matchMedia('(display-mode: standalone)').matches ||
       window.matchMedia('(display-mode: window-controls-overlay)').matches ||
       (window.navigator as any).standalone === true ||
-      Boolean((window as any).desktopBridge && (window as any).desktopBridge.isDesktop);
+      Boolean((window as any).desktopBridge && (window as any).desktopBridge.isDesktop) ||
+      // داخل تطبيق الأندرويد الأصلي (Capacitor) لا معنى لعرض زر التثبيت
+      Boolean((window as any).Capacitor && typeof (window as any).Capacitor.isNativePlatform === 'function' && (window as any).Capacitor.isNativePlatform());
     setIsInstalled(isStandalone);
 
     // Pick up prompt if captured early in <head>
@@ -86,10 +88,33 @@ function usePWAInstall() {
   };
 }
 
+const INSTALL_DISMISS_KEY = 'pwa_install_banner_dismissed_until';
+const INSTALL_DISMISS_DAYS = 30;
+
+function readInstallDismissed(): boolean {
+  try {
+    const until = Number(localStorage.getItem(INSTALL_DISMISS_KEY) || 0);
+    return until > Date.now();
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissedState] = useState<boolean>(readInstallDismissed);
+  // إخفاء الشريط يُحفظ 30 يوماً بدل أن يعود عند كل تحميل للصفحة
+  const setDismissed = (value: boolean) => {
+    setDismissedState(value);
+    if (value) {
+      try {
+        localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now() + INSTALL_DISMISS_DAYS * 24 * 60 * 60 * 1000));
+      } catch {
+        /* التخزين غير متاح: يبقى الإخفاء لهذه الجلسة فقط */
+      }
+    }
+  };
   const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
   useEffect(() => {
@@ -120,12 +145,13 @@ export default function App() {
             className="flex items-center gap-2 hover:opacity-95 transition active:scale-95 cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
-            <span>{isAndroid ? 'تثبيت تطبيق الأندرويد (v3.5)' : 'تثبيت التطبيق على الجهاز (v3.5)'}</span>
+            <span>{isAndroid ? 'تثبيت تطبيق الأندرويد' : 'تثبيت التطبيق على الجهاز'}</span>
           </button>
           <button
             onClick={() => setDismissed(true)}
             title="إخفاء"
-            className="mr-1 p-1 rounded-full hover:bg-blue-700/80 text-blue-100 cursor-pointer"
+            aria-label="إخفاء"
+            className="mr-1 p-2 -m-1 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-full hover:bg-blue-700/80 text-blue-100 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -148,7 +174,8 @@ export default function App() {
           <button
             onClick={() => setDismissed(true)}
             title="إخفاء"
-            className="mr-1 p-1 rounded-full hover:bg-emerald-800 text-emerald-100 cursor-pointer"
+            aria-label="إخفاء"
+            className="mr-1 p-2 -m-1 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-full hover:bg-emerald-800 text-emerald-100 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -168,7 +195,8 @@ export default function App() {
             <button
               onClick={() => setDismissed(true)}
               title="إخفاء"
-              className="mr-1 p-1 rounded-full hover:bg-gray-100 text-gray-400 cursor-pointer"
+              aria-label="إخفاء"
+              className="mr-1 p-2 -m-1 min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -179,7 +207,7 @@ export default function App() {
               <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl text-center">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-lg font-bold text-gray-900">تثبيت على iPhone / iPad</h3>
-                  <button onClick={() => setShowIOSGuide(false)} className="text-gray-400 hover:text-gray-600">
+                  <button onClick={() => setShowIOSGuide(false)} aria-label="إغلاق" className="p-2 -m-2 text-gray-400 hover:text-gray-600">
                     <X className="w-5 h-5" />
                   </button>
                 </div>

@@ -1983,21 +1983,21 @@ body:has(#distanceTeachingView[style*="display:block"]) #floatingVoiceSearchBtn 
 
         .home-recently-accessed-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
             width: 100%;
         }
 
         @media (max-width: 900px) {
             .home-recently-accessed-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 8px;
             }
         }
 
         @media (max-width: 540px) {
             .home-recently-accessed-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 6px;
             }
         }
@@ -9883,7 +9883,7 @@ body.presentation-mode {
 
 @media (max-width: 1080px) {
     .lesson-log-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -14817,4 +14817,62 @@ body.dark-mode .toggle-btn.active {
 #dashboardView.cv-force-visible > *,
 #reportsView.cv-force-visible > * {
     content-visibility: visible;
+}
+
+/* ===== شريط أقسام تبويب الغياب على الهاتف: منع تراكب العناوين =====
+   5 أزرار بعرض ~59px لا تتسع لعناوين في سطر واحد: نسمح بسطرين ونضع الرمز فوق العنوان. */
+@media (max-width: 600px) {
+    #homeSectionsNav {
+        gap: 4px !important;
+        padding: 4px !important;
+    }
+    #homeSectionsNav .section-nav-pill {
+        height: auto !important;
+        min-height: 46px !important;
+        padding: 4px 2px !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: 1px !important;
+        white-space: normal !important;
+        text-align: center !important;
+        font-size: 0.64rem !important;
+        line-height: 1.25 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ===== الهاتف: عناصر كانت تخرج عن حدود الشاشة ===== */
+@media (max-width: 600px) {
+    /* تلميح اختصار لوحة المفاتيح (/ أو Ctrl+F) لا معنى له على الهاتف */
+    .search-shortcut-hint {
+        display: none !important;
+    }
+    /* أزرار بانر تنبيه الفروض: تلتف داخل البطاقة بدل تجاوز حافة الشاشة */
+    .smart-exam-alert-banner > div > div,
+    [id$="SmartExamAlertBanner"] > div > div {
+        flex-shrink: 1 !important;
+        min-width: 0 !important;
+        max-width: 100%;
+    }
+    .smart-exam-alert-banner button,
+    [id$="SmartExamAlertBanner"] button {
+        white-space: normal !important;
+        max-width: 100%;
+    }
+}
+
+/* بطاقات "المفتوحة مؤخراً": السماح للنص بالاختصار بدل توسيع العمود خارج الشاشة */
+.recent-access-card,
+.recent-access-info {
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    /* شريط اختيار شهر الأداء في الدعم: يلتف بدل الخروج عن الشاشة */
+    #tutoringStudentsPane > div[style*="display: flex"],
+    #tutoringStudentsPane > div[style*="display: flex"] > div[style*="display: flex"] {
+        flex-wrap: wrap !important;
+    }
 }
