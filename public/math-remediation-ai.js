@@ -1372,7 +1372,7 @@
         // تاريخ مقترح قادم
         const nextDate = new Date();
         nextDate.setDate(nextDate.getDate() + 3);
-        const nextDateStr = nextDate.toISOString().split('T')[0];
+        const nextDateStr = window.formatLocalDate ? window.formatLocalDate(nextDate) : nextDate.toLocaleDateString('en-CA');
 
         body.innerHTML = `
             <!-- Top Selector Bar -->

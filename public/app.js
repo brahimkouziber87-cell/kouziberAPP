@@ -4591,7 +4591,7 @@
 
             const currentSeason = getCurrentAcademicYear();
             const currentStartYear = parseInt(currentSeason.split('/')[0].trim(), 10);
-            const todayIso = new Date().toISOString().slice(0, 10);
+            const todayIso = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const schoolYearEnd = db.settings.schoolYearEnd || '';
             const hasSchoolYearEndedByDate = !!(schoolYearEnd && /^\d{4}-\d{2}-\d{2}$/.test(schoolYearEnd) && todayIso > schoolYearEnd && db.settings.lastAutoArchivedEndDate !== schoolYearEnd);
 
@@ -5891,7 +5891,8 @@
             }
 
             if (
-                /\b1B?SE\b|\b1B?EXP\b|\b1BAC\s*SC|\bSE\b|\bSX\b|\bSC\.?\s*EXP/i.test(upper) ||
+                // 1BACSEF: رمز مسار للعلوم التجريبية (خيار فرنسية)، و 1BACSEX
+                /\b1B?SE\b|\b1BAC[\s\-]*SE[FX]?\b|\b1B?EXP\b|\b1BAC\s*SC|\bSE\b|\bSX\b|\bSC\.?\s*EXP/i.test(upper) ||
                 upper.startsWith('1SE') || upper.startsWith('1SX') || upper.startsWith('SE-') ||
                 raw.includes('علوم تجريبية') || raw.includes('العلوم التجريبية') || raw.includes('ع.تجريبية')
             ) {
@@ -8532,7 +8533,7 @@
 
             const tpl = tplSelect ? tplSelect.value : 'unpaid';
             const month = document.getElementById('tutoringMonth')?.value || (window.formatLocalMonth ? window.formatLocalMonth() : new Date().toISOString().slice(0, 7));
-            const todayStr = window.formatLocalDate ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const todayStr = window.formatLocalDate ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const esc = (v) => (window.escapeTutoringHtml ? window.escapeTutoringHtml(v) : String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'));
 
             let allStudents = db.tutoring.students || [];
@@ -10950,7 +10951,7 @@
             if (dateInput && !dateInput.value) {
                 const d = new Date();
                 d.setDate(d.getDate() + 3);
-                dateInput.value = d.toISOString().slice(0, 10);
+                dateInput.value = formatLocalDate(d);
             }
 
             refreshHwLibraryResourcesDropdown();
@@ -11455,7 +11456,7 @@
                 id: Date.now().toString(),
                 title,
                 date,
-                assignedDate: (typeof formatLocalDate === 'function') ? formatLocalDate() : new Date().toISOString().slice(0, 10),
+                assignedDate: (typeof formatLocalDate === 'function') ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
                 type: hwType,
                 topic,
                 details: topic ? `المحور/الدرس: ${topic}` : '',
@@ -13261,7 +13262,7 @@
 
         function renderTodaySchedule() {
             const datePickerEl = document.getElementById('datePicker');
-            const dateVal = datePickerEl ? datePickerEl.value : new Date().toISOString().slice(0, 10);
+            const dateVal = datePickerEl ? datePickerEl.value : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const dateObj = parseLocalDate(dateVal);
             const dayName = DAYS_AR[dateObj.getDay()];
 
@@ -15035,7 +15036,7 @@
                 }
                 if (srcStudent.remark && srcStudent.remark.length >= 2) {
                     const existingIdx = db.notes[className].findIndex(n => n.studentId === stdId && n.source === 'massar_import');
-                    const todayStr = typeof getTodayDateString === 'function' ? getTodayDateString() : new Date().toISOString().split('T')[0];
+                    const todayStr = typeof getTodayDateString === 'function' ? getTodayDateString() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                     if (existingIdx !== -1) {
                         db.notes[className][existingIdx].text = srcStudent.remark;
                         db.notes[className][existingIdx].date = todayStr;
@@ -15299,7 +15300,7 @@
                             }
 
                             if (impStd.remark && impStd.remark.length >= 2) {
-                                const todayStr = typeof getTodayDateString === 'function' ? getTodayDateString() : new Date().toISOString().split('T')[0];
+                                const todayStr = typeof getTodayDateString === 'function' ? getTodayDateString() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                                 const existingIdx = db.notes[resolvedClass].findIndex(n => n.studentId === matched.id && n.source === 'massar_import');
                                 if (existingIdx !== -1) {
                                     db.notes[resolvedClass][existingIdx].text = impStd.remark;
@@ -16375,7 +16376,7 @@
 
         function checkAbsenceSessionAuthorization(className, dateVal, sessionVal) {
             if (!className) return { authorized: false, reason: 'no_class', message: 'يرجى اختيار القسم' };
-            if (!dateVal) dateVal = document.getElementById('datePicker')?.value || new Date().toISOString().split('T')[0];
+            if (!dateVal) dateVal = document.getElementById('datePicker')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             if (!sessionVal) sessionVal = document.getElementById('sessionSelect')?.value || '';
 
             // 0. التحقق من الفتح الاستثنائي المؤقت
@@ -16787,7 +16788,7 @@
 
             const nextStatus = opts.status !== undefined ? opts.status : (current.status || 'منضبط');
             const nextNote = opts.note !== undefined ? opts.note : (current.note || '');
-            const dateStr = opts.date || new Date().toISOString().slice(0, 10);
+            const dateStr = opts.date || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const nowTs = Date.now();
 
             let category = opts.category || current.category;
@@ -18586,7 +18587,7 @@
                                         </span>
                                     </div>
                                     <div style="font-size: 0.78rem; color: #64748b; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
-                                        <span style="font-weight: bold; color: #b45309;">${lucideIcon('xcircle', {size: 12})} لم ينجز الواجب ${s.count} مرات خلال آخر 3 أيام دراسية</span>
+                                        <span style="font-weight: bold; color: #b45309;">${lucideIcon('xcircle', {size: 12})} لم ينجز الواجب ${s.count === 1 ? 'مرة واحدة' : s.count === 2 ? 'مرتين' : s.count + ' مرات'} خلال آخر 3 أيام دراسية</span>
                                     </div>
                                 </div>
                             </div>
@@ -22064,7 +22065,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
                 // 3. Ensure at least 3 empty-date rows (derived from reference period study weekdays or blank slots) so empty dates are always represented in unified format
                 if (emptyDateMap.size < 3) {
-                    const seedBaseStr = dateTo || dateFrom || new Date().toISOString().slice(0, 10);
+                    const seedBaseStr = dateTo || dateFrom || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                     const baseDate = new Date(seedBaseStr + 'T00:00:00');
                     if (!isNaN(baseDate.getTime())) {
                         for (let offset = 0; offset <= 21 && emptyDateMap.size < 3; offset++) {
@@ -22338,7 +22339,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             const _repCurY = _repNow.getFullYear();
             const _repDefaultYear = (_repNow.getMonth() < 8) ? `${_repCurY - 1} / ${_repCurY}` : `${_repCurY} / ${_repCurY + 1}`;
             const pYear = safeRepHtml(prof.academicYear || _repDefaultYear);
-            const printDateStr = typeof formatLocalDate === 'function' ? formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const printDateStr = typeof formatLocalDate === 'function' ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const activeSemLabelAr = activeSem === 's2' ? 'الدورة الثانية' : 'الدورة الأولى';
 
             // Teacher journal notes for this student (if any)
@@ -27781,7 +27782,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
             const opt = {
                 margin: [8, 8, 8, 8],
-                filename: `تقرير_الأداء_السنوي_الموحد_${className}_${new Date().toISOString().slice(0,10)}.pdf`,
+                filename: `تقرير_الأداء_السنوي_الموحد_${className}_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, logging: false },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
@@ -30172,7 +30173,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 const d = new Date(startDateInput.value + 'T00:00:00');
                 if (!isNaN(d.getTime())) {
                     d.setDate(d.getDate() + 7);
-                    endDateInput.value = d.toISOString().split('T')[0];
+                    endDateInput.value = formatLocalDate(d);
                 }
             }
         }
@@ -30211,7 +30212,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             const textEl = document.getElementById('agendaText');
             const slotEl = document.getElementById('agendaTimeSlot');
             if (dateEl && !dateEl.value) {
-                dateEl.value = new Date().toISOString().split('T')[0];
+                dateEl.value = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             }
             if (typeEl && typeVal) {
                 typeEl.value = typeVal;
@@ -30462,7 +30463,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             }
 
             const sortedAgenda = [...db.agenda].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
 
             const badgeColors = {
                 'فرض محروس': { bg: '#dc2626', light: '#fef2f2', border: '#fecaca', icon: '📝' },
@@ -34542,7 +34543,7 @@ window.isPresentationMode = isPresentationMode;
             const notesInput = document.getElementById('lessonLogNotes');
 
             if (!dateVal) {
-                dateVal = (typeof formatLocalDate === 'function') ? formatLocalDate() : new Date().toISOString().split('T')[0];
+                dateVal = (typeof formatLocalDate === 'function') ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                 if (dateInput) dateInput.value = dateVal;
             }
 
@@ -46526,7 +46527,7 @@ ${log.notes || 'سير الحصة عادي'}
                         </div>
                         <div>المادة: <strong style="color: #0f766e;">${pSubject}</strong> | الأستاذ(ة): <strong style="color: #0f172a;">${pName}</strong></div>
                         <div>القسم: <strong style="color: #1e3a8a; font-size: 0.86rem; background: #e0f2fe; padding: 1px 6px; border-radius: 4px;">${targetClass}</strong> (عدد التلاميذ: <strong style="color: #0f766e;">${stdCount}</strong>)</div>
-                        <div style="color: #64748b; font-size: 0.68rem; margin-top: 1px;">تاريخ التصدير: <strong style="color: #0f172a;">${typeof formatLocalDate === 'function' ? formatLocalDate() : new Date().toISOString().split('T')[0]}</strong></div>
+                        <div style="color: #64748b; font-size: 0.68rem; margin-top: 1px;">تاريخ التصدير: <strong style="color: #0f172a;">${typeof formatLocalDate === 'function' ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}</strong></div>
                     </div>
                 </div>
             </div>`;
@@ -53479,7 +53480,7 @@ ${log.notes || 'سير الحصة عادي'}
                 }
                 const now = (typeof getAppNow === 'function') ? getAppNow() : new Date();
                 const timestamp = now.getTime();
-                const dateStr = now.toISOString().slice(0, 10);
+                const dateStr = formatLocalDate(now);
                 const timeStr = now.toTimeString().slice(0, 5);
 
                 const entry = {
@@ -53543,7 +53544,7 @@ ${log.notes || 'سير الحصة عادي'}
             try {
                 const { allAtRisk } = getDashboardAtRiskStudents();
                 const now = (typeof getAppNow === 'function') ? getAppNow() : new Date();
-                const todayStr = now.toISOString().slice(0, 10);
+                const todayStr = formatLocalDate(now);
 
                 (allAtRisk || []).forEach(s => {
                     const eventDate = s.lastAbsentDate || todayStr;
@@ -56737,7 +56738,7 @@ ${log.notes || 'سير الحصة عادي'}
 
             const orientation = document.getElementById('dashReportOrientation')?.value || 'landscape';
             const selectedClass = document.getElementById('dashReportClassFilter')?.value || 'all';
-            const todayStr = formatLocalDate ? formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const todayStr = formatLocalDate ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const filename = `كشف_المتابعة_الإداري_الإنذار_المبكر_${selectedClass}_${todayStr}.pdf`;
 
             if (typeof window.html2pdf === 'undefined' && typeof window.ensureHtml2PdfLoaded === 'function') {
@@ -59056,7 +59057,7 @@ ${log.notes || 'سير الحصة عادي'}
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 const now = new Date();
-                const d = now.toISOString().slice(0, 10);
+                const d = formatLocalDate(now);
                 const tName = (window.db.teacherProfile && window.db.teacherProfile.name) || 'أستاذ_الرياضيات';
                 const cleanName = tName.replace(/[\s\/\\:*?"<>|]+/g, '_');
                 a.href = url;
@@ -60337,7 +60338,7 @@ ${log.notes || 'سير الحصة عادي'}
                 teacherLogo: tp.teacherLogo || tp.photo || '/logo.svg',
                 dateFrom,
                 dateTo,
-                issueDate: (typeof formatLocalDate === 'function') ? formatLocalDate() : new Date().toISOString().split('T')[0]
+                issueDate: (typeof formatLocalDate === 'function') ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))
             };
 
             let globalStudentsCount = 0;

@@ -73,7 +73,7 @@
         // 2. تعبئة التاريخ تلقائياً بتاريخ اليوم
         const todayStr = (typeof window.formatLocalDate === 'function')
             ? window.formatLocalDate()
-            : new Date().toISOString().split('T')[0];
+            : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         if (dateInput) dateInput.value = prefill.date || todayStr;
 
         // 3. حساب رقم الحصة تلقائياً للقسم المختار
@@ -743,7 +743,7 @@
         const total = students.length;
         const todayStr = (typeof window.formatLocalDate === 'function')
             ? window.formatLocalDate()
-            : new Date().toISOString().split('T')[0];
+            : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
 
         const absentIds = new Set();
         const lateIds = new Set();
@@ -1193,7 +1193,7 @@
             if (cls && db.classes && db.classes[cls]) {
                 const todayStr = (typeof window.formatLocalDate === 'function')
                     ? window.formatLocalDate()
-                    : new Date().toISOString().split('T')[0];
+                    : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
                 if (!Array.isArray(db.positiveBehaviors)) db.positiveBehaviors = [];
                 db.positiveBehaviors.push({
                     id: 'pos_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
@@ -1227,7 +1227,7 @@
 
         const todayStr = (typeof window.formatLocalDate === 'function')
             ? window.formatLocalDate()
-            : new Date().toISOString().split('T')[0];
+            : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
 
         if (!db.behaviors) db.behaviors = {};
         if (!db.behaviors[cls]) db.behaviors[cls] = {};
@@ -1828,7 +1828,7 @@
         // 2. تعبئة التاريخ تلقائياً بتاريخ اليوم
         const todayStr = (typeof window.formatLocalDate === 'function')
             ? window.formatLocalDate()
-            : new Date().toISOString().split('T')[0];
+            : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         if (dateInput) dateInput.value = prefillData.date || todayStr;
 
         // 3. اقتراح ترقيم الحصة الاستدراكية

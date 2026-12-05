@@ -1975,7 +1975,7 @@
             badgeEl.textContent = `${holidays.length} عطلة`;
         }
 
-        const completedMsCount = milestones.filter(m => m.status === 'completed' || m.isCompleted || (m.endDate && m.endDate < new Date().toISOString().slice(0, 10))).length;
+        const completedMsCount = milestones.filter(m => m.status === 'completed' || m.isCompleted || (m.endDate && m.endDate < (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')))).length;
 
         let html = `
             <!-- بطاقة الترويسة الرئيسية للتقويم السنوي -->
@@ -2555,7 +2555,7 @@
 
     function shareHolidaysScheduleWhatsApp() {
         const holidays = getOfficialHolidays();
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const upcoming = holidays.filter(h => (h.endDate || h.startDate) >= todayStr);
         const listToShare = upcoming.length > 0 ? upcoming : holidays;
 
@@ -3641,7 +3641,7 @@
     function buildAcademicMilestonesSchedulePrintHtml(options = {}) {
         const meta = getCalendarPrintHeaderMetadata();
         const milestones = getAcademicMilestones();
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
 
         const s1Count = milestones.filter(m => m.semester === 's1').length;
         const s2Count = milestones.filter(m => m.semester === 's2').length;
@@ -8315,7 +8315,7 @@
         const modal = document.getElementById('teacherLeaveModal');
         if (!modal) return;
 
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const startVal = defaultStartDate || todayStr;
 
         document.getElementById('teacherLeaveModalTitle').textContent = 'إضافة رخصة جديدة للأستاذ';
@@ -9016,7 +9016,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `سجل_رخص_الأستاذ_${new Date().toISOString().slice(0, 10)}.xls`;
+        a.download = `سجل_رخص_الأستاذ_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.xls`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -9055,7 +9055,7 @@
         const ms = milestones.find(m => m.id === id);
         if (!ms) return;
 
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const isCurrentlyCompleted = (ms.status === 'completed' || ms.isCompleted);
 
         if (isCurrentlyCompleted) {

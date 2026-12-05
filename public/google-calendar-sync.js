@@ -151,7 +151,7 @@
      * حساب تاريخ النهاية للأحداث طيلة اليوم (+1 day)
      */
     function getGCalEndDate(startDateStr, endDateStr) {
-        const start = startDateStr || new Date().toISOString().slice(0, 10);
+        const start = startDateStr || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const end = endDateStr || start;
 
         try {
@@ -172,7 +172,7 @@
     function buildGoogleEventPayload(item) {
         const title = (item.title || item.name || 'موعد مدرسي').trim();
         const categoryLabel = item.categoryLabel || item.type || (item.isUnifiedExam ? 'امتحان موحد' : 'محطة بيداغوجية');
-        const startDate = item.startDate || item.date || new Date().toISOString().slice(0, 10);
+        const startDate = item.startDate || item.date || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const endDate = getGCalEndDate(startDate, item.endDate || item.date);
 
         let description = `${SYNC_TAG_PREFIX} ${categoryLabel}\n`;

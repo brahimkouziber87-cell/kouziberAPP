@@ -3316,7 +3316,7 @@
 
         const opts = options || {};
         const levelKeyForCls = (typeof window.getCurriculumLevelForClass === 'function' && window.getCurriculumLevelForClass(className)) || state.levelKey;
-        const date = opts.date || document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10);
+        const date = opts.date || document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const timeSlotSel = document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00';
         const timeSlot = opts.timeSlot || (timeSlotSel === 'custom' ? (document.getElementById('lessonLogCustomTime')?.value || 'توقيت مخصص') : timeSlotSel);
         const duration = opts.duration || document.getElementById('lessonLogDuration')?.value || String(getDefaultSessionDurationForTrack(levelKeyForCls));
@@ -3494,7 +3494,7 @@
         pendingChecks: new Set(),
         parallelTargets: new Set(),
         showManualEditor: false,
-        matrixDate: new Date().toISOString().slice(0, 10),
+        matrixDate: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
         matrixLessonId: 'all',
         matrixSearch: '',
         matrixNotebookStyle: true,
@@ -3541,7 +3541,7 @@
 
         logs.forEach(log => {
             if (!log) return;
-            const date = log.date || new Date().toISOString().slice(0, 10);
+            const date = log.date || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const weekNum = log.weekNum || computeSchoolWeekNumber(date);
             const sType = log.sessionType || 'cours';
 
@@ -3846,7 +3846,7 @@
 
         const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
         const trackObj = cur[levelKey] || cur.TCS || {};
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const todayWeek = computeSchoolWeekNumber(todayIso) || 1;
 
         let totalPlannedLessons = allLessons.length;
@@ -4060,7 +4060,7 @@
             semester: 'annual'
         });
         const weeklyHours = Math.max(2, Number(report.weeklyHours) || 5);
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const currentSchoolWeek = Math.max(1, Math.min(34, computeSchoolWeekNumber(todayIso) || 1));
 
         let cumulativeHoursS1 = 0;
@@ -5097,7 +5097,7 @@
         const cls = className || document.getElementById('lessonLogClassSelect')?.value || '';
         if (!cls) return null;
         const data = payload || {};
-        const date = String(data.date || new Date().toISOString().slice(0, 10)).trim();
+        const date = String(data.date || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))).trim();
         const role = (data.role === 'director' || data.role === 'censor' || data.role === 'inspector') ? data.role : 'inspector';
         const officerName = String(data.officerName || '').trim();
         const notes = String(data.notes || '').trim();
@@ -5678,7 +5678,7 @@
         const r = computeInspectionReadiness(cls);
         const visas = getVisas(cls);
         const cmp = getParallelClassComparison(state.levelKey, cls);
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
         const roleLabels = {
             inspector: 'السيد المفتش التربوي',
             director: 'السيد مدير المؤسسة',
@@ -7438,7 +7438,7 @@
             const officerEl = document.getElementById('scVisaOfficer');
             const notesEl = document.getElementById('scVisaNotes');
             const officerName = (officerEl?.value || '').trim();
-            const date = document.getElementById('scVisaDate')?.value || new Date().toISOString().slice(0, 10);
+            const date = document.getElementById('scVisaDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const rawNotes = (notesEl?.value || '').trim();
             if (!rawNotes && !officerName) {
                 if (typeof window.showAppToast === 'function') {
@@ -7553,7 +7553,7 @@
             if (cls && activeLs && state.pendingChecks.size > 0) {
                 const selectedKeys = Array.from(state.pendingChecks);
                 syncCheckedItemsToLessonLog(cls, activeLs, selectedKeys, {
-                    date: document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10),
+                    date: document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
                     lang: state.lang,
                     part: state.part
                 });
@@ -7899,7 +7899,7 @@
             if (activeLs && state.pendingChecks.size > 0) {
                 const selectedKeys = Array.from(state.pendingChecks);
                 syncCheckedItemsToLessonLog(cls, activeLs, selectedKeys, {
-                    date: document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10),
+                    date: document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
                     lang: state.lang,
                     part: state.part
                 });
@@ -8331,10 +8331,10 @@
             }
 
             const targets = state.parallelTargets.size > 0 ? Array.from(state.parallelTargets) : [activeClass];
-            const date = document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10);
+            const date = document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
 
             // تاريخ مستقبلي = غالباً خطأ في الإدخال (الدفتر يوثق حصصاً منجزة): نطلب التأكيد قبل الحفظ
-            const todayIso = (typeof window.formatLocalDate === 'function') ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+            const todayIso = (typeof window.formatLocalDate === 'function') ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             if (!state._futureDateConfirmed && date > todayIso) {
                 const toDmy = (iso) => String(iso).split('-').reverse().join('/');
                 const msg = `تاريخ الحصة (${toDmy(date)}) لاحق لتاريخ اليوم (${toDmy(todayIso)}).\nدفتر النصوص يوثق الحصص المنجزة فعلاً. هل تريد الحفظ بهذا التاريخ رغم ذلك؟`;
@@ -8395,7 +8395,7 @@
 
         // ---- Matrix handlers ----
         setMatrixDate(dateStr) {
-            state.matrixDate = dateStr || new Date().toISOString().slice(0, 10);
+            state.matrixDate = dateStr || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             renderInteractiveMatrixView();
         },
 
@@ -8419,7 +8419,7 @@
             const lesson = allLessons.find(l => l.id === lessonId) || getFilteredLessons().find(l => l.id === lessonId);
             if (!lesson) return;
             const key = makeItemKey(lessonId, axisId, paraId, itemIdx);
-            const date = state.matrixDate || new Date().toISOString().slice(0, 10);
+            const date = state.matrixDate || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const weekNum = computeSchoolWeekNumber(date);
 
             if (checked) {
@@ -8463,7 +8463,7 @@
             const p = ax && (ax.paragraphs || []).find(pr => pr.id === paraId);
             if (!p) return;
 
-            const date = state.matrixDate || new Date().toISOString().slice(0, 10);
+            const date = state.matrixDate || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const weekNum = computeSchoolWeekNumber(date);
             const keys = (p.items || []).map((_, idx) => makeItemKey(lessonId, axisId, paraId, idx));
 
@@ -8509,7 +8509,7 @@
             const ax = (lesson.axes || []).find(a => a.id === axisId);
             if (!ax) return;
 
-            const date = state.matrixDate || new Date().toISOString().slice(0, 10);
+            const date = state.matrixDate || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
             const weekNum = computeSchoolWeekNumber(date);
             const keys = [];
             (ax.paragraphs || []).forEach(p => {
@@ -8964,7 +8964,7 @@
                 const keysToSave = Array.from(state.pendingChecks);
                 if (keysToSave.length > 0) {
                     syncCheckedItemsToLessonLog(targetClass, adoptedLesson, keysToSave, {
-                        date: options.date || document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10),
+                        date: options.date || document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
                         sessionType: options.sessionType || '',
                         homework: options.homework || '',
                         notes: options.notes || 'تم استيراد الدرس واستخراج المحاور والفقرات آلياً واعتماده في دفتر النصوص',

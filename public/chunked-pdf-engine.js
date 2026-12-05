@@ -331,7 +331,7 @@
             updateProgress(totalSteps, totalSteps, '💾 جاري ضغط وحفظ ملف PDF على جهازك...', cumulativeReclaimedMB);
             await yieldToBrowser(100);
 
-            const finalFilename = filename || `تقرير_الأقسام_المتدرج_${new Date().toISOString().slice(0, 10)}.pdf`;
+            const finalFilename = filename || `تقرير_الأقسام_المتدرج_${(window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}.pdf`;
             pdf.save(finalFilename);
 
             if (typeof window.showNotification === 'function') {
@@ -444,7 +444,7 @@
                                     <div>السلك: الثانوي التأهيلي</div>
                                     <div>المادة: الرياضيات</div>
                                     <div>الأستاذ(ة): ${pName}</div>
-                                    <div>تاريخ الإصدار: ${typeof window.formatLocalDate === 'function' ? window.formatLocalDate() : new Date().toISOString().split('T')[0]}</div>
+                                    <div>تاريخ الإصدار: ${typeof window.formatLocalDate === 'function' ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}</div>
                                 </div>
                             </div>
                         </div>

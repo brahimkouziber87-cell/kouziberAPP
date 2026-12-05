@@ -823,7 +823,7 @@
 
         var newLog = {
             id: Date.now(),
-            date: new Date().toISOString().split('T')[0],
+            date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')),
             sessionNum: String(window.db.lessonLogs[className].length + 1),
             timeSlot: 'حصة دعم ومعالجة',
             duration: '1',
