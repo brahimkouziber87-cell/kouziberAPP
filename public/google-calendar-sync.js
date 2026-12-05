@@ -621,7 +621,7 @@
                 const startStr = (gev.start?.date) || (gev.start?.dateTime ? gev.start.dateTime.slice(0, 10) : null);
                 if (!startStr) return;
 
-                const cleanTitle = title.replace(SYNC_TAG_PREFIX, '').replace(/^[🎯📝👥🛡️📚]\s*(\[[^\]]+\]\s*)?/, '').trim();
+                const cleanTitle = title.replace(SYNC_TAG_PREFIX, '').replace(/^[🎯📝👥🛡📚]\uFE0F?\s*(\[[^\]]+\]\s*)?/u, '').trim();
                 if (!cleanTitle) return;
 
                 // تجنب استيراد الأحداث المصدرة من المنظومة مسبقاً إذا كانت موجودة في db.academicMilestones أو db.events

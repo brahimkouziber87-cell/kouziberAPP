@@ -35325,7 +35325,7 @@ window.isPresentationMode = isPresentationMode;
             cleaned = cleaned.replace(/استكمال بناء المفاهيم والخاصيات ومتابعة الأنشطة المبرمجة للمحور\.?/g, 'بناء المفاهيم والخاصيات المؤطرة وإنجاز الأنشطة التطبيقية المبرمجة.');
 
             if (stripEmojis) {
-                cleaned = cleaned.replace(/[🏗️📐✏️🎯⚡⚙️💡🎥📝📌🔄⏳🎬🔗📚📖🔍✅]/g, '');
+                cleaned = cleaned.replace(/[🏗️📐✏️🎯⚡⚙️💡🎥📝📌🔄⏳🎬🔗📚📖🔍✅]/gu, '');
                 // تحويل(🏗️ بناء مفهوم) إلى (بناء مفهوم)
                 cleaned = cleaned.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
             }
