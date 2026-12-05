@@ -17060,9 +17060,14 @@
             let sourceGrades = grades;
             const hasDirectMarks = keys.some(k => parseMarkVal(grades[k]) !== null);
             if (grades.s1 || grades.s2) {
-                const sem = targetSemester || window.activeSemester || 's1';
+                const activeSem = window.activeSemester || 's1';
+                const sem = targetSemester || activeSem;
                 if (grades[sem] && keys.some(k => parseMarkVal(grades[sem][k]) !== null)) {
                     sourceGrades = grades[sem];
+                } else if (targetSemester && targetSemester !== activeSem) {
+                    // النقط الجذرية (f1..f4) نسخة من الدورة النشطة فقط: طلب دورة أخرى بلا نقط
+                    // لا يجوز أن يعيد معدل الدورة النشطة (كان معدل الدورة 2 = معدل الدورة 1)
+                    return null;
                 } else if (!hasDirectMarks) {
                     if (grades.s1 && keys.some(k => parseMarkVal(grades.s1[k]) !== null)) {
                         sourceGrades = grades.s1;
@@ -17360,6 +17365,8 @@
             if (!db.grades[className]) db.grades[className] = {};
             if (!db.grades[className][studentId]) db.grades[className][studentId] = {};
 
+            // "12,5" (فاصلة فرنسية أو من الإدخال الصوتي/الماسح) كانت تعتبر NaN فتمحى النقطة
+            if (typeof value === 'string') value = value.trim().replace(',', '.');
             let parsedVal = (value === '' || value === undefined || value === null || isNaN(value)) ? '' : parseFloat(value);
             if (parsedVal !== '') {
                 const rawVal = parsedVal;
