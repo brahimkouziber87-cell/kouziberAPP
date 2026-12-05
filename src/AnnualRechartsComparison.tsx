@@ -240,14 +240,13 @@ export const AnnualRechartsComparison: React.FC<{
         count = Number(db.settings.examsCountByClass[cName]) || 0;
       }
       if (!count || count < 2 || count > 4) {
-        const upper = String(cName || '').toUpperCase();
+        const upper = String(cName || '').toUpperCase().replace(/_/g, ' ');
         if (upper.includes('SM') || String(cName).includes('رياضية')) count = 4;
         else if (
           upper.includes('TCL') ||
           upper.includes('TCO') ||
           upper.includes('LSH') ||
-          /\b[12]?B?ARTS?\b/.test(upper) ||
-          /(?:^|[^A-Z])SH(?:$|[^A-Z])/.test(upper) ||
+          /(?:^|[^A-Z])(?:SH|[12]?B?ARTS?)(?:$|[^A-Z])/.test(upper) ||
           String(cName).includes('آداب') ||
           String(cName).includes('اداب') ||
           String(cName).includes('إنسانية') ||

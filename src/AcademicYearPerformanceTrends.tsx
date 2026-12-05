@@ -125,13 +125,12 @@ function getExamsCountSafe(className: string): number {
     const n = Number((window as any).getExamsCountForClass(className));
     if (n >= 2 && n <= 4) return n;
   }
-  const upper = (className || '').toUpperCase();
+  const upper = (className || '').toUpperCase().replace(/_/g, ' ');
   if (
     upper.includes('LSH') ||
     upper.includes('TCL') ||
     upper.includes('TCO') ||
-    /\b[12]?B?ARTS?\b/.test(upper) ||
-    /(?:^|[^A-Z])(?:SH|LET|LIT)(?:$|[^A-Z])/.test(upper) ||
+    /(?:^|[^A-Z])(?:SH|LET|LIT|[12]?B?ARTS?)(?:$|[^A-Z])/.test(upper) ||
     className.includes('آداب') ||
     className.includes('اداب') ||
     className.includes('إنسانية') ||

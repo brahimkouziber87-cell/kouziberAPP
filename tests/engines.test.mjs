@@ -4937,7 +4937,24 @@ test('Full System Audit v5.0.5: Underscore & TECH/Lettres Track Parity, F4 Remed
     assert.ok(alertsSrc.includes('${escapeHtml(exam.title)} (${escapeHtml(exam.startDate)})'), 'smart-exam-alerts banner must escape exam title and date');
     assert.ok(remSrc.includes('s.f4 !== null && s.f4 !== undefined && s.f4 < 9'), 'AiRemediationView must include F4 < 9 for 4-exam Sciences Maths classes');
     assert.ok(serverSrc.includes("reqPath.startsWith('/api/cloud-sync/')") && serverSrc.includes("app.get('/api/cloud-sync/pull', sameOriginGuard"), 'server.ts must enforce private no-store cache headers and sameOriginGuard on cloud-sync GET routes');
-    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.5'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.5');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[5-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.5');
+});
+
+test('Selective manthoma Merge v5.0.6: Underscore ARTS/SM Parity in React Analytics, Personalized SEO/PWA Metadata & Lesson Importer Label', () => {
+    const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const manifestSrc = fs.readFileSync(path.join(ROOT, 'public/manifest.json'), 'utf8');
+    const trendsSrc = fs.readFileSync(path.join(ROOT, 'src/AcademicYearPerformanceTrends.tsx'), 'utf8');
+    const compModalSrc = fs.readFileSync(path.join(ROOT, 'src/AiComparativePerformanceModal.tsx'), 'utf8');
+    const annualCompSrc = fs.readFileSync(path.join(ROOT, 'src/AnnualRechartsComparison.tsx'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(htmlSrc.includes('<meta name="author" content="الأستاذ إبراهيم قزيبر — Brahim KOUZIBER">'), 'index.html must include personalized author meta tag');
+    assert.ok(htmlSrc.includes('استيراد ومعاينة جذاذة الدرس (Gemini AI) 📸'), 'index.html Lesson Log form must display upgraded Lesson Importer Studio button label');
+    assert.ok(manifestSrc.includes('Brahim KOUZIBER'), 'manifest.json description must include personalized teacher attribution');
+    assert.ok(trendsSrc.includes("replace(/_/g, ' ')") && trendsSrc.includes('[12]?B?ARTS?'), 'AcademicYearPerformanceTrends must handle underscore ARTS/SM class codes');
+    assert.ok(compModalSrc.includes("replace(/_/g, ' ')") && compModalSrc.includes('[12]?B?ARTS?'), 'AiComparativePerformanceModal must handle underscore ARTS class codes');
+    assert.ok(annualCompSrc.includes("replace(/_/g, ' ')") && annualCompSrc.includes('[12]?B?ARTS?'), 'AnnualRechartsComparison must handle underscore ARTS class codes');
+    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.6'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.6');
 });
 
 
