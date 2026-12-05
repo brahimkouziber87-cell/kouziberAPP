@@ -5264,6 +5264,157 @@
         return lessonKeys.length;
     }
 
+    // ===== سجل الفروض المحروسة حسب الأسدس (المذكرة 142-08) =====
+    // لكل أسدس: الفروض المدونة مقابل المقرر والمفترض إنجازه إلى اليوم، ربط كل فرض بحصة تصحيحه
+    // ومدة التصحيح، ومدى تسجيل نقطه في المنظومة (تمهيداً لمسار).
+    const NOTE142_CORRECTION_RECOMMENDED_DAYS = 15; // مهلة تربوية مستحسنة لتصحيح الفرض وتسليمه (قابلة للتعديل)
+
+    function getSemesterBoundaries() {
+        const sy = (typeof window.getSchoolYearDates === 'function') ? window.getSchoolYearDates() : null;
+        const startYear = (sy && sy.startYear) || (() => {
+            const now = (typeof window.getAppNow === 'function') ? window.getAppNow() : new Date();
+            return now.getMonth() < 7 ? now.getFullYear() - 1 : now.getFullYear();
+        })();
+        const yearStart = (sy && sy.startStr) || `${startYear}-09-01`;
+        const yearEnd = (sy && sy.endStr) || `${startYear + 1}-06-30`;
+        // انطلاق الأسدس الثاني: فاتح فبراير (نفس المرجع المعتمد في التقويم السنوي)
+        const s2Start = `${startYear + 1}-02-01`;
+        const dayBefore = (iso) => {
+            const d = new Date(iso + 'T12:00:00');
+            d.setDate(d.getDate() - 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        return {
+            s1: { key: 's1', label: 'الأسدس الأول', start: yearStart, end: dayBefore(s2Start) },
+            s2: { key: 's2', label: 'الأسدس الثاني', start: s2Start, end: yearEnd }
+        };
+    }
+
+    function daysBetweenIso(a, b) {
+        const da = new Date(String(a) + 'T12:00:00').getTime();
+        const db_ = new Date(String(b) + 'T12:00:00').getTime();
+        if (!Number.isFinite(da) || !Number.isFinite(db_)) return null;
+        return Math.round((db_ - da) / 86400000);
+    }
+
+    function extractExamNumberFromLog(log) {
+        const txt = `${log.number || ''} ${log.title || ''}`;
+        const m = txt.match(/(?:فرض|الفرض|devoir|DS|contr[ôo]le)[^0-9\n]{0,14}([1-4])/i);
+        if (m) return Number(m[1]);
+        const ord = [['الأول', 1], ['الثاني', 2], ['الثالث', 3], ['الرابع', 4]].find(([w]) => txt.includes(w));
+        return ord ? ord[1] : null;
+    }
+
+    function computeNote142ExamLedger(className, logs, examsPerSem) {
+        const bounds = getSemesterBoundaries();
+        const now = (typeof window.getAppNow === 'function') ? window.getAppNow() : new Date();
+        const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const required = Math.max(1, Number(examsPerSem) || 3);
+
+        const rawCls = (window.db && window.db.classes) ? window.db.classes[className] : null;
+        const students = Array.isArray(rawCls) ? rawCls : (rawCls && Array.isArray(rawCls.students) ? rawCls.students : []);
+
+        const valid = (logs || []).filter(l => l && l.date);
+        const exams = valid.filter(l => l.sessionType === 'controle').sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const corrections = valid.filter(l => l.sessionType === 'correction').sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const usedCorrections = new Set();
+
+        const semesters = ['s1', 's2'].map(semKey => {
+            const b = bounds[semKey];
+            const semExams = exams.filter(l => l.date >= b.start && l.date <= b.end);
+
+            // المفترض إنجازه إلى اليوم: توزيع منتظم للفروض على مدة الأسدس
+            let expectedByNow = 0;
+            let status = 'upcoming';
+            if (todayIso > b.end) {
+                expectedByNow = required;
+                status = 'closed';
+            } else if (todayIso >= b.start) {
+                const total = Math.max(1, daysBetweenIso(b.start, b.end));
+                const elapsed = Math.max(0, daysBetweenIso(b.start, todayIso));
+                expectedByNow = Math.min(required, Math.floor((elapsed / total) * required));
+                status = 'active';
+            }
+
+            const rows = semExams.map((exam, idx) => {
+                const nextExam = semExams[idx + 1];
+                const correction = corrections.find(c =>
+                    !usedCorrections.has(c) &&
+                    c.date >= exam.date &&
+                    (!nextExam || c.date <= nextExam.date)
+                );
+                if (correction) usedCorrections.add(correction);
+                const examNum = extractExamNumberFromLog(exam) || (idx + 1);
+                const delay = correction ? daysBetweenIso(exam.date, correction.date) : null;
+                const waitingDays = correction ? null : daysBetweenIso(exam.date, todayIso);
+
+                let gradedCount = 0;
+                if (students.length && typeof window.getStudentGradesBySemester === 'function' && examNum >= 1 && examNum <= 4) {
+                    students.forEach(std => {
+                        const g = window.getStudentGradesBySemester(className, std.id, semKey) || {};
+                        const v = g['f' + examNum];
+                        if (v !== undefined && v !== null && String(v).trim() !== '') gradedCount++;
+                    });
+                }
+
+                let correctionState = 'ok';
+                if (!correction) correctionState = (waitingDays !== null && waitingDays > NOTE142_CORRECTION_RECOMMENDED_DAYS) ? 'overdue' : 'pending';
+                else if (delay > NOTE142_CORRECTION_RECOMMENDED_DAYS) correctionState = 'late';
+
+                return {
+                    examNum,
+                    date: exam.date,
+                    title: exam.title || exam.number || '',
+                    correctionDate: correction ? correction.date : '',
+                    delayDays: delay,
+                    waitingDays,
+                    correctionState,
+                    gradedCount,
+                    studentsCount: students.length
+                };
+            });
+
+            const correctedCount = rows.filter(r => r.correctionDate).length;
+            const closeGaps = rows.slice(1).filter((r, i) => {
+                const gap = daysBetweenIso(rows[i].date, r.date);
+                return gap !== null && gap < 14;
+            }).length;
+
+            return {
+                key: semKey,
+                label: b.label,
+                start: b.start,
+                end: b.end,
+                status,
+                required,
+                done: rows.length,
+                expectedByNow,
+                missingByNow: Math.max(0, expectedByNow - rows.length),
+                correctedCount,
+                closeGaps,
+                rows
+            };
+        });
+
+        const started = semesters.filter(s => s.status !== 'upcoming');
+        const expectedSum = started.reduce((s, x) => s + x.expectedByNow, 0);
+        const coveredSum = started.reduce((s, x) => s + Math.min(x.done, x.expectedByNow), 0);
+        const doneSum = semesters.reduce((s, x) => s + x.done, 0);
+        const correctedSum = semesters.reduce((s, x) => s + x.correctedCount, 0);
+        const coverageRatio = expectedSum > 0 ? coveredSum / expectedSum : 1;
+        const correctionRatio = doneSum > 0 ? correctedSum / doneSum : (expectedSum > 0 ? 0 : 1);
+        const activeSemester = semesters.find(s => s.status === 'active') || semesters.filter(s => s.status === 'closed').pop() || semesters[0];
+
+        return {
+            semesters,
+            activeSemester,
+            coverageRatio,
+            correctionRatio,
+            correctionRecommendedDays: NOTE142_CORRECTION_RECOMMENDED_DAYS,
+            pendingCorrections: semesters.reduce((s, x) => s + x.rows.filter(r => !r.correctionDate).length, 0)
+        };
+    }
+
     function computeInspectionReadiness(className) {
         const cls = className || document.getElementById('lessonLogClassSelect')?.value || '';
         const levelKey = (cls && typeof window.getCurriculumLevelForClass === 'function')
@@ -5329,9 +5480,12 @@
 
         const ptsStartup = (startupDone > 0 || hasStartupLog) ? 15 : 0;
         const ptsRegularity = logs.length === 0 ? 0 : (daysSinceLastLog <= 14 ? 20 : 15);
-        const ptsExams = ((examLogsCount >= 1 && hasCorrectionLog) || examsPart3Done >= 4)
-            ? 25
-            : ((examLogsCount >= 1 || hasCorrectionLog || examsPart3Done > 0) ? 15 : 0);
+        // المراقبة المستمرة حسب الأسدس: 15 نقطة لإنجاز الفروض المفترضة إلى اليوم + 10 لربط كل فرض بحصة تصحيحه
+        const examLedger = computeNote142ExamLedger(cls, logs, examsRequiredPerSem);
+        const ptsExams = logs.length === 0
+            ? 0
+            : Math.round(15 * examLedger.coverageRatio + 10 * examLedger.correctionRatio);
+        const activeSemLedger = examLedger.activeSemester;
         const ptsHomework = homeworkCount === 0
             ? (logs.some(l => l.sessionType === 'homework') ? 10 : 0)
             : (homeworkDoneCount > 0 ? 15 : 10);
@@ -5369,7 +5523,9 @@
                 maxPoints: 25,
                 points: ptsExams,
                 passed: ptsExams === 25,
-                detail: `حصص الفروض: ${examLogsCount} · محطات الجزء 3: ${examsPart3Done} · المقرر: ${trackObj.examsPerSemester || 3} فروض/دورة`,
+                detail: `${activeSemLedger.label}: ${activeSemLedger.done}/${activeSemLedger.required} فروض (المفترض إلى اليوم: ${activeSemLedger.expectedByNow})`
+                    + ` · مصححة: ${examLedger.semesters.reduce((s, x) => s + x.correctedCount, 0)}/${examLedger.semesters.reduce((s, x) => s + x.done, 0)}`
+                    + (examLedger.pendingCorrections > 0 ? ` · ⚠️ ${examLedger.pendingCorrections} فرض بدون حصة تصحيح` : ''),
                 actionLabel: 'توثيق المراقبة المستمرة',
                 actionJs: "window.StructuredCahier.setMode('selector'); window.StructuredCahier.setPart('exams');"
             },
@@ -5418,8 +5574,11 @@
             statusColor,
             statusBg,
             checks,
+            examLedger,
             note142Tracker: {
                 examsRequiredPerSem,
+                activeSemesterLabel: activeSemLedger.label,
+                activeSemesterExams: activeSemLedger.done,
                 examLogsCount,
                 hasCorrectionLog,
                 correctionLogsCount,
@@ -5438,6 +5597,68 @@
                 visasCount: visas.length
             }
         };
+    }
+
+    function renderNote142ExamLedgerHtml(ledger, cls) {
+        if (!ledger || !Array.isArray(ledger.semesters)) return '';
+        const stateBadge = (row) => {
+            if (row.correctionState === 'ok') return `<span style="color:#047857; font-weight:900;">✓ ${esc(formatShortDate(row.correctionDate))} (${row.delayDays} ي)</span>`;
+            if (row.correctionState === 'late') return `<span style="color:#b45309; font-weight:900;" title="تجاوز المهلة التربوية المستحسنة (${ledger.correctionRecommendedDays} يوماً)">⚠ ${esc(formatShortDate(row.correctionDate))} (${row.delayDays} ي)</span>`;
+            const btn = `<button type="button" onclick="window.StructuredCahier.prepareCorrectionSessionForExam('${escJsAttr(row.date)}', ${Number(row.examNum) || 1})" style="margin-inline-start:6px; padding:2px 8px; border-radius:6px; border:1px solid #1d4ed8; background:#eff6ff; color:#1d4ed8; font-family:'Cairo',sans-serif; font-size:0.7rem; font-weight:800; cursor:pointer;">+ تدوين حصة التصحيح</button>`;
+            const color = row.correctionState === 'overdue' ? '#dc2626' : '#64748b';
+            const label = row.correctionState === 'overdue' ? `✗ لم تُدوَّن (${row.waitingDays} يوماً)` : `في الانتظار (${row.waitingDays ?? 0} ي)`;
+            return `<span style="color:${color}; font-weight:900;">${label}</span>${btn}`;
+        };
+        const gradedBadge = (row) => {
+            if (!row.studentsCount) return '<span style="color:#94a3b8;">—</span>';
+            const full = row.gradedCount >= row.studentsCount;
+            const color = full ? '#047857' : (row.gradedCount > 0 ? '#b45309' : '#dc2626');
+            return `<span style="color:${color}; font-weight:900;">${row.gradedCount}/${row.studentsCount}</span>`;
+        };
+
+        const semBlocks = ledger.semesters.map(sem => {
+            const statusTxt = sem.status === 'closed' ? 'منتهٍ' : (sem.status === 'active' ? 'جارٍ' : 'لم يبدأ');
+            const warn = [];
+            if (sem.missingByNow > 0) warn.push(`<span style="color:#dc2626;">⚠ تأخر: ${sem.missingByNow} فرض مفترض إنجازه إلى اليوم غير مدون</span>`);
+            if (sem.closeGaps > 0) warn.push(`<span style="color:#b45309;">⚠ ${sem.closeGaps} فرض بفاصل أقل من أسبوعين عن سابقه (يستحسن توزيعها بانتظام)</span>`);
+            const rowsHtml = sem.rows.length
+                ? sem.rows.map(row => `
+                    <tr>
+                        <td style="padding:5px 8px; border-bottom:1px solid #e2e8f0; font-weight:900; text-align:center;">${row.examNum}</td>
+                        <td style="padding:5px 8px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">${esc(formatShortDate(row.date))}</td>
+                        <td style="padding:5px 8px; border-bottom:1px solid #e2e8f0;">${stateBadge(row)}</td>
+                        <td style="padding:5px 8px; border-bottom:1px solid #e2e8f0; text-align:center;">${gradedBadge(row)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="4" style="padding:8px; text-align:center; color:#64748b;">${sem.status === 'upcoming' ? 'لم ينطلق هذا الأسدس بعد' : 'لا توجد حصص "فرض محروس" مدونة في هذا الأسدس'}</td></tr>`;
+            return `
+                <div style="flex:1 1 300px; min-width:0; background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                        <strong style="font-size:0.8rem; color:#1e3a8a;">${esc(sem.label)} <span style="font-weight:700; color:#64748b;">(${statusTxt})</span></strong>
+                        <span style="font-size:0.74rem; font-weight:900; color:#6d28d9;">${sem.done}/${sem.required} فروض · المفترض إلى اليوم: ${sem.expectedByNow}</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:0.74rem;">
+                            <thead><tr style="background:#f1f5f9; color:#334155;">
+                                <th style="padding:5px 8px; text-align:center;">الفرض</th>
+                                <th style="padding:5px 8px; text-align:right;">التاريخ</th>
+                                <th style="padding:5px 8px; text-align:right;">حصة التصحيح</th>
+                                <th style="padding:5px 8px; text-align:center;" title="عدد التلاميذ الذين سُجلت نقطتهم في هذا الفرض">النقط المسجلة</th>
+                            </tr></thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                    ${warn.length ? `<div style="margin-top:6px; font-size:0.72rem; font-weight:800; display:flex; flex-direction:column; gap:2px;">${warn.join('')}</div>` : ''}
+                </div>`;
+        }).join('');
+
+        return `
+            <div class="sc-note142-ledger" style="margin-top:10px;">
+                <div style="font-size:0.78rem; font-weight:900; color:#0f172a; margin-bottom:6px;">
+                    📑 سجل الفروض المحروسة حسب الأسدس — ${esc(cls || '')}
+                    <span style="font-weight:700; color:#64748b;">(يُربط كل فرض بأول حصة "تصحيح" تليه؛ المهلة المستحسنة للتصحيح ${ledger.correctionRecommendedDays} يوماً)</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">${semBlocks}</div>
+            </div>`;
     }
 
     function renderInspectionView() {
@@ -5610,8 +5831,8 @@
                     </div>
                     <div class="sc-note142-pills">
                         <div class="sc-note142-pill">
-                            <span>الفروض المحروسة المدونة</span>
-                            <strong>${nt.examLogsCount} / ${nt.examsRequiredPerSem}</strong>
+                            <span>الفروض المحروسة — ${esc(nt.activeSemesterLabel || 'الأسدس الحالي')}</span>
+                            <strong>${nt.activeSemesterExams !== undefined ? nt.activeSemesterExams : nt.examLogsCount} / ${nt.examsRequiredPerSem}</strong>
                         </div>
                         <div class="sc-note142-pill">
                             <span>حصص التصحيح وتحليل الأخطاء</span>
@@ -5626,6 +5847,7 @@
                             <strong>${nt.remedialLogsCount} حصة · ${nt.annexPart4Done} بند</strong>
                         </div>
                     </div>
+                    ${renderNote142ExamLedgerHtml(r.examLedger, cls)}
                 </div>
 
                 <div class="sc-check-grid">${checksHtml}</div>
@@ -8038,6 +8260,34 @@
             this.setMode(shouldOpen ? 'manual' : 'selector');
         },
 
+        // تهيئة حصة "تصحيح الفرض وتحليل الأخطاء" مرتبطة بفرض مدون لم تُسجل حصة تصحيحه بعد
+        prepareCorrectionSessionForExam(examDate, examNum) {
+            this.setMode('manual');
+            setTimeout(() => {
+                const typeSelect = document.getElementById('lessonLogSessionType');
+                if (typeSelect) {
+                    typeSelect.value = 'correction';
+                    if (typeof window.onLessonLogSessionTypeChanged === 'function') window.onLessonLogSessionTypeChanged('correction');
+                }
+                const numberInput = document.getElementById('lessonLogNumber');
+                if (numberInput) numberInput.value = `تصحيح الفرض المحروس رقم ${examNum}`;
+                const summaryInput = document.getElementById('lessonLogSummary');
+                if (summaryInput && !summaryInput.value.trim()) {
+                    summaryInput.value = [
+                        `تصحيح جماعي للفرض المحروس رقم ${examNum} المنجز بتاريخ ${formatShortDate(examDate)}.`,
+                        '- تحليل الأخطاء الشائعة وتصنيفها حسب المستويات المهارية (تطبيق مباشر / استحضار وتوليف / استدلال).',
+                        '- تصحيح نموذجي للتمارين ومقارنة الإنجازات بمعايير التنقيط.',
+                        '- تحديد التلاميذ المتعثرين واقتراح أنشطة الدعم والمعالجة.'
+                    ].join('\n');
+                }
+                const card = document.getElementById('lessonLogFormCard');
+                if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (typeof window.showAppToast === 'function') {
+                    window.showAppToast(`تمت تهيئة حصة تصحيح الفرض رقم ${examNum}: راجع التاريخ والمحتوى ثم احفظ.`, 'info');
+                }
+            }, 120);
+        },
+
         fillManualFormFromChecks() {
             const lesson = getActiveLesson();
             if (!lesson) return;
@@ -8082,6 +8332,23 @@
 
             const targets = state.parallelTargets.size > 0 ? Array.from(state.parallelTargets) : [activeClass];
             const date = document.getElementById('lessonLogDate')?.value || new Date().toISOString().slice(0, 10);
+
+            // تاريخ مستقبلي = غالباً خطأ في الإدخال (الدفتر يوثق حصصاً منجزة): نطلب التأكيد قبل الحفظ
+            const todayIso = (typeof window.formatLocalDate === 'function') ? window.formatLocalDate() : new Date().toISOString().slice(0, 10);
+            if (!state._futureDateConfirmed && date > todayIso) {
+                const toDmy = (iso) => String(iso).split('-').reverse().join('/');
+                const msg = `تاريخ الحصة (${toDmy(date)}) لاحق لتاريخ اليوم (${toDmy(todayIso)}).\nدفتر النصوص يوثق الحصص المنجزة فعلاً. هل تريد الحفظ بهذا التاريخ رغم ذلك؟`;
+                const ask = (typeof window.showConfirmDialog === 'function') ? window.showConfirmDialog(msg) : Promise.resolve(true);
+                Promise.resolve(ask).then(ok => {
+                    if (!ok) {
+                        document.getElementById('lessonLogDate')?.focus();
+                        return;
+                    }
+                    state._futureDateConfirmed = true;
+                    try { this.saveCheckedSessionDirectly(); } finally { state._futureDateConfirmed = false; }
+                });
+                return;
+            }
             const hwSelect = document.getElementById('scQuickHomeworkSelect');
             const noteSelect = document.getElementById('scQuickNotesSelect');
             const quickHw = (hwSelect && hwSelect.value) || document.getElementById('lessonLogHomework')?.value || '';

@@ -40130,6 +40130,22 @@ window.isPresentationMode = isPresentationMode;
             if (!summary && !number && !title && structuredAxes.length === 0) return window.notifySafeToast('يرجى كتابة عنوان الدرس ومحتوى الحصة المنجزة.');
             if (!summary && structuredAxes.length === 0) return window.notifySafeToast('يرجى كتابة الأنشطة ومحتوى الحصة المنجزة في المحاور أو في خانة الملخص.');
 
+            // دفتر النصوص يوثق حصصاً أُنجزت فعلاً: تاريخ مستقبلي غالباً خطأ في الإدخال، فنطلب التأكيد
+            if (!window._lessonLogFutureDateConfirmed && typeof formatLocalDate === 'function' && date > formatLocalDate()) {
+                const toDmy = (iso) => String(iso).split('-').reverse().join('/');
+                const msg = `تاريخ الحصة (${toDmy(date)}) لاحق لتاريخ اليوم (${toDmy(formatLocalDate())}).\nدفتر النصوص يوثق الحصص المنجزة فعلاً. هل تريد الحفظ بهذا التاريخ رغم ذلك؟`;
+                const ask = (typeof window.showConfirmDialog === 'function') ? window.showConfirmDialog(msg) : Promise.resolve(true);
+                Promise.resolve(ask).then(ok => {
+                    if (!ok) {
+                        document.getElementById('lessonLogDate')?.focus();
+                        return;
+                    }
+                    window._lessonLogFutureDateConfirmed = true;
+                    try { saveLessonLog(); } finally { window._lessonLogFutureDateConfirmed = false; }
+                });
+                return;
+            }
+
             _isSavingLessonLog = true;
             const unlock = () => { setTimeout(() => { _isSavingLessonLog = false; }, 450); };
 
