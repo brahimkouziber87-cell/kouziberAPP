@@ -15820,5 +15820,172 @@ body.dark-mode .recognition-action-btn.btn-auto-sync {
     border-color: #0d9488;
 }
 
+/* ===== شريط التنقل السريع بين أقسام تبويب الغياب (#homeSectionsNav) ===== */
+#homeSectionsNav.home-sections-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+    width: 100%;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #f0f9ff 100%);
+    padding: 7px 9px;
+    border-radius: 13px;
+    border: 1px solid #cbd5e1;
+    box-sizing: border-box;
+    margin-bottom: 13px;
+    overflow: visible;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#homeSectionsNav.home-sections-nav:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 5px 15px rgba(2, 132, 199, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+#homeSectionsNav .section-nav-pill {
+    width: 100%;
+    height: 38px;
+    margin: 0;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+#homeSectionsNav .section-nav-pill:hover:not(.active) {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #93c5fd;
+    transform: translateY(-1.5px);
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.1);
+}
+
+#homeSectionsNav .section-nav-pill.active {
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3), 0 1px 2px rgba(15, 23, 42, 0.1) !important;
+    transform: translateY(-1px);
+}
+
+#homeSectionsNav .section-nav-icon-chip {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(2, 132, 199, 0.1);
+    color: #0284c7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+#homeSectionsNav .section-nav-pill.active .section-nav-icon-chip,
+#homeSectionsNav .section-nav-pill.active .math-symbol-accent {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+
+#homeSectionsNav .section-nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#homeSectionsNav .section-nav-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    background: rgba(15, 23, 42, 0.08);
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+#homeSectionsNav .section-nav-pill.active .section-nav-count-badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+#homeSectionsNav .section-nav-pill-qr {
+    background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+    border-color: #5eead4;
+    color: #0f766e;
+}
+
+#homeSectionsNav .section-nav-pill-qr:hover:not(.active) {
+    background: linear-gradient(135deg, #ccfbf1 0%, #bae6fd 100%);
+    border-color: #0d9488;
+    color: #115e59;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+}
+
+#homeSectionsNav .section-nav-icon-chip.qr-chip {
+    background: rgba(13, 148, 136, 0.16);
+    color: #0f766e;
+}
+
+#homeSectionsNav .section-nav-qr-tag {
+    background: linear-gradient(135deg, #0f766e, #0284c7);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+}
+
+/* الوضع الليلي لشريط أقسام الصفحة الرئيسية */
+body.dark-mode #homeSectionsNav.home-sections-nav {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode #homeSectionsNav .section-nav-pill {
+    background: #0f172a;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+body.dark-mode #homeSectionsNav .section-nav-pill:hover:not(.active) {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+body.dark-mode #homeSectionsNav .section-nav-icon-chip {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+}
+
+body.dark-mode #homeSectionsNav .section-nav-count-badge {
+    background: rgba(148, 163, 184, 0.16);
+    color: #e2e8f0;
+}
+
+body.dark-mode #homeSectionsNav .section-nav-pill-qr {
+    background: linear-gradient(135deg, rgba(15, 118, 110, 0.25) 0%, rgba(2, 132, 199, 0.22) 100%);
+    border-color: #0d9488;
+    color: #5eead4;
+}
+
+
 
 

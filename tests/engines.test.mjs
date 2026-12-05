@@ -4959,6 +4959,70 @@ test('Selective manthoma Merge v5.0.6: Underscore ARTS/SM Parity in React Analyt
     assert.ok(swVer !== undefined && Number(swVer) >= 7, 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.7 or later');
 });
 
+test('Smart QR Portfolio Pass & Class QR Batch Export: buildReadableStudentQrPayload & exportClassSmartQrCards run without ReferenceError and render 20-card A4 grid', async () => {
+    const { win, sandbox } = createDomSandbox(`<!DOCTYPE html><html dir="rtl" lang="ar"><body>
+        <select id="classSelect"><option value="2BAC_SM_1" selected>2BAC_SM_1</option></select>
+        <button id="btnExportClassSmartQr">بطاقات QR للقسم</button>
+    </body></html>`);
+
+    const mockDb = {
+        teacherProfile: { name: 'الأستاذ إبراهيم قزيبر', school: 'ثانوية التميز التأهيلية', academicYear: '2026 / 2027' },
+        classes: {
+            '2BAC_SM_1': [
+                { id: 'std_1', orderNum: 1, name: 'سلمى الإدريسي', massar: 'R130001111' },
+                { id: 'std_2', orderNum: 2, name: 'ياسين العلوي', massar: 'R130001112' }
+            ]
+        },
+        records: [
+            { studentId: 'std_2', className: '2BAC_SM_1', date: '2026-10-12', session: 1, status: 'غائب', duration: 2 }
+        ],
+        behaviors: {
+            '2BAC_SM_1': {
+                std_1: { status: 'منضبط', note: '' },
+                std_2: { status: 'يحتاج مواكبة', note: '' }
+            }
+        }
+    };
+
+    let printModalPayload = null;
+    win.db = mockDb;
+    sandbox.db = mockDb;
+    win.getExamsCountForClass = () => 4;
+    win.getStudentGradesBySemester = (cls, stdId, sem) => (sem === 's1' ? { f1: 16, f2: 15.5, f3: 17, f4: 16.5 } : {});
+    win.calculateSemesterAvg = () => 16.25;
+    win.calculateStudentAnnualData = () => ({ annualAvg: 16.25, trendText: 'مستقر', delta: 0 });
+    win.openCustomPrintPreviewModal = (html, opts) => { printModalPayload = { html, opts }; };
+    win.QRCode = {
+        toDataURL: (payload, opts, cb) => {
+            setTimeout(() => cb(null, 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), 5);
+        }
+    };
+
+    runPublicScript(sandbox, 'public/student-portfolio.js');
+
+    // 1. Direct call to buildReadableStudentQrPayload without explicit `fr` in opts must not throw ReferenceError
+    const samplePayload = win.buildReadableStudentQrPayload({
+        std: { id: 'std_1', orderNum: 1, name: 'سلمى الإدريسي', massar: 'R130001111' },
+        className: '2BAC_SM_1',
+        d: {
+            totalAbsentHours: 0,
+            attendanceRate: 100,
+            homeworkRate: 100,
+            annualAvg: 16.25,
+            failureRiskData: { riskLevelAr: 'آمن' }
+        }
+    });
+    assert.ok(samplePayload.includes('[بطاقة التتبع البيداغوجي - الرياضيات]'), 'QR payload must include header');
+    assert.ok(samplePayload.includes('اليقظة: آمن'), 'QR payload must resolve vigilance label from failureRiskData without ReferenceError');
+
+    // 2. Full batch export via exportClassSmartQrCards with async QRCode.toDataURL
+    await win.exportClassSmartQrCards('2BAC_SM_1');
+    assert.ok(printModalPayload && printModalPayload.html, 'exportClassSmartQrCards must invoke openCustomPrintPreviewModal with generated HTML');
+    assert.ok(printModalPayload.html.includes('smart-qr-batch-card'), 'Batch export HTML must contain smart-qr-batch-card elements');
+    assert.ok(printModalPayload.html.includes('سلمى الإدريسي') && printModalPayload.html.includes('ياسين العلوي'), 'Batch export HTML must render all class students');
+    assert.ok(printModalPayload.html.includes('data:image/png;base64,'), 'Batch export must await async QRCode.toDataURL and embed PNG QR images');
+});
+
 
 
 
