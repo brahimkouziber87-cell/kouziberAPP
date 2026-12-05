@@ -6292,8 +6292,17 @@
         function updateClassWeeklyHours() {
             updateWeeklyHoursForClass();
         }
+        function stepClassWeeklyHours(delta) {
+            const hrsInput = document.getElementById('weeklyHoursInput');
+            if (!hrsInput) return;
+            const current = parseFloat(hrsInput.value) || 5;
+            const next = Math.max(1, Math.min(14, Math.round((current + (Number(delta) || 0)) * 2) / 2));
+            hrsInput.value = next;
+            updateWeeklyHoursForClass();
+        }
         window.updateWeeklyHoursForClass = updateWeeklyHoursForClass;
         window.updateClassWeeklyHours = updateClassWeeklyHours;
+        window.stepClassWeeklyHours = stepClassWeeklyHours;
 
         function getExamsCountForClass(className) {
             if (!className) return 3;
@@ -6445,16 +6454,27 @@
         }
 
         function updateSubjectCoef() {
-            const className = document.getElementById('classSelect').value;
+            const className = document.getElementById('classSelect') ? document.getElementById('classSelect').value : '';
             const coefInput = document.getElementById('subjectCoefInput');
             if (!className || !coefInput) return;
-            const val = parseInt(coefInput.value) || 1;
+            const val = Math.max(1, Math.min(10, parseInt(coefInput.value, 10) || 1));
+            coefInput.value = val;
             if (!db.coefConfig) db.coefConfig = {};
             db.coefConfig[className] = val;
             saveDB();
             updateExamCountUI();
             renderStudents();
         }
+        function stepSubjectCoef(delta) {
+            const coefInput = document.getElementById('subjectCoefInput');
+            if (!coefInput) return;
+            const current = parseInt(coefInput.value, 10) || 7;
+            const next = Math.max(1, Math.min(10, current + (parseInt(delta, 10) || 0)));
+            coefInput.value = next;
+            updateSubjectCoef();
+        }
+        window.updateSubjectCoef = updateSubjectCoef;
+        window.stepSubjectCoef = stepSubjectCoef;
 
         // إعادة الضبط الذكي التلقائي للقسم المحدد وفق المذكرة 142-08
         function autoDetectAndApplyClassCurriculum(targetClass, silent = false) {
@@ -17703,7 +17723,54 @@
             if (upEl) upEl.innerHTML = `↗ في تطور تصاعدي: <strong>${progressingUpCount}</strong>`;
             const downEl = document.getElementById('gradesLegendProgDown');
             if (downEl) downEl.innerHTML = `↘ في تراجع: <strong>${progressingDownCount}</strong>`;
+            refreshGradesSemesterToolbarStats(className, activeSem);
         }
+
+        function refreshGradesSemesterToolbarStats(className, semester) {
+            const activeSem = semester || window.activeSemester || 's1';
+            const students = (className && db && db.classes && Array.isArray(db.classes[className])) ? db.classes[className] : [];
+            const totalStudents = students.length;
+            const examCount = className ? getExamsCountForClass(className) : 3;
+            let s1Graded = 0;
+            let s2Graded = 0;
+            let activeGraded = 0;
+            let activeSum = 0;
+
+            students.forEach(s => {
+                const g1 = getStudentGradesBySemester(className, s.id, 's1');
+                const a1 = calculateSemesterAvg(g1, examCount);
+                if (a1 !== null && !isNaN(a1)) {
+                    s1Graded++;
+                    if (activeSem === 's1') {
+                        activeGraded++;
+                        activeSum += a1;
+                    }
+                }
+                const g2 = getStudentGradesBySemester(className, s.id, 's2');
+                const a2 = calculateSemesterAvg(g2, examCount);
+                if (a2 !== null && !isNaN(a2)) {
+                    s2Graded++;
+                    if (activeSem === 's2') {
+                        activeGraded++;
+                        activeSum += a2;
+                    }
+                }
+            });
+
+            const sem1Badge = document.getElementById('sem1CountBadge');
+            if (sem1Badge) sem1Badge.textContent = `${s1Graded}/${totalStudents}`;
+            const sem2Badge = document.getElementById('sem2CountBadge');
+            if (sem2Badge) sem2Badge.textContent = `${s2Graded}/${totalStudents}`;
+
+            const liveTextEl = document.getElementById('gradesSemesterLiveStatsText');
+            if (liveTextEl) {
+                const pct = totalStudents > 0 ? Math.round((activeGraded / totalStudents) * 100) : 0;
+                const semLabel = activeSem === 's2' ? 'الدورة 2 نشطة' : 'الدورة 1 نشطة';
+                const avgPart = activeGraded > 0 ? ` • المعدل: ${(activeSum / activeGraded).toFixed(2)}` : '';
+                liveTextEl.textContent = `${semLabel} • ${pct}% مُنجز${avgPart}`;
+            }
+        }
+        window.refreshGradesSemesterToolbarStats = refreshGradesSemesterToolbarStats;
 
 
         function getStudentAISummary(stdId, className) {
@@ -18094,6 +18161,10 @@
                         container.appendChild(authBanner);
                     }
                 }
+            }
+
+            if (activeTab === 'grades' && typeof refreshGradesSemesterToolbarStats === 'function') {
+                refreshGradesSemesterToolbarStats(className, window.activeSemester || 's1');
             }
 
             if (activeTab === 'grades' && students.length > 0) {

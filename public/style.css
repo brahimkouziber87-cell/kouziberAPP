@@ -14919,3 +14919,906 @@ body.dark-mode .toggle-btn.active {
         left: -2px !important;
     }
 }
+
+/* ===== شريط الدورة الدراسية والأدوات السريعة في تبويب النقط (#gradesSemesterToolbar) ===== */
+.grades-semester-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #f0f9ff 100%);
+    padding: 12px 15px;
+    border-radius: 13px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.grades-semester-toolbar:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 5px 16px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.grades-semester-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap !important;
+    width: 100%;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 9px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.grades-semester-header-row::-webkit-scrollbar {
+    display: none;
+}
+
+.grades-semester-switcher-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap !important;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.grades-semester-quick-meta,
+.grades-semester-Quick-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+}
+
+.grades-semester-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.grades-semester-label-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    color: #0284c7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(2, 132, 199, 0.14);
+    flex-shrink: 0;
+}
+
+.grades-semester-pill-group.exam-count-toggle {
+    margin: 0 !important;
+    padding: 3px !important;
+    gap: 4px !important;
+    background: #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+}
+
+.grades-semester-btn.toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 10px !important;
+    border-radius: 7px !important;
+    font-size: 0.79rem !important;
+    font-weight: 800 !important;
+    color: #475569;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    position: relative;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.grades-semester-btn.toggle-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.65);
+    color: #0f172a;
+    transform: translateY(-0.5px);
+}
+
+.grades-semester-btn.toggle-btn.active {
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.32), 0 1px 2px rgba(15, 23, 42, 0.12) !important;
+    transform: translateY(-0.5px);
+}
+
+.grades-sem-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    background: rgba(15, 23, 42, 0.08);
+    color: #0369a1;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.grades-semester-btn.toggle-btn.active .grades-sem-code {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+
+.grades-sem-progress-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.67rem;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.08);
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+    transition: all 0.2s ease;
+}
+
+.grades-semester-btn.toggle-btn.active .grades-sem-progress-pill {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.grades-semester-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    color: #166534;
+    border: 1px solid #86efac;
+    box-shadow: 0 1px 3px rgba(22, 101, 52, 0.08);
+    transition: all 0.22s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.grades-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    flex-shrink: 0;
+}
+
+.grades-makeup-pill-btn {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 5px 11px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.grades-makeup-pill-btn:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 5px 14px rgba(180, 83, 9, 0.35);
+    filter: brightness(1.04);
+}
+
+.grades-makeup-pill-btn:active {
+    transform: translateY(0);
+}
+
+.grades-makeup-count-badge {
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.grades-six-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    align-items: stretch;
+}
+
+.grades-toolbar-action-btn {
+    height: 40px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.grades-toolbar-action-btn:hover {
+    transform: translateY(-1.5px);
+    filter: brightness(1.05);
+}
+
+.grades-toolbar-action-btn:active {
+    transform: translateY(0);
+}
+
+.grades-toolbar-action-btn .grades-action-icon {
+    margin: 0;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.grades-toolbar-action-btn .grades-action-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.grades-toolbar-action-btn.action-ai {
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+    box-shadow: 0 3px 9px rgba(124, 58, 237, 0.28);
+}
+.grades-toolbar-action-btn.action-export {
+    background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+    box-shadow: 0 3px 9px rgba(21, 128, 61, 0.28);
+}
+.grades-toolbar-action-btn.action-import {
+    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    box-shadow: 0 3px 9px rgba(13, 148, 136, 0.28);
+}
+.grades-toolbar-action-btn.action-spec {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 3px 9px rgba(5, 150, 105, 0.25);
+}
+.grades-toolbar-action-btn.action-coef {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    box-shadow: 0 3px 9px rgba(2, 132, 199, 0.25);
+}
+.grades-toolbar-action-btn.action-annual {
+    background: linear-gradient(135deg, #1e40af 0%, #0284c7 100%);
+    box-shadow: 0 3px 9px rgba(30, 64, 175, 0.25);
+}
+
+/* الوضع الليلي لشريط الدورة الدراسية */
+body.dark-mode .grades-semester-toolbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #334155 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+body.dark-mode .grades-semester-header-row {
+    border-bottom-color: #334155;
+}
+body.dark-mode .grades-semester-label {
+    color: #f1f5f9;
+}
+body.dark-mode .grades-semester-label-icon {
+    background: rgba(2, 132, 199, 0.2);
+    color: #38bdf8;
+}
+body.dark-mode .grades-semester-pill-group.exam-count-toggle {
+    background: #090d16 !important;
+    border-color: #334155 !important;
+}
+body.dark-mode .grades-semester-btn.toggle-btn {
+    color: #94a3b8;
+}
+body.dark-mode .grades-semester-btn.toggle-btn:hover:not(.active) {
+    background: rgba(51, 65, 85, 0.55);
+    color: #f8fafc;
+}
+body.dark-mode .grades-sem-code,
+body.dark-mode .grades-sem-progress-pill {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+}
+body.dark-mode .grades-semester-live-pill {
+    background: rgba(22, 101, 52, 0.25);
+    color: #86efac;
+    border-color: rgba(134, 239, 172, 0.35);
+}
+
+/* استجابة مرنة للشاشات المتوسطة والصغيرة */
+@media (max-width: 1120px) {
+    .grades-six-actions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+@media (max-width: 640px) {
+    .grades-semester-toolbar {
+        padding: 10px 11px;
+    }
+    .grades-six-actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px;
+    }
+    .grades-semester-btn.toggle-btn {
+        padding: 6px 9px !important;
+        font-size: 0.76rem !important;
+    }
+}
+
+/* ===== الصف الثاني في بطاقة إعداد القسم: نظام الفروض، ساعات التدريس، معامل المادة، وماسح النقط السريع (#classCurriculumConfigRow) ===== */
+.class-curriculum-config-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #eff6ff 100%);
+    padding: 8px 11px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.class-curriculum-config-row:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.class-config-field {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px;
+    min-width: 0;
+}
+
+.class-exams-system-field {
+    flex: 1 1 auto;
+    min-width: 240px;
+}
+
+.class-hours-field {
+    flex: 0 0 122px;
+    width: 122px;
+    min-width: 114px;
+}
+
+.class-coef-field {
+    flex: 0 0 112px;
+    width: 112px;
+    min-width: 104px;
+}
+
+.class-fast-grading-field {
+    flex: 0 0 auto;
+    min-width: 152px;
+}
+
+.class-config-label {
+    margin-bottom: 0 !important;
+    font-size: 0.74rem !important;
+    font-weight: 800 !important;
+    color: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.class-config-label-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    color: #0284c7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.class-config-label-spacer {
+    color: #4f46e5 !important;
+}
+
+.class-exams-pill-group.exam-count-toggle {
+    margin-bottom: 0 !important;
+    height: 36px !important;
+    padding: 3px !important;
+    gap: 4px !important;
+    background: #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 9px !important;
+    align-items: stretch;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.07);
+}
+
+.class-exam-pill-btn.toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 7px !important;
+    border-radius: 6px !important;
+    font-size: 0.74rem !important;
+    font-weight: 800 !important;
+    color: #475569;
+    background: transparent;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.class-exam-pill-btn.toggle-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.7);
+    color: #0f172a;
+}
+
+.class-exam-pill-btn.toggle-btn.active {
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3), 0 1px 2px rgba(15, 23, 42, 0.1) !important;
+}
+
+.exam-n-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 0.66rem;
+    font-weight: 900;
+    background: rgba(15, 23, 42, 0.08);
+    color: #0369a1;
+    direction: ltr;
+    transition: all 0.18s ease;
+}
+
+.class-exam-pill-btn.toggle-btn.active .exam-n-badge {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+
+.config-stepper-control {
+    display: flex;
+    align-items: stretch;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    overflow: hidden;
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.config-stepper-control.hours-stepper {
+    border-color: #99f6e4;
+    background: #f0fdfa;
+}
+
+.config-stepper-control.coef-stepper {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.config-stepper-control:focus-within {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.config-stepper-btn {
+    width: 22px;
+    border: none;
+    background: rgba(15, 23, 42, 0.05);
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+    user-select: none;
+}
+
+.hours-stepper .config-stepper-btn:hover {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.coef-stepper .config-stepper-btn:hover {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.config-stepper-btn:active {
+    filter: brightness(0.94);
+}
+
+.config-stepper-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 2px;
+    min-width: 0;
+}
+
+.config-stepper-input-wrap input[type="number"] {
+    width: 30px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 0.84rem !important;
+    font-weight: 900 !important;
+    text-align: center !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+}
+
+.config-stepper-input-wrap input[type="number"]::-webkit-outer-spin-button,
+.config-stepper-input-wrap input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.hours-stepper .config-stepper-input-wrap input[type="number"] {
+    color: #0f766e !important;
+}
+
+.coef-stepper .config-stepper-input-wrap input[type="number"] {
+    color: #1e3a8a !important;
+}
+
+.config-stepper-unit {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #64748b;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.class-fast-grading-btn {
+    width: 100%;
+    height: 36px !important;
+    margin-bottom: 0 !important;
+    padding: 0 10px !important;
+    border-radius: 9px !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.76rem !important;
+    font-weight: 900 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3) !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease !important;
+}
+
+.class-fast-grading-btn:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 15px rgba(79, 70, 229, 0.4) !important;
+    filter: brightness(1.05);
+}
+
+.class-fast-grading-btn:active {
+    transform: translateY(0);
+}
+
+.fast-grading-icon-chip {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+}
+
+/* الوضع الليلي لصف إعداد الفروض والساعات والمعامل */
+body.dark-mode .class-curriculum-config-row {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #334155 !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .class-config-label {
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .class-config-label-icon {
+    background: rgba(2, 132, 199, 0.22);
+    color: #38bdf8;
+}
+
+body.dark-mode .class-config-label-spacer {
+    color: #a5b4fc !important;
+}
+
+body.dark-mode .class-exams-pill-group.exam-count-toggle {
+    background: #090d16 !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .class-exam-pill-btn.toggle-btn {
+    color: #94a3b8;
+}
+
+body.dark-mode .class-exam-pill-btn.toggle-btn:hover:not(.active) {
+    background: rgba(51, 65, 85, 0.55);
+    color: #f8fafc;
+}
+
+body.dark-mode .exam-n-badge {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+}
+
+body.dark-mode .config-stepper-control {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .config-stepper-btn {
+    background: rgba(51, 65, 85, 0.45);
+    color: #cbd5e1;
+}
+
+body.dark-mode .config-stepper-btn:hover {
+    background: rgba(56, 189, 248, 0.2) !important;
+    color: #38bdf8 !important;
+}
+
+body.dark-mode .hours-stepper .config-stepper-input-wrap input[type="number"] {
+    color: #2dd4bf !important;
+}
+
+body.dark-mode .coef-stepper .config-stepper-input-wrap input[type="number"] {
+    color: #60a5fa !important;
+}
+
+body.dark-mode .config-stepper-unit {
+    color: #94a3b8;
+}
+
+@media (max-width: 820px) {
+    .class-curriculum-config-row {
+        flex-wrap: wrap !important;
+    }
+    .class-exams-system-field {
+        flex: 1 1 100%;
+    }
+    .class-hours-field,
+    .class-coef-field,
+    .class-fast-grading-field {
+        flex: 1 1 120px;
+        width: auto;
+    }
+    .class-exam-pill-btn.toggle-btn {
+        font-size: 0.72rem !important;
+        padding: 0 6px !important;
+    }
+}
+
+/* ===== شريط التعرف التلقائي الذكي على خصائص القسم في سطر أفقي واحد (#classCurriculumRecognitionBar) ===== */
+.class-curriculum-recognition-bar {
+    background: linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%);
+    border: 1px solid #99f6e4;
+    border-right: 4px solid #0f766e;
+    border-radius: 10px;
+    padding: 7px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap !important;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: 0 1px 4px rgba(15, 118, 110, 0.06);
+}
+
+.class-curriculum-recognition-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.recognition-details-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap !important;
+    font-size: 0.74rem;
+    color: #0f172a;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.recognition-title-chip {
+    font-weight: 800;
+    color: #0f766e;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.recognition-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.35;
+}
+
+.recognition-badge.badge-branch {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+}
+
+.recognition-badge.badge-hours {
+    background: #ccfbf1;
+    border: 1px solid #5eead4;
+    color: #0f766e;
+}
+
+.recognition-badge.badge-exams {
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    color: #0369a1;
+}
+
+.recognition-badge.badge-coef {
+    background: #ede9fe;
+    border: 1px solid #c4b5fd;
+    color: #5b21b6;
+}
+
+.recognition-badge.badge-tt-match {
+    font-size: 0.71rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+}
+
+.recognition-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+}
+
+.recognition-action-btn {
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.recognition-action-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+}
+
+.recognition-action-btn.btn-auto-sync {
+    background: #ffffff;
+    color: #0f766e;
+    border: 1px solid #0d9488;
+}
+
+.recognition-action-btn.btn-all-classes {
+    background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+}
+
+/* الوضع الليلي لشريط التعرف التلقائي */
+body.dark-mode .class-curriculum-recognition-bar {
+    background: linear-gradient(135deg, #0f172a 0%, #132a2e 100%) !important;
+    border-color: #115e59 !important;
+    border-right-color: #14b8a6 !important;
+}
+
+body.dark-mode .recognition-title-chip {
+    color: #2dd4bf;
+}
+
+body.dark-mode .recognition-badge.badge-branch {
+    background: #1e293b;
+    border-color: #475569;
+    color: #f1f5f9;
+}
+
+body.dark-mode .recognition-badge.badge-hours {
+    background: rgba(20, 184, 166, 0.18);
+    border-color: rgba(45, 212, 191, 0.4);
+    color: #5eead4;
+}
+
+body.dark-mode .recognition-badge.badge-exams {
+    background: rgba(2, 132, 199, 0.2);
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #7dd3fc;
+}
+
+body.dark-mode .recognition-badge.badge-coef {
+    background: rgba(124, 58, 237, 0.22);
+    border-color: rgba(167, 139, 250, 0.4);
+    color: #c4b5fd;
+}
+
+body.dark-mode .recognition-action-btn.btn-auto-sync {
+    background: #0f172a;
+    color: #2dd4bf;
+    border-color: #0d9488;
+}
+
+
+

@@ -8751,99 +8751,149 @@ f(x) = x - 1 + ln(x) / x
                     </div>
                 </div>
 
-                <!-- الصف الثالث: ساعات التدريس الأسبوعية، نظام الفروض، الفروض التعويضية (142-08)، ومعامل المادة -->
-                <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-end; flex-wrap: wrap;">
-                    <div style="flex: 2.1; min-width: 235px;">
-                        <label>نظام الفروض للقسم الحالي:</label>
-                        <div class="exam-count-toggle">
-                            <button type="button" class="toggle-btn" id="btn2Exams" onclick="setExamsCountForClass(2)"><span class="math-symbol-accent">n=2</span> فرضان (2) - آداب وأصيل</button>
-                            <button type="button" class="toggle-btn active" id="btn3Exams" onclick="setExamsCountForClass(3)"><span class="math-symbol-accent">n=3</span> 3 فروض - شعب علمية</button>
-                            <button type="button" class="toggle-btn" id="btn4Exams" onclick="setExamsCountForClass(4)"><span class="math-symbol-accent">n=4</span> 4 فروض - علوم رياضية</button>
+                <!-- الصف الثاني: نظام الفروض، ساعات التدريس الأسبوعية، معامل المادة، وماسح النقط السريع في مستوى أفقي انسيابي موحد -->
+                <div id="classCurriculumConfigRow" class="class-curriculum-config-row">
+                    <div class="class-config-field class-exams-system-field">
+                        <label class="class-config-label">
+                            <span class="class-config-label-icon"><span data-lucide="sliders-horizontal" data-size="13"></span></span>
+                            <span>نظام الفروض للقسم الحالي:</span>
+                        </label>
+                        <div class="exam-count-toggle class-exams-pill-group" role="group" aria-label="نظام الفروض للقسم الحالي">
+                            <button type="button" class="toggle-btn class-exam-pill-btn" id="btn2Exams" onclick="setExamsCountForClass(2)" title="فرضان محروسان في الدورة (مسالك الآداب والتعليم الأصيل والفنون التطبيقية)">
+                                <span class="math-symbol-accent exam-n-badge">n=2</span>
+                                <span class="exam-pill-text">فرضان (2) • آداب/فنون</span>
+                            </button>
+                            <button type="button" class="toggle-btn class-exam-pill-btn active" id="btn3Exams" onclick="setExamsCountForClass(3)" title="3 فروض محروسة في الدورة (الجذوع المشتركة والشعب العلمية والتقنية والاقتصادية)">
+                                <span class="math-symbol-accent exam-n-badge">n=3</span>
+                                <span class="exam-pill-text">3 فروض • شعب علمية</span>
+                            </button>
+                            <button type="button" class="toggle-btn class-exam-pill-btn" id="btn4Exams" onclick="setExamsCountForClass(4)" title="4 فروض محروسة في الدورة (شعبة العلوم الرياضية أ وب)">
+                                <span class="math-symbol-accent exam-n-badge">n=4</span>
+                                <span class="exam-pill-text">4 فروض • علوم رياضية</span>
+                            </button>
                         </div>
                     </div>
-                    <div style="flex: 1; min-width: 125px;" id="weeklyHoursContainer">
-                        <label title="عدد ساعات تدريس مادة الرياضيات أسبوعياً لهذا القسم"><span class="math-symbol-accent">⏱</span> ساعات الرياضيات/أسبوع:</label>
-                        <input type="number" id="weeklyHoursInput" min="1" max="14" step="0.5" value="5" onchange="updateClassWeeklyHours()" style="width: 100%; margin-bottom: 0; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 800; text-align: center; color: #0f766e; background: #f0fdfa;">
-                    </div>
-                    <div style="flex: 1; min-width: 115px;" id="coefContainer">
-                        <label title="معامل مادة الرياضيات الرسمي في منظومة مسار لهذا القسم"><span class="math-symbol-accent">k</span> معامل المادة:</label>
-                        <input type="number" id="subjectCoefInput" min="1" max="10" value="7" onchange="updateSubjectCoef()" style="width: 100%; margin-bottom: 0; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 800; text-align: center; color: #1e3a8a; background: #eff6ff;">
+
+                    <div class="class-config-field class-hours-field" id="weeklyHoursContainer">
+                        <label class="class-config-label" for="weeklyHoursInput" title="عدد ساعات تدريس مادة الرياضيات أسبوعياً لهذا القسم">
+                            <span class="math-symbol-accent">⏱</span>
+                            <span>ساعات الرياضيات/أسبوع:</span>
+                        </label>
+                        <div class="config-stepper-control hours-stepper">
+                            <button type="button" class="config-stepper-btn" onclick="stepClassWeeklyHours(-0.5)" title="إنقاص نصف ساعة (-0.5)" aria-label="إنقاص ساعات التدريس">−</button>
+                            <div class="config-stepper-input-wrap">
+                                <input type="number" id="weeklyHoursInput" min="1" max="14" step="0.5" value="5" onchange="updateClassWeeklyHours()">
+                                <span class="config-stepper-unit">س/أسبوع</span>
+                            </div>
+                            <button type="button" class="config-stepper-btn" onclick="stepClassWeeklyHours(0.5)" title="إضافة نصف ساعة (+0.5)" aria-label="زيادة ساعات التدريس">+</button>
+                        </div>
                     </div>
 
-                    <div style="flex: 1.1; min-width: 150px; display: none;" id="fastGradingBtnContainer">
-                        <label>&nbsp;</label>
-                        <button class="btn-primary hide-in-presentation" onclick="openFastGrading()" style="width: 100%; height: 35px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 900; background: linear-gradient(135deg, #4f46e5, #7c3aed); margin-bottom: 0; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3); white-space: nowrap;" title="فتح ماسح الإدخال السريع المتسلسل والإملاء الصوتي لرصد نقط 40 تلميذ في أقل من دقيقتين">
-                            <span>⚡</span> ماسح النقط السريع + 🎙️
+                    <div class="class-config-field class-coef-field" id="coefContainer">
+                        <label class="class-config-label" for="subjectCoefInput" title="معامل مادة الرياضيات الرسمي في منظومة مسار لهذا القسم">
+                            <span class="math-symbol-accent">k</span>
+                            <span>معامل المادة (مسار):</span>
+                        </label>
+                        <div class="config-stepper-control coef-stepper">
+                            <button type="button" class="config-stepper-btn" onclick="stepSubjectCoef(-1)" title="إنقاص المعامل (-1)" aria-label="إنقاص معامل المادة">−</button>
+                            <div class="config-stepper-input-wrap">
+                                <input type="number" id="subjectCoefInput" min="1" max="10" step="1" value="7" onchange="updateSubjectCoef()">
+                                <span class="config-stepper-unit">معامل</span>
+                            </div>
+                            <button type="button" class="config-stepper-btn" onclick="stepSubjectCoef(1)" title="زيادة المعامل (+1)" aria-label="زيادة معامل المادة">+</button>
+                        </div>
+                    </div>
+
+                    <div class="class-config-field class-fast-grading-field" id="fastGradingBtnContainer" style="display: none;">
+                        <label class="class-config-label class-config-label-spacer" aria-hidden="true">إدخال فوري:</label>
+                        <button type="button" class="btn-primary class-fast-grading-btn hide-in-presentation" onclick="openFastGrading()" title="فتح ماسح الإدخال السريع المتسلسل والإملاء الصوتي لرصد نقط 40 تلميذ في أقل من دقيقتين">
+                            <span class="fast-grading-icon-chip">⚡</span>
+                            <span>ماسح النقط السريع + 🎙️</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- شريط التعرف التلقائي الذكي على خصائص القسم (الشعبة، ساعات التدريس الأسبوعية، عدد الفروض، المعامل) -->
-                <div id="classCurriculumRecognitionBar" style="background: linear-gradient(135deg, #f8fafc 0%, #f0fdfa 100%); border: 1px solid #99f6e4; border-right: 4px solid #0f766e; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-                    <div id="classCurriculumRecognitionDetails" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; color: #0f172a;">
-                        <span style="font-weight: 800; color: #0f766e; display: inline-flex; align-items: center; gap: 4px;">
+                <!-- شريط التعرف التلقائي الذكي على خصائص القسم في سطر أفقي واحد متناسق -->
+                <div id="classCurriculumRecognitionBar" class="class-curriculum-recognition-bar">
+                    <div id="classCurriculumRecognitionDetails" class="recognition-details-row">
+                        <span class="recognition-title-chip">
                             <span data-lucide="cpu" data-size="14"></span>
-                            <span>التعرف التلقائي على القسم:</span>
+                            <span>التعرف التلقائي:</span>
                         </span>
-                        <span id="recognizedBranchBadge" style="background: #ffffff; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 6px; font-weight: 800; color: #1e293b;">اختر القسم...</span>
-                        <span id="recognizedWeeklyHoursBadge" style="background: #ccfbf1; border: 1px solid #5eead4; padding: 2px 8px; border-radius: 6px; font-weight: 800; color: #0f766e;">⏱ الحصص: - س/أسبوع</span>
-                        <span id="recognizedExamsBadge" style="background: #e0f2fe; border: 1px solid #7dd3fc; padding: 2px 8px; border-radius: 6px; font-weight: 800; color: #0369a1;">📝 الفروض: -</span>
-                        <span id="recognizedCoefBadge" style="background: #ede9fe; border: 1px solid #c4b5fd; padding: 2px 8px; border-radius: 6px; font-weight: 800; color: #5b21b6;">⚖️ المعامل: -</span>
-                        <span id="recognizedTimetableMatchBadge" style="display: none; font-size: 0.73rem; padding: 2px 7px; border-radius: 6px; font-weight: 700;"></span>
+                        <span id="recognizedBranchBadge" class="recognition-badge badge-branch">اختر القسم...</span>
+                        <span id="recognizedWeeklyHoursBadge" class="recognition-badge badge-hours">⏱ الحصص: - س/أسبوع</span>
+                        <span id="recognizedExamsBadge" class="recognition-badge badge-exams">📝 الفروض: -</span>
+                        <span id="recognizedCoefBadge" class="recognition-badge badge-coef">⚖️ المعامل: -</span>
+                        <span id="recognizedTimetableMatchBadge" class="recognition-badge badge-tt-match" style="display: none;"></span>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <button type="button" onclick="autoApplyCurrentClassCurriculum()" title="إعادة ضبط ساعات التدريس وعدد الفروض والمعامل لهذا القسم تلقائياً وفق المذكرة الوزارية" style="background: #ffffff; color: #0f766e; border: 1px solid #0d9488; padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                    <div class="recognition-actions-row">
+                        <button type="button" class="recognition-action-btn btn-auto-sync" onclick="autoApplyCurrentClassCurriculum()" title="إعادة ضبط ساعات التدريس وعدد الفروض والمعامل لهذا القسم تلقائياً وفق المذكرة الوزارية">
                             <span>🔄 ضبط تلقائي</span>
                         </button>
-                        <button type="button" onclick="openAllClassesCurriculumModal()" title="معاينة وتعديل ساعات التدريس وعدد الفروض والمعامل لجميع الأقسام المسجلة" style="background: linear-gradient(135deg, #0f766e, #0284c7); color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                        <button type="button" class="recognition-action-btn btn-all-classes" onclick="openAllClassesCurriculumModal()" title="معاينة وتعديل ساعات التدريس وعدد الفروض والمعامل لجميع الأقسام المسجلة">
                             <span>📋 جدول جميع الأقسام</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- شريط الدورة الدراسية والأيقونات الست لتبويب النقط في مستوى واحد متناسق -->
-                <div id="gradesSemesterToolbar" style="display: none; flex-direction: column; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 10px; border: 1px solid #e2e8f0;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; width: 100%; border-bottom: 1px dashed #cbd5e1; padding-bottom: 8px;">
-                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            <span style="font-size: 0.84rem; font-weight: 800; color: #1e293b; display: inline-flex; align-items: center; gap: 5px;"><span data-lucide="layers" data-size="15" style="color: #0284c7;"></span> الدورة الدراسية:</span>
-                            <div class="exam-count-toggle" style="margin: 0;">
-                                <button type="button" class="toggle-btn active" id="btnSemester1" onclick="setActiveSemester('s1')"><span class="math-symbol-accent">S1</span> الدورة الأولى</button>
-                                <button type="button" class="toggle-btn" id="btnSemester2" onclick="setActiveSemester('s2')"><span class="math-symbol-accent">S2</span> الدورة الثانية</button>
+                <!-- شريط الدورة الدراسية والأيقونات الست لتبويب النقط في مستوى واحد متناسق وانسيابي -->
+                <div id="gradesSemesterToolbar" class="grades-semester-toolbar" style="display: none;">
+                    <div class="grades-semester-header-row">
+                        <div class="grades-semester-switcher-cluster">
+                            <span class="grades-semester-label">
+                                <span class="grades-semester-label-icon"><span data-lucide="layers" data-size="15"></span></span>
+                                <span>الدورة الدراسية:</span>
+                            </span>
+                            <div class="exam-count-toggle grades-semester-pill-group" role="tablist" aria-label="اختيار الدورة الدراسية">
+                                <button type="button" class="toggle-btn grades-semester-btn active" id="btnSemester1" onclick="setActiveSemester('s1')" title="عرض ورصد نقط المراقبة المستمرة للدورة الأولى (S1)">
+                                    <span class="math-symbol-accent grades-sem-code">S1</span>
+                                    <span class="grades-sem-title">الدورة الأولى</span>
+                                    <span id="sem1CountBadge" class="grades-sem-progress-pill" title="عدد التلاميذ المُقيَّمين في الدورة الأولى">0/0</span>
+                                </button>
+                                <button type="button" class="toggle-btn grades-semester-btn" id="btnSemester2" onclick="setActiveSemester('s2')" title="عرض ورصد نقط المراقبة المستمرة للدورة الثانية (S2)">
+                                    <span class="math-symbol-accent grades-sem-code">S2</span>
+                                    <span class="grades-sem-title">الدورة الثانية</span>
+                                    <span id="sem2CountBadge" class="grades-sem-progress-pill" title="عدد التلاميذ المُقيَّمين في الدورة الثانية">0/0</span>
+                                </button>
+                            </div>
+                            <div id="gradesSemesterLiveStatsPill" class="grades-semester-live-pill" title="نسبة تقدم رصد النقط ومعدل القسم للدورة النشطة">
+                                <span class="grades-live-dot"></span>
+                                <span id="gradesSemesterLiveStatsText">الدورة 1 نشطة • 0% مُنجز</span>
                             </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <button type="button" class="hide-in-presentation" onclick="openMassarCoefficientsModal('makeup')" style="background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; border: none; border-radius: 7px; padding: 5px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);" title="إدراج التلاميذ المستفيدين من فروض تعويضية وفق المذكرة 142-08 مع الربط التلقائي بجدول الحصص">
+                        <div class="grades-semester-quick-meta">
+                            <button type="button" class="grades-makeup-pill-btn hide-in-presentation" onclick="openMassarCoefficientsModal('makeup')" title="إدراج التلاميذ المستفيدين من فروض تعويضية وفق المذكرة 142-08 مع الربط التلقائي بجدول الحصص">
                                 <span data-lucide="calendar-check-2" data-size="14"></span>
                                 <span>الفروض التعويضية (142-08) وربط جدول الحصص</span>
-                                <span id="gradesMakeupBadgeCount" style="background: rgba(255,255,255,0.25); color: #ffffff; padding: 1px 6px; border-radius: 999px; font-size: 0.68rem; font-weight: 900;">0</span>
+                                <span id="gradesMakeupBadgeCount" class="grades-makeup-count-badge">0</span>
                             </button>
                         </div>
                     </div>
-                    <!-- الأيقونات الـ 6 مرتبة ومضبوطة في مستوى أفقي واحد متساوٍ -->
-                    <div id="gradesSixActionsRow" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; align-items: stretch;">
-                        <button type="button" class="btn-primary hide-in-presentation" onclick="window.openMathRemediationModal()" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); height: 38px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28); border: none; color: #fff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;" title="استخدام الذكاء الاصطناعي لتحليل نتائج فروض القسم واقتراح خطة دعم بيداغوجية مخصصة للتعثرات الرياضية">
-                            <span class="ui-icon" style="margin: 0; flex-shrink: 0; display: inline-flex;"><span data-lucide="sparkles" data-size="14"></span></span>
-                            <span style="overflow: hidden; text-overflow: ellipsis;">تحليل نتائج الفروض (AI)</span>
+                    <!-- الأيقونات الـ 6 مرتبة ومضبوطة في مستوى أفقي واحد متساوٍ وانسيابي -->
+                    <div id="gradesSixActionsRow" class="grades-six-actions-grid">
+                        <button type="button" class="btn-primary grades-toolbar-action-btn action-ai hide-in-presentation" onclick="window.openMathRemediationModal()" title="استخدام الذكاء الاصطناعي لتحليل نتائج فروض القسم واقتراح خطة دعم بيداغوجية مخصصة للتعثرات الرياضية">
+                            <span class="ui-icon grades-action-icon"><span data-lucide="sparkles" data-size="14"></span></span>
+                            <span class="grades-action-label">تحليل نتائج الفروض (AI)</span>
                         </button>
-                        <button type="button" class="btn-primary hide-in-presentation" onclick="openMassarExportModal()" style="background: linear-gradient(135deg, #15803d, #166534); height: 38px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; box-shadow: 0 2px 6px rgba(21, 128, 61, 0.28); border: none; color: #ffffff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;" title="تصدير نقط المراقبة المستمرة بصيغة إكسيل مسار الرسمية للرفع المباشر">
-                            <span class="ui-icon" style="margin: 0; flex-shrink: 0; display: inline-flex;"><span data-lucide="file-spreadsheet" data-size="14"></span></span>
-                            <span style="overflow: hidden; text-overflow: ellipsis;">تصدير إكسيل مسار الرسمي</span>
+                        <button type="button" class="btn-primary grades-toolbar-action-btn action-export hide-in-presentation" onclick="openMassarExportModal()" title="تصدير نقط المراقبة المستمرة بصيغة إكسيل مسار الرسمية للرفع المباشر">
+                            <span class="ui-icon grades-action-icon"><span data-lucide="file-spreadsheet" data-size="14"></span></span>
+                            <span class="grades-action-label">تصدير إكسيل مسار الرسمي</span>
                         </button>
-                        <button type="button" class="btn-primary hide-in-presentation" onclick="triggerDirectMassarGradesImport()" style="background: linear-gradient(135deg, #0d9488, #0f766e); height: 38px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.28); border: none; color: #ffffff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;" title="استيراد نقط الفروض والملاحظات مباشرة من قالب إكسيل مسار دون الحاجة لتعديل الأعمدة">
-                            <span class="ui-icon" style="margin: 0; flex-shrink: 0; display: inline-flex;"><span data-lucide="upload" data-size="14"></span></span>
-                            <span style="overflow: hidden; text-overflow: ellipsis;">استيراد نقط مسار (Excel)</span>
+                        <button type="button" class="btn-primary grades-toolbar-action-btn action-import hide-in-presentation" onclick="triggerDirectMassarGradesImport()" title="استيراد نقط الفروض والملاحظات مباشرة من قالب إكسيل مسار دون الحاجة لتعديل الأعمدة">
+                            <span class="ui-icon grades-action-icon"><span data-lucide="upload" data-size="14"></span></span>
+                            <span class="grades-action-label">استيراد نقط مسار (Excel)</span>
                         </button>
-                        <button type="button" class="btn-primary hide-in-presentation" onclick="openUniversalPdfPreviewModal('specification')" style="background: linear-gradient(135deg, #059669, #047857); height: 38px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25); border: none; color: #ffffff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;" title="معاينة واستخراج بطاقة توصيف الفرض المحروس وجدول التخصيص وفق الأطر المرجعية المغربية">
-                            <span class="ui-icon" style="margin: 0; flex-shrink: 0; display: inline-flex;"><span data-lucide="clipboard-list" data-size="14"></span></span>
-                            <span style="overflow: hidden; text-overflow: ellipsis;">بطاقة توصيف الفرض (PDF)</span>
+                        <button type="button" class="btn-primary grades-toolbar-action-btn action-spec hide-in-presentation" onclick="openUniversalPdfPreviewModal('specification')" title="معاينة واستخراج بطاقة توصيف الفرض المحروس وجدول التخصيص وفق الأطر المرجعية المغربية">
+                            <span class="ui-icon grades-action-icon"><span data-lucide="clipboard-list" data-size="14"></span></span>
+                            <span class="grades-action-label">بطاقة توصيف الفرض (PDF)</span>
                         </button>
-                        <button type="button" class="btn-primary hide-in-presentation" onclick="openMassarCoefficientsModal()" style="background: linear-gradient(135deg, #0284c7, #0369a1); height: 38px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25); border: none; color: #ffffff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;" title="دليل معاملات مسار وحاسبة المعدل لمادة الرياضيات">
-                            <span class="ui-icon" style="margin: 0; flex-shrink: 0; display: inline-flex;"><span data-lucide="calculator" data-size="14"></span></span>
-                            <span style="overflow: hidden; text-overflow: ellipsis;">معاملات مسار</span>
+                        <button type="button" class="btn-primary grades-toolbar-action-btn action-coef hide-in-presentation" onclick="openMassarCoefficientsModal()" title="دليل معاملات مسار وحاسبة المعدل لمادة الرياضيات">
+                            <span class="ui-icon grades-action-icon"><span data-lucide="calculator" data-size="14"></span></span>
+                            <span class="grades-action-label">معاملات مسار</span>
                         </button>
-                        <button type="button" class="btn-primary hide-in-presentation" onclick="switchTab('annual')" style="background: linear-gradient(135deg, #1e40af, #0284c7); height: 38px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; box-shadow: 0 2px 6px rgba(30, 64, 175, 0.25); border: none; color: #ffffff; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;" title="الانتقال إلى لوحة تحكم الأداء السنوي والمقارنات الإحصائية">
-                            <span data-lucide="trending-up" data-size="14" style="flex-shrink: 0;"></span>
-                            <span style="overflow: hidden; text-overflow: ellipsis;">لوحة تحكم الأداء السنوي ↗</span>
+                        <button type="button" class="btn-primary grades-toolbar-action-btn action-annual hide-in-presentation" onclick="switchTab('annual')" title="الانتقال إلى لوحة تحكم الأداء السنوي والمقارنات الإحصائية">
+                            <span class="ui-icon grades-action-icon"><span data-lucide="trending-up" data-size="14"></span></span>
+                            <span class="grades-action-label">لوحة تحكم الأداء السنوي ↗</span>
                         </button>
                     </div>
                 </div>
