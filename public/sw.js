@@ -1,5 +1,5 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v5.0.7';
+const CACHE_NAME = 'prof-digital-v5.0.8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
