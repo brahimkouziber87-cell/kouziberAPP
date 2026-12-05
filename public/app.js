@@ -51778,7 +51778,11 @@ ${log.notes || 'سير الحصة عادي'}
 
                 if (pacing.hasData) {
                     if (currPctEl) currPctEl.textContent = `${pacing.avgPercent}%`;
-                    if (currCountEl) currCountEl.textContent = `(${pacing.totalCompletedLessons}/${pacing.totalPlannedLessons} درس مكتمل)`;
+                    if (currCountEl) {
+                        // النسبة تحسب بالمحاور المنجزة داخل الدروس، والعدد بالدروس المكتملة كلياً
+                        currCountEl.textContent = `(${pacing.totalCompletedLessons}/${pacing.totalPlannedLessons} درس مكتمل كلياً)`;
+                        currCountEl.title = 'نسبة المواكبة محسوبة بالمحاور المنجزة داخل الدروس، أما العدد فيشمل الدروس المكتملة كلياً فقط.';
+                    }
                     const diff = pacing.avgPercent - Math.round(pctElapsed);
                     if (syncBadgeEl) {
                         if (diff >= 8) {
@@ -58631,7 +58635,10 @@ ${log.notes || 'سير الحصة عادي'}
 
             if (typeof switchTab === 'function') {
                 switchTab('home');
-            } else if (typeof renderHomeIconsLaunchpad === 'function') {
+            }
+            // activeTab يبدأ بالقيمة 'home' فيعود switchTab('home') مبكراً دون رسم الرئيسية:
+            // بدون هذا السطر تبقى عدادات الأقسام والتلاميذ على 0 حتى تغيير التبويب
+            if (typeof renderHomeIconsLaunchpad === 'function' && (typeof activeTab === 'undefined' || activeTab === 'home')) {
                 renderHomeIconsLaunchpad();
             }
             if (typeof checkLessonLogReminders === 'function') {

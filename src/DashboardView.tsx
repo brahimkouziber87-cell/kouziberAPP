@@ -202,6 +202,8 @@ function detectStreamMeta(className: string, db: any): {
   // التعرف الدقيق على شعبة الآداب والعلوم الإنسانية (1 bac sh / 1 bac lsh / 1BAC-SH / 1BAC-LSH)
   const isLit =
     upper.includes('LSH') ||
+    // الجذع المشترك للآداب والعلوم الإنسانية (TCL) والتعليم الأصيل (TCO)، كما في تصنيف app.js
+    /(?:^|[^A-Z])TC[-_\s]*(?:L|O)(?:[^A-Z]|SH|$)/.test(upper) ||
     upper.includes('LET') ||
     upper.includes('HUM') ||
     upper.includes('LIT') ||
@@ -3476,6 +3478,12 @@ export default function DashboardView() {
 
             const strongestDom = [...domains].sort((a, b) => b.masteryRate - a.masteryRate)[0];
             const weakestDom = [...domains].sort((a, b) => a.masteryRate - b.masteryRate)[0];
+            // النقط مرصودة لكل فرض وليس لكل مجال: بدون تشخيص فعلي لأوراق الفروض، قيم المجالات
+            // تقدير مشتق من المعدل العام، وترتيبها ثابت لكل الأقسام فلا يصح اعتباره تشخيصاً
+            const hasGradedData = cls.gradedStudentsCount > 0;
+            const domainsAreEstimated = !aiDiagResponse?.classReports?.some(
+              (r) => r.className === cls.className && Array.isArray(r.domainBreakdowns) && r.domainBreakdowns.length > 0
+            );
 
             const hasClassGrades = cls.semesterAvg !== null && cls.gradedStudentsCount > 0;
             const acadComponent = hasClassGrades
@@ -3580,7 +3588,17 @@ export default function DashboardView() {
                   {/* Subject-Domain Visual Mastery Bars */}
                   <div className="py-3 space-y-2.5">
                     <div className="flex items-center justify-between text-[11px] text-slate-500 font-bold">
-                      <span>التحكم حسب المجالات المعرفية للرياضيات:</span>
+                      <span className="flex items-center gap-1.5">
+                        التحكم حسب المجالات المعرفية للرياضيات:
+                        {hasGradedData && domainsAreEstimated && (
+                          <span
+                            className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold"
+                            title="النقط مرصودة لكل فرض وليس لكل مجال: هذه القيم تقدير مشتق من المعدل العام. شغّل «تحديث تشخيص AI» على أوراق الفروض للحصول على تشخيص فعلي حسب المجال."
+                          >
+                            تقديري
+                          </span>
+                        )}
+                      </span>
                       <span className="font-mono tabular-nums text-[10px]">المعدل · التحكم</span>
                     </div>
 
@@ -3622,6 +3640,15 @@ export default function DashboardView() {
 
                 {/* Card Footer: AI Quick Insight & Click Prompt */}
                 <div className="pt-2.5 border-t border-slate-100">
+                  {!hasGradedData ? (
+                    <div className="text-[11px] text-slate-500 font-bold mb-2">
+                      في انتظار رصد نقط الفروض لتحديد المجالات الأقوى والأضعف.
+                    </div>
+                  ) : domainsAreEstimated ? (
+                    <div className="text-[11px] text-amber-800 font-bold mb-2 leading-relaxed">
+                      التوزيع حسب المجالات تقديري (مشتق من المعدل العام). شغّل «تحديث تشخيص AI» على أوراق الفروض لتحديد المجال الأقوى والأضعف فعلياً.
+                    </div>
+                  ) : (
                   <div className="text-[11px] text-slate-600 flex items-center justify-between gap-2 mb-2">
                     <span>
                       الأقوى: <strong className="text-slate-900">{strongestDom?.shortTitle}</strong> (
@@ -3633,6 +3660,7 @@ export default function DashboardView() {
                       <span className="font-mono tabular-nums">{weakestDom?.masteryRate}%</span>)
                     </span>
                   </div>
+                  )}
 
                   <div className="w-full py-1.5 px-3 rounded-lg bg-slate-900 group-hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center justify-between transition-colors">
                     <span>استعراض التشخيص المعمق للمجالات المعرفية</span>
