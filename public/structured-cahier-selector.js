@@ -6277,6 +6277,10 @@
                             <option value="Exercices d'application de la série">Exercices d'application de la série (BIOF)</option>
                             <option value="Préparer le devoir libre à domicile">Préparer le devoir libre à domicile (BIOF)</option>
                         </select>
+                        <div style="display:flex; align-items:center; gap:6px; margin-top:6px;">
+                            <label for="scQuickHomeworkDueDate" style="font-size:0.72rem; font-weight:800; color:#92400e; white-space:nowrap;">📅 تاريخ التسليم:</label>
+                            <input type="date" id="scQuickHomeworkDueDate" value="${esc(document.getElementById('lessonLogHomeworkDueDate')?.value || '')}" onchange="(function(v){var m=document.getElementById('lessonLogHomeworkDueDate'); if(m){m.value=v;}})(this.value)" title="تاريخ تسليم الواجب المنزلي (يظهر في دفتر النصوص وفي تتبع الواجبات)" style="flex:1; padding:5px 8px; border-radius:8px; border:1px solid #fde68a; background:#fffbeb; font-family:'Cairo',sans-serif; font-size:0.78rem; color:#78350f;" />
+                        </div>
                     </div>
                     <div>
                         <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:4px;">ملاحظة الحصة (اختيار سريع بدون كتابة):</label>
@@ -8052,6 +8056,17 @@
                 if (typeof window.notifySafeToast === 'function') window.notifySafeToast('يرجى اختيار القسم أولاً.');
                 return;
             }
+            // تمرين مكتوب في خانة "+ تمرين 4 ص 38" دون الضغط على "إضافة": نضيفه ونحدده قبل الحفظ بدل إهماله بصمت
+            // نلتقط كل القيم أولاً لأن كل إضافة تعيد رسم اللوحة وتُفرغ الخانات
+            const pendingCustomItems = Array.from(document.querySelectorAll('#lessonLogFormCard .sc-custom-input'))
+                .filter(inp => inp.id && String(inp.value || '').trim() !== '')
+                .map(inp => ({ id: inp.id, value: String(inp.value).trim() }));
+            pendingCustomItems.forEach(({ id, value }) => {
+                const freshInput = document.getElementById(id);
+                if (!freshInput) return;
+                freshInput.value = value;
+                freshInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+            });
             if ((state.mode === 'manual' || state.showManualEditor) && state.pendingChecks.size === 0 && typeof window.saveLessonLog === 'function') {
                 window.saveLessonLog();
                 return;

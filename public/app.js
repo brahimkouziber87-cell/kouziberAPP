@@ -17304,7 +17304,17 @@
 
             let parsedVal = (value === '' || value === undefined || value === null || isNaN(value)) ? '' : parseFloat(value);
             if (parsedVal !== '') {
+                const rawVal = parsedVal;
                 parsedVal = Math.max(0, Math.min(20, parsedVal));
+                if (rawVal !== parsedVal) {
+                    // إظهار القيمة المحفوظة فعلياً في الخانة بدل القيمة المرفوضة، مع تنبيه الأستاذ
+                    const gradeInput = Array.from(document.querySelectorAll('input[type="number"]')).find(inp =>
+                        (inp.getAttribute('onchange') || '').includes(`'${studentId}', '${examKey}'`));
+                    if (gradeInput) gradeInput.value = parsedVal;
+                    if (typeof showAppToast === 'function') {
+                        showAppToast(`⚠️ النقطة ${rawVal} خارج المجال (0 - 20)، تم حفظها ${parsedVal}.`, 'warning');
+                    }
+                }
             }
 
             const studentRecord = db.grades[className][studentId];
@@ -33393,8 +33403,13 @@ window.isPresentationMode = isPresentationMode;
 
             // Check if current time has reached or passed scheduled time today
             const hasReachedTime = (currentHour > schedHour) || (currentHour === schedHour && currentMinute >= schedMinute);
+            // نافذة اللحاق: لا نعرض "ملخص الصباح" إذا فُتحت المنظومة بعد الموعد بأكثر من 4 ساعات
+            const minutesSinceSched = (currentHour * 60 + currentMinute) - (schedHour * 60 + schedMinute);
+            const withinCatchUpWindow = minutesSinceSched >= 0 && minutesSinceSched <= 240;
+            // لا معنى لملخص يومي قبل تسجيل أي قسم (أول تشغيل)
+            const hasAnyClass = !!(db.classes && Object.keys(db.classes).length > 0);
 
-            if (hasReachedTime && cfg.lastNotifiedDate !== todayStr) {
+            if (hasReachedTime && withinCatchUpWindow && hasAnyClass && cfg.lastNotifiedDate !== todayStr) {
                 cfg.lastNotifiedDate = todayStr;
                 saveDB();
                 triggerDaily8AmWhatsappAlert(todayStr);
