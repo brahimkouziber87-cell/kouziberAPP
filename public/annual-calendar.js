@@ -9,6 +9,33 @@
 (function (window) {
     'use strict';
 
+    // نصف رمز تعبيري يتيم (surrogate) يظهر كـ "�": ينتج عن تعابير منتظمة بدون الراية u تقطع الرمز إلى نصفين
+    const LONE_SURROGATE_RE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+    function removeLoneSurrogates(str) {
+        return String(str || '').replace(LONE_SURROGATE_RE, '');
+    }
+    function stripLeadingMilestoneIcon(str) {
+        return removeLoneSurrogates(str).replace(/^(?:\s*[🎯📌]️?)+\s*/u, '').trim();
+    }
+    // إصلاح العناوين المخزنة التي أفسدها الترحيل السابق (إزالة الأنصاف اليتيمة فقط دون أي تغيير آخر في النص)
+    function repairBrokenCalendarTitles() {
+        const db = window.db;
+        if (!db) return 0;
+        let fixed = 0;
+        const clean = (obj, key) => {
+            if (!obj || typeof obj[key] !== 'string') return;
+            if (obj[key].replace(LONE_SURROGATE_RE, '') === obj[key]) return;
+            obj[key] = removeLoneSurrogates(obj[key]).replace(/^\s+/, '').replace(/\s{2,}/g, ' ');
+            fixed++;
+        };
+        ['academicMilestones', 'calendarEvents', 'agenda', 'events'].forEach(storeKey => {
+            const arr = db[storeKey];
+            if (!Array.isArray(arr)) return;
+            arr.forEach(item => { clean(item, 'title'); clean(item, 'cleanTitle'); clean(item, 'text'); });
+        });
+        return fixed;
+    }
+
     // اللائحة الرسمية المعتمدة للعطل المدرسية لوزارة التربية الوطنية (الموسم الدراسي 2026-2027)
     const DEFAULT_OFFICIAL_HOLIDAYS_2026_2027 = [
         {
@@ -1380,6 +1407,7 @@
      * مزامنة المحطات البيداغوجية والامتحانات الرسمية مع جدول أحداث التقويم (calendarEvents)
      */
     function syncAcademicMilestonesWithCalendarEvents() {
+        repairBrokenCalendarTitles();
         if (!window.db) return;
         if (!Array.isArray(window.db.calendarEvents)) window.db.calendarEvents = [];
         if (!Array.isArray(window.db.upcomingExams)) window.db.upcomingExams = [];
@@ -1391,7 +1419,7 @@
         if (Array.isArray(window.db.events) && window.db.events.length > 0) {
             window.db.events.forEach(ev => {
                 if (!ev || !ev.date || !ev.title) return;
-                const cleanEvTitle = String(ev.title || '').replace(/^[🎯📌]\s*/, '').trim();
+                const cleanEvTitle = stripLeadingMilestoneIcon(ev.title);
                 if (!cleanEvTitle) return;
                 const alreadyExists = milestones.some(m =>
                     (ev.googleEventId && m.googleEventId === ev.googleEventId) ||
@@ -1448,7 +1476,7 @@
         );
 
         manualEventsToMigrate.forEach(ev => {
-            const cleanEvTitle = String(ev.title || '').replace(/^[🎯📌]\s*/, '').trim();
+            const cleanEvTitle = stripLeadingMilestoneIcon(ev.title);
             if (!cleanEvTitle) return;
             const alreadyExists = milestones.some(m =>
                 (m.startDate === ev.date && (m.title === cleanEvTitle || m.title === ev.title)) ||
@@ -3773,7 +3801,7 @@
     }
 
     function normalizeCalendarItemTitle(str) {
-        return String(str || '').replace(/^[🎯📌📝🏠🌴🏖️🛡️📋📚🚨👥💻🎓🏆]+\s*/g, '').replace(/\s+/g, ' ').trim();
+        return removeLoneSurrogates(str).replace(/^(?:[🎯📌📝🏠🌴🏖🛡📋📚🚨👥💻🎓🏆]\uFE0F?\s*)+/u, '').replace(/\s+/g, ' ').trim();
     }
 
     function getAllHomeworkAgendaEntries() {
