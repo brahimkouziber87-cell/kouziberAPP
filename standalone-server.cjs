@@ -4,6 +4,8 @@ const path = require('path');
 const url = require('url');
 
 const PORT = process.env.PORT || 3000;
+// محلي فقط افتراضياً لحماية بيانات التلاميذ على شبكة المؤسسة (HOST=0.0.0.0 لفتحه للشبكة)
+const HOST = process.env.HOST || '127.0.0.1';
 const BASE_DIR = path.join(__dirname);
 const DIST_DIR = path.join(__dirname, 'dist');
 
@@ -135,7 +137,7 @@ const server = http.createServer((req, res) => {
     });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
     console.log(`✅ منظومة التدبير التربوي لمادة الرياضيات تعمل الآن على: http://localhost:${PORT}`);
     console.log(`خادم محلي فائق السرعة بدون أي حزم خارجية (Zero Dependencies)!`);
 });
