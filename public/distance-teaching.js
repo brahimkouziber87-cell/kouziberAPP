@@ -6983,6 +6983,9 @@
                     <label style="display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;color:#475569;cursor:pointer;">
                         <input type="checkbox" id="wbPlotIncludeAxes" checked> رسم المعلم المتعامد الممنظم (O, i⃗, j⃗) تلقائياً مع المنحنى
                     </label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;color:#475569;cursor:pointer;">
+                        <input type="checkbox" id="wbPlotDrawAsymptotes" checked> رسم المقاربات تلقائياً (عمودية، أفقية، مائلة) بخط متقطع
+                    </label>
                     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
                         <button type="button" id="wbPlotCancelBtn" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;padding:7px 14px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;">إلغاء</button>
                         <button type="button" id="wbPlotConfirmBtn" style="background:linear-gradient(135deg,#059669,#047857);border:none;color:#fff;padding:7px 18px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;">📈 رسم المنحنى على السبورة</button>
@@ -7002,12 +7005,23 @@
 
         document.getElementById('wbPlotConfirmBtn').onclick = () => {
             const expr = document.getElementById('wbPlotFnInput').value.trim();
+            const evalX = window.WbSecurityMath && window.WbSecurityMath.evaluateMathWithX;
+            const isPlottable = !!expr && (typeof evalX !== 'function'
+                || [-3.7, -1.3, -0.4, 0.6, 1.9, 4.2].some(x => Number.isFinite(evalX(expr, x, false))));
+            if (!isPlottable) {
+                if (typeof window.showNotification === 'function') {
+                    window.showNotification('⚠️ تعبير الدالة فارغ أو غير صالح. مثال: (2*x - 1)/(x - 1)', 'warning');
+                }
+                document.getElementById('wbPlotFnInput').focus();
+                return;
+            }
             const withAxes = document.getElementById('wbPlotIncludeAxes').checked;
             const withTangent = document.getElementById('wbPlotDrawTangent').checked;
             const x0 = parseFloat(document.getElementById('wbPlotTangentX0').value) || 0;
             const withIntegral = document.getElementById('wbPlotDrawIntegral').checked;
             const intA = parseFloat(document.getElementById('wbPlotIntA').value) || 0;
             const intB = parseFloat(document.getElementById('wbPlotIntB').value) || 2;
+            const withAsymptotes = document.getElementById('wbPlotDrawAsymptotes')?.checked !== false;
             close();
 
             if (withAxes) {
@@ -7035,6 +7049,8 @@
                 withIntegral,
                 intA,
                 intB,
+                withAsymptotes,
+                labelRow: Array.isArray(activeVec) ? activeVec.filter(o => o && o.t === 'math_curve').length : 0,
                 c: currentColor,
                 s: Math.max(2.6, currentSize)
             };
@@ -7042,7 +7058,7 @@
             drawVectorObjectOnCtx(obj);
             persistWhiteboardState();
             if (typeof window.showNotification === 'function') {
-                window.showNotification(`📈 تم رسم منحنى الدالة f(x) = ${expr} بنجاح!`, 'success');
+                window.showNotification(`📈 تم رسم منحنى الدالة \u2066f(x) = ${expr}\u2069 بنجاح!`, 'success');
             }
         };
     }
