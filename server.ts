@@ -187,6 +187,11 @@ function safeEqualHex(a: string, b: string): boolean {
  * Requests without an Origin header (curl, calendar clients, native apps) pass through.
  */
 function sameOriginGuard(req: express.Request, res: express.Response, next: express.NextFunction) {
+  // Browsers always send Sec-Fetch-Site; reject requests a page on another site triggered.
+  const fetchSite = req.get('sec-fetch-site');
+  if (fetchSite === 'cross-site') {
+    return res.status(403).json({ error: 'طلب من أصل غير مسموح به.' });
+  }
   const origin = req.get('origin');
   if (!origin) return next();
   const host = req.get('x-forwarded-host') || req.get('host');
@@ -235,8 +240,11 @@ function loadShareSecret(): { secret: string; source: 'env' | 'file' | 'ephemera
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
-  // Bind to 0.0.0.0 by default for container and preview environments.
-  const HOST = process.env.HOST || '0.0.0.0';
+  // Local-only by default: on a school/home Wi-Fi, binding to 0.0.0.0 would let any
+  // device on the network read student calendar feeds and spend the Gemini quota.
+  // Hosted runtimes (Cloud Run sets K_SERVICE) still bind to every interface.
+  // Set HOST=0.0.0.0 explicitly to opt in to LAN access.
+  const HOST = process.env.HOST || (process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1');
 
   const rawAiLimiter = createRateLimiter({
     windowMs: 60_000,
@@ -5231,7 +5239,10 @@ export function createHotContext(ownerPath) {
   });
 
   httpServer.listen(PORT, HOST, () => {
-    console.log(`Server running on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+    console.log(`Server running on http://${HOST === '0.0.0.0' || HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`);
+    if (HOST === '0.0.0.0') {
+      console.warn('⚠️ الخادم متاح لكل أجهزة الشبكة (HOST=0.0.0.0). استعمل HOST=127.0.0.1 لحماية بيانات التلاميذ.');
+    }
   });
 }
 
