@@ -26,6 +26,7 @@ import {
   TrendingUp,
   BookOpen,
 } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 interface StudentDayAbsence {
   id: string;
@@ -464,7 +465,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
         },
         {
           domain: 'إجراء إداري وتواصلي استباقي',
-          action: `إشعار أولياء أمور التلاميذ المتكرري الغياب يوم ${dName} (${focusedDay.uniqueStudentsCount} تلميذ) وتفعيل بطاقة المتابعة مع الحراسة العامة قبل نهاية الأسبوع.`,
+          action: `إشعار أولياء أمور التلاميذ المتكرري الغياب يوم ${dName} (${arCount(focusedDay.uniqueStudentsCount, ARABIC_NOUNS.student)}) وتفعيل بطاقة المتابعة مع الحراسة العامة قبل نهاية الأسبوع.`,
         },
       ];
     }
@@ -637,7 +638,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
             </div>
             <div className="text-[11px] font-semibold text-rose-700 mt-0.5 tabular-nums">
               {peakDay
-                ? `${peakDay.totalHours} ساعة (${peakDay.percentOfTotal}% من الأسبوع)`
+                ? `${arCount(peakDay.totalHours, ARABIC_NOUNS.hour)} (${peakDay.percentOfTotal}% من الأسبوع)`
                 : '0 ساعة غياب'}
             </div>
           </div>
@@ -654,7 +655,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
             </div>
             <div className="text-[11px] font-semibold text-amber-800 mt-0.5 tabular-nums">
               {secondPeakDay
-                ? `${secondPeakDay.totalHours} ساعة (${secondPeakDay.percentOfTotal}% من الأسبوع)`
+                ? `${arCount(secondPeakDay.totalHours, ARABIC_NOUNS.hour)} (${secondPeakDay.percentOfTotal}% من الأسبوع)`
                 : '0 ساعة غياب'}
             </div>
           </div>
@@ -667,7 +668,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
           <div>
             <div className="text-[11px] font-bold text-slate-600">إجمالي الساعات (غير مبرر / مبرر)</div>
             <div className="text-lg font-black text-slate-900 mt-0.5 tabular-nums">
-              {grandTotalHours} ساعة
+              {arCount(grandTotalHours, ARABIC_NOUNS.hour)}
             </div>
             <div className="text-[11px] font-semibold text-slate-600 mt-0.5 tabular-nums">
               غير مبرر: <span className="text-rose-700 font-bold">{grandTotalUnjustified} س</span> · مبرر:{' '}
@@ -768,7 +769,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
                   }}
                   formatter={(value: any, name: any) => {
                     if (String(name).includes('%')) return [`${value}%`, name];
-                    return [`${value} ساعة`, name];
+                    return [`${arCount(value, ARABIC_NOUNS.hour)}`, name];
                   }}
                   labelFormatter={(_, payload) => {
                     const row = payload?.[0]?.payload as WeekdayStatItem | undefined;
@@ -778,7 +779,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
                       : row.isSecondPeak
                       ? ' — ثاني أعلى يوم غياب (#2)'
                       : '';
-                    return `يوم ${row.dayName}${tag} (إجمالي: ${row.totalHours} س · ${row.uniqueStudentsCount} تلميذ)`;
+                    return `يوم ${row.dayName}${tag} (إجمالي: ${row.totalHours} س · ${arCount(row.uniqueStudentsCount, ARABIC_NOUNS.student)})`;
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 700, paddingTop: '6px' }} />

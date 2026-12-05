@@ -558,7 +558,7 @@
                 <div style="margin-top: 14px; border: 1.5px solid #fdba74; border-radius: 8px; overflow: hidden; page-break-inside: avoid;">
                     <div style="background: #fff7ed; padding: 7px 12px; border-bottom: 1.5px solid #fdba74; display: flex; justify-content: space-between; align-items: center;">
                         <strong style="font-size: 11px; color: #9a3412;">⚠️ لائحة الرصد والتنبيه الإداري المبكر (تجاوز عتبة الغياب ${m.absenceThreshold} س أو التعثر الدراسي &lt; 10/20)</strong>
-                        <span style="font-size: 9.5px; font-weight: 800; color: #c2410c;">الإجمالي المرصود: ${dataset.alertStudents.length} تلميذ(ة)</span>
+                        <span style="font-size: 9.5px; font-weight: 800; color: #c2410c;">الإجمالي المرصود: ${window.arCount ? window.arCount(dataset.alertStudents.length, 'student') : dataset.alertStudents.length + ' تلميذ'}(ة)</span>
                     </div>
                     <table style="width: 100%; border-collapse: collapse; font-size: 9.8px; table-layout: auto;">
                         <thead>
@@ -691,7 +691,7 @@
                             <div>الأستاذ(ة): <strong style="color: #0f172a;">${escapeHtml(m.teacherName)}</strong></div>
                             <div>الموسم الدراسي: <strong style="color: #1e3a8a;">${escapeHtml(m.academicYear)}</strong></div>
                             <div>تاريخ التحرير: ${escapeHtml(m.dateStr)} (${escapeHtml(m.timeStr)})</div>
-                            <div>عتبة تنبيه الغياب: <strong>${m.absenceThreshold} ساعات</strong></div>
+                            <div>عتبة تنبيه الغياب: <strong>${window.arCount ? window.arCount(m.absenceThreshold, 'hour') : m.absenceThreshold + ' ساعات'}</strong></div>
                         </div>
                     </div>
                 </div>
@@ -716,7 +716,7 @@
                     </div>
                     <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 7px; padding: 7px 8px; text-align: center;">
                         <div style="font-size: 9px; color: #15803d; font-weight: 800;">المحاور والفقرات المنجزة</div>
-                        <div style="font-size: 12.5px; font-weight: 900; color: #14532d;">${t.completedAxesCount} محور / ${t.completedParagraphsCount} فقرة</div>
+                        <div style="font-size: 12.5px; font-weight: 900; color: #14532d;">${window.arCount ? window.arCount(t.completedAxesCount, 'axis') : t.completedAxesCount + ' محور'} / ${t.completedParagraphsCount} فقرة</div>
                     </div>
                     <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 7px; padding: 7px 8px; text-align: center;">
                         <div style="font-size: 9px; color: #b91c1c; font-weight: 800;">حالات التنبيه الإداري</div>
@@ -829,11 +829,11 @@
                 </div>
                 <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:10px; text-align:center;">
                     <div style="font-size:0.72rem; color:#be123c; font-weight:700;">إجمالي الغياب</div>
-                    <div style="font-size:1.15rem; font-weight:900; color:#9f1239;">${t.absentHours} ساعة</div>
+                    <div style="font-size:1.15rem; font-weight:900; color:#9f1239;">${window.arCount ? window.arCount(t.absentHours, 'hour') : t.absentHours + ' ساعة'}</div>
                 </div>
                 <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; text-align:center;">
                     <div style="font-size:0.72rem; color:#15803d; font-weight:700;">المحاور والفقرات المنجزة</div>
-                    <div style="font-size:1.05rem; font-weight:900; color:#14532d;">${t.completedAxesCount} محور · ${t.completedParagraphsCount} فقرة</div>
+                    <div style="font-size:1.05rem; font-weight:900; color:#14532d;">${window.arCount ? window.arCount(t.completedAxesCount, 'axis') : t.completedAxesCount + ' محور'} · ${t.completedParagraphsCount} فقرة</div>
                 </div>
                 <div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:10px; padding:10px; text-align:center;">
                     <div style="font-size:0.72rem; color:#6d28d9; font-weight:700;">المعدل العام</div>
@@ -841,7 +841,7 @@
                 </div>
                 <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:10px; text-align:center;">
                     <div style="font-size:0.72rem; color:#c2410c; font-weight:700;">حالات التنبيه</div>
-                    <div style="font-size:1.15rem; font-weight:900; color:#9a3412;">${t.totalAlerts} تلميذ</div>
+                    <div style="font-size:1.15rem; font-weight:900; color:#9a3412;">${window.arCount ? window.arCount(t.totalAlerts, 'student') : t.totalAlerts + ' تلميذ'}</div>
                 </div>
             `;
         }
@@ -908,7 +908,7 @@
             : Object.keys((window.db && window.db.classes) || {});
 
         const classOptionsHtml = [
-            `<option value="__ALL__" ${initClassFilter === '__ALL__' ? 'selected' : ''}>📚 جميع الأقسام المسندة (${classesList.length} أقسام)</option>`,
+            `<option value="__ALL__" ${initClassFilter === '__ALL__' ? 'selected' : ''}>📚 جميع الأقسام المسندة (${window.arCount ? window.arCount(classesList.length, 'class') : classesList.length + ' أقسام'})</option>`,
             ...classesList.map((c) => `<option value="${escapeHtml(c)}" ${initClassFilter === c ? 'selected' : ''}>القسم: ${escapeHtml(c)}</option>`)
         ].join('');
 
@@ -1093,7 +1093,7 @@
             window.openCustomPrintPreviewModal(html, {
                 title: 'التقرير_الإداري_الشامل_للمواظبة_والنقط_ودفتر_النصوص',
                 orientation: opts.orientation,
-                subtitle: `ملخص إداري موحد (${dataset.totals.studentsCount} تلميذ · ${dataset.totals.completedAxesCount} محور منجز)`
+                subtitle: `ملخص إداري موحد (${window.arCount ? window.arCount(dataset.totals.studentsCount, 'student') : dataset.totals.studentsCount + ' تلميذ'} · ${window.arCount ? window.arCount(dataset.totals.completedAxesCount, 'axis') : dataset.totals.completedAxesCount + ' محور'} منجز)`
             });
         } else if (typeof window.printDocumentDirectly === 'function') {
             window.printDocumentDirectly(html, 'التقرير الإداري الشامل للمواظبة والنقط ودفتر النصوص', opts.orientation);

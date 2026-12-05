@@ -423,7 +423,7 @@
         const students = searchStudentsByVoice(cleanQuery || transcript);
         if (students.length > 0) {
             playAudioChime('success');
-            updateVoiceModalStatus(`تم العثور على ${students.length} تلميذ مطابق لـ "${transcript}"`, 'success');
+            updateVoiceModalStatus(`تم العثور على ${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'} مطابق لـ "${transcript}"`, 'success');
             renderVoiceModalResults(students);
 
             // تحديث البحث السريع في لوحة القيادة أيضاً
@@ -873,7 +873,7 @@
         const students = searchStudentsByVoice(query);
         if (students.length > 0) {
             renderVoiceModalResults(students);
-            updateVoiceModalStatus(`مطابقة ${students.length} تلميذ لكلمة "${query}"`, 'success');
+            updateVoiceModalStatus(`مطابقة ${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'} لكلمة "${query}"`, 'success');
         } else {
             renderVoiceModalResults([], `لا يوجد تلميذ مطابق لـ "${query}"`);
         }

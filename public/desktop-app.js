@@ -1412,7 +1412,7 @@
                         <span style="background: #059669; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">الحالة: سليمة 100%</span>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; font-size: 0.72rem; margin-bottom: 8px;">
-                        <div style="background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid #a7f3d0;">🏫 الأقسام: <strong>${classesCount}</strong> (${studentsCount} تلميذ)</div>
+                        <div style="background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid #a7f3d0;">🏫 الأقسام: <strong>${classesCount}</strong> (${window.arCount ? window.arCount(studentsCount, 'student') : studentsCount + ' تلميذ'})</div>
                         <div style="background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid #a7f3d0;">📋 سجلات المواظبة: <strong>${recordsCount}</strong></div>
                         <div style="background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid #a7f3d0;">📅 محطات التقويم: <strong>${calendarItemsCount}</strong></div>
                         <div style="background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid #a7f3d0;">⚡ الذاكرة (RAM): <strong>${mem.usedMB} MB</strong> (${isOnline ? 'متصل' : 'Offline'})</div>

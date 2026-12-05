@@ -628,7 +628,7 @@
 
                                 const studentCount = dayData ? dayData.studentsSet.size : 0;
                                 const tooltipText = dayData
-                                    ? `${wd.name} ${dayObj.dayNumber}/${dayObj.monthNumber} (${dateStr}): ${val} ${unit} غياب (${studentCount} تلاميذ) — انقر لعرض قائمة الغائبين وفتحها في مكتبة الموارد`
+                                    ? `${wd.name} ${dayObj.dayNumber}/${dayObj.monthNumber} (${dateStr}): ${val} ${unit} غياب (${window.arCount ? window.arCount(studentCount, 'student') : studentCount + ' تلاميذ'}) — انقر لعرض قائمة الغائبين وفتحها في مكتبة الموارد`
                                     : `${wd.name} ${dayObj.dayNumber}/${dayObj.monthNumber}: 0 غياب`;
 
                                 return `
@@ -1033,7 +1033,7 @@
             decisions.push({
                 icon: '⚠️',
                 title: `استباق بؤرة الأسبوع ${peakWeekNum} (أعلى أسبوع غياب بالموسم):`,
-                desc: `سجل الأسبوع ${peakWeekNum} ذروة قدرها ${peakWeekVal} ساعة غياب. يُوصى بالتنسيق مع الحراسة العامة وإدارة المؤسسة لإرسال إشعار مبكر للتلاميذ وأولياء الأمور بأن الدروس مستمرة وفق المقرر الوزاري لقطع دابر الغياب الجماعي.`,
+                desc: `سجل الأسبوع ${peakWeekNum} ذروة قدرها ${window.arCount ? window.arCount(peakWeekVal, 'hour') : peakWeekVal + ' ساعة'} غياب. يُوصى بالتنسيق مع الحراسة العامة وإدارة المؤسسة لإرسال إشعار مبكر للتلاميذ وأولياء الأمور بأن الدروس مستمرة وفق المقرر الوزاري لقطع دابر الغياب الجماعي.`,
                 badge: 'استباق دوري',
                 badgeColor: '#dc2626'
             });
@@ -1605,7 +1605,7 @@
                                     return `
                                         <div
                                             onclick="window.selectLibraryHeatmapDay('${escapeJsAttr(dateStr)}', '${escapeJsAttr(wd.name)}', ${w.weekNum})"
-                                            title="${escapeHtml(`${wd.name} ${dateStr}: ${stdCount} تلميذ غائب (${val} حصة) — انقر لعرض قائمة التلاميذ الغائبين في مكتبة الموارد`)}"
+                                            title="${escapeHtml(`${wd.name} ${dateStr}: ${window.arCount ? window.arCount(stdCount, 'student') : stdCount + ' تلميذ'} غائب (${window.arCount ? window.arCount(val, 'session') : val + ' حصة'}) — انقر لعرض قائمة التلاميذ الغائبين في مكتبة الموارد`)}"
                                             style="
                                                 height: 24px;
                                                 background: ${heat.bg};
@@ -1673,7 +1673,7 @@
                         >
                             <span>${escapeHtml(spot.dayName)} ${spot.dateStr}</span>
                             <span style="background: rgba(255,255,255,0.28); padding: 0 6px; border-radius: 999px; font-size: 0.68rem;">
-                                ${spot.studentCount} تلميذ (${spot.hours} س)
+                                ${window.arCount ? window.arCount(spot.studentCount, 'student') : spot.studentCount + ' تلميذ'} (${spot.hours} س)
                             </span>
                         </button>
                     `;

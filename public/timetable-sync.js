@@ -893,9 +893,9 @@
         if (typeof window.renderCalendar === 'function') window.renderCalendar();
 
         if (typeof window.showAppToast === 'function') {
-            window.showAppToast(`تم تثبيت ومزامنة ${addedCount} حصة بنجاح في التقويم السنوي 📅🎉`, 'success');
+            window.showAppToast(`تم تثبيت ومزامنة ${window.arCount ? window.arCount(addedCount, 'session') : addedCount + ' حصة'} بنجاح في التقويم السنوي 📅🎉`, 'success');
         } else if (typeof window.showNotification === 'function') {
-            window.showNotification(`تم تثبيت ومزامنة ${addedCount} حصة بنجاح في التقويم السنوي`, 'success');
+            window.showNotification(`تم تثبيت ومزامنة ${window.arCount ? window.arCount(addedCount, 'session') : addedCount + ' حصة'} بنجاح في التقويم السنوي`, 'success');
         }
     }
 
@@ -912,7 +912,7 @@
         if (typeof window.renderCalendar === 'function') window.renderCalendar();
 
         if (typeof window.showAppToast === 'function') {
-            window.showAppToast(`تم حذف ${removed} حصة مزامنة من التقويم بنجاح 🗑️`, 'info');
+            window.showAppToast(`تم حذف ${window.arCount ? window.arCount(removed, 'session') : removed + ' حصة'} مزامنة من التقويم بنجاح 🗑️`, 'info');
         }
     }
 

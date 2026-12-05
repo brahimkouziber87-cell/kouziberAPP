@@ -501,7 +501,7 @@
                                 </span>
                                 ${hasStudents ? `
                                     <span style="font-size: 0.72rem; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 2px 9px; border-radius: 999px; font-weight: 800;">
-                                        🚨 ${data.students.length} تلميذ تجاوزوا العتبة
+                                        🚨 ${window.arCount ? window.arCount(data.students.length, 'student') : data.students.length + ' تلميذ'} تجاوزوا العتبة
                                     </span>
                                 ` : `
                                     <span style="font-size: 0.72rem; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; padding: 2px 9px; border-radius: 999px; font-weight: 800;">
@@ -548,7 +548,7 @@
                             <span style="font-size: 0.78rem; font-weight: 700; color: #64748b;">تلميذ</span>
                         </div>
                         <div style="font-size: 0.7rem; color: #64748b; margin-top: 2px;">
-                            من أصل ${data.allStudentsCount} تلميذ
+                            من أصل ${window.arCount ? window.arCount(data.allStudentsCount, 'student') : data.allStudentsCount + ' تلميذ'}
                         </div>
                     </div>
 
@@ -732,7 +732,7 @@
         if (data.students.length === 0) {
             // تنبيه الأستاذ في حال عدم وجود تلاميذ متجاوزين
             const proceed = await window.showConfirmDialog(
-                `لا توجد حالات تجاوزت عتبة ${data.threshold} ساعات في الفترة المحددة (${data.startDate} إلى ${data.endDate}).\n` +
+                `لا توجد حالات تجاوزت عتبة ${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'} في الفترة المحددة (${data.startDate} إلى ${data.endDate}).\n` +
                 `هل ترغب بإرسال "تقرير استقرار المواظبة وخلو القسم من الغيابات الحرجة" للإدارة؟`
             );
             if (!proceed) return;
@@ -776,7 +776,7 @@
             status: 'pending',
             reminderCount: 0,
             remindedAt: null,
-            notes: `ملخص أسبوعي آلي (7 أيام: ${data.startDate} إلى ${data.endDate}) - عتبة الاحتساب: ${data.threshold} ساعات. إجمالي ساعات الغياب: ${data.atRiskAbsenceHours}س. التلاميذ المتجاوزون: ${studentsNamesList || 'لا توجد تجاوزات'}.`,
+            notes: `ملخص أسبوعي آلي (7 أيام: ${data.startDate} إلى ${data.endDate}) - عتبة الاحتساب: ${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'}. إجمالي ساعات الغياب: ${data.atRiskAbsenceHours}س. التلاميذ المتجاوزون: ${studentsNamesList || 'لا توجد تجاوزات'}.`,
             createdAt: nowObj.toISOString(),
             isWeeklyReport: true,
             period: {
@@ -805,7 +805,7 @@
                 actionType: 'weekly_admin_report_sent',
                 title: 'إرسال الملخص الأسبوعي للغياب للإدارة بنقرة واحدة',
                 className: targetClassLabel,
-                details: `تم توثيق وإرسال تقرير الغياب الأسبوعي (7 أيام: ${data.startDate} إلى ${data.endDate}) بنقرة واحدة برقم إشاري [${slipNumber}]، متضمناً ${data.students.length} تلميذ تجاوزوا عتبة ${data.threshold}س للإدارة التربوية والحراسة العامة.`
+                details: `تم توثيق وإرسال تقرير الغياب الأسبوعي (7 أيام: ${data.startDate} إلى ${data.endDate}) بنقرة واحدة برقم إشاري [${slipNumber}]، متضمناً ${window.arCount ? window.arCount(data.students.length, 'student') : data.students.length + ' تلميذ'} تجاوزوا عتبة ${data.threshold}س للإدارة التربوية والحراسة العامة.`
             });
         }
 
@@ -882,7 +882,7 @@
                         </div>
                         <div>
                             <span style="color: #64748b; font-size: 0.75rem;">عدد الحالات المتضمنة:</span>
-                            <div style="font-weight: 900; color: #b91c1c;">${count} تلميذ (${criticalCount} حرج)</div>
+                            <div style="font-weight: 900; color: #b91c1c;">${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'} (${criticalCount} حرج)</div>
                         </div>
                     </div>
                 </div>
@@ -1012,7 +1012,7 @@
         const emptyMessage = data.students.length === 0 ? `
             <tr>
                 <td colspan="9" style="text-align: center; padding: 24px; color: #059669; font-weight: bold;">
-                    ✓ لم تسجل أي حالة تجاوز لعتبة الغياب المحددة (${data.threshold} ساعات) خلال هذه الفترة (7 أيام: ${data.startDate} إلى ${data.endDate}).
+                    ✓ لم تسجل أي حالة تجاوز لعتبة الغياب المحددة (${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'}) خلال هذه الفترة (7 أيام: ${data.startDate} إلى ${data.endDate}).
                 </td>
             </tr>
         ` : '';
@@ -1053,9 +1053,9 @@
                 <!-- بيانات المرجع والعتبة -->
                 <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
                     <div><strong>القسم المستهدف:</strong> ${data.classFilter === 'all' ? 'كافة الأقسام المسندة' : escapeHtml(data.classFilter)}</div>
-                    <div><strong>عتبة الاحتساب:</strong> ≥ ${data.threshold} ساعات غياب خلال 7 أيام</div>
-                    <div><strong>عدد الحالات المتجاوزة:</strong> <span style="color: #dc2626; font-weight: 900;">${data.students.length} تلميذ</span></div>
-                    <div><strong>إجمالي ساعات غياب الأسبوع:</strong> <strong>${data.atRiskAbsenceHours} ساعة</strong></div>
+                    <div><strong>عتبة الاحتساب:</strong> ≥ ${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'} غياب خلال 7 أيام</div>
+                    <div><strong>عدد الحالات المتجاوزة:</strong> <span style="color: #dc2626; font-weight: 900;">${window.arCount ? window.arCount(data.students.length, 'student') : data.students.length + ' تلميذ'}</span></div>
+                    <div><strong>إجمالي ساعات غياب الأسبوع:</strong> <strong>${window.arCount ? window.arCount(data.atRiskAbsenceHours, 'hour') : data.atRiskAbsenceHours + ' ساعة'}</strong></div>
                 </div>
 
                 <!-- جدول التلاميذ المتجاوزين -->
@@ -1228,10 +1228,10 @@
         text += `🏛️ *المؤسسة:* ${schoolName}\n`;
         text += `👨‍🏫 *الأستاذ:* ${teacherName} (${subject})\n`;
         text += `📅 *الفترة:* من ${data.startDate} إلى ${data.endDate}\n`;
-        text += `⚠️ *العتبة المعتمدة:* ≥ ${data.threshold} ساعات غياب\n`;
+        text += `⚠️ *العتبة المعتمدة:* ≥ ${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'} غياب\n`;
         text += `👥 *القسم:* ${data.classFilter === 'all' ? 'كافة الأقسام' : data.classFilter}\n`;
-        text += `📊 *إجمالي الحالات المتجاوزة:* ${data.students.length} تلميذ\n`;
-        text += `⏱️ *ساعات غياب الأسبوع:* ${data.atRiskAbsenceHours} ساعة\n`;
+        text += `📊 *إجمالي الحالات المتجاوزة:* ${window.arCount ? window.arCount(data.students.length, 'student') : data.students.length + ' تلميذ'}\n`;
+        text += `⏱️ *ساعات غياب الأسبوع:* ${window.arCount ? window.arCount(data.atRiskAbsenceHours, 'hour') : data.atRiskAbsenceHours + ' ساعة'}\n`;
         text += `────────────────────\n`;
 
         if (data.students.length === 0) {
@@ -1334,7 +1334,7 @@
         const sessionsStr = studentItem.weeklySessions.map(sec => `${sec.dayName} ${sec.date} (حصة ${sec.session})`).join('، ');
 
         let msg = `السلام عليكم ورحمة الله،\n`;
-        msg += `نحيطكم علماً بأن ابنكم/ابنتكم التلميذ(ة) *${student.name}* (قسم: ${className}) قد راكم(ت) خلال الأسبوع المنصرم (${data.startDate} إلى ${data.endDate}) ما مجموعه *${studentItem.weeklyTotalHours} ساعات غياب*، وذلك في الحصص التالية:\n`;
+        msg += `نحيطكم علماً بأن ابنكم/ابنتكم التلميذ(ة) *${student.name}* (قسم: ${className}) قد راكم(ت) خلال الأسبوع المنصرم (${data.startDate} إلى ${data.endDate}) ما مجموعه *${window.arCount ? window.arCount(studentItem.weeklyTotalHours, 'hour') : studentItem.weeklyTotalHours + ' ساعات'} غياب*، وذلك في الحصص التالية:\n`;
         msg += `(${sessionsStr})\n\n`;
         msg += `نرجو منكم الحرص على انضباط التلميذ(ة) وتقديم مبرر الغياب لإدارة المؤسسة تفادياً لأي إجراء إداري قد يؤثر على مساره الدراسي.\n\n`;
         msg += `مع تحيات أستاذ المادة: ${teacherName}`;
@@ -1723,7 +1723,7 @@
                                 ${escapeHtml(weekLabelBadge)}
                             </span>
                             <span style="font-size: 0.72rem; background: ${data.grandWeekLostHours > 0 ? '#fee2e2' : '#dcfce7'}; color: ${data.grandWeekLostHours > 0 ? '#b91c1c' : '#15803d'}; border: 1px solid ${data.grandWeekLostHours > 0 ? '#fecaca' : '#bbf7d0'}; padding: 2px 9px; border-radius: 999px; font-weight: 800;">
-                                إجمالي الساعات المفقودة: ${data.grandWeekLostHours} ساعة
+                                إجمالي الساعات المفقودة: ${window.arCount ? window.arCount(data.grandWeekLostHours, 'hour') : data.grandWeekLostHours + ' ساعة'}
                             </span>
                         </div>
                         <p style="margin: 3px 0 0 0; font-size: 0.79rem; color: #64748b;">
@@ -1767,7 +1767,7 @@
                 <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 10px 12px;">
                     <div style="font-size: 0.72rem; font-weight: 700; color: #115e59;">تلاميذ سُجل غيابهم هذا الأسبوع</div>
                     <div style="font-size: 1.45rem; font-weight: 900; color: #0f766e; margin-top: 2px;">
-                        ${data.totalAbsentStudentsCount} <span style="font-size: 0.75rem; font-weight: 700; color: #64748b;">/ ${data.totalStudentsInScope} تلميذ</span>
+                        ${data.totalAbsentStudentsCount} <span style="font-size: 0.75rem; font-weight: 700; color: #64748b;">/ ${window.arCount ? window.arCount(data.totalStudentsInScope, 'student') : data.totalStudentsInScope + ' تلميذ'}</span>
                     </div>
                 </div>
                 <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 12px;">
@@ -1847,7 +1847,7 @@
                                 ${data.grandWeekLostHours} س
                             </td>
                             <td colspan="2" style="padding: 9px 8px; text-align: center; font-size: 0.72rem; color: #475569;">
-                                (${data.totalAbsentStudentsCount} تلميذ غائب)
+                                (${window.arCount ? window.arCount(data.totalAbsentStudentsCount, 'student') : data.totalAbsentStudentsCount + ' تلميذ'} غائب)
                             </td>
                         </tr>
                     </tfoot>
@@ -2008,7 +2008,7 @@
                         <div>الأستاذ(ة): <strong>${escapeHtml(teacherName)}</strong></div>
                         <div>المادة: <strong>${escapeHtml(subjectName)}</strong></div>
                         <div>القسم: <strong>${data.classFilter === 'all' ? 'جميع الأقسام' : escapeHtml(data.classFilter)}</strong></div>
-                        <div>إجمالي ساعات الأسبوع: <strong style="color:#dc2626;">${data.grandWeekLostHours} ساعة</strong></div>
+                        <div>إجمالي ساعات الأسبوع: <strong style="color:#dc2626;">${window.arCount ? window.arCount(data.grandWeekLostHours, 'hour') : data.grandWeekLostHours + ' ساعة'}</strong></div>
                     </div>
                 </div>
 
@@ -2065,7 +2065,7 @@
         let txt = `📊 *جدول التتبع الأسبوعي لغياب التلاميذ (الساعات المفقودة)*\n`;
         txt += `📅 *الأسبوع الدراسي:* من الإثنين ${data.startDate} إلى السبت ${data.endDate}\n`;
         txt += `🏫 *القسم:* ${data.classFilter === 'all' ? 'جميع الأقسام' : data.classFilter}\n`;
-        txt += `⏱️ *إجمالي الساعات المفقودة:* ${data.grandWeekLostHours} ساعة (${data.grandWeekUnjustified}س غير مبررة / ${data.grandWeekJustified}س مبررة)\n`;
+        txt += `⏱️ *إجمالي الساعات المفقودة:* ${window.arCount ? window.arCount(data.grandWeekLostHours, 'hour') : data.grandWeekLostHours + ' ساعة'} (${data.grandWeekUnjustified}س غير مبررة / ${data.grandWeekJustified}س مبررة)\n`;
         txt += `────────────────────\n`;
 
         if (data.rows.length === 0) {

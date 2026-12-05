@@ -547,7 +547,7 @@
         }
 
         if (sub) {
-            sub.textContent = `${metrics.totalIncidentsCount} حصة حرجة · الأكثر: ${metrics.mostVulnerableClass}`;
+            sub.textContent = `${window.arCount ? window.arCount(metrics.totalIncidentsCount, 'session') : metrics.totalIncidentsCount + ' حصة'} حرجة · الأكثر: ${metrics.mostVulnerableClass}`;
         }
 
         if (badge && text && icon) {
@@ -663,11 +663,11 @@
                     </div>
                     <div style="width: 100%; height: 110px; background: #f1f5f9; border-radius: 8px; display: flex; align-items: flex-end; padding: 3px; position: relative; border: 1px solid #e2e8f0;">
                         <div style="width: 100%; height: ${heightPct}%; background: linear-gradient(180deg, ${barColor} 0%, rgba(234, 88, 12, 0.75) 100%); border-radius: 6px; transition: height 0.4s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.08);"
-                             title="${escHtml(p.label)}: ${p.collectiveSessions} حصة حرجة من أصل ${p.totalSessions} حصة (المعدل: ${p.rate}%)"></div>
+                             title="${escHtml(p.label)}: ${window.arCount ? window.arCount(p.collectiveSessions, 'session') : p.collectiveSessions + ' حصة'} حرجة من أصل ${window.arCount ? window.arCount(p.totalSessions, 'session') : p.totalSessions + ' حصة'} (المعدل: ${p.rate}%)"></div>
                     </div>
                     <div style="text-align: center; line-height: 1.2;">
                         <div style="font-size: 0.75rem; font-weight: 800; color: #1e293b;">${escHtml(p.label)}</div>
-                        <div style="font-size: 0.65rem; color: #64748b; margin-top: 2px;">${p.collectiveSessions}/${p.totalSessions} حصة</div>
+                        <div style="font-size: 0.65rem; color: #64748b; margin-top: 2px;">${p.collectiveSessions}/${window.arCount ? window.arCount(p.totalSessions, 'session') : p.totalSessions + ' حصة'}</div>
                         <div style="margin-top: 3px;">${deltaBadge}</div>
                     </div>
                 </div>
@@ -713,7 +713,7 @@
                             <span style="background: #e0f2fe; padding: 2px 7px; border-radius: 5px;">${escHtml(inc.className)}</span>
                         </td>
                         <td style="padding: 9px 12px; text-align: center; font-weight: 900; color: #dc2626;">
-                            ${inc.absentCount} من أصل ${inc.totalEnrolled} تلميذ
+                            ${inc.absentCount} من أصل ${window.arCount ? window.arCount(inc.totalEnrolled, 'student') : inc.totalEnrolled + ' تلميذ'}
                         </td>
                         <td style="padding: 9px 12px; text-align: center;">
                             <span style="font-size: 0.82rem; font-weight: 900; color: #b91c1c;">${inc.absencePct}%</span>
@@ -865,7 +865,7 @@
                     <div style="padding: 12px 16px; background: #fafafa; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div style="font-size: 0.85rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 6px;">
                             <span data-lucide="history" data-size="16" style="color: #c2410c;"></span>
-                            <span>سجل الحصص المرصودة كحالات تغيب جماعي (${filteredIncidents.length} حصة)</span>
+                            <span>سجل الحصص المرصودة كحالات تغيب جماعي (${window.arCount ? window.arCount(filteredIncidents.length, 'session') : filteredIncidents.length + ' حصة'})</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;">
                             <select onchange="window.setCollectiveAbsenceFilter('severityFilter', this.value)" style="font-size: 0.74rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff;">

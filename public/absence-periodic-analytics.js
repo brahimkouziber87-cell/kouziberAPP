@@ -388,7 +388,7 @@
                                     const val = context.raw || 0;
                                     const total = data.grandTotalHours || 1;
                                     const pct = Math.round((val / total) * 100);
-                                    return ` ${val} ساعة غياب (${pct}%)`;
+                                    return ` ${window.arCount ? window.arCount(val, 'hour') : val + ' ساعة'} غياب (${pct}%)`;
                                 }
                             }
                         }
@@ -506,7 +506,7 @@
                                 const item = data.items[idx];
                                 if (!item) return '';
                                 const lines = [
-                                    `👥 عدد التلاميذ المتغيبين: ${item.studentsCount} تلميذ`,
+                                    `👥 عدد التلاميذ المتغيبين: ${window.arCount ? window.arCount(item.studentsCount, 'student') : item.studentsCount + ' تلميذ'}`,
                                     `⚡ إجمالي الساعات: ${item.totalHours} س`
                                 ];
                                 if (item.changePct !== null) {
@@ -698,7 +698,7 @@
                                             <td style="padding: 7px 10px; font-weight: 900; color: #0f172a;">${item.totalHours} س</td>
                                             <td style="padding: 7px 10px; color: #ea580c; font-weight: 700;">${item.unjustifiedHours} س</td>
                                             <td style="padding: 7px 10px; color: #0284c7; font-weight: 700;">${item.justifiedHours} س</td>
-                                            <td style="padding: 7px 10px; color: #334155;">${item.studentsCount} تلميذ</td>
+                                            <td style="padding: 7px 10px; color: #334155;">${window.arCount ? window.arCount(item.studentsCount, 'student') : item.studentsCount + ' تلميذ'}</td>
                                             <td style="padding: 7px 10px; color: #64748b;">${item.avgHoursPerStudent} س</td>
                                             <td style="padding: 7px 10px;">${changeBadge}</td>
                                         </tr>

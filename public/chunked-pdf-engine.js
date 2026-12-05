@@ -711,7 +711,7 @@
             chunks,
             filename,
             orientation: 'portrait',
-            docTitle: `كشوفات الغياب لجميع الأقسام (${classes.length} أقسام · ${chunks.length} صفحة)`
+            docTitle: `كشوفات الغياب لجميع الأقسام (${window.arCount ? window.arCount(classes.length, 'class') : classes.length + ' أقسام'} · ${chunks.length} صفحة)`
         });
     }
 
@@ -752,7 +752,7 @@
             chunks,
             filename,
             orientation: 'portrait',
-            docTitle: `كشف الغياب الشهري الإداري لكافة الأقسام (${classes.length} قسم)`
+            docTitle: `كشف الغياب الشهري الإداري لكافة الأقسام (${window.arCount ? window.arCount(classes.length, 'class') : classes.length + ' قسم'})`
         });
     }
 

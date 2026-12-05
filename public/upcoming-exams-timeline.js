@@ -613,7 +613,7 @@
             let html = '<option value="جميع الأقسام">🌐 جميع الأقسام المسندة</option>';
             filteredClassesForForm.forEach(cls => {
                 const count = getClassStudentCount(cls);
-                const countSuffix = count > 0 ? ` (${count} تلميذ)` : '';
+                const countSuffix = count > 0 ? ` (${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'})` : '';
                 html += `<option value="${cls}">${cls}${countSuffix}</option>`;
             });
             formClassSelect.innerHTML = html;
@@ -1277,7 +1277,7 @@
                                         ${isHW ? '🏠 ' : ''}${exam.title || 'فرض محروس'}
                                     </span>
                                     <span style="background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; padding: 1px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 900;">
-                                        🏫 ${exam.className || 'جميع الأقسام'}${studentCount > 0 ? ` (${studentCount} تلميذ)` : ''}
+                                        🏫 ${exam.className || 'جميع الأقسام'}${studentCount > 0 ? ` (${window.arCount ? window.arCount(studentCount, 'student') : studentCount + ' تلميذ'})` : ''}
                                     </span>
                                     <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 1px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;">
                                         ${semesterLabel}
@@ -1628,7 +1628,7 @@
                 const msg = isHomework
                     ? '🏠 تمت برمجة الفرض المنزلي بنجاح (يُحل بالمنزل ويُصحح بالقسم — لا يُمسك في مسار)'
                     : (targetClasses.length > 1
-                        ? `✅ تمت برمجة الفرض لـ ${targetClasses.length} أقسام دفعة واحدة بنجاح`
+                        ? `✅ تمت برمجة الفرض لـ ${window.arCount ? window.arCount(targetClasses.length, 'class') : targetClasses.length + ' أقسام'} دفعة واحدة بنجاح`
                         : '✅ تمت إضافة موعد الفرض إلى الجدول الزمني');
                 window.showToast(msg, 'success');
             }

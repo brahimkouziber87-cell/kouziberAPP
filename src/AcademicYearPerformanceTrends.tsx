@@ -25,6 +25,7 @@ import {
   Printer,
   RotateCcw
 } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 interface Student {
   id: string;
@@ -883,7 +884,7 @@ export default function AcademicYearPerformanceTrends({
                   }}
                   labelFormatter={(_label, payload) => {
                     const item = payload?.[0]?.payload as MilestonePoint | undefined;
-                    return item ? `${item.fullLabel} (${item.gradedCount} تلميذ)` : String(_label);
+                    return item ? `${item.fullLabel} (${arCount(item.gradedCount, ARABIC_NOUNS.student)})` : String(_label);
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 700, paddingTop: '6px' }} />

@@ -58,6 +58,7 @@ import ComprehensiveAnalysisPdfExport, { ComprehensivePdfExportHandle } from './
 import { AiComparativePerformanceModal } from './AiComparativePerformanceModal';
 import BoxPlotChart, { BoxPlotItem } from './BoxPlotChart';
 import ExamFrameworkModal from './ExamFrameworkModal';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 // Helper to extract student exam grade reliably across flat, semester, and gradesS1/S2 formats
 function getStudentExamGrade(
@@ -1677,7 +1678,7 @@ export default function Analysis() {
       title: 'مقارنة الفروض ومسار التلاميذ',
       subtitle: 'تتبع التطور الفردي ومقارنة F1 وF2 وF3 والترتيب',
       icon: Users,
-      badge: `${filteredStudents.length} تلميذ`,
+      badge: `${arCount(filteredStudents.length, ARABIC_NOUNS.student)}`,
       badgeColor: 'bg-sky-100 text-sky-800',
       color: 'from-sky-500 to-blue-600',
       group: 'التتبع الفردي والدعم البيداغوجي'
@@ -1966,7 +1967,7 @@ export default function Analysis() {
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
               <Users className="w-3.5 h-3.5 text-slate-500" />
-              <span>{studentMetrics.length} تلميذ(ة)</span>
+              <span>{arCount(studentMetrics.length, ARABIC_NOUNS.student)}(ة)</span>
             </span>
           </div>
 
@@ -2159,7 +2160,7 @@ export default function Analysis() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-black text-indigo-950">🗂️ تحديد أقسام متعددة (تقارير مدمجة لمجموعتين أو أكثر):</span>
                   <span className="text-[11px] font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200">
-                    {selectedMultiClasses.filter(c => classNames.includes(c)).length} أقسام محددة ({studentMetrics.length} تلميذ)
+                    {selectedMultiClasses.filter(c => classNames.includes(c)).length} أقسام محددة ({arCount(studentMetrics.length, ARABIC_NOUNS.student)})
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -2225,7 +2226,7 @@ export default function Analysis() {
                       <span>{isChecked ? '☑️' : '⬜'}</span>
                       <span>{cName}</span>
                       <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isChecked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                        {count} تلميذ
+                        {arCount(count, ARABIC_NOUNS.student)}
                       </span>
                     </button>
                   );
@@ -2944,7 +2945,7 @@ export default function Analysis() {
                               <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} allowDecimals={false} />
                               <Tooltip
                                 contentStyle={{ background: '#0f172a', border: 'none', borderRadius: '10px', color: '#fff', fontSize: '12px', direction: 'rtl' }}
-                                formatter={(value: any, _name: any, item: any) => [`${value} تلميذ (${item.payload.pct}%)`, 'العدد']}
+                                formatter={(value: any, _name: any, item: any) => [`${arCount(value, ARABIC_NOUNS.student)} (${item.payload.pct}%)`, 'العدد']}
                               />
                               <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                                 {distributionData.map((entry, index) => (
@@ -3104,7 +3105,7 @@ export default function Analysis() {
                       onClick={() => setConsolidatedMomentumFilter('all')}
                       className="mt-3 w-full py-1.5 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 cursor-pointer transition-colors"
                     >
-                      إظهار جميع الفئات ({annualConsolidatedStats.studentProgressRows.length} تلميذ)
+                      إظهار جميع الفئات ({arCount(annualConsolidatedStats.studentProgressRows.length, ARABIC_NOUNS.student)})
                     </button>
                   )}
                 </div>
@@ -3223,7 +3224,7 @@ export default function Analysis() {
                             {tier.badge}
                           </span>
                           <span className="font-mono text-xs font-black text-slate-800">
-                            {tier.students.length} تلميذ(ة)
+                            {arCount(tier.students.length, ARABIC_NOUNS.student)}(ة)
                           </span>
                         </div>
                         <div className="text-xs font-black text-slate-900">{tier.title}</div>
@@ -3267,7 +3268,7 @@ export default function Analysis() {
                           if (typeof (window as any).openExtraSupportSessionModal === 'function') {
                             (window as any).openExtraSupportSessionModal(targetCls, {
                               title: `معالجة بيداغوجية مخصصة: ${tier.badge} — ${tier.title}`,
-                              reason: `خطة دعم مولدة تلقائياً من نتائج الفروض الممسوحة (${tier.students.length} تلميذ)`,
+                              reason: `خطة دعم مولدة تلقائياً من نتائج الفروض الممسوحة (${arCount(tier.students.length, ARABIC_NOUNS.student)})`,
                               beneficiaries: `${tier.badge}: ${studentNames || 'تلاميذ الفئة المستهدفة'}`,
                               type: 'soutien',
                               summary: `• الفئة المستهدفة: ${tier.title} (${tier.badge}).\n• استراتيجية التدخل: ${tier.strategy}.\n• أنشطة الدعم المبرمجة:\n  1) ${tier.activities[0]}\n  2) ${tier.activities[1]}`,
@@ -3819,7 +3820,7 @@ export default function Analysis() {
                   <div className="p-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
                     <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                       <TableIcon className="w-4 h-4 text-blue-600" />
-                      <span>كشف نتائج وتطور التلاميذ ({filteredStudents.length} تلميذ)</span>
+                      <span>كشف نتائج وتطور التلاميذ ({arCount(filteredStudents.length, ARABIC_NOUNS.student)})</span>
                     </span>
                     <span className="text-[11px] text-slate-400">
                       اضغط على رأس أي عمود للترتيب تصاعدياً أو تنازلياً
@@ -4295,7 +4296,7 @@ export default function Analysis() {
                       <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} allowDecimals={false} />
                       <Tooltip
                         contentStyle={{ background: '#0f172a', border: 'none', borderRadius: '10px', color: '#fff', fontSize: '12px', direction: 'rtl' }}
-                        formatter={(val: any, _name: any, item: any) => [`${val} تلميذ (${item.payload.pct}%)`, 'العدد']}
+                        formatter={(val: any, _name: any, item: any) => [`${arCount(val, ARABIC_NOUNS.student)} (${item.payload.pct}%)`, 'العدد']}
                       />
                       <Bar dataKey="count" radius={[8, 8, 0, 0]}>
                         {distributionData.map((entry, index) => (
@@ -4389,7 +4390,7 @@ export default function Analysis() {
                     <h3 className="text-base font-black text-rose-950 flex items-center gap-2">
                       <span>منظومة الرصد الاستباقي للتعثر والتدخل العلاجي</span>
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
-                        {cohortStats.atRisk} تلميذ(ة) دون العتبة
+                        {arCount(cohortStats.atRisk, ARABIC_NOUNS.student)}(ة) دون العتبة
                       </span>
                     </h3>
                     <p className="text-xs text-slate-600 mt-1">

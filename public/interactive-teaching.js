@@ -381,7 +381,7 @@
         } else if (totalAbsences === 0) {
             summaryString = `سجل مواظبة مثالي لقسم [${targetClass}] خلال شهر ${targetMonth}: لم تُسجل أي حالة غياب حتى الآن (معدل الغياب: 0%).`;
         } else {
-            summaryString = `معدل الغياب الشهري لقسم [${targetClass}] لشهر ${targetMonth} يبلغ ${monthlyAbsenceRate}% (بإجمالي ${totalAbsences} غياباً و${totalAbsenceHours} ساعة). الأسبوع الأكثر غياباً هو ${peakWeek.label} (${peakWeek.daysRange}) بمجموع ${peakWeek.absences} حالة غياب.`;
+            summaryString = `معدل الغياب الشهري لقسم [${targetClass}] لشهر ${targetMonth} يبلغ ${monthlyAbsenceRate}% (بإجمالي ${totalAbsences} غياباً و${window.arCount ? window.arCount(totalAbsenceHours, 'hour') : totalAbsenceHours + ' ساعة'}). الأسبوع الأكثر غياباً هو ${peakWeek.label} (${peakWeek.daysRange}) بمجموع ${peakWeek.absences} حالة غياب.`;
         }
 
         return {

@@ -4419,7 +4419,7 @@
                 : 'عرض كافة الدروس';
         }
         if (toggleCountBadge) {
-            toggleCountBadge.textContent = `${syncState.totalPlannedLessons} درس`;
+            toggleCountBadge.textContent = `${window.arCount ? window.arCount(syncState.totalPlannedLessons, 'lesson') : syncState.totalPlannedLessons + ' درس'}`;
             toggleCountBadge.style.background = expandedFlag ? '#e2e8f0' : 'rgba(255, 255, 255, 0.22)';
             toggleCountBadge.style.color = expandedFlag ? '#0f172a' : '#ffffff';
         }
@@ -4471,7 +4471,7 @@
                         <div class="sc-prog-kpi-card" style="background: #f8fafc; border: 1px solid #e2e8f0; border-right: 3.5px solid #2563eb; border-radius: 9px; padding: 8px 11px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #475569; font-weight: 800;">
                                 <span>حصيلة الدروس المقررة</span>
-                                <span style="background: #eff6ff; color: #1d4ed8; padding: 1px 6px; border-radius: 4px; font-weight: 900;">${syncState.totalPlannedLessons} درس</span>
+                                <span style="background: #eff6ff; color: #1d4ed8; padding: 1px 6px; border-radius: 4px; font-weight: 900;">${window.arCount ? window.arCount(syncState.totalPlannedLessons, 'lesson') : syncState.totalPlannedLessons + ' درس'}</span>
                             </div>
                             <div style="font-size: 0.92rem; font-weight: 900; color: #0f172a; margin-top: 3px;">
                                 <span style="color: #059669;">${syncState.completedLessonsCount} مكتمل</span> · <span style="color: #2563eb;">${syncState.inProgressLessonsCount} جارٍ</span>
@@ -4724,7 +4724,7 @@
                     if (s1List.length > 0) {
                         groupedHtml += `
                             <div style="display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #1e3a8a, #1d4ed8); color: #ffffff; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; margin-top: 2px;">
-                                <span>📘 الأسدس الأول (الدورة الأولى — الأسابيع أ1 إلى أ17 · ${s1List.length} دروس)</span>
+                                <span>📘 الأسدس الأول (الدورة الأولى — الأسابيع أ1 إلى أ17 · ${window.arCount ? window.arCount(s1List.length, 'lesson') : s1List.length + ' دروس'})</span>
                                 <span style="background: rgba(255,255,255,0.2); padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums;">نسبة إنجاز الأسدس 1: ${s1Pct}%</span>
                             </div>
                             ${s1List.map(renderLessonCardItem).join('')}
@@ -4733,7 +4733,7 @@
                     if (s2List.length > 0) {
                         groupedHtml += `
                             <div style="display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #0f172a, #334155); color: #ffffff; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; margin-top: 6px;">
-                                <span>📗 الأسدس الثاني (الدورة الثانية — الأسابيع أ18 إلى أ34 · ${s2List.length} دروس)</span>
+                                <span>📗 الأسدس الثاني (الدورة الثانية — الأسابيع أ18 إلى أ34 · ${window.arCount ? window.arCount(s2List.length, 'lesson') : s2List.length + ' دروس'})</span>
                                 <span style="background: rgba(255,255,255,0.2); padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums;">نسبة إنجاز الأسدس 2: ${s2Pct}%</span>
                             </div>
                             ${s2List.map(renderLessonCardItem).join('')}
@@ -4900,7 +4900,7 @@
                 return `
                     <div style="margin-bottom:8px;">
                         <div style="font-size:0.73rem; font-weight:800; color:#475569; background:#f1f5f9; padding:4px 10px; border-radius:6px; margin-bottom:6px;">
-                            ${esc(trkLabel)} — ${esc(semTitle)} (${semLessons.length} دروس)
+                            ${esc(trkLabel)} — ${esc(semTitle)} (${window.arCount ? window.arCount(semLessons.length, 'lesson') : semLessons.length + ' دروس'})
                         </div>
                         <div style="display:flex; flex-direction:column; gap:5px;">
                             ${semLessons.map(ls => {
@@ -5513,7 +5513,7 @@
                 maxPoints: 20,
                 points: ptsRegularity,
                 passed: ptsRegularity === 20,
-                detail: logs.length === 0 ? 'لا توجد حصص مدونة للقسم بعد' : `آخر تدوين: ${lastDateStr || '-'} (${logs.length} حصة · ${Math.round(totalHours * 10) / 10} س)`,
+                detail: logs.length === 0 ? 'لا توجد حصص مدونة للقسم بعد' : `آخر تدوين: ${lastDateStr || '-'} (${window.arCount ? window.arCount(logs.length, 'session') : logs.length + ' حصة'} · ${Math.round(totalHours * 10) / 10} س)`,
                 actionLabel: 'إضافة حصة جديدة',
                 actionJs: 'if(window.prepareSmartNextSession) window.prepareSmartNextSession();'
             },
@@ -5545,7 +5545,7 @@
                 maxPoints: 15,
                 points: ptsCurriculum,
                 passed: ptsCurriculum === 15,
-                detail: `الإنجاز الفعلي: ${syncState.overallProgressPct || 0}% مقابل المفترض: ${syncState.expectedAnnualPct || 0}% (${syncState.completedAxesCount}/${syncState.totalPlannedAxes} محور)`,
+                detail: `الإنجاز الفعلي: ${syncState.overallProgressPct || 0}% مقابل المفترض: ${syncState.expectedAnnualPct || 0}% (${syncState.completedAxesCount}/${window.arCount ? window.arCount(syncState.totalPlannedAxes, 'axis') : syncState.totalPlannedAxes + ' محور'})`,
                 actionLabel: 'عرض الخط الزمني',
                 actionJs: "window.StructuredCahier.setMode('timeline');"
             },
@@ -5719,7 +5719,7 @@
                                 <div style="width:${c.pct}%; height:100%; background:${c.gapCount > 0 ? '#f59e0b' : '#059669'};"></div>
                             </div>
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.72rem; color:#475569;">
-                                <span>${c.sessionsCount} حصة · ${c.totalHours} س</span>
+                                <span>${window.arCount ? window.arCount(c.sessionsCount, 'session') : c.sessionsCount + ' حصة'} · ${c.totalHours} س</span>
                                 ${c.gapCount > 0 ? `
                                     <button type="button" onclick="window.StructuredCahier.syncMissingFromLeader('${escJsAttr(c.className)}', '${escJsAttr(cmp.leaderClass)}')" style="padding:2px 8px; border-radius:5px; border:1px solid #d97706; background:#fffbeb; color:#92400e; font-family:'Cairo',sans-serif; font-size:0.71rem; font-weight:800; cursor:pointer;">
                                         ⚡ استدراك الفارق (${c.gapCount})
@@ -5836,7 +5836,7 @@
                         </div>
                         <div class="sc-note142-pill">
                             <span>حصص التصحيح وتحليل الأخطاء</span>
-                            <strong>${nt.correctionLogsCount} حصة</strong>
+                            <strong>${window.arCount ? window.arCount(nt.correctionLogsCount, 'session') : nt.correctionLogsCount + ' حصة'}</strong>
                         </div>
                         <div class="sc-note142-pill">
                             <span>الواجبات المنزلية المصححة</span>
@@ -5844,7 +5844,7 @@
                         </div>
                         <div class="sc-note142-pill">
                             <span>الدعم التربوي والملحق</span>
-                            <strong>${nt.remedialLogsCount} حصة · ${nt.annexPart4Done} بند</strong>
+                            <strong>${window.arCount ? window.arCount(nt.remedialLogsCount, 'session') : nt.remedialLogsCount + ' حصة'} · ${nt.annexPart4Done} بند</strong>
                         </div>
                     </div>
                     ${renderNote142ExamLedgerHtml(r.examLedger, cls)}
@@ -5999,7 +5999,7 @@
                         </label>
                         <label style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 9px; border-radius:7px; color:#1d4ed8; font-weight:800; cursor:pointer;">
                             <input type="checkbox" id="scIncludeGuidanceNotesInAdminReportCheck" ${state.includeGuidanceNotesInAdminReport ? 'checked' : ''} onchange="window.StructuredCahier.toggleIncludeGuidanceNotesInAdminReport(this.checked)" style="width:14px; height:14px; accent-color:#1d4ed8; margin:0; cursor:pointer;" />
-                            <span>تضمين الملاحظات التوجيهية بالتقرير الإداري (${cahierSummaryForAdmin.completedAxesCount}/${cahierSummaryForAdmin.totalPlannedAxes} محور · ${cahierSummaryForAdmin.completedParagraphsCount}/${cahierSummaryForAdmin.totalPlannedParagraphs} فقرة)</span>
+                            <span>تضمين الملاحظات التوجيهية بالتقرير الإداري (${cahierSummaryForAdmin.completedAxesCount}/${window.arCount ? window.arCount(cahierSummaryForAdmin.totalPlannedAxes, 'axis') : cahierSummaryForAdmin.totalPlannedAxes + ' محور'} · ${cahierSummaryForAdmin.completedParagraphsCount}/${cahierSummaryForAdmin.totalPlannedParagraphs} فقرة)</span>
                         </label>
                     </div>
 
@@ -6305,7 +6305,7 @@
                     <span aria-hidden="true">·</span>
                     <span>المذكرة 142-08: <strong style="color:#b45309;">${esc(officialMeta.examTarget)}</strong></span>
                     <span aria-hidden="true">·</span>
-                    <span style="color:#047857; font-weight:800;">🔄 متزامن تلقائياً مع التوزيع السنوي الوزاري (${annualSyncState.completedAxesCount}/${annualSyncState.totalPlannedAxes} محور منجز)</span>
+                    <span style="color:#047857; font-weight:800;">🔄 متزامن تلقائياً مع التوزيع السنوي الوزاري (${annualSyncState.completedAxesCount}/${window.arCount ? window.arCount(annualSyncState.totalPlannedAxes, 'axis') : annualSyncState.totalPlannedAxes + ' محور'} منجز)</span>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;">
                     <div style="height:5px; background:#e2e8f0; border-radius:99px; overflow:hidden;" title="تقدم فقرات الدرس (${lessonPct}%)"><div style="width:${lessonPct}%; height:100%; background:#059669;"></div></div>
@@ -7247,7 +7247,7 @@
                                     </span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.75rem; color:#475569; font-weight:700; margin-top:5px; font-variant-numeric:tabular-nums;">
-                                    <span>📅 <strong>التوزيع السنوي المقترح:</strong> الأسبوع أ${ls.proposedStartWeek} إلى أ${ls.proposedEndWeek} (${ls.plannedHours} ساعات مقررة)</span>
+                                    <span>📅 <strong>التوزيع السنوي المقترح:</strong> الأسبوع أ${ls.proposedStartWeek} إلى أ${ls.proposedEndWeek} (${window.arCount ? window.arCount(ls.plannedHours, 'hour') : ls.plannedHours + ' ساعات'} مقررة)</span>
                                     <span aria-hidden="true">·</span>
                                     <span>✓ <strong>الإنجاز الفعلي:</strong> ${ls.loggedHours} س مدونة · ${ls.doneItems}/${ls.totalItems} عنصر (${ls.pct}%) · ${esc(actualWindowText)}</span>
                                     <span aria-hidden="true">·</span>
@@ -7325,7 +7325,7 @@
                     </div>
                     <div class="sc-tl-kpi-box" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px;">
                         <div style="font-size:0.74rem; color:#1d4ed8; font-weight:800;">المحاور والفقرات المنجزة</div>
-                        <div style="font-size:1.05rem; font-weight:900; color:#1e3a8a; margin-top:2px;">${td.completedAxesCount}/${td.totalPlannedAxes} محور · ${td.completedParagraphsCount}/${td.totalPlannedParagraphs} فقرة</div>
+                        <div style="font-size:1.05rem; font-weight:900; color:#1e3a8a; margin-top:2px;">${td.completedAxesCount}/${window.arCount ? window.arCount(td.totalPlannedAxes, 'axis') : td.totalPlannedAxes + ' محور'} · ${td.completedParagraphsCount}/${td.totalPlannedParagraphs} فقرة</div>
                     </div>
                     <div class="sc-tl-kpi-box" style="background:${td.globalPacingBg}; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;">
                         <div style="font-size:0.74rem; color:#475569; font-weight:800;">إيقاع الإنجاز مقابل التوزيع السنوي</div>
@@ -7583,7 +7583,7 @@
 
             if (typeof window.showAppToast === 'function') {
                 window.showAppToast(
-                    `✓ تم تصدير ${report.completedAxesCount} محور و${report.completedParagraphsCount} فقرة منجزة إلى التقرير الإداري الشامل${includeGuidanceNotes ? ' (مع الملاحظات التوجيهية)' : ''}`,
+                    `✓ تم تصدير ${window.arCount ? window.arCount(report.completedAxesCount, 'axis') : report.completedAxesCount + ' محور'} و${report.completedParagraphsCount} فقرة منجزة إلى التقرير الإداري الشامل${includeGuidanceNotes ? ' (مع الملاحظات التوجيهية)' : ''}`,
                     'success'
                 );
             }
@@ -7958,7 +7958,7 @@
             } catch (e) {}
 
             if (typeof window.showAppToast === 'function') {
-                window.showAppToast(`✓ تمت مزامنة ${logs.length} حصة وأنشطتها المنجزة للقسم «${cls}» وتصدير ملف منظومة مسار بنجاح`, 'success');
+                window.showAppToast(`✓ تمت مزامنة ${window.arCount ? window.arCount(logs.length, 'session') : logs.length + ' حصة'} وأنشطتها المنجزة للقسم «${cls}» وتصدير ملف منظومة مسار بنجاح`, 'success');
             }
 
             return {
@@ -8387,7 +8387,7 @@
 
             if (typeof window.showAppToast === 'function') {
                 const msg = targets.length > 1
-                    ? `✓ تم حفظ الحصة (${selectedKeys.length} عناصر) ومزامنتها تلقائياً مع التوزيع السنوي الوزاري لـ ${targets.length} أقسام`
+                    ? `✓ تم حفظ الحصة (${selectedKeys.length} عناصر) ومزامنتها تلقائياً مع التوزيع السنوي الوزاري لـ ${window.arCount ? window.arCount(targets.length, 'class') : targets.length + ' أقسام'}`
                     : `✓ تم حفظ الحصة (${selectedKeys.length} عناصر من «${lesson.title}») وتحديث حالة إنجاز المحور في التوزيع السنوي الوزاري`;
                 window.showAppToast(msg, 'success');
             }
@@ -8981,7 +8981,7 @@
 
             if (typeof window.showAppToast === 'function') {
                 const totalParas = adoptedLesson.axes.reduce((acc, a) => acc + (a.paragraphs ? a.paragraphs.length : 0), 0);
-                window.showAppToast(`✓ تم استيراد واعتماد درس «${adoptedLesson.title}» (${adoptedLesson.axes.length} محاور و ${totalParas} فقرات) في دفتر النصوص بنجاح`, 'success');
+                window.showAppToast(`✓ تم استيراد واعتماد درس «${adoptedLesson.title}» (${window.arCount ? window.arCount(adoptedLesson.axes.length, 'axis') : adoptedLesson.axes.length + ' محاور'} و ${totalParas} فقرات) في دفتر النصوص بنجاح`, 'success');
             }
 
             return adoptedLesson;

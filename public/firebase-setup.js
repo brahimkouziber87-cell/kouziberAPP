@@ -4476,7 +4476,7 @@ function getFolderItemCountSummary(folderId) {
   if (folderId === 'classes_students') {
     const clsCount = d.classes ? Object.keys(d.classes).length : 0;
     const stdCount = d.classes ? Object.values(d.classes).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0) : 0;
-    return `${clsCount} أقسام · ${stdCount} تلميذ`;
+    return `${window.arCount ? window.arCount(clsCount, 'class') : clsCount + ' أقسام'} · ${window.arCount ? window.arCount(stdCount, 'student') : stdCount + ' تلميذ'}`;
   }
   if (folderId === 'attendance_behavior') {
     const recCount = Array.isArray(d.records) ? d.records.length : 0;
@@ -4484,11 +4484,11 @@ function getFolderItemCountSummary(folderId) {
   }
   if (folderId === 'grades_exams') {
     const grdClasses = d.grades ? Object.keys(d.grades).length : 0;
-    return `${grdClasses} أقسام منقطة`;
+    return `${window.arCount ? window.arCount(grdClasses, 'class') : grdClasses + ' أقسام'} منقطة`;
   }
   if (folderId === 'textbook_curriculum') {
     const tbCount = Array.isArray(d.textbook) ? d.textbook.length : 0;
-    return `${tbCount} حصة بدفتر النصوص`;
+    return `${window.arCount ? window.arCount(tbCount, 'session') : tbCount + ' حصة'} بدفتر النصوص`;
   }
   if (folderId === 'library_resources') {
     const libCount = Array.isArray(d.library) ? d.library.length : 0;

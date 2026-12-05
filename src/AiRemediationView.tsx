@@ -15,6 +15,7 @@ import {
   RefreshCw,
   QrCode
 } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 const ALLOWED_AI_REPORT_TAGS = new Set([
   'p', 'br', 'div', 'span', 'strong', 'b', 'em', 'i', 'u',
@@ -777,8 +778,8 @@ export default function AiRemediationView({
 
     const prefillData = {
       title: `حصة معالجة ودعم مخصصة: ${tier.badgeCode} — ${tier.title}`,
-      reason: `معالجة بيداغوجية مبنية على نتائج ${scannedExamSourceLabel} (${tier.students.length} تلميذ في هذه الفئة)`,
-      beneficiaries: `${tier.badgeCode} (${tier.students.length} تلميذ): ${studentNames || 'تلاميذ الفئة المستهدفة'}`,
+      reason: `معالجة بيداغوجية مبنية على نتائج ${scannedExamSourceLabel} (${arCount(tier.students.length, ARABIC_NOUNS.student)} في هذه الفئة)`,
+      beneficiaries: `${tier.badgeCode} (${arCount(tier.students.length, ARABIC_NOUNS.student)}): ${studentNames || 'تلاميذ الفئة المستهدفة'}`,
       type: 'soutien',
       summary: `• الفئة المستهدفة: ${tier.title} (${tier.thresholdLabel}).\n• التشخيص الديداكتيكي من الفروض الممسوحة: ${tier.diagnosticSummary}\n• استراتيجية المعالجة والتفييء: ${tier.pedagogicalStrategy} (${tier.groupingMode}).\n• أنشطة الدعم المخصصة المنجزة:\n  1) ${tier.proposedActivities[0]?.title}: ${tier.proposedActivities[0]?.description}\n  2) ${tier.proposedActivities[1]?.title}: ${tier.proposedActivities[1]?.description}\n• التمرين التطبيقي المعالج:\n${tier.customExercise}\n• مؤشر التحقق: ${tier.successIndicator}`,
       duration: '2'
@@ -881,7 +882,7 @@ export default function AiRemediationView({
             <div style="margin-top:4px; font-size:8pt; color:#166534;"><b>✓ مؤشر التحقق والتقويم:</b> ${esc(tier.successIndicator)}</div>
         </div>
 
-        <div style="font-weight:900; color:#1e3a8a; margin-top:8px;">👥 لائحة التلاميذ المستهدفين في ${esc(tier.badgeCode)} (${tier.students.length} تلميذ):</div>
+        <div style="font-weight:900; color:#1e3a8a; margin-top:8px;">👥 لائحة التلاميذ المستهدفين في ${esc(tier.badgeCode)} (${arCount(tier.students.length, ARABIC_NOUNS.student)}):</div>
         <table>
             <thead>
                 <tr>
@@ -1137,7 +1138,7 @@ export default function AiRemediationView({
         </div>
         <div style="text-align: center;">
             <div style="font-weight: 900; font-size: 12.5pt; color: #1e3a8a;">خطة المعالجة البيداغوجية المولدة تلقائياً بناءً على نتائج الفروض الممسوحة (المذكرة 142-08)</div>
-            <div style="font-size: 8pt; color: #64748b;">القسم: <b>${esc(clsName)}</b> • المرجع: <b>${esc(scannedExamSourceLabel)}</b> • إجمالي المتعثرين: <b>${diagnosedStudents.length} تلميذ</b></div>
+            <div style="font-size: 8pt; color: #64748b;">القسم: <b>${esc(clsName)}</b> • المرجع: <b>${esc(scannedExamSourceLabel)}</b> • إجمالي المتعثرين: <b>${arCount(diagnosedStudents.length, ARABIC_NOUNS.student)}</b></div>
         </div>
         <div style="text-align: left; font-size: 8pt;">
             <div>الأستاذ: <b>${esc(teacherName)}</b></div>
@@ -1477,7 +1478,7 @@ export default function AiRemediationView({
                   <div className="h-full rounded-full transition-all" style={{ width: `${ax.masteryPct}%`, backgroundColor: ax.color }} />
                 </div>
                 <div className="flex items-center justify-between text-[11px] pt-1 text-slate-600">
-                  <span>المتعثرون في هذا التمرين: <b>{ax.strugglingCount} تلميذ</b></span>
+                  <span>المتعثرون في هذا التمرين: <b>{arCount(ax.strugglingCount, ARABIC_NOUNS.student)}</b></span>
                   <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-indigo-700">{ax.targetTier}</span>
                 </div>
               </div>
@@ -1605,7 +1606,7 @@ export default function AiRemediationView({
                       <div>
                         <div className="text-[11px] font-black text-slate-700 mb-1.5 flex items-center justify-between">
                           <span>👥 تلاميذ هذه الفئة المرصودون من الفروض الممسوحة:</span>
-                          <span className="font-mono text-slate-500">{tier.students.length} تلميذ</span>
+                          <span className="font-mono text-slate-500">{arCount(tier.students.length, ARABIC_NOUNS.student)}</span>
                         </div>
                         {tier.students.length === 0 ? (
                           <div className="text-[11px] text-emerald-700 bg-emerald-50/70 border border-emerald-200 rounded-lg p-2 text-center font-bold">

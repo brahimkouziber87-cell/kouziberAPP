@@ -5686,7 +5686,7 @@
                     filteredStrip.style.display = 'flex';
                     filteredStrip.innerHTML = `
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span style="font-weight:900; color:#1d4ed8;">🔍 نتائج التصفية الحالية: <b>${studentStats.length}</b> من أصل ${totalGroupCount} تلميذ</span>
+                            <span style="font-weight:900; color:#1d4ed8;">🔍 نتائج التصفية الحالية: <b>${studentStats.length}</b> من أصل ${window.arCount ? window.arCount(totalGroupCount, 'student') : totalGroupCount + ' تلميذ'}</span>
                             <span style="color:#64748b;">•</span>
                             <span>الساعات: <b>${filtHours} س</b></span>
                             <span style="color:#64748b;">•</span>
@@ -7110,7 +7110,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <h4 style="font-size:0.88rem; color:#334155; margin:0; font-family:'Cairo', sans-serif; display:flex; align-items:center; gap:6px; font-weight: 800;">
                         <span class="ui-icon" style="color:#3b82f6;"><span data-lucide="calendar" data-size="15"></span></span>
-                        <span>سجل الحصص السابقة للتلميذ (${sortedSessions.length} حصة):</span>
+                        <span>سجل الحصص السابقة للتلميذ (${window.arCount ? window.arCount(sortedSessions.length, 'session') : sortedSessions.length + ' حصة'}):</span>
                     </h4>
                     <span style="font-size:0.78rem; background:#eff6ff; color:#1d4ed8; font-weight:800; padding:3px 9px; border-radius:6px; border: 1px solid #bfdbfe;">مجموع الساعات: ${totalAllHours} س</span>
                 </div>
@@ -9990,7 +9990,7 @@
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: #ffffff; border: 1px solid #ccfbf1; border-radius: 10px; padding: 10px 14px;">
                         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                             <span style="font-size: 0.78rem; font-weight: 900; color: #134e4a; background: #f0fdfa; padding: 3px 10px; border-radius: 9999px; border: 1px solid #99f6e4;">📚 ${lessons.length} درساً</span>
-                            <span style="font-size: 0.78rem; font-weight: 800; color: #047857; background: #ecfdf5; padding: 3px 10px; border-radius: 9999px; border: 1px solid #a7f3d0;">✅ ${coveredLessons} درس مزود بموارد</span>
+                            <span style="font-size: 0.78rem; font-weight: 800; color: #047857; background: #ecfdf5; padding: 3px 10px; border-radius: 9999px; border: 1px solid #a7f3d0;">✅ ${window.arCount ? window.arCount(coveredLessons, 'lesson') : coveredLessons + ' درس'} مزود بموارد</span>
                             <span style="font-size: 0.78rem; font-weight: 800; color: #b91c1c; background: #fef2f2; padding: 3px 10px; border-radius: 9999px; border: 1px solid #fecaca;">📄 ${totalPdfs} ملف PDF</span>
                             <span style="font-size: 0.78rem; font-weight: 800; color: #1d4ed8; background: #eff6ff; padding: 3px 10px; border-radius: 9999px; border: 1px solid #bfdbfe;">🎬 ${totalVideos} فيديو توضيحي</span>
                         </div>

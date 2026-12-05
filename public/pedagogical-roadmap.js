@@ -756,7 +756,7 @@
                             <span>الأقسام المسندة للمنظومة</span>
                         </div>
                         <div style="font-size: 1.4rem; font-weight: 900; color: #34d399; margin-bottom: 2px;">
-                            ${assignedClasses.length} أقسام
+                            ${window.arCount ? window.arCount(assignedClasses.length, 'class') : assignedClasses.length + ' أقسام'}
                         </div>
                         <div style="font-size: 0.72rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             ${assignedClasses.slice(0, 3).join('، ')}${assignedClasses.length > 3 ? '...' : ''}

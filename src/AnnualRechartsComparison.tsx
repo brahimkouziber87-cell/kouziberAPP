@@ -23,6 +23,7 @@ import {
   Filter,
   Layers,
 } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 interface StudentProgressionItem {
   id: string | number;
@@ -1009,7 +1010,7 @@ export const AnnualRechartsComparison: React.FC<{
           <div className="flex items-center justify-between flex-wrap gap-2 mb-2.5">
             <div className="flex items-center gap-1.5 text-xs font-black text-emerald-900">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>لوحة شرف التطور الإيجابي في القسم ({positiveStudents.length} تلميذ متحسن بين د1 ود2):</span>
+              <span>لوحة شرف التطور الإيجابي في القسم ({arCount(positiveStudents.length, ARABIC_NOUNS.student)} متحسن بين د1 ود2):</span>
             </div>
             <span className="text-[11px] font-semibold text-slate-500">
               انقر على بطاقة التلميذ لعرض منحنى تطوره الفردي أسفله

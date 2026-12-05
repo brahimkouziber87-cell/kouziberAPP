@@ -2663,7 +2663,7 @@
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
                         <div style="font-size: 0.72rem; color: #64748b; font-weight: 800;">الحصة الأسبوعية الرسمية</div>
                         <div style="font-size: 1.05rem; font-weight: 900; color: #1e3a8a; margin-top: 2px;">${levelData.weeklyHours || '-'} ساعات / أسبوع</div>
-                        <div style="font-size: 0.69rem; color: #475569; margin-top: 2px;">إجمالي سنوي: ${levelData.totalOfficialHours} ساعة (34 أسبوعاً)</div>
+                        <div style="font-size: 0.69rem; color: #475569; margin-top: 2px;">إجمالي سنوي: ${window.arCount ? window.arCount(levelData.totalOfficialHours, 'hour') : levelData.totalOfficialHours + ' ساعة'} (34 أسبوعاً)</div>
                     </div>
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
                         <div style="font-size: 0.72rem; color: #64748b; font-weight: 800;">المعامل الرسمي للمادة</div>
@@ -2683,7 +2683,7 @@
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
                         <div style="font-size: 0.72rem; color: #64748b; font-weight: 800;">توزيع الدروس والغلاف الفعلي</div>
                         <div style="font-size: 1.05rem; font-weight: 900; color: #0f172a; margin-top: 2px;">${totalLessonsCount} درساً (${totalLessonHours} س)</div>
-                        <div style="font-size: 0.69rem; color: #475569; margin-top: 2px;">الأسدوس 1: ${s1Lessons.length} دروس (${s1Hours}س) · الأسدوس 2: ${s2Lessons.length} دروس (${s2Hours}س)</div>
+                        <div style="font-size: 0.69rem; color: #475569; margin-top: 2px;">الأسدوس 1: ${window.arCount ? window.arCount(s1Lessons.length, 'lesson') : s1Lessons.length + ' دروس'} (${s1Hours}س) · الأسدوس 2: ${window.arCount ? window.arCount(s2Lessons.length, 'lesson') : s2Lessons.length + ' دروس'} (${s2Hours}س)</div>
                     </div>
                 </div>
 
@@ -3068,7 +3068,7 @@
                             <!-- Official Axes List -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
                                 <div style="font-size: 0.78rem; font-weight: 800; color: #1e3a8a; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                                    <span>المحاور البيداغوجية المقررة (${lesson.axes.length} محاور):</span>
+                                    <span>المحاور البيداغوجية المقررة (${window.arCount ? window.arCount(lesson.axes.length, 'axis') : lesson.axes.length + ' محاور'}):</span>
                                     ${targetClass ? `<span style="font-size: 0.72rem; color: #059669; font-weight: 700;">منجز: ${taughtAxesCount}/${totalAxes}</span>` : ''}
                                 </div>
                                 <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -3324,7 +3324,7 @@
 
                 <div class="title-banner">
                     <h2>التوزيع السنوي لمقرر مادة الرياضيات وبرمجة فروض المراقبة المستمرة</h2>
-                    <p>المستوى: ${levelData.name} • الغلاف الزمني الرسمي: ${levelData.totalOfficialHours} ساعة (${levelData.weeklyHours || '-'} س أسبوعياً • المعامل: ${levelData.coefficient || '-'})</p>
+                    <p>المستوى: ${levelData.name} • الغلاف الزمني الرسمي: ${window.arCount ? window.arCount(levelData.totalOfficialHours, 'hour') : levelData.totalOfficialHours + ' ساعة'} (${levelData.weeklyHours || '-'} س أسبوعياً • المعامل: ${levelData.coefficient || '-'})</p>
                 </div>
 
                 <div class="note142-box">
@@ -3646,7 +3646,7 @@
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px;">
                         <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px 12px;">
                             <div style="font-size:0.72rem; color:#6d28d9; font-weight:800;">الغلاف الزمني الوزاري المحلل</div>
-                            <div style="font-size:1.15rem; font-weight:900; color:#5b21b6; margin-top:2px;">${res.totalOfficialHours} ساعة (${res.weeklyHours || '-'}س/أسبوع)</div>
+                            <div style="font-size:1.15rem; font-weight:900; color:#5b21b6; margin-top:2px;">${window.arCount ? window.arCount(res.totalOfficialHours, 'hour') : res.totalOfficialHours + ' ساعة'} (${res.weeklyHours || '-'}س/أسبوع)</div>
                             <div style="font-size:0.68rem; color:#7c3aed; margin-top:2px;">34 أسبوعاً دراسياً | المعامل: ${res.coefficient || '-'}</div>
                         </div>
                         <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:10px 12px;">

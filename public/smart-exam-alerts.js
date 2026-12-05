@@ -337,7 +337,7 @@
             if (headerPill.textContent !== newText) {
                 headerPill.textContent = newText;
             }
-            const newTitle = `العد التنازلي لموعد ${nextExam.title} (${nextExam.startDate}): ${cd.days} يوم و ${cd.hours} ساعة و ${cd.minutes} دقيقة`;
+            const newTitle = `العد التنازلي لموعد ${nextExam.title} (${nextExam.startDate}): ${cd.days} يوم و ${window.arCount ? window.arCount(cd.hours, 'hour') : cd.hours + ' ساعة'} و ${cd.minutes} دقيقة`;
             if (headerPill.title !== newTitle) {
                 headerPill.title = newTitle;
             }
@@ -1170,7 +1170,7 @@
                             </div>
                             <div style="font-size: 0.78rem; color: #475569; margin-top: 4px;">
                                 ${count > 0
-                                    ? `<span style="color: #dc2626; font-weight: 700;">⚠️ تم رصد ${count} تلاميذ لديهم غيابات متكررة أو تعثر بيداغوجي بالقسم</span>`
+                                    ? `<span style="color: #dc2626; font-weight: 700;">⚠️ تم رصد ${window.arCount ? window.arCount(count, 'student') : count + ' تلاميذ'} لديهم غيابات متكررة أو تعثر بيداغوجي بالقسم</span>`
                                     : `<span style="color: #059669; font-weight: 700;">✅ لا توجد غيابات مقلقة بالقسم المعني</span>`}
                             </div>
                             <div style="margin-top: 6px; max-width: 100%;">
@@ -1298,7 +1298,7 @@
                         </div>
                         <div style="font-size: 0.84rem; color: #1e293b; margin-top: 4px; font-weight: 700; line-height: 1.4;">
                             ${count > 0
-                                ? `تم رصد <strong style="color: #dc2626;">${count} تلاميذ</strong> لديهم غيابات متكررة بأقسام الفرض، مما قد يعرضهم للتعثر الدراسي.`
+                                ? `تم رصد <strong style="color: #dc2626;">${window.arCount ? window.arCount(count, 'student') : count + ' تلاميذ'}</strong> لديهم غيابات متكررة بأقسام الفرض، مما قد يعرضهم للتعثر الدراسي.`
                                 : `جميع التلاميذ في الأقسام المعنية ملتزمون بالمواظبة ولا توجد غيابات مقلقة.`}
                         </div>
                         <div style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">
@@ -1482,7 +1482,7 @@
                     </div>
                     <div style="background: #fff; border: 1px solid #e2e8f0; border-right: 4px solid #0284c7; border-radius: 8px; padding: 10px 12px;">
                         <div style="font-size: 0.72rem; color: #0369a1; font-weight: 700;">إجمالي التلاميذ المقترحين</div>
-                        <div style="font-size: 1.3rem; font-weight: 800; color: #0284c7;">${students.length} تلميذ</div>
+                        <div style="font-size: 1.3rem; font-weight: 800; color: #0284c7;">${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'}</div>
                     </div>
                 </div>
             `;
@@ -1507,7 +1507,7 @@
             let rowsHtml = '';
             students.forEach((std, idx) => {
                 const waText = encodeURIComponent(
-                    `السلام عليكم ورحمة الله، ولي أمر التلميذ(ة) ${std.name} (${std.className}).\nنحيطكم علماً باقتراب موعد إجراء "${exam.title}" يوم ${exam.startDate}.\nنظراً لتسجيل غياب متكرر بلغ (${std.totalAbsent} ساعة منها ${std.unjustifiedHours} غير مبررة)، نرجو حث التلميذ(ة) على مضاعفة المراجعة واستدراك الدروس السابقة لتحقيق نتائج إيجابية وموفقة.\n- أستاذ مادة الرياضيات.`
+                    `السلام عليكم ورحمة الله، ولي أمر التلميذ(ة) ${std.name} (${std.className}).\nنحيطكم علماً باقتراب موعد إجراء "${exam.title}" يوم ${exam.startDate}.\nنظراً لتسجيل غياب متكرر بلغ (${window.arCount ? window.arCount(std.totalAbsent, 'hour') : std.totalAbsent + ' ساعة'} منها ${std.unjustifiedHours} غير مبررة)، نرجو حث التلميذ(ة) على مضاعفة المراجعة واستدراك الدروس السابقة لتحقيق نتائج إيجابية وموفقة.\n- أستاذ مادة الرياضيات.`
                 );
 
                 rowsHtml += `
@@ -1561,7 +1561,7 @@
 
             listContainer.innerHTML = `
                 <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; color: #334155;">
-                    <div>قائمة التلاميذ المقترحين للدعم والمتابعة المسبقة (${students.length} تلميذ):</div>
+                    <div>قائمة التلاميذ المقترحين للدعم والمتابعة المسبقة (${window.arCount ? window.arCount(students.length, 'student') : students.length + ' تلميذ'}):</div>
                     <div style="font-size: 0.74rem; color: #64748b;">مرتبون حسب خطورة وتكرار الغياب</div>
                 </div>
                 <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px;">
