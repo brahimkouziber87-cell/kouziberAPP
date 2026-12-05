@@ -1133,10 +1133,15 @@ export default function Analysis() {
     }
     const totalTested = classAbsenceSuccessComparison.reduce((s, c) => s + c.overallTestedStudents, 0);
     const totalHours = classAbsenceSuccessComparison.reduce((s, c) => s + c.totalAbsentHours, 0);
-    const avgSuccess = parseFloat((classAbsenceSuccessComparison.reduce((s, c) => s + c.overallSuccessRate, 0) / classAbsenceSuccessComparison.length).toFixed(1));
+    // متوسط نسب الاستيفاء على الأقسام المرصودة نقطها فقط: قسم بلا نقط ليس نسبة 0%
+    // (كان المتوسط 20.1% بدل 60.2% مع 4 أقسام بلا نقط بعد)
+    const gradedClasses = classAbsenceSuccessComparison.filter((c) => c.overallTestedStudents > 0);
+    const avgSuccess = gradedClasses.length > 0
+      ? parseFloat((gradedClasses.reduce((s, c) => s + c.overallSuccessRate, 0) / gradedClasses.length).toFixed(1))
+      : 0;
     const avgAbsence = parseFloat((classAbsenceSuccessComparison.reduce((s, c) => s + c.absenceRatePercent, 0) / classAbsenceSuccessComparison.length).toFixed(1));
 
-    const sortedBySuccess = [...classAbsenceSuccessComparison].sort((a, b) => b.overallSuccessRate - a.overallSuccessRate);
+    const sortedBySuccess = [...gradedClasses].sort((a, b) => b.overallSuccessRate - a.overallSuccessRate);
     const sortedByDiscipline = [...classAbsenceSuccessComparison].sort((a, b) => a.absenceRatePercent - b.absenceRatePercent);
 
     return {
