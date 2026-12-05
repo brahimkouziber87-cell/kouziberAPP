@@ -4954,7 +4954,8 @@ test('Selective manthoma Merge v5.0.6: Underscore ARTS/SM Parity in React Analyt
     assert.ok(trendsSrc.includes("replace(/_/g, ' ')") && trendsSrc.includes('[12]?B?ARTS?'), 'AcademicYearPerformanceTrends must handle underscore ARTS/SM class codes');
     assert.ok(compModalSrc.includes("replace(/_/g, ' ')") && compModalSrc.includes('[12]?B?ARTS?'), 'AiComparativePerformanceModal must handle underscore ARTS class codes');
     assert.ok(annualCompSrc.includes("replace(/_/g, ' ')") && annualCompSrc.includes('[12]?B?ARTS?'), 'AnnualRechartsComparison must handle underscore ARTS class codes');
-    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.7'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.7');
+    const swVer = (swSrc.match(/const CACHE_NAME = 'prof-digital-v5\.0\.(\d+)'/) || [])[1];
+    assert.ok(swVer !== undefined && Number(swVer) >= 7, 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.7 or later');
 });
 
 

@@ -203,6 +203,30 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
   return res.status(403).json({ error: 'طلب من أصل غير مسموح به.' });
 }
 
+/**
+ * In dev mode Vite serves files from the project root, which would expose
+ * data/ (share secret, encrypted Gmail vault), server source, tests and local
+ * config. Only the app's own public paths may be reachable over HTTP.
+ */
+const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase-applet-config\.json|capacitor\.config\.\w+|metadata\.json)$/i;
+function blockInternalProjectPaths(req: express.Request, res: express.Response, next: express.NextFunction) {
+  let p = req.path || '/';
+  try {
+    p = decodeURIComponent(p);
+  } catch {
+    return res.status(400).end();
+  }
+  p = p.replace(/\\/g, '/');
+  // any dot-segment (.git, .claude, .env, .share-secret, ..) except .well-known and Vite's dep cache
+  const hasHiddenSegment = p
+    .split('/')
+    .some((seg) => seg.startsWith('.') && seg !== '.well-known' && !(seg === '.vite' && p.startsWith('/node_modules/.vite/')));
+  if (hasHiddenSegment || INTERNAL_PATH_RE.test(p)) {
+    return res.status(404).json({ error: 'غير موجود.' });
+  }
+  return next();
+}
+
 /** Validates a Host value so it can be embedded in a generated URL. */
 function sanitizeHost(rawHost: string | undefined, fallback: string): string {
   if (!rawHost) return fallback;
@@ -394,6 +418,7 @@ async function startServer() {
   };
 
   app.use(applySecurityHeaders);
+  app.use(blockInternalProjectPaths);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '15mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
@@ -4417,6 +4442,47 @@ ${JSON.stringify(payload, null, 2)}
   const CLOUD_SYNC_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
   const CLOUD_SYNC_COOKIE_NAME = 'prof_gmail_vault_session';
   const cloudSyncAuthAttemptLimiter = createAttemptLimiter(6, 15 * 60 * 1000);
+  // حد ثانٍ لكل بريد بغض النظر عن عنوان IP: يمنع تخمين القن السري بتدوير العناوين
+  const cloudSyncPerEmailAttemptLimiter = createAttemptLimiter(20, 60 * 60 * 1000);
+
+  // معرّفات عملاء OAuth المقبولة: يجب أن يكون رمز Google صادراً لهذا التطبيق نفسه (aud/azp)
+  // وإلا أمكن إعادة استعمال رمز صادر لتطبيق آخر لنفس الحساب للدخول إلى الخزنة.
+  const DEFAULT_GOOGLE_OAUTH_CLIENT_ID = '198994308173-59hour8oeloles5rqfniuhq02tgtr6cd.apps.googleusercontent.com';
+  const CLOUD_SYNC_ALLOWED_CLIENT_IDS = new Set(
+    [DEFAULT_GOOGLE_OAUTH_CLIENT_ID, process.env.GOOGLE_OAUTH_CLIENT_ID || '', ...(process.env.GOOGLE_OAUTH_ALLOWED_CLIENT_IDS || '').split(',')]
+      .map((v) => v.trim())
+      .filter(Boolean)
+  );
+  // اختياري: حصر المزامنة السحابية في بريد/برد محددة (المنظومة خاصة بصاحبها)
+  const CLOUD_SYNC_ALLOWED_EMAILS = new Set(
+    (process.env.CLOUD_SYNC_ALLOWED_EMAILS || '')
+      .split(',')
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  function isCloudSyncEmailAllowed(email: string): boolean {
+    return CLOUD_SYNC_ALLOWED_EMAILS.size === 0 || CLOUD_SYNC_ALLOWED_EMAILS.has(String(email || '').toLowerCase());
+  }
+
+  /** يتحقق من أن رمز الوصول صادر لأحد معرّفات عملاء هذا التطبيق وما يزال صالحاً. */
+  async function verifyGoogleAccessTokenAudience(accessToken: string): Promise<boolean> {
+    try {
+      const r = await fetch('https://oauth2.googleapis.com/tokeninfo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ access_token: accessToken }).toString(),
+      });
+      if (!r.ok) return false;
+      const info: any = await r.json();
+      const aud = String(info?.aud || '');
+      const azp = String(info?.azp || '');
+      const expiresIn = Number(info?.expires_in);
+      if (Number.isFinite(expiresIn) && expiresIn <= 0) return false;
+      return CLOUD_SYNC_ALLOWED_CLIENT_IDS.has(aud) || CLOUD_SYNC_ALLOWED_CLIENT_IDS.has(azp);
+    } catch {
+      return false;
+    }
+  }
 
   type GmailVaultAccountMeta = {
     email: string;
@@ -4694,6 +4760,11 @@ ${JSON.stringify(payload, null, 2)}
 
       // Mode 1: Verify real Google OAuth access_token via official Google userinfo endpoint
       if (googleAccessToken && typeof googleAccessToken === 'string' && googleAccessToken.length > 30) {
+        if (!(await verifyGoogleAccessTokenAudience(googleAccessToken))) {
+          return res.status(401).json({
+            error: 'رمز Google غير صادر لهذا التطبيق أو انتهت صلاحيته. إن كنت تستعمل معرّف عميل OAuth خاصاً فأضفه إلى GOOGLE_OAUTH_ALLOWED_CLIENT_IDS في إعدادات الخادم.',
+          });
+        }
         const gRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
           headers: { Authorization: `Bearer ${googleAccessToken}` },
         });
@@ -4702,8 +4773,11 @@ ${JSON.stringify(payload, null, 2)}
         }
         const gInfo: any = await gRes.json();
         const verifiedEmail = normalizeSyncEmailServer(gInfo?.email);
-        if (!verifiedEmail || gInfo?.email_verified === false) {
+        if (!verifiedEmail || gInfo?.email_verified !== true) {
           return res.status(401).json({ error: 'حساب Google لا يحتوي على بريد إلكتروني موثّق.' });
+        }
+        if (!isCloudSyncEmailAllowed(verifiedEmail)) {
+          return res.status(403).json({ error: 'هذا الحساب غير مخوّل لاستعمال المزامنة السحابية لهذه المنظومة.' });
         }
         const slotId = computeSyncSlotId(verifiedEmail);
         const nowIso = new Date().toISOString();
@@ -4752,12 +4826,19 @@ ${JSON.stringify(payload, null, 2)}
         return res.status(400).json({ error: 'يرجى إدخال قن المزامنة السحابي السري (4 أحرف أو أرقام على الأقل).' });
       }
 
+      if (!isCloudSyncEmailAllowed(cleanEmail)) {
+        return res.status(403).json({ error: 'هذا الحساب غير مخوّل لاستعمال المزامنة السحابية لهذه المنظومة.' });
+      }
+
       const limiterKey = `${req.ip || 'local'}|${cleanEmail}`;
-      const blockCheck = cloudSyncAuthAttemptLimiter.isBlocked(limiterKey);
-      if (blockCheck.blocked) {
-        res.setHeader('Retry-After', String(blockCheck.retryAfter));
+      const emailLimiterKey = `email|${cleanEmail}`;
+      const ipBlock = cloudSyncAuthAttemptLimiter.isBlocked(limiterKey);
+      const emailBlock = cloudSyncPerEmailAttemptLimiter.isBlocked(emailLimiterKey);
+      if (ipBlock.blocked || emailBlock.blocked) {
+        const retryAfter = Math.max(ipBlock.blocked ? ipBlock.retryAfter : 0, emailBlock.blocked ? emailBlock.retryAfter : 0);
+        res.setHeader('Retry-After', String(retryAfter));
         return res.status(429).json({
-          error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${blockCheck.retryAfter} ثانية ثم إعادة المحاولة.`,
+          error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${retryAfter} ثانية ثم إعادة المحاولة.`,
         });
       }
 
@@ -4766,7 +4847,16 @@ ${JSON.stringify(payload, null, 2)}
       const existingMeta = readVaultAccountMeta(slotId);
       let created = false;
 
-      if (!existingMeta || !existingMeta.pinHash || !existingMeta.pinSalt) {
+      // حساب موجود (أنشئ عبر Google أو له نسخة محفوظة) بلا قن سري: لا يجوز لأي كان تعيين قن له
+      // بمجرد معرفة البريد، وإلا استولى على الخزنة. تعيين القن يتم بعد الدخول عبر Google فقط.
+      const vaultAlreadyClaimed = !!existingMeta || fs.existsSync(getVaultBackupPath(slotId));
+      if (vaultAlreadyClaimed && (!existingMeta || !existingMeta.pinHash || !existingMeta.pinSalt)) {
+        return res.status(403).json({
+          error: 'هذا الحساب مرتبط بتسجيل الدخول عبر Google ولم يُعيَّن له قن مزامنة بعد. سجّل الدخول عبر Google أولاً ثم عيّن القن السري من نافذة المزامنة.',
+        });
+      }
+
+      if (!existingMeta) {
         const salt = crypto.randomBytes(16);
         const hash = crypto.pbkdf2Sync(cleanPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
         const freshMeta: GmailVaultAccountMeta = {
@@ -4788,11 +4878,13 @@ ${JSON.stringify(payload, null, 2)}
         const candidateBuf = crypto.pbkdf2Sync(cleanPin, saltBuf, iters, expectedBuf.length, 'sha256');
         if (candidateBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(candidateBuf, expectedBuf)) {
           cloudSyncAuthAttemptLimiter.recordFailure(limiterKey);
+          cloudSyncPerEmailAttemptLimiter.recordFailure(emailLimiterKey);
           return res.status(401).json({
             error: 'قن المزامنة السري غير مطابق لهذا البريد الإلكتروني. يرجى إدخال نفس القن السري المعتمد لحساب Gmail هذا.',
           });
         }
         cloudSyncAuthAttemptLimiter.clear(limiterKey);
+        cloudSyncPerEmailAttemptLimiter.clear(emailLimiterKey);
 
         if (newSyncPin) {
           const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
@@ -4940,6 +5032,17 @@ ${JSON.stringify(payload, null, 2)}
         middlewareMode: true,
         hmr: false,
         watch: null,
+        // serve only what the app needs; never data/, server source or local config
+        fs: {
+          strict: true,
+          allow: [
+            path.join(process.cwd(), 'src'),
+            path.join(process.cwd(), 'public'),
+            path.join(process.cwd(), 'node_modules'),
+            path.join(process.cwd(), 'index.html'),
+          ],
+          deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**', '**/data/**', '**/.claude/**', '**/.share-secret'],
+        },
       },
       appType: "spa",
     });
