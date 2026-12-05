@@ -4873,7 +4873,22 @@ test('Live 14-Tab QA Fixes v5.0.3: insertBefore fix, ttSync modal CSS, teacher-p
     assert.ok(appSrc.includes('_(?:hrs|hours|time|room|note)$') && appSrc.includes('structuredSlots'), 'getTodayScheduledSessionsForWeather must ignore numeric duration keys in db.timetable');
     assert.ok(appSrc.includes("badge.className = 'nav-tab-badge lesson-log-badge';") && styleSrc.includes('.nav-tab .lesson-log-badge'), 'lesson-log-badge must be absolutely positioned so tab label stays visible');
     assert.ok(voiceSrc.includes('left: 16px;') && htmlSrc.includes('id="headerDarkModeBtn"') && appSrc.includes('function toggleAppDarkMode()'), 'voice FAB clearance and Dark Mode toggle button must be wired');
-    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.3'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.3');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[3-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.3');
+});
+
+test('Authenticated Gmail Cloud Sync Vault v5.0.4: PBKDF2 passkey auth, AES-256-GCM encrypted push/pull, HttpOnly session cookie, localhost OAuth guard & honest UI badges', async () => {
+    const serverSrc = fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8');
+    const fbSrc = fs.readFileSync(path.join(ROOT, 'public/firebase-setup.js'), 'utf8');
+    const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    assert.ok(serverSrc.includes("app.post('/api/cloud-sync/auth'") && serverSrc.includes('CLOUD_SYNC_PBKDF2_ITERATIONS = 120000') && serverSrc.includes('crypto.timingSafeEqual'), 'server.ts must enforce 120k PBKDF2 + timingSafeEqual on /api/cloud-sync/auth');
+    assert.ok(serverSrc.includes("app.post('/api/cloud-sync/push'") && serverSrc.includes("app.get('/api/cloud-sync/pull'") && serverSrc.includes('writeEncryptedVaultBackup'), 'server.ts must provide encrypted push and pull vault endpoints');
+    assert.ok(serverSrc.includes('HttpOnly') && serverSrc.includes('prof_gmail_vault_session'), 'server.ts must set HttpOnly SameSite=Lax cookie for Gmail cloud sync sessions');
+    assert.ok(fbSrc.includes('window.authenticateServerGmailVault') && fbSrc.includes('window._pushServerGmailVaultBackup') && fbSrc.includes('window._pullServerGmailVaultBackup'), 'firebase-setup.js must bridge verified Gmail vault auth, push & pull');
+    assert.ok(fbSrc.includes('gmailQuickSwitchSyncPin') && htmlSrc.includes('id="loginDriveSyncPin"'), 'Both Gmail quick-switch modal and login screen must include Sync Passkey input');
+    assert.ok(fbSrc.includes('function isCurrentHostAuthorizedForDefaultOAuth()'), 'firebase-setup.js must detect localhost/custom hosts before firing dead default OAuth popups');
+    assert.ok(swSrc.includes("const CACHE_NAME = 'prof-digital-v5.0.4'"), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.4');
 });
 
 

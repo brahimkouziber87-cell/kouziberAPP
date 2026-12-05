@@ -1596,6 +1596,7 @@
 
             // عند إخفاء التبويب أو تصغير النافذة
             document.addEventListener('visibilitychange', () => {
+                if (window._isApplyingCloudRestore) return;
                 if (document.visibilityState === 'hidden') {
                     if (isDBSyncPending) {
                         performDBSave();
@@ -1606,6 +1607,7 @@
 
             // عند إغلاق الصفحة أو الخروج
             window.addEventListener('pagehide', () => {
+                if (window._isApplyingCloudRestore) return;
                 if (isDBSyncPending) {
                     performDBSave();
                 }
@@ -1685,11 +1687,52 @@
         }
 
         window.addEventListener('beforeunload', () => {
+            if (window._isApplyingCloudRestore) return;
             if (isDBSyncPending) {
                 performDBSave();
             }
             compressAndManageIndexedDB({ reason: 'beforeunload', silent: true });
         });
+
+        window.replaceInMemoryAndIndexedDbForRestore = async function(restoredInput) {
+            window._isApplyingCloudRestore = true;
+            isDBSyncPending = false;
+            if (saveDBTimeout) {
+                clearTimeout(saveDBTimeout);
+                saveDBTimeout = null;
+            }
+            const parsedObj = typeof restoredInput === 'string' ? JSON.parse(restoredInput) : Object.assign({}, restoredInput);
+            if (!parsedObj || typeof parsedObj !== 'object') return false;
+
+            const prevPwd = (db && db.teacherProfile && db.teacherProfile.password) ? db.teacherProfile.password : '';
+            const nowIso = new Date().toISOString();
+            parsedObj._lastSavedAt = nowIso;
+            parsedObj._lastSavedTimestamp = Date.now();
+            if (!parsedObj.teacherProfile) parsedObj.teacherProfile = {};
+            if (prevPwd && !parsedObj.teacherProfile.password) {
+                parsedObj.teacherProfile.password = prevPwd;
+            }
+
+            Object.keys(db).forEach(k => { delete db[k]; });
+            Object.assign(db, parsedObj);
+            window.db = db;
+            _recordsCacheDirty = true;
+
+            const serialized = safeStringify(db);
+            localStorage.setItem('absence_massar_v8_manual', serialized);
+            localStorage.setItem('absence_massar_v8_last_saved_time', nowIso);
+
+            if (window.MathPedagogicalSystemIDB) {
+                try { await window.MathPedagogicalSystemIDB.clearAll(); } catch (_) {}
+                try {
+                    await window.MathPedagogicalSystemIDB.saveShardedBackup(db, {
+                        reason: 'cloud_restore',
+                        createSnapshotShards: true
+                    });
+                } catch (_) {}
+            }
+            return true;
+        };
 
         var _postSaveUIDebounceTimer = null;
         window.saveDB = saveDB;

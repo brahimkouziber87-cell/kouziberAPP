@@ -4387,6 +4387,524 @@ ${JSON.stringify(payload, null, 2)}
     }
   });
 
+  // ====================================================================
+  // AUTHENTICATED & ENCRYPTED GMAIL CLOUD SYNC VAULT (/api/cloud-sync/*)
+  // Enables verified multi-device & cross-browser cloud sync via:
+  //   1) Verified Google OAuth Access Token (userinfo verification), OR
+  //   2) Gmail + Personal Sync Passkey (PBKDF2-SHA256 120k + AES-256-GCM at rest)
+  // ====================================================================
+  const CLOUD_SYNC_VAULT_DIR = path.join(process.cwd(), 'data', 'gmail-sync-vault');
+  const CLOUD_SYNC_HMAC_SECRET = crypto
+    .createHmac('sha256', process.env.CLOUD_SYNC_SECRET || SHARE_SECRET)
+    .update('gmail-cloud-sync-vault-v1')
+    .digest('hex');
+  const CLOUD_SYNC_PBKDF2_ITERATIONS = 120000;
+  const CLOUD_SYNC_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+  const CLOUD_SYNC_COOKIE_NAME = 'prof_gmail_vault_session';
+  const cloudSyncAuthAttemptLimiter = createAttemptLimiter(6, 15 * 60 * 1000);
+
+  type GmailVaultAccountMeta = {
+    email: string;
+    slotId: string;
+    pinSalt?: string;
+    pinHash?: string;
+    pbkdf2Iterations?: number;
+    createdAt: string;
+    updatedAt: string;
+    lastSummary?: any;
+  };
+
+  function normalizeSyncEmailServer(raw: unknown): string {
+    let clean = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!clean) return '';
+    if (!clean.includes('@')) clean += '@gmail.com';
+    if (clean.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return '';
+    return clean;
+  }
+
+  function normalizeSyncPasskeyDigits(raw: unknown): string {
+    return String(raw || '')
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+      .trim();
+  }
+
+  function computeSyncSlotId(cleanEmail: string): string {
+    return 'slot_' + crypto.createHash('sha256').update(cleanEmail).digest('hex').slice(0, 40);
+  }
+
+  function computeClientGmailUid(cleanEmail: string): string {
+    const b64 = Buffer.from(cleanEmail, 'utf8')
+      .toString('base64')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    return ('gmail_' + b64).slice(0, 120);
+  }
+
+  function getVaultMetaPath(slotId: string): string {
+    const safeSlot = slotId.replace(/[^a-zA-Z0-9_-]/g, '');
+    return path.join(CLOUD_SYNC_VAULT_DIR, `${safeSlot}.meta.json`);
+  }
+
+  function getVaultBackupPath(slotId: string): string {
+    const safeSlot = slotId.replace(/[^a-zA-Z0-9_-]/g, '');
+    return path.join(CLOUD_SYNC_VAULT_DIR, `${safeSlot}.backup.json`);
+  }
+
+  function readVaultAccountMeta(slotId: string): GmailVaultAccountMeta | null {
+    try {
+      const p = getVaultMetaPath(slotId);
+      if (!fs.existsSync(p)) return null;
+      return JSON.parse(fs.readFileSync(p, 'utf8')) as GmailVaultAccountMeta;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeVaultAccountMeta(meta: GmailVaultAccountMeta): void {
+    fs.mkdirSync(CLOUD_SYNC_VAULT_DIR, { recursive: true });
+    const target = getVaultMetaPath(meta.slotId);
+    const tmp = `${target}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(meta, null, 2), { mode: 0o600 });
+    fs.renameSync(tmp, target);
+  }
+
+  function computeServerBackupSummary(data: any, fallbackIso?: string) {
+    if (!data || typeof data !== 'object') return null;
+    const classes = data.classes && typeof data.classes === 'object' ? data.classes : {};
+    const classNames = Object.keys(classes);
+    const totalStudents = classNames.reduce(
+      (sum, c) => sum + (Array.isArray(classes[c]) ? classes[c].length : 0),
+      0
+    );
+    const recordsCount = Array.isArray(data.records) ? data.records.length : 0;
+    const gradesCount = data.grades && typeof data.grades === 'object' ? Object.keys(data.grades).length : 0;
+    const lessonLogsObj = data.lessonLogs && typeof data.lessonLogs === 'object' ? data.lessonLogs : {};
+    const lessonLogsCount = Object.keys(lessonLogsObj).reduce(
+      (sum, c) => sum + (Array.isArray(lessonLogsObj[c]) ? lessonLogsObj[c].length : 0),
+      0
+    );
+    const lastSavedTimestamp =
+      Number(data._lastSavedTimestamp) ||
+      (data._lastSavedAt ? new Date(data._lastSavedAt).getTime() : 0) ||
+      (fallbackIso ? new Date(fallbackIso).getTime() : Date.now());
+    const lastUpdated = data._lastSavedAt || fallbackIso || new Date(lastSavedTimestamp).toISOString();
+    return {
+      source: 'سحابة Gmail الآمنة',
+      timestamp: lastSavedTimestamp,
+      lastUpdated,
+      classesCount: classNames.length,
+      totalStudents,
+      recordsCount,
+      gradesCount,
+      lessonLogsCount,
+      device: String(data._lastSavedDevice || 'جهاز متصل').slice(0, 80),
+      teacherName: String(data.teacherProfile?.name || 'الأستاذ إبراهيم قزيبر').slice(0, 120),
+    };
+  }
+
+  function signCloudSyncSessionToken(email: string, slotId: string, authMethod: 'gmail_passkey' | 'google_oauth'): string {
+    const now = Date.now();
+    const payload = Buffer.from(
+      JSON.stringify({
+        email,
+        slotId,
+        authMethod,
+        iat: now,
+        exp: now + CLOUD_SYNC_SESSION_TTL_MS,
+      }),
+      'utf8'
+    ).toString('base64url');
+    const sig = crypto.createHmac('sha256', CLOUD_SYNC_HMAC_SECRET).update(payload).digest('base64url');
+    return `cs1.${payload}.${sig}`;
+  }
+
+  function parseCookieHeaderValue(cookieHeader: string | undefined, name: string): string {
+    if (!cookieHeader) return '';
+    const parts = cookieHeader.split(';');
+    for (const part of parts) {
+      const idx = part.indexOf('=');
+      if (idx === -1) continue;
+      const k = part.slice(0, idx).trim();
+      if (k === name) {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      }
+    }
+    return '';
+  }
+
+  function verifyCloudSyncRequest(req: express.Request): { email: string; slotId: string; authMethod: string } | null {
+    const authHeader = String(req.headers.authorization || '').trim();
+    const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    const cookieToken = parseCookieHeaderValue(req.headers.cookie, CLOUD_SYNC_COOKIE_NAME);
+    const rawToken = bearerToken || cookieToken;
+    if (!rawToken || !rawToken.startsWith('cs1.')) return null;
+    const segments = rawToken.split('.');
+    if (segments.length !== 3) return null;
+    const [, payloadB64, sigB64] = segments;
+    const expectedSig = crypto.createHmac('sha256', CLOUD_SYNC_HMAC_SECRET).update(payloadB64).digest('base64url');
+    const a = Buffer.from(sigB64, 'utf8');
+    const b = Buffer.from(expectedSig, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    try {
+      const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+      if (!decoded || typeof decoded.email !== 'string' || typeof decoded.slotId !== 'string') return null;
+      if (typeof decoded.exp !== 'number' || decoded.exp <= Date.now()) return null;
+      return {
+        email: decoded.email,
+        slotId: decoded.slotId,
+        authMethod: String(decoded.authMethod || 'gmail_passkey'),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function setCloudSyncSessionCookie(res: express.Response, req: express.Request, token: string): void {
+    const isSecure = req.secure || req.get('x-forwarded-proto') === 'https';
+    const maxAgeSec = Math.floor(CLOUD_SYNC_SESSION_TTL_MS / 1000);
+    const cookieParts = [
+      `${CLOUD_SYNC_COOKIE_NAME}=${encodeURIComponent(token)}`,
+      'Path=/',
+      'HttpOnly',
+      'SameSite=Lax',
+      `Max-Age=${maxAgeSec}`,
+    ];
+    if (isSecure) cookieParts.push('Secure');
+    res.setHeader('Set-Cookie', cookieParts.join('; '));
+  }
+
+  function clearCloudSyncSessionCookie(res: express.Response): void {
+    res.setHeader(
+      'Set-Cookie',
+      `${CLOUD_SYNC_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`
+    );
+  }
+
+  function writeEncryptedVaultBackup(slotId: string, email: string, appDataObj: any, deviceLabel?: string) {
+    fs.mkdirSync(CLOUD_SYNC_VAULT_DIR, { recursive: true });
+    const nowIso = new Date().toISOString();
+    const nowTs = Number(appDataObj?._lastSavedTimestamp) || Date.now();
+    const enriched = Object.assign({}, appDataObj, {
+      _lastSavedAt: appDataObj?._lastSavedAt || nowIso,
+      _lastSavedTimestamp: nowTs,
+      _lastSavedDevice: deviceLabel || appDataObj?._lastSavedDevice || 'حاسوب / متصفح',
+    });
+    const encrypted = encryptPayload(enriched, `vault:${slotId}:${CLOUD_SYNC_HMAC_SECRET}`);
+    const summary = computeServerBackupSummary(enriched, nowIso);
+    const record = {
+      email,
+      slotId,
+      lastUpdated: enriched._lastSavedAt,
+      lastSavedTimestamp: nowTs,
+      summary,
+      encrypted,
+    };
+    const target = getVaultBackupPath(slotId);
+    const tmp = `${target}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(record), { mode: 0o600 });
+    fs.renameSync(tmp, target);
+
+    const existingMeta = readVaultAccountMeta(slotId) || {
+      email,
+      slotId,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    existingMeta.updatedAt = nowIso;
+    existingMeta.lastSummary = summary;
+    writeVaultAccountMeta(existingMeta);
+    return { lastUpdated: enriched._lastSavedAt, lastSavedTimestamp: nowTs, summary };
+  }
+
+  function readDecryptedVaultBackup(slotId: string): { appData: any; lastUpdated: string; lastSavedTimestamp: number; summary: any } | null {
+    try {
+      const p = getVaultBackupPath(slotId);
+      if (!fs.existsSync(p)) return null;
+      const record = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (!record || !record.encrypted) return null;
+      const { encryptedData, salt, iv, tag, pbkdf2Iterations } = record.encrypted;
+      const decrypted = decryptPayload(
+        encryptedData,
+        salt,
+        iv,
+        tag,
+        `vault:${slotId}:${CLOUD_SYNC_HMAC_SECRET}`,
+        pbkdf2Iterations || SHARE_PBKDF2_ITERATIONS
+      );
+      return {
+        appData: decrypted,
+        lastUpdated: record.lastUpdated || decrypted?._lastSavedAt || new Date().toISOString(),
+        lastSavedTimestamp: Number(record.lastSavedTimestamp || decrypted?._lastSavedTimestamp || Date.now()),
+        summary: record.summary || computeServerBackupSummary(decrypted, record.lastUpdated),
+      };
+    } catch (err: any) {
+      console.warn('[cloud-sync-vault] Decrypt/read failed:', err?.message || err);
+      return null;
+    }
+  }
+
+  app.get('/api/cloud-sync/oauth-config', createRateLimiter({ windowMs: 60_000, max: 60 }), (_req, res) => {
+    res.json({
+      customClientId: String(process.env.GOOGLE_OAUTH_CLIENT_ID || '').trim() || null,
+    });
+  });
+
+  app.get('/api/cloud-sync/session', createRateLimiter({ windowMs: 60_000, max: 90 }), (req, res) => {
+    const verified = verifyCloudSyncRequest(req);
+    if (!verified) {
+      return res.json({ authenticated: false });
+    }
+    const meta = readVaultAccountMeta(verified.slotId);
+    const hasBackup = fs.existsSync(getVaultBackupPath(verified.slotId));
+    let summary = meta?.lastSummary || null;
+    if (hasBackup && !summary) {
+      const loaded = readDecryptedVaultBackup(verified.slotId);
+      summary = loaded?.summary || null;
+    }
+    return res.json({
+      authenticated: true,
+      email: verified.email,
+      uid: computeClientGmailUid(verified.email),
+      authMethod: verified.authMethod,
+      hasBackup,
+      summary,
+    });
+  });
+
+  app.post('/api/cloud-sync/auth', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 25 }), async (req, res) => {
+    try {
+      const { email, syncPin, newSyncPin, googleAccessToken } = req.body || {};
+
+      // Mode 1: Verify real Google OAuth access_token via official Google userinfo endpoint
+      if (googleAccessToken && typeof googleAccessToken === 'string' && googleAccessToken.length > 30) {
+        const gRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` },
+        });
+        if (!gRes.ok) {
+          return res.status(401).json({ error: 'تعذر التحقق من رمز مصادقة Google الرسمي.' });
+        }
+        const gInfo: any = await gRes.json();
+        const verifiedEmail = normalizeSyncEmailServer(gInfo?.email);
+        if (!verifiedEmail || gInfo?.email_verified === false) {
+          return res.status(401).json({ error: 'حساب Google لا يحتوي على بريد إلكتروني موثّق.' });
+        }
+        const slotId = computeSyncSlotId(verifiedEmail);
+        const nowIso = new Date().toISOString();
+        const existingMeta = readVaultAccountMeta(slotId) || {
+          email: verifiedEmail,
+          slotId,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        if (newSyncPin) {
+          const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
+          if (cleanNewPin.length >= 4 && cleanNewPin.length <= 128) {
+            const salt = crypto.randomBytes(16);
+            const hash = crypto.pbkdf2Sync(cleanNewPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
+            existingMeta.pinSalt = salt.toString('hex');
+            existingMeta.pinHash = hash.toString('hex');
+            existingMeta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
+          }
+        }
+        existingMeta.updatedAt = nowIso;
+        writeVaultAccountMeta(existingMeta);
+
+        const sessionToken = signCloudSyncSessionToken(verifiedEmail, slotId, 'google_oauth');
+        setCloudSyncSessionCookie(res, req, sessionToken);
+        const hasBackup = fs.existsSync(getVaultBackupPath(slotId));
+        return res.json({
+          ok: true,
+          created: false,
+          email: verifiedEmail,
+          displayName: String(gInfo?.name || verifiedEmail.split('@')[0]),
+          uid: computeClientGmailUid(verifiedEmail),
+          token: sessionToken,
+          authMethod: 'google_oauth',
+          hasBackup,
+          summary: existingMeta.lastSummary || null,
+        });
+      }
+
+      // Mode 2: Gmail + Personal Sync Passkey (PBKDF2-SHA256)
+      const cleanEmail = normalizeSyncEmailServer(email);
+      if (!cleanEmail) {
+        return res.status(400).json({ error: 'يرجى إدخال عنوان بريد Gmail صحيح.' });
+      }
+      const cleanPin = normalizeSyncPasskeyDigits(syncPin);
+      if (!cleanPin || cleanPin.length < 4 || cleanPin.length > 128) {
+        return res.status(400).json({ error: 'يرجى إدخال قن المزامنة السحابي السري (4 أحرف أو أرقام على الأقل).' });
+      }
+
+      const limiterKey = `${req.ip || 'local'}|${cleanEmail}`;
+      const blockCheck = cloudSyncAuthAttemptLimiter.isBlocked(limiterKey);
+      if (blockCheck.blocked) {
+        res.setHeader('Retry-After', String(blockCheck.retryAfter));
+        return res.status(429).json({
+          error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${blockCheck.retryAfter} ثانية ثم إعادة المحاولة.`,
+        });
+      }
+
+      const slotId = computeSyncSlotId(cleanEmail);
+      const nowIso = new Date().toISOString();
+      const existingMeta = readVaultAccountMeta(slotId);
+      let created = false;
+
+      if (!existingMeta || !existingMeta.pinHash || !existingMeta.pinSalt) {
+        const salt = crypto.randomBytes(16);
+        const hash = crypto.pbkdf2Sync(cleanPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
+        const freshMeta: GmailVaultAccountMeta = {
+          email: cleanEmail,
+          slotId,
+          pinSalt: salt.toString('hex'),
+          pinHash: hash.toString('hex'),
+          pbkdf2Iterations: CLOUD_SYNC_PBKDF2_ITERATIONS,
+          createdAt: existingMeta?.createdAt || nowIso,
+          updatedAt: nowIso,
+          lastSummary: existingMeta?.lastSummary,
+        };
+        writeVaultAccountMeta(freshMeta);
+        created = true;
+      } else {
+        const saltBuf = Buffer.from(existingMeta.pinSalt, 'hex');
+        const expectedBuf = Buffer.from(existingMeta.pinHash, 'hex');
+        const iters = existingMeta.pbkdf2Iterations || CLOUD_SYNC_PBKDF2_ITERATIONS;
+        const candidateBuf = crypto.pbkdf2Sync(cleanPin, saltBuf, iters, expectedBuf.length, 'sha256');
+        if (candidateBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(candidateBuf, expectedBuf)) {
+          cloudSyncAuthAttemptLimiter.recordFailure(limiterKey);
+          return res.status(401).json({
+            error: 'قن المزامنة السري غير مطابق لهذا البريد الإلكتروني. يرجى إدخال نفس القن السري المعتمد لحساب Gmail هذا.',
+          });
+        }
+        cloudSyncAuthAttemptLimiter.clear(limiterKey);
+
+        if (newSyncPin) {
+          const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
+          if (cleanNewPin.length >= 4 && cleanNewPin.length <= 128) {
+            const newSalt = crypto.randomBytes(16);
+            const newHash = crypto.pbkdf2Sync(cleanNewPin, newSalt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
+            existingMeta.pinSalt = newSalt.toString('hex');
+            existingMeta.pinHash = newHash.toString('hex');
+            existingMeta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
+          }
+        }
+        existingMeta.updatedAt = nowIso;
+        writeVaultAccountMeta(existingMeta);
+      }
+
+      const sessionToken = signCloudSyncSessionToken(cleanEmail, slotId, 'gmail_passkey');
+      setCloudSyncSessionCookie(res, req, sessionToken);
+      const updatedMeta = readVaultAccountMeta(slotId);
+      const hasBackup = fs.existsSync(getVaultBackupPath(slotId));
+      let summary = updatedMeta?.lastSummary || null;
+      if (hasBackup && !summary) {
+        summary = readDecryptedVaultBackup(slotId)?.summary || null;
+      }
+
+      return res.json({
+        ok: true,
+        created,
+        email: cleanEmail,
+        uid: computeClientGmailUid(cleanEmail),
+        token: sessionToken,
+        authMethod: 'gmail_passkey',
+        hasBackup,
+        summary,
+      });
+    } catch (err: any) {
+      console.error('[cloud-sync/auth] Error:', err?.message || err);
+      return res.status(500).json({ error: 'تعذر إتمام المصادقة السحابية حالياً.' });
+    }
+  });
+
+  app.post('/api/cloud-sync/push', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
+    const verified = verifyCloudSyncRequest(req);
+    if (!verified) {
+      return res.status(401).json({ error: 'يلزم توثيق حساب Gmail أولاً قبل رفع النسخة السحابية.' });
+    }
+    try {
+      const { appData, device } = req.body || {};
+      if (!appData) {
+        return res.status(400).json({ error: 'لا توجد بيانات لرفعها.' });
+      }
+      const parsedData = typeof appData === 'string' ? JSON.parse(appData) : appData;
+      if (!parsedData || typeof parsedData !== 'object') {
+        return res.status(400).json({ error: 'بنية بيانات النسخة الاحتياطية غير صالحة.' });
+      }
+      const rawLen = typeof appData === 'string' ? appData.length : JSON.stringify(parsedData).length;
+      if (rawLen > 12 * 1024 * 1024) {
+        return res.status(413).json({ error: 'حجم البيانات يتجاوز الحد المسموح (12MB).' });
+      }
+      const saved = writeEncryptedVaultBackup(verified.slotId, verified.email, parsedData, String(device || '').slice(0, 80));
+      return res.json({
+        ok: true,
+        email: verified.email,
+        uid: computeClientGmailUid(verified.email),
+        lastUpdated: saved.lastUpdated,
+        lastSavedTimestamp: saved.lastSavedTimestamp,
+        summary: saved.summary,
+      });
+    } catch (err: any) {
+      console.error('[cloud-sync/push] Error:', err?.message || err);
+      return res.status(500).json({ error: 'حدث خطأ أثناء حفظ النسخة السحابية.' });
+    }
+  });
+
+  app.get('/api/cloud-sync/pull', createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
+    const verified = verifyCloudSyncRequest(req);
+    if (!verified) {
+      return res.status(401).json({ error: 'يلزم توثيق حساب Gmail أولاً لاسترجاع النسخة السحابية.' });
+    }
+    const loaded = readDecryptedVaultBackup(verified.slotId);
+    if (!loaded) {
+      return res.json({
+        ok: true,
+        hasBackup: false,
+        email: verified.email,
+        uid: computeClientGmailUid(verified.email),
+      });
+    }
+    return res.json({
+      ok: true,
+      hasBackup: true,
+      email: verified.email,
+      uid: computeClientGmailUid(verified.email),
+      appData: loaded.appData,
+      rawString: JSON.stringify(loaded.appData),
+      lastUpdated: loaded.lastUpdated,
+      lastSavedTimestamp: loaded.lastSavedTimestamp,
+      summary: loaded.summary,
+    });
+  });
+
+  app.post('/api/cloud-sync/delete', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 20 }), (req, res) => {
+    const verified = verifyCloudSyncRequest(req);
+    if (!verified) {
+      return res.status(401).json({ error: 'يلزم توثيق حساب Gmail لحذف النسخة السحابية.' });
+    }
+    try {
+      const backupFile = getVaultBackupPath(verified.slotId);
+      if (fs.existsSync(backupFile)) {
+        fs.unlinkSync(backupFile);
+      }
+      const meta = readVaultAccountMeta(verified.slotId);
+      if (meta) {
+        delete meta.lastSummary;
+        meta.updatedAt = new Date().toISOString();
+        writeVaultAccountMeta(meta);
+      }
+      return res.json({ ok: true, deleted: true });
+    } catch {
+      return res.status(500).json({ error: 'تعذر حذف النسخة السحابية.' });
+    }
+  });
+
+  app.post('/api/cloud-sync/logout', sameOriginGuard, (_req, res) => {
+    clearCloudSyncSessionCookie(res);
+    return res.json({ ok: true });
+  });
+
   app.get("/api/health", (_req, res) => {
     res.json({
       status: "ok",
