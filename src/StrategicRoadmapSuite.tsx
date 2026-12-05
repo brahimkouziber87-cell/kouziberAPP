@@ -1170,7 +1170,7 @@ export default function StrategicRoadmapSuite({ dbProp, classNamesProp }: Strate
             <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
               <h4 className="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
-                <span>تقرير فحص الشوائب قبل التصدير إلى «مسار» ({massarAuditReport.issues.length} ملاحظة)</span>
+                <span>تقرير فحص الشوائب قبل التصدير إلى «مسار» ({arCount(massarAuditReport.issues.length, ARABIC_NOUNS.note)})</span>
               </h4>
               {massarAuditReport.issues.length === 0 && (
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1">

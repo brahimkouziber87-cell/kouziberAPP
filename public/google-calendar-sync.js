@@ -558,7 +558,7 @@
             _syncState.inProgress = false;
             updateSyncUIStatus('synced');
 
-            const msg = `🎉 تمت المزامنة مع Google Calendar بنجاح! (تم إنشاء ${createdCount} جديد، وتحديث ${updatedCount} موعد)`;
+            const msg = `🎉 تمت المزامنة مع Google Calendar بنجاح! (تم إنشاء ${createdCount} جديد، وتحديث ${window.arCount ? window.arCount(updatedCount, 'appointment') : updatedCount + ' موعد'})`;
             if (typeof window.showAppToast === 'function') {
                 window.showAppToast(msg, 'success');
             } else {
@@ -678,7 +678,7 @@
             }
 
             const resMsg = importedCount > 0
-                ? `✅ تم بنجاح استيراد ${importedCount} حدث من Google Calendar إلى التقويم المدرسي!`
+                ? `✅ تم بنجاح استيراد ${window.arCount ? window.arCount(importedCount, 'event') : importedCount + ' حدث'} من Google Calendar إلى التقويم المدرسي!`
                 : 'جميع أحداث تقويم جوجل موجودة مسبقاً في المنظومة دون تكرار.';
 
             if (typeof window.showAppToast === 'function') {

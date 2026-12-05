@@ -1191,7 +1191,7 @@
         if (hours === 1) return 'ساعة واحدة (1 س)';
         if (hours === 2) return 'ساعتان (2 س)';
         if (hours > 2) return `${window.arCount ? window.arCount(hours, 'hour') : hours + ' ساعات'}`;
-        return `${mins} دقيقة`;
+        return `${window.arCount ? window.arCount(mins, 'minute') : mins + ' دقيقة'}`;
     };
 
     window.getSlotColorConfig = function (colorName) {
@@ -1998,7 +1998,7 @@
                     const diff = startMins - currentMins;
                     const diffH = Math.floor(diff / 60);
                     const diffM = diff % 60;
-                    const diffText = diffH > 0 ? `${diffH} س و ${diffM} د` : `${diffM} دقيقة`;
+                    const diffText = diffH > 0 ? `${diffH} س و ${diffM} د` : `${window.arCount ? window.arCount(diffM, 'minute') : diffM + ' دقيقة'}`;
                     statusBadge = `<span style="background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800;">⏳ تبدأ بعد ${diffText}</span>`;
                 } else {
                     statusBadge = '<span style="background: #f1f5f9; color: #64748b; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800;">انتهت الحصة</span>';
@@ -4393,7 +4393,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                         <span data-lucide="calendar-range" data-size="18" style="color: #2563eb;"></span>
-                        <span>توزيع المداخيل حسب الأشهر (${sortedMonths.length} شهر)</span>
+                        <span>توزيع المداخيل حسب الأشهر (${window.arCount ? window.arCount(sortedMonths.length, 'month') : sortedMonths.length + ' شهر'})</span>
                     </h4>
                     <span style="font-size: 0.78rem; color: #64748b;">تحديث فوري وتلقائي</span>
                 </div>
@@ -6347,7 +6347,7 @@
                         </div>
                         <div class="kpi-card" style="border-top: 3px solid #7c3aed;">
                             <div class="kpi-label">إنجاز الواجبات والاستيعاب</div>
-                            <div class="kpi-val" style="color: #7c3aed;">${countHw} واجب (${hwRate}%)</div>
+                            <div class="kpi-val" style="color: #7c3aed;">${window.arCount ? window.arCount(countHw, 'homework') : countHw + ' واجب'} (${hwRate}%)</div>
                             <div style="font-size: 7.5pt; color: #64748b;">${countGoodEval} استيعاب ممتاز/جيد جداً</div>
                         </div>
                     </div>
@@ -6673,7 +6673,7 @@
         // Open WhatsApp for the first absent student and notify teacher about the full count
         const first = absentRecords[0];
         if (typeof window.showNotification === 'function') {
-            window.showNotification(`تم رصد ${absentRecords.length} حالة غياب في ${periodInfo.label}. جاري فتح إشعار أول تلميذ: ${first.student.name}`, 'warning');
+            window.showNotification(`تم رصد ${window.arCount ? window.arCount(absentRecords.length, 'case') : absentRecords.length + ' حالة'} غياب في ${periodInfo.label}. جاري فتح إشعار أول تلميذ: ${first.student.name}`, 'warning');
         }
         window.shareTutoringSessionWhatsApp(first.student.id, first.session.id);
     };

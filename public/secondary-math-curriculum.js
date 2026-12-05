@@ -2565,7 +2565,7 @@
                     <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 800; color: #1e3a8a;">${t.weeklyHours} س</td>
                     <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; color: #334155;">${t.totalOfficialHours} س</td>
                     <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 900; color: #047857;">${t.coefficient}</td>
-                    <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 800; color: #7c3aed;">${t.examsPerSemester} فروض (${t.examDuration}س)</td>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 800; color: #7c3aed;">${window.arCount ? window.arCount(t.examsPerSemester, 'exam') : t.examsPerSemester + ' فروض'} (${t.examDuration}س)</td>
                     <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 800; color: #b45309;">${t.homeworkPerSemester} منزلية</td>
                     <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; color: #334155;">${s1Count + s2Count} درساً (${s1Count}+${s2Count})</td>
                     <td style="padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: center; font-size: 0.72rem; font-weight: 800; color: #1e3a8a; font-variant-numeric: tabular-nums;">${note142SkillLevels}</td>
@@ -2672,7 +2672,7 @@
                     </div>
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
                         <div style="font-size: 0.72rem; color: #64748b; font-weight: 800;">الفروض المحروسة (المذكرة 142-08)</div>
-                        <div style="font-size: 1.05rem; font-weight: 900; color: #7c3aed; margin-top: 2px;">${examsPerSem} فروض في كل دورة</div>
+                        <div style="font-size: 1.05rem; font-weight: 900; color: #7c3aed; margin-top: 2px;">${window.arCount ? window.arCount(examsPerSem, 'exam') : examsPerSem + ' فروض'} في كل دورة</div>
                         <div style="font-size: 0.69rem; color: #6d28d9; margin-top: 2px;">مدة كل فرض: ${examDur === 1 ? 'ساعة واحدة (1h)' : 'ساعتان (2h)'} (${examsPerSem * 2} سنوياً)</div>
                     </div>
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
@@ -2994,7 +2994,7 @@
                             </span>
                             ${examSched.length > 0 ? `
                                 <span style="font-size: 0.78rem; font-weight: 800; background: rgba(254,243,199,0.22); color: #fef08a; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(254,240,138,0.4);">
-                                    📝 الفروض المحروسة والتصحيح: ${examSched.length} فروض (${totalExamHours} س)
+                                    📝 الفروض المحروسة والتصحيح: ${window.arCount ? window.arCount(examSched.length, 'exam') : examSched.length + ' فروض'} (${totalExamHours} س)
                                 </span>
                             ` : ''}
                         </div>

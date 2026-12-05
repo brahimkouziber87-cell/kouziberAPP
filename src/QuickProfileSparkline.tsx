@@ -19,6 +19,7 @@ import {
   Sparkles,
   Activity
 } from 'lucide-react';
+import { arCount, ARABIC_NOUNS } from './arabicCount';
 
 export interface QuickProfileSparklineProps {
   className: string;
@@ -217,7 +218,7 @@ export default function QuickProfileSparkline({
           <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
           <span>منحنى تطور النقط (Sparkline)</span>
           <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-            {validPoints.length} فروض
+            {arCount(validPoints.length, ARABIC_NOUNS.exam)}
           </span>
         </div>
 

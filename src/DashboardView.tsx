@@ -1864,7 +1864,7 @@ export default function DashboardView() {
       const attendanceImpactDiagnosis =
         cls.totalAbsenceHours === 0
           ? `يسجل القسم ${cls.className} مواظبة تامة بنسبة حضور 100% وغياب منعدم، مما يتيح توجيه كامل الجهد البيداغوجي لمعالجة منهجية تحرير البراهين وحل المسائل المركبة.`
-          : `سجل القسم نسبة مواظبة ${cls.attendanceRate}% مقابل ${arCount(cls.totalAbsenceHours, ARABIC_NOUNS.hour)} غياب (${cls.unjustifiedHours} س غير مبررة، ${cls.justifiedHours} س مبررة، و${cls.lateCount} تأخرات)، مع وجود ${arCount(cls.atRiskAbsenceCount, ARABIC_NOUNS.student)} تجاوزوا عتبة الخطر (≥4 ساعات)${cls.dualRiskCount > 0 ? ` بينهم ${arCount(cls.dualRiskCount, ARABIC_NOUNS.student)} في خطر مزدوج (غياب متكرر + معدل فرض ممسوح <10/20)` : ''}. يظهر الأثر المباشر للغياب في ضياع التسلسل المنطقي للفقرات الرياضية المترابطة.`;
+          : `سجل القسم نسبة مواظبة ${cls.attendanceRate}% مقابل ${arCount(cls.totalAbsenceHours, ARABIC_NOUNS.hour)} غياب (${cls.unjustifiedHours} س غير مبررة، ${cls.justifiedHours} س مبررة، و${arCount(cls.lateCount, ARABIC_NOUNS.late)})، مع وجود ${arCount(cls.atRiskAbsenceCount, ARABIC_NOUNS.student)} تجاوزوا عتبة الخطر (≥4 ساعات)${cls.dualRiskCount > 0 ? ` بينهم ${arCount(cls.dualRiskCount, ARABIC_NOUNS.student)} في خطر مزدوج (غياب متكرر + معدل فرض ممسوح <10/20)` : ''}. يظهر الأثر المباشر للغياب في ضياع التسلسل المنطقي للفقرات الرياضية المترابطة.`;
 
       const detectedMathGaps =
         cls.streamLevel === '2bac'
@@ -1889,7 +1889,7 @@ export default function DashboardView() {
         `برمجة حصة دعم مدمجة (45-60 دقيقة) لفائدة المتعثرين (${arCount(cls.strugglingCount, ARABIC_NOUNS.student)}) لتفكيك الأخطاء المرصودة في ${scannedSourceLabel} عبر بطاقات التصحيح الموجه.`,
         `تفعيل التعلم بالقرين (Tutorat par les pairs) بإقران المتعثرين بالتلاميذ المتميزين (≥14/20) لإنجاز وضعيات متدرجة تحاكي الفرض المحروس.`,
         cls.totalAbsenceHours > 0
-          ? `التنسيق مع الحراسة العامة وأولياء أمور التلاميذ المتجاوزين لعتبة الغياب (${cls.atRiskAbsenceCount} حالات) لضبط المواظبة وإلزامهم باستدراك الدروس والتمارين الفائتة.`
+          ? `التنسيق مع الحراسة العامة وأولياء أمور التلاميذ المتجاوزين لعتبة الغياب (${arCount(cls.atRiskAbsenceCount, ARABIC_NOUNS.case)}) لضبط المواظبة وإلزامهم باستدراك الدروس والتمارين الفائتة.`
           : `تخصيص وضعيات أولمبياد وتمارين توليفية للفئة المتفوقة لرفع نسبة التميز (≥16/20) في الفرض الموالي.`
       ];
 
@@ -3052,7 +3052,7 @@ export default function DashboardView() {
                               <span>التلاميذ ذوو الأولوية القصوى في الدعم والمواظبة:</span>
                             </h5>
                             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
-                              أعلى {clsStats.priorityStudents.length} حالات
+                              أعلى {arCount(clsStats.priorityStudents.length, ARABIC_NOUNS.case)}
                             </span>
                           </div>
 
@@ -5026,7 +5026,7 @@ export default function DashboardView() {
                 >
                   <td className="py-2.5 px-3 font-black text-blue-950">{cls.className}</td>
                   <td className="py-2.5 px-3 text-center text-slate-600 font-semibold">
-                    {cls.streamLabel} · معامل {cls.coef} ({cls.examsCount} فروض)
+                    {cls.streamLabel} · معامل {cls.coef} ({arCount(cls.examsCount, ARABIC_NOUNS.exam)})
                   </td>
                   <td className="py-2.5 px-3 text-center font-bold text-slate-800">
                     {cls.studentCount}

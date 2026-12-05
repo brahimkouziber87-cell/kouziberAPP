@@ -5523,9 +5523,9 @@
                 maxPoints: 25,
                 points: ptsExams,
                 passed: ptsExams === 25,
-                detail: `${activeSemLedger.label}: ${activeSemLedger.done}/${activeSemLedger.required} فروض (المفترض إلى اليوم: ${activeSemLedger.expectedByNow})`
+                detail: `${activeSemLedger.label}: ${activeSemLedger.done}/${window.arCount ? window.arCount(activeSemLedger.required, 'exam') : activeSemLedger.required + ' فروض'} (المفترض إلى اليوم: ${activeSemLedger.expectedByNow})`
                     + ` · مصححة: ${examLedger.semesters.reduce((s, x) => s + x.correctedCount, 0)}/${examLedger.semesters.reduce((s, x) => s + x.done, 0)}`
-                    + (examLedger.pendingCorrections > 0 ? ` · ⚠️ ${examLedger.pendingCorrections} فرض بدون حصة تصحيح` : ''),
+                    + (examLedger.pendingCorrections > 0 ? ` · ⚠️ ${window.arCount ? window.arCount(examLedger.pendingCorrections, 'exam') : examLedger.pendingCorrections + ' فرض'} بدون حصة تصحيح` : ''),
                 actionLabel: 'توثيق المراقبة المستمرة',
                 actionJs: "window.StructuredCahier.setMode('selector'); window.StructuredCahier.setPart('exams');"
             },
@@ -5620,7 +5620,7 @@
             const statusTxt = sem.status === 'closed' ? 'منتهٍ' : (sem.status === 'active' ? 'جارٍ' : 'لم يبدأ');
             const warn = [];
             if (sem.missingByNow > 0) warn.push(`<span style="color:#dc2626;">⚠ تأخر: ${sem.missingByNow} فرض مفترض إنجازه إلى اليوم غير مدون</span>`);
-            if (sem.closeGaps > 0) warn.push(`<span style="color:#b45309;">⚠ ${sem.closeGaps} فرض بفاصل أقل من أسبوعين عن سابقه (يستحسن توزيعها بانتظام)</span>`);
+            if (sem.closeGaps > 0) warn.push(`<span style="color:#b45309;">⚠ ${window.arCount ? window.arCount(sem.closeGaps, 'exam') : sem.closeGaps + ' فرض'} بفاصل أقل من أسبوعين عن سابقه (يستحسن توزيعها بانتظام)</span>`);
             const rowsHtml = sem.rows.length
                 ? sem.rows.map(row => `
                     <tr>
@@ -5634,7 +5634,7 @@
                 <div style="flex:1 1 300px; min-width:0; background:#ffffff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
                         <strong style="font-size:0.8rem; color:#1e3a8a;">${esc(sem.label)} <span style="font-weight:700; color:#64748b;">(${statusTxt})</span></strong>
-                        <span style="font-size:0.74rem; font-weight:900; color:#6d28d9;">${sem.done}/${sem.required} فروض · المفترض إلى اليوم: ${sem.expectedByNow}</span>
+                        <span style="font-size:0.74rem; font-weight:900; color:#6d28d9;">${sem.done}/${window.arCount ? window.arCount(sem.required, 'exam') : sem.required + ' فروض'} · المفترض إلى اليوم: ${sem.expectedByNow}</span>
                     </div>
                     <div style="overflow-x:auto;">
                         <table style="width:100%; border-collapse:collapse; font-size:0.74rem;">
@@ -5917,7 +5917,7 @@
             if (summaryEl) summaryEl.value = summary;
 
             if (showToastIfUpdated && typeof window.showAppToast === 'function') {
-                window.showAppToast(`✓ تم تعبئة النموذج بـ ${state.pendingChecks.size} عنصر من «${lesson.title}» للمراجعة أو التعديل`, 'success');
+                window.showAppToast(`✓ تم تعبئة النموذج بـ ${window.arCount ? window.arCount(state.pendingChecks.size, 'item') : state.pendingChecks.size + ' عنصر'} من «${lesson.title}» للمراجعة أو التعديل`, 'success');
             }
             return true;
         }
@@ -6334,7 +6334,7 @@
             <div class="sc-exam-142-banner" style="background:#fffbeb; border:1px solid #fde68a; border-right:4px solid #d97706; border-radius:9px; padding:9px 13px; margin-bottom:12px; font-size:0.76rem; color:#78350f;">
                 <div style="font-weight:900; margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                     <span>📋 ضوابط المراقبة المستمرة — ${esc(officialMeta.trackName)} (المذكرة 142-08)</span>
-                    <span style="background:#ffffff; border:1px solid #fcd34d; color:#92400e; padding:1px 8px; border-radius:6px; font-size:0.72rem; font-variant-numeric:tabular-nums;">${officialMeta.examsPerSemester} فروض/دورة · مدة الفرض: ${officialMeta.examDurationHours} س · وزن الفروض المحروسة: 100% + فروض منزلية تكوينية</span>
+                    <span style="background:#ffffff; border:1px solid #fcd34d; color:#92400e; padding:1px 8px; border-radius:6px; font-size:0.72rem; font-variant-numeric:tabular-nums;">${window.arCount ? window.arCount(officialMeta.examsPerSemester, 'exam') : officialMeta.examsPerSemester + ' فروض'}/دورة · مدة الفرض: ${officialMeta.examDurationHours} س · وزن الفروض المحروسة: 100% + فروض منزلية تكوينية</span>
                 </div>
                 <div style="font-weight:700; color:#92400e; line-height:1.45;">
                     إلزامية التوثيق (مذكرة 142-08 ص 1 ومذكرة 155): تدوين مواضيع الفروض المحروسة والمنزلية وسلاليم التنقيط وتواريخ الإجراء والتصحيح وتقارير النتائج في دفتر النصوص · <strong>${esc(officialMeta.taxonomySummary)}</strong>.
@@ -6462,7 +6462,7 @@
                 <div class="sc-quick-toolbar" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:7px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px;">
                     <div style="font-size:0.78rem; font-weight:800; color:#334155; font-variant-numeric:tabular-nums;">
                         ضع علامة (✓) على الفقرات وعناصر الإنجاز المقررة في هذه الحصة (أو اسحب ⠿ لإعادة ترتيب المحاور والفقرات) —
-                        <span style="color:${checkedCount > 0 ? '#059669' : '#64748b'};">المحدد حالياً: ${checkedCount} عنصر</span>
+                        <span style="color:${checkedCount > 0 ? '#059669' : '#64748b'};">المحدد حالياً: ${window.arCount ? window.arCount(checkedCount, 'item') : checkedCount + ' عنصر'}</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <input type="search" id="scSelectorTreeSearch" value="${esc(state.selectorSearch || '')}" oninput="window.StructuredCahier.setSelectorSearch(this.value)" placeholder="تصفية سريعة للفقرات والعناصر..." style="padding:4px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; font-family:'Cairo',sans-serif; font-size:0.75rem; min-width:175px;" />
@@ -6573,7 +6573,7 @@
                 <div class="sc-matrix-class-progress-card" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; min-width:135px;">
                     <div style="font-size:0.78rem; font-weight:800; color:#0f172a; margin-bottom:4px;">${esc(cName)}</div>
                     <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.73rem; font-weight:700; color:#047857; font-variant-numeric:tabular-nums; margin-bottom:4px;">
-                        <span>${dn}/${tot} عنصر</span>
+                        <span>${dn}/${window.arCount ? window.arCount(tot, 'item') : tot + ' عنصر'}</span>
                         <span>${pct}%</span>
                     </div>
                     <div style="height:5px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
@@ -7185,7 +7185,7 @@
                                     <span dir="${isFr ? 'ltr' : 'rtl'}">${esc(p.title)}</span>
                                 </label>
                                 <div style="display:flex; align-items:center; gap:8px; font-size:0.71rem; font-weight:800; color:#475569; font-variant-numeric:tabular-nums;">
-                                    <span>${p.doneCount}/${p.totalCount} عناصر</span>
+                                    <span>${p.doneCount}/${window.arCount ? window.arCount(p.totalCount, 'item') : p.totalCount + ' عناصر'}</span>
                                     ${p.lastDate ? `<span style="color:#047857;">✓ ${esc(formatShortDate(p.lastDate))} (أ${p.weekNum || '-'})</span>` : ''}
                                 </div>
                             </div>
@@ -7249,7 +7249,7 @@
                                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.75rem; color:#475569; font-weight:700; margin-top:5px; font-variant-numeric:tabular-nums;">
                                     <span>📅 <strong>التوزيع السنوي المقترح:</strong> الأسبوع أ${ls.proposedStartWeek} إلى أ${ls.proposedEndWeek} (${window.arCount ? window.arCount(ls.plannedHours, 'hour') : ls.plannedHours + ' ساعات'} مقررة)</span>
                                     <span aria-hidden="true">·</span>
-                                    <span>✓ <strong>الإنجاز الفعلي:</strong> ${ls.loggedHours} س مدونة · ${ls.doneItems}/${ls.totalItems} عنصر (${ls.pct}%) · ${esc(actualWindowText)}</span>
+                                    <span>✓ <strong>الإنجاز الفعلي:</strong> ${ls.loggedHours} س مدونة · ${ls.doneItems}/${window.arCount ? window.arCount(ls.totalItems, 'item') : ls.totalItems + ' عنصر'} (${ls.pct}%) · ${esc(actualWindowText)}</span>
                                     <span aria-hidden="true">·</span>
                                     <span>📝 <strong>مذكرة 142-08:</strong> ${esc(ls.examTarget)}</span>
                                 </div>
@@ -7321,7 +7321,7 @@
                     </div>
                     <div class="sc-tl-kpi-box" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px;">
                         <div style="font-size:0.74rem; color:#15803d; font-weight:800;">نسبة الإنجاز الفعلي للمقرر</div>
-                        <div style="font-size:1.05rem; font-weight:900; color:#047857; margin-top:2px;">${td.actualAnnualPct}% (${td.doneItemsAll}/${td.totalItemsAll} عنصر)</div>
+                        <div style="font-size:1.05rem; font-weight:900; color:#047857; margin-top:2px;">${td.actualAnnualPct}% (${td.doneItemsAll}/${window.arCount ? window.arCount(td.totalItemsAll, 'item') : td.totalItemsAll + ' عنصر'})</div>
                     </div>
                     <div class="sc-tl-kpi-box" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 12px;">
                         <div style="font-size:0.74rem; color:#1d4ed8; font-weight:800;">المحاور والفقرات المنجزة</div>
@@ -8387,8 +8387,8 @@
 
             if (typeof window.showAppToast === 'function') {
                 const msg = targets.length > 1
-                    ? `✓ تم حفظ الحصة (${selectedKeys.length} عناصر) ومزامنتها تلقائياً مع التوزيع السنوي الوزاري لـ ${window.arCount ? window.arCount(targets.length, 'class') : targets.length + ' أقسام'}`
-                    : `✓ تم حفظ الحصة (${selectedKeys.length} عناصر من «${lesson.title}») وتحديث حالة إنجاز المحور في التوزيع السنوي الوزاري`;
+                    ? `✓ تم حفظ الحصة (${window.arCount ? window.arCount(selectedKeys.length, 'item') : selectedKeys.length + ' عناصر'}) ومزامنتها تلقائياً مع التوزيع السنوي الوزاري لـ ${window.arCount ? window.arCount(targets.length, 'class') : targets.length + ' أقسام'}`
+                    : `✓ تم حفظ الحصة (${window.arCount ? window.arCount(selectedKeys.length, 'item') : selectedKeys.length + ' عناصر'} من «${lesson.title}») وتحديث حالة إنجاز المحور في التوزيع السنوي الوزاري`;
                 window.showAppToast(msg, 'success');
             }
         },

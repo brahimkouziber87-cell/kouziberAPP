@@ -528,7 +528,7 @@
 
         if (days <= 3) {
             return {
-                badgeText: `⏳ بعد ${days} أيام (قريب جداً)`,
+                badgeText: `⏳ بعد ${window.arCount ? window.arCount(days, 'day') : days + ' أيام'} (قريب جداً)`,
                 badgeBg: '#fffbeb',
                 badgeColor: '#b45309',
                 badgeBorder: '#fcd34d',
@@ -542,7 +542,7 @@
 
         if (days <= 7) {
             return {
-                badgeText: `📅 بعد ${days} أيام (هذا الأسبوع)`,
+                badgeText: `📅 بعد ${window.arCount ? window.arCount(days, 'day') : days + ' أيام'} (هذا الأسبوع)`,
                 badgeBg: '#eff6ff',
                 badgeColor: '#1d4ed8',
                 badgeBorder: '#93c5fd',
@@ -1040,7 +1040,7 @@
             <div style="background: linear-gradient(90deg, #faf5ff 0%, #f8fafc 50%, #eff6ff 100%); border: 1px solid #e9d5ff; border-radius: 10px; padding: 10px 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <span style="font-size: 0.75rem; font-weight: 900; color: #581c87; display: flex; align-items: center; gap: 6px;">
-                        <span>🛤️ المسار الزمني المصغر للاستحقاقات (${chronological.length} محطة):</span>
+                        <span>🛤️ المسار الزمني المصغر للاستحقاقات (${window.arCount ? window.arCount(chronological.length, 'milestone') : chronological.length + ' محطة'}):</span>
                     </span>
                     <span style="font-size: 0.68rem; color: #64748b;">انقر على أي محطة للانتقال إليها في القائمة التفصيلية</span>
                 </div>
@@ -1177,7 +1177,7 @@
             if (upcomingSorted.length > 0) {
                 const nextExam = upcomingSorted[0];
                 const dDiff = getDaysDiff(nextExam.date);
-                const whenText = dDiff === 0 ? 'اليوم!' : (dDiff === 1 ? 'غداً!' : `بعد ${dDiff} أيام`);
+                const whenText = dDiff === 0 ? 'اليوم!' : (dDiff === 1 ? 'غداً!' : `بعد ${window.arCount ? window.arCount(dDiff, 'day') : dDiff + ' أيام'}`);
                 nextExamHighlight.innerHTML = `
                     <span style="display:inline-flex; align-items:center; gap:6px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:800;">
                         <span>🎯 الموعد الأقرب:</span>
@@ -1885,7 +1885,7 @@
         const corrDateStr = exam.correctionDate ? formatArabicDate(exam.correctionDate) : '';
         const days = getDaysDiff(exam.date);
         const remainingNote = days !== null && days >= 0
-            ? (days === 0 ? 'اليوم' : (days === 1 ? 'غداً' : `بعد ${days} أيام`))
+            ? (days === 0 ? 'اليوم' : (days === 1 ? 'غداً' : `بعد ${window.arCount ? window.arCount(days, 'day') : days + ' أيام'}`))
             : '';
 
         const msgLines = isHW ? [
@@ -1975,7 +1975,7 @@
             }
 
             if (typeof window.showToast === 'function') {
-                window.showToast(`🔄 تمت مزامنة ${syncedCount} موعد فرض مع التقويم السنوي والشهري بنجاح`, 'success');
+                window.showToast(`🔄 تمت مزامنة ${window.arCount ? window.arCount(syncedCount, 'appointment') : syncedCount + ' موعد'} فرض مع التقويم السنوي والشهري بنجاح`, 'success');
             }
         }
     };
@@ -2289,7 +2289,7 @@
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;">
                     <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; text-align: center; background: #fff;">
                         <div style="font-size: 11px; color: #64748b; font-weight: 700;">إجمالي الفروض المبرمجة</div>
-                        <div style="font-size: 16px; font-weight: 900; color: #1e1b4b;">${totalCount} فروض</div>
+                        <div style="font-size: 16px; font-weight: 900; color: #1e1b4b;">${window.arCount ? window.arCount(totalCount, 'exam') : totalCount + ' فروض'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; text-align: center; background: #fff;">
                         <div style="font-size: 11px; color: #64748b; font-weight: 700;">فروض جاهزة / قيد التمرير</div>

@@ -473,12 +473,12 @@
         }
         const cfg = window.GradesCalculator.getStreamOfficialConfig(className);
         if (examNum > cfg.examsPerSemester) {
-            badge.textContent = `⚠️ ${className}: المقرر ${cfg.examsPerSemester} فروض/دورة (معامل ${cfg.coefficient})`;
+            badge.textContent = `⚠️ ${className}: المقرر ${window.arCount ? window.arCount(cfg.examsPerSemester, 'exam') : cfg.examsPerSemester + ' فروض'}/دورة (معامل ${cfg.coefficient})`;
             badge.style.background = '#fef2f2';
             badge.style.color = '#b91c1c';
             badge.style.borderColor = '#fca5a5';
         } else {
-            badge.textContent = `✓ ${cfg.label || className} · معامل ${cfg.coefficient} · ${cfg.examsPerSemester} فروض/دورة`;
+            badge.textContent = `✓ ${cfg.label || className} · معامل ${cfg.coefficient} · ${window.arCount ? window.arCount(cfg.examsPerSemester, 'exam') : cfg.examsPerSemester + ' فروض'}/دورة`;
             badge.style.background = '#eff6ff';
             badge.style.color = '#1e40af';
             badge.style.borderColor = '#bfdbfe';
@@ -3074,7 +3074,7 @@
                 else if (up.includes('TCL') || up.includes('TCO')) { coef = 2; exams = 2; }
                 else if (up.includes('TCS') || up.includes('TCT') || className.includes('مشترك علمي')) { coef = 4; exams = 3; }
             }
-            badge.textContent = `معامل ${coef} • ${exams} فروض`;
+            badge.textContent = `معامل ${coef} • ${window.arCount ? window.arCount(exams, 'exam') : exams + ' فروض'}`;
         }
 
         // تحديث موضوع الفرض التلقائي

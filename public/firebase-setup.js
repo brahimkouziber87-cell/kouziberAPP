@@ -3585,7 +3585,7 @@ window.getHourlyFirestoreBackupStatus = () => {
       const timeLabel = new Date(nextTs).toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
       nextBackupFormatted = remainMins === 0 ? 'مجدولة الآن' : `${timeLabel} (بعد ${remainMins} د)`;
     } catch (e) {
-      nextBackupFormatted = `بعد ${remainMins} دقيقة`;
+      nextBackupFormatted = `بعد ${window.arCount ? window.arCount(remainMins, 'minute') : remainMins + ' دقيقة'}`;
     }
   } else {
     nextBackupFormatted = 'متوقفة';
@@ -3625,7 +3625,7 @@ window.setBackgroundCloudSyncInterval = (minutes) => {
   if (typeof window.showAppToast === 'function') {
     const msg = mins === 60
       ? '⏱️ تم ضبط المزامنة والنسخ الاحتياطي التلقائي مع Firestore ليعمل كل ساعة (60 دقيقة).'
-      : `⏱️ تم ضبط المزامنة السحابية الخلفية لتعمل كل ${mins} دقائق تلقائياً.`;
+      : `⏱️ تم ضبط المزامنة السحابية الخلفية لتعمل كل ${window.arCount ? window.arCount(mins, 'minute') : mins + ' دقائق'} تلقائياً.`;
     window.showAppToast(msg, 'info');
   }
 };
@@ -4480,7 +4480,7 @@ function getFolderItemCountSummary(folderId) {
   }
   if (folderId === 'attendance_behavior') {
     const recCount = Array.isArray(d.records) ? d.records.length : 0;
-    return `${recCount} سجل مواظبة وسلوك`;
+    return `${window.arCount ? window.arCount(recCount, 'record') : recCount + ' سجل'} مواظبة وسلوك`;
   }
   if (folderId === 'grades_exams') {
     const grdClasses = d.grades ? Object.keys(d.grades).length : 0;
@@ -4493,7 +4493,7 @@ function getFolderItemCountSummary(folderId) {
   if (folderId === 'library_resources') {
     const libCount = Array.isArray(d.library) ? d.library.length : 0;
     const drvCount = Array.isArray(d.libraryDriveFolders) ? d.libraryDriveFolders.length : 0;
-    return `${libCount} مورد · ${drvCount} مجلد Drive`;
+    return `${window.arCount ? window.arCount(libCount, 'resource') : libCount + ' مورد'} · ${drvCount} مجلد Drive`;
   }
   return '';
 }

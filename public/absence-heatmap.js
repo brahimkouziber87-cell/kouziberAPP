@@ -781,7 +781,7 @@
                                         onmouseleave="this.style.transform='scale(1)';"
                                     >
                                         <span>${val > 0 ? `${val} ${unit}` : '-'}</span>
-                                        ${val > 0 ? `<span style="font-size: 0.58rem; opacity: 0.9;">(${cell.records.length} سجل)</span>` : ''}
+                                        ${val > 0 ? `<span style="font-size: 0.58rem; opacity: 0.9;">(${window.arCount ? window.arCount(cell.records.length, 'record') : cell.records.length + ' سجل'})</span>` : ''}
                                     </div>
                                 `;
                             }).join('')}
@@ -848,7 +848,7 @@
                 <strong style="color: #1e293b; font-size: 0.86rem;">⏰ تفاصيل فترة ${escapeHtml(dayName)} - ${escapeHtml(periodName)} (${escapeHtml(periodLabel)})</strong>
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <span style="font-size: 0.74rem; background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 2px 8px; border-radius: 12px;">
-                        المجموع: ${totalHours} س (${records.length} حالة)
+                        المجموع: ${totalHours} س (${window.arCount ? window.arCount(records.length, 'case') : records.length + ' حالة'})
                     </span>
                     <button type="button" onclick="window.closeHeatmapCellDetails()" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b; padding: 0 4px;">✕</button>
                 </div>
@@ -956,7 +956,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                     <span style="font-size: 0.74rem; background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 2px 8px; border-radius: 12px;">
-                        مجموع الغياب: ${totalHours} س (${absentRecords.length} حالة)
+                        مجموع الغياب: ${totalHours} س (${window.arCount ? window.arCount(absentRecords.length, 'case') : absentRecords.length + ' حالة'})
                     </span>
                     <button type="button" onclick="window.closeHeatmapCellDetails()" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b; padding: 0 4px;" title="إغلاق التفاصيل">✕</button>
                 </div>
@@ -1647,7 +1647,7 @@
 
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                     <select id="libHeatmapClassSelect" onchange="window.onLibHeatmapClassChange(this.value)" style="padding: 5px 10px; border-radius: 7px; border: 1.5px solid #fdba74; font-size: 0.78rem; font-weight: 800; color: #9a3412; background: #ffffff;">
-                        <option value="ALL" ${activeClass === 'ALL' ? 'selected' : ''}>جميع الأقسام (${rawRecords.length} سجل)</option>
+                        <option value="ALL" ${activeClass === 'ALL' ? 'selected' : ''}>جميع الأقسام (${window.arCount ? window.arCount(rawRecords.length, 'record') : rawRecords.length + ' سجل'})</option>
                         ${classNames.map(c => `<option value="${escapeHtml(c)}" ${activeClass === c ? 'selected' : ''}>قسم: ${escapeHtml(c)}</option>`).join('')}
                     </select>
                     <select id="libHeatmapPeriodSelect" onchange="window.onLibHeatmapPeriodChange(this.value)" style="padding: 5px 10px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 0.76rem; font-weight: 700; color: #334155; background: #ffffff;">

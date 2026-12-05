@@ -381,7 +381,7 @@
         } else if (totalAbsences === 0) {
             summaryString = `سجل مواظبة مثالي لقسم [${targetClass}] خلال شهر ${targetMonth}: لم تُسجل أي حالة غياب حتى الآن (معدل الغياب: 0%).`;
         } else {
-            summaryString = `معدل الغياب الشهري لقسم [${targetClass}] لشهر ${targetMonth} يبلغ ${monthlyAbsenceRate}% (بإجمالي ${totalAbsences} غياباً و${window.arCount ? window.arCount(totalAbsenceHours, 'hour') : totalAbsenceHours + ' ساعة'}). الأسبوع الأكثر غياباً هو ${peakWeek.label} (${peakWeek.daysRange}) بمجموع ${peakWeek.absences} حالة غياب.`;
+            summaryString = `معدل الغياب الشهري لقسم [${targetClass}] لشهر ${targetMonth} يبلغ ${monthlyAbsenceRate}% (بإجمالي ${totalAbsences} غياباً و${window.arCount ? window.arCount(totalAbsenceHours, 'hour') : totalAbsenceHours + ' ساعة'}). الأسبوع الأكثر غياباً هو ${peakWeek.label} (${peakWeek.daysRange}) بمجموع ${window.arCount ? window.arCount(peakWeek.absences, 'case') : peakWeek.absences + ' حالة'} غياب.`;
         }
 
         return {
@@ -1010,7 +1010,7 @@
         teachingState.totalSeconds = Math.max(teachingState.remainingSeconds, teachingState.totalSeconds + extraMinutes * 60);
         renderFloatingTimerStructure();
         if (typeof window.showAppToast === 'function') {
-            const label = extraMinutes > 0 ? `➕ تمت إضافة ${extraMinutes} دقائق للحصة` : `➖ تم إنقاص ${Math.abs(extraMinutes)} دقائق من المؤقت`;
+            const label = extraMinutes > 0 ? `➕ تمت إضافة ${window.arCount ? window.arCount(extraMinutes, 'minute') : extraMinutes + ' دقائق'} للحصة` : `➖ تم إنقاص ${Math.abs(extraMinutes)} دقائق من المؤقت`;
             window.showAppToast(label, 'info');
         }
     };
@@ -1023,7 +1023,7 @@
         teachingState.isPaused = false;
         renderFloatingTimerStructure();
         if (typeof window.showAppToast === 'function') {
-            window.showAppToast(`⏱️ تم ضبط مؤقت الحصة على ${mins} دقيقة`, 'info');
+            window.showAppToast(`⏱️ تم ضبط مؤقت الحصة على ${window.arCount ? window.arCount(mins, 'minute') : mins + ' دقيقة'}`, 'info');
         }
     };
 
@@ -2079,7 +2079,7 @@
             : 'معالجة التعثرات والمفاهيم الرياضية المستهدفة';
 
         const strugglingCount = window.currentMathRemediationStrugglingCount || 0;
-        const ben = strugglingCount > 0 ? `فئة الدعم ذات الأولوية (${strugglingCount} متعلم)` : 'كامل تلميذات وتلاميذ القسم';
+        const ben = strugglingCount > 0 ? `فئة الدعم ذات الأولوية (${window.arCount ? window.arCount(strugglingCount, 'learner') : strugglingCount + ' متعلم'})` : 'كامل تلميذات وتلاميذ القسم';
 
         window.openExtraSupportSessionModal(cls, {
             title: `معالجة واستدراك: ${topics}`,

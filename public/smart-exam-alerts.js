@@ -337,7 +337,7 @@
             if (headerPill.textContent !== newText) {
                 headerPill.textContent = newText;
             }
-            const newTitle = `العد التنازلي لموعد ${nextExam.title} (${nextExam.startDate}): ${cd.days} يوم و ${window.arCount ? window.arCount(cd.hours, 'hour') : cd.hours + ' ساعة'} و ${cd.minutes} دقيقة`;
+            const newTitle = `العد التنازلي لموعد ${nextExam.title} (${nextExam.startDate}): ${window.arCount ? window.arCount(cd.days, 'day') : cd.days + ' يوم'} و ${window.arCount ? window.arCount(cd.hours, 'hour') : cd.hours + ' ساعة'} و ${window.arCount ? window.arCount(cd.minutes, 'minute') : cd.minutes + ' دقيقة'}`;
             if (headerPill.title !== newTitle) {
                 headerPill.title = newTitle;
             }
@@ -653,7 +653,7 @@
                 if (d === 0) kpiDays.textContent = 'اليوم!';
                 else if (d === 1) kpiDays.textContent = 'غداً (24س)';
                 else if (d === 2) kpiDays.textContent = 'بعد يومين (48س)';
-                else if (d > 2) kpiDays.textContent = `بعد ${d} أيام`;
+                else if (d > 2) kpiDays.textContent = `بعد ${window.arCount ? window.arCount(d, 'day') : d + ' أيام'}`;
                 else kpiDays.textContent = primaryExam.startDate;
             } else {
                 kpiDays.textContent = 'لا توجد فروض قريبة';
@@ -1065,7 +1065,7 @@
         const toneToPlay = (daysLeft <= 1 && cfg.tone === 'urgent_alarm') ? 'urgent_alarm' : cfg.tone;
         SmartAudioAlert.play(toneToPlay);
 
-        const daysText = (daysLeft === 0) ? 'اليوم' : (daysLeft === 1 ? 'غداً' : `بعد ${daysLeft} يوم`);
+        const daysText = (daysLeft === 0) ? 'اليوم' : (daysLeft === 1 ? 'غداً' : `بعد ${window.arCount ? window.arCount(daysLeft, 'day') : daysLeft + ' يوم'}`);
         if (typeof window.showToast === 'function') {
             window.showToast(`🚨 تنبيه صوتي: اقتراب موعد ${examTitle || 'الفرض المحروس'} (${daysText})`, 'warning');
         }
@@ -1370,7 +1370,7 @@
                 if (days === 0) timeBadge = ' [اليوم]';
                 else if (days === 1) timeBadge = ' [غداً]';
                 else if (days === 2) timeBadge = ' [بعد يومين 🚨]';
-                else if (days > 2) timeBadge = ` [بعد ${days} يوم]`;
+                else if (days > 2) timeBadge = ` [بعد ${window.arCount ? window.arCount(days, 'day') : days + ' يوم'}]`;
                 else timeBadge = ' [مضى]';
                 return `<option value="${ex.id}" ${ex.id === targetExam.id ? 'selected' : ''}>${escapeHtml(ex.title)} - ${ex.startDate}${timeBadge}</option>`;
             }).join('');
@@ -1534,7 +1534,7 @@
                         </td>
                         <td style="padding: 10px 12px; text-align: center; font-size: 0.8rem;">
                             ${std.missedHw > 0
-                                ? `<span style="color: #b45309; font-weight: 700; background: #fef3c7; padding: 2px 7px; border-radius: 5px;">${std.missedHw} مرات</span>`
+                                ? `<span style="color: #b45309; font-weight: 700; background: #fef3c7; padding: 2px 7px; border-radius: 5px;">${window.arCount ? window.arCount(std.missedHw, 'time') : std.missedHw + ' مرات'}</span>`
                                 : '<span style="color: #10b981; font-size: 0.75rem;">منضبط</span>'}
                         </td>
                         <td style="padding: 10px 12px; text-align: center;">

@@ -635,7 +635,7 @@
                         <span style="background: #eff6ff; color: #1e40af; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.73rem;">${escapeHtml(s.className)}</span>
                     </td>
                     <td style="padding: 7px 10px; text-align: center; font-weight: 800; color: #dc2626;">${s.hours} س</td>
-                    <td style="padding: 7px 10px; text-align: center; color: #64748b;">${s.count} مرات</td>
+                    <td style="padding: 7px 10px; text-align: center; color: #64748b;">${window.arCount ? window.arCount(s.count, 'time') : s.count + ' مرات'}</td>
                     <td style="padding: 7px 10px; text-align: center;">
                         <span style="font-size: 0.7rem; color: #b91c1c;">${s.unjustified} س غير مبرر</span>
                         ${s.justified > 0 ? `<span style="font-size: 0.7rem; color: #047857;"> | ${s.justified} س مبرر</span>` : ''}
@@ -811,7 +811,7 @@
                             <div style="background: #fff7ed; border: 1px solid #ffedd5; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
                                 <div>
                                     <div style="font-weight: 800; font-size: 0.8rem; color: #0f172a;">${escapeHtml(s.name)}</div>
-                                    <div style="font-size: 0.7rem; color: #7c2d12;">${escapeHtml(s.className)} • <strong>${window.arCount ? window.arCount(s.hours, 'hour') : s.hours + ' ساعة'}</strong> (${s.count} مرات)</div>
+                                    <div style="font-size: 0.7rem; color: #7c2d12;">${escapeHtml(s.className)} • <strong>${window.arCount ? window.arCount(s.hours, 'hour') : s.hours + ' ساعة'}</strong> (${window.arCount ? window.arCount(s.count, 'time') : s.count + ' مرات'})</div>
                                 </div>
                                 <button type="button" onclick="sendIndividualDayAlertWhatsApp('${escapeJsAttr(s.name)}', '${escapeJsAttr(s.className)}', '${escapeJsAttr(sPhone)}', '${escapeJsAttr(dayName)}', ${s.hours})" style="background: #25d366; color: #fff; border: none; border-radius: 6px; padding: 4px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="مراسلة سريعة لولي الأمر">
                                     <span data-lucide="message-circle" data-size="11"></span>

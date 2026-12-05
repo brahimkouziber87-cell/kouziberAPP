@@ -868,7 +868,7 @@
                 totalDays,
                 elapsed,
                 resumptionDate,
-                statusText: daysLeft === 0 ? 'اليوم هو آخر أيام العطلة' : `عطلة جارية الآن (متبقي ${daysLeft} يوم)`
+                statusText: daysLeft === 0 ? 'اليوم هو آخر أيام العطلة' : `عطلة جارية الآن (متبقي ${window.arCount ? window.arCount(daysLeft, 'day') : daysLeft + ' يوم'})`
             };
         }
 
@@ -931,7 +931,7 @@
                 type: 'active',
                 daysLeft,
                 daysUntil: daysLeft,
-                statusText: daysLeft === 0 ? 'اليوم هو آخر أيام المحطة' : `جارية الآن (متبقي ${daysLeft} يوم)`
+                statusText: daysLeft === 0 ? 'اليوم هو آخر أيام المحطة' : `جارية الآن (متبقي ${window.arCount ? window.arCount(daysLeft, 'day') : daysLeft + ' يوم'})`
             };
         }
 
@@ -1624,7 +1624,7 @@
             }
             const badgeRoadmap = document.getElementById('calSubnavRoadmapBadge');
             if (badgeRoadmap) {
-                badgeRoadmap.textContent = `${milestones.length} محطة`;
+                badgeRoadmap.textContent = `${window.arCount ? window.arCount(milestones.length, 'milestone') : milestones.length + ' محطة'}`;
             }
 
             const syncBadge = document.getElementById('calSyncStatusBadge');
@@ -2086,7 +2086,7 @@
                         </div>
                         <div>
                             <div style="font-size: 0.73rem; color: #94a3b8; font-weight: 700;">أيام الدراسة الصافية الفعلية</div>
-                            <div style="font-size: 1.15rem; font-weight: 900; color: #fbbf24;">${tm.netSchoolDaysTotal} يوم <span style="font-size:0.7rem; color:#fde68a;">(S1: ${tm.netSchoolDaysS1} | S2: ${tm.netSchoolDaysS2})</span></div>
+                            <div style="font-size: 1.15rem; font-weight: 900; color: #fbbf24;">${window.arCount ? window.arCount(tm.netSchoolDaysTotal, 'day') : tm.netSchoolDaysTotal + ' يوم'} <span style="font-size:0.7rem; color:#fde68a;">(S1: ${tm.netSchoolDaysS1} | S2: ${tm.netSchoolDaysS2})</span></div>
                         </div>
                     </div>
 
@@ -2139,7 +2139,7 @@
                             </div>
                             ${activeHolInfo ? `
                                 <div style="font-size: 0.76rem; color: #166534; margin-top: 3px; font-weight: 700; display: flex; gap: 10px; flex-wrap: wrap;">
-                                    <span>📅 من <strong>${activeHolInfo.holiday.startDate}</strong> إلى <strong>${activeHolInfo.holiday.endDate || activeHolInfo.holiday.startDate}</strong> (${activeHolInfo.totalDays} أيام)</span>
+                                    <span>📅 من <strong>${activeHolInfo.holiday.startDate}</strong> إلى <strong>${activeHolInfo.holiday.endDate || activeHolInfo.holiday.startDate}</strong> (${window.arCount ? window.arCount(activeHolInfo.totalDays, 'day') : activeHolInfo.totalDays + ' أيام'})</span>
                                     <span>🔔 الاستئناف: <strong>${activeHolInfo.resumptionDate}</strong></span>
                                 </div>
                             ` : ''}
@@ -2352,7 +2352,7 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9;">
                             <div>
                                 <span style="font-weight: 800; font-size: 1.02rem; color: #0f172a; font-family: 'Cairo', sans-serif;">${mObj.name}</span>
-                                <span style="font-size: 0.74rem; color: #64748b; margin-right: 4px;">${y} (${monthNetSchoolDays} يوم دراسة)</span>
+                                <span style="font-size: 0.74rem; color: #64748b; margin-right: 4px;">${y} (${window.arCount ? window.arCount(monthNetSchoolDays, 'day') : monthNetSchoolDays + ' يوم'} دراسة)</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 4px;">
                                 ${monthHolidaysCount > 0 ? `
@@ -2490,7 +2490,7 @@
                                 <span style="font-size: 0.66rem; color: #64748b; font-family: monospace; flex-shrink: 0;">${(ms.startDate || '').slice(5)}</span>
                             </div>
                         `).join('')}
-                        ${monthMilestonesList.length > 3 ? `<div style="font-size: 0.68rem; color: #2563eb; font-weight: 800; padding-right: 10px;">+${monthMilestonesList.length - 3} محطات/مواعيد أخرى...</div>` : ''}
+                        ${monthMilestonesList.length > 3 ? `<div style="font-size: 0.68rem; color: #2563eb; font-weight: 800; padding-right: 10px;">${monthMilestonesList.length - 3 === 1 ? '+ محطة أخرى...' : monthMilestonesList.length - 3 === 2 ? '+ محطتان أخريان...' : `+${window.arCount ? window.arCount(monthMilestonesList.length - 3, 'milestone') : (monthMilestonesList.length - 3) + ' محطات'} أخرى...`}</div>` : ''}
                     </div>
                 `;
             } else {
@@ -2772,7 +2772,7 @@
                 statusHtml = `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">🟢 جارية الآن (${rem === 0 ? 'آخر يوم' : 'متبقي ' + rem + ' ي'})</span>`;
             } else if (h.startDate > todayStr) {
                 const diff = Math.max(1, Math.ceil((new Date(h.startDate + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / (1000 * 60 * 60 * 24)));
-                statusHtml = `<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">⏳ بعد ${diff} يوم</span>`;
+                statusHtml = `<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">⏳ بعد ${window.arCount ? window.arCount(diff, 'day') : diff + ' يوم'}</span>`;
             } else {
                 statusHtml = `<span style="background:#f1f5f9; color:#64748b; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">✔️ منقضية</span>`;
             }
@@ -3516,7 +3516,7 @@
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #7c3aed; border-radius: 6px; padding: 6px 10px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">المحطات والفروض المعتمدة</div>
-                        <div style="font-size: 14px; font-weight: 900; color: #6d28d9;">${milestones.length} محطة</div>
+                        <div style="font-size: 14px; font-weight: 900; color: #6d28d9;">${window.arCount ? window.arCount(milestones.length, 'milestone') : milestones.length + ' محطة'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #d97706; border-radius: 6px; padding: 6px 10px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">أيام الدراسة الصافية التقديرية</div>
@@ -3683,7 +3683,7 @@
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;">
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #2563eb; border-radius: 8px; padding: 7px 12px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">إجمالي المحطات المعتمدة</div>
-                        <div style="font-size: 15px; font-weight: 900; color: #1d4ed8;">${milestones.length} محطة</div>
+                        <div style="font-size: 15px; font-weight: 900; color: #1d4ed8;">${window.arCount ? window.arCount(milestones.length, 'milestone') : milestones.length + ' محطة'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #7c3aed; border-radius: 8px; padding: 7px 12px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">الفروض والامتحانات الموحدة</div>
@@ -4172,11 +4172,11 @@
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #dc2626; border-radius: 6px; padding: 5px 10px; background: #f8fafc;">
                         <div style="font-size: 9px; color: #64748b; font-weight: 800;">عناصر الأجندة والمحطات</div>
-                        <div style="font-size: 13px; font-weight: 900; color: #b91c1c;">${monthAgendaItems.length} عنصر</div>
+                        <div style="font-size: 13px; font-weight: 900; color: #b91c1c;">${window.arCount ? window.arCount(monthAgendaItems.length, 'item') : monthAgendaItems.length + ' عنصر'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #10b981; border-radius: 6px; padding: 5px 10px; background: #f8fafc;">
                         <div style="font-size: 9px; color: #64748b; font-weight: 800;">العطل الرسمية ورخص الأستاذ</div>
-                        <div style="font-size: 13px; font-weight: 900; color: #047857;">${holidayLeaveDaysCount} يوم</div>
+                        <div style="font-size: 13px; font-weight: 900; color: #047857;">${window.arCount ? window.arCount(holidayLeaveDaysCount, 'day') : holidayLeaveDaysCount + ' يوم'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #7c3aed; border-radius: 6px; padding: 5px 10px; background: #f8fafc;">
                         <div style="font-size: 9px; color: #64748b; font-weight: 800;">حصص استعمال الزمن بالشهر</div>
@@ -4203,7 +4203,7 @@
 
                 <div style="margin-bottom: 12px;">
                     <div style="font-size: 11px; font-weight: 900; color: #0f172a; margin-bottom: 5px; border-right: 4px solid #0284c7; padding-right: 8px;">
-                        تفاصيل الأجندة التربوية والفروض والمناسبات المسجلة خلال شهر ${escapeHtml(monthTitle)} (${monthAgendaItems.length} عنصر)
+                        تفاصيل الأجندة التربوية والفروض والمناسبات المسجلة خلال شهر ${escapeHtml(monthTitle)} (${window.arCount ? window.arCount(monthAgendaItems.length, 'item') : monthAgendaItems.length + ' عنصر'})
                     </div>
                     <table style="width: 100%; border-collapse: collapse; font-size: 9.5px; page-break-inside: auto;">
                         <thead style="display: table-header-group;">
@@ -4240,7 +4240,7 @@
                 ${includeDetailedDays ? `
                     <div style="margin-top: 12px; margin-bottom: 12px; page-break-before: auto;">
                         <div style="font-size: 11px; font-weight: 900; color: #0f172a; margin-bottom: 5px; border-right: 4px solid #1e3a8a; padding-right: 8px;">
-                            جدول أيام وحصص شهر ${escapeHtml(monthTitle)} التفصيلي (${filteredDetailedRows.length} يوم)
+                            جدول أيام وحصص شهر ${escapeHtml(monthTitle)} التفصيلي (${window.arCount ? window.arCount(filteredDetailedRows.length, 'day') : filteredDetailedRows.length + ' يوم'})
                         </div>
                         <table style="width: 100%; border-collapse: collapse; font-size: 9px; page-break-inside: auto;">
                             <thead style="display: table-header-group;">
@@ -4601,7 +4601,7 @@
                             <td colspan="${colSpan}" style="border: 1px solid #94a3b8; padding: 4px 8px; font-weight: 900; font-size: 9px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                                     <span>🗓️ الأسبوع التربوي ${r.weekNum} (<span dir="ltr" style="font-family: monospace;">${escapeHtml(ws.startDate)} ⬅ ${escapeHtml(ws.endDate)}</span>)</span>
-                                    <span style="color: #1e3a8a; font-size: 8.5px;">🏫 ${window.arCount ? window.arCount(ws.sessionsCount, 'session') : ws.sessionsCount + ' حصة'} (${formatHoursLabel(ws.hoursCount)} س) • 🎯 ${ws.eventsCount} موعد/حدث</span>
+                                    <span style="color: #1e3a8a; font-size: 8.5px;">🏫 ${window.arCount ? window.arCount(ws.sessionsCount, 'session') : ws.sessionsCount + ' حصة'} (${formatHoursLabel(ws.hoursCount)} س) • 🎯 ${window.arCount ? window.arCount(ws.eventsCount, 'appointment') : ws.eventsCount + ' موعد'}/حدث</span>
                                 </div>
                             </td>
                         </tr>
@@ -4716,11 +4716,11 @@
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #dc2626; border-radius: 6px; padding: 5px 8px; background: #f8fafc;">
                         <div style="font-size: 8.5px; color: #64748b; font-weight: 800;">أيام الفروض والمحطات</div>
-                        <div style="font-size: 12.5px; font-weight: 900; color: #b91c1c;">${examMilestoneDaysCount} يوم</div>
+                        <div style="font-size: 12.5px; font-weight: 900; color: #b91c1c;">${window.arCount ? window.arCount(examMilestoneDaysCount, 'day') : examMilestoneDaysCount + ' يوم'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #7c3aed; border-radius: 6px; padding: 5px 8px; background: #f8fafc;">
                         <div style="font-size: 8.5px; color: #64748b; font-weight: 800;">العطل الرسمية والرخص</div>
-                        <div style="font-size: 12.5px; font-weight: 900; color: #6d28d9;">${holidayLeaveDaysCount} يوم</div>
+                        <div style="font-size: 12.5px; font-weight: 900; color: #6d28d9;">${window.arCount ? window.arCount(holidayLeaveDaysCount, 'day') : holidayLeaveDaysCount + ' يوم'}</div>
                     </div>
                 </div>
 
@@ -5002,15 +5002,15 @@
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #dc2626; border-radius: 6px; padding: 6px 10px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">الفروض والامتحانات</div>
-                        <div style="font-size: 14px; font-weight: 900; color: #b91c1c;">${examsCount} فرض/امتحان</div>
+                        <div style="font-size: 14px; font-weight: 900; color: #b91c1c;">${window.arCount ? window.arCount(examsCount, 'exam') : examsCount + ' فرض'}/امتحان</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #7c3aed; border-radius: 6px; padding: 6px 10px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">الواجبات المنزلية (تكوينية)</div>
-                        <div style="font-size: 14px; font-weight: 900; color: #6d28d9;">${hwCount} واجب</div>
+                        <div style="font-size: 14px; font-weight: 900; color: #6d28d9;">${window.arCount ? window.arCount(hwCount, 'homework') : hwCount + ' واجب'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #10b981; border-radius: 6px; padding: 6px 10px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">المحطات والعطل</div>
-                        <div style="font-size: 14px; font-weight: 900; color: #047857;">${milestonesCount} محطة | ${holidaysCount} عطلة</div>
+                        <div style="font-size: 14px; font-weight: 900; color: #047857;">${window.arCount ? window.arCount(milestonesCount, 'milestone') : milestonesCount + ' محطة'} | ${holidaysCount} عطلة</div>
                     </div>
                 </div>
 
@@ -5103,7 +5103,7 @@
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;">
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #0284c7; border-radius: 8px; padding: 8px 12px; background: #f8fafc;">
                         <div style="font-size: 10px; color: #64748b; font-weight: 800;">إجمالي الرخص المسجلة</div>
-                        <div style="font-size: 15px; font-weight: 900; color: #0369a1;">${stats.totalLeaves} رخصة (${stats.totalDays} يوم)</div>
+                        <div style="font-size: 15px; font-weight: 900; color: #0369a1;">${stats.totalLeaves} رخصة (${window.arCount ? window.arCount(stats.totalDays, 'day') : stats.totalDays + ' يوم'})</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #ef4444; border-radius: 8px; padding: 8px 12px; background: #f8fafc;">
                         <div style="font-size: 10px; color: #64748b; font-weight: 800;">الرخص المرضية والطبية</div>
@@ -5528,7 +5528,7 @@
 
         if (!silent && typeof window.showNotification === 'function') {
             if (migratedCount > 0) {
-                window.showNotification(`تم الترحيل التلقائي لـ ${migratedCount} سجل غياب في أيام العطل بنجاح، وحماية التلاميذ من أي غياب غير مبرر`, 'success');
+                window.showNotification(`تم الترحيل التلقائي لـ ${window.arCount ? window.arCount(migratedCount, 'record') : migratedCount + ' سجل'} غياب في أيام العطل بنجاح، وحماية التلاميذ من أي غياب غير مبرر`, 'success');
             } else {
                 window.showNotification('كافة سجلات الغياب متوافقة ومحمية تلقائياً؛ لا توجد أي غيابات غير مبررة مسجلة في أيام العطل الرسمية', 'info');
             }
@@ -5608,7 +5608,7 @@
                     </div>
                     <div style="background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:12px; padding:12px 14px;">
                         <div style="font-size:0.75rem; color:#047857; font-weight:800;">السجلات المرحلة كعطلة رسمية</div>
-                        <div style="font-size:1.3rem; font-weight:900; color:#065f46; margin-top:2px;">${stats.migratedCount} سجل</div>
+                        <div style="font-size:1.3rem; font-weight:900; color:#065f46; margin-top:2px;">${window.arCount ? window.arCount(stats.migratedCount, 'record') : stats.migratedCount + ' سجل'}</div>
                         <div style="font-size:0.7rem; color:#059669; margin-top:3px;">ساعات غياب غير مبرر: 0 س</div>
                     </div>
                     <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:12px; padding:12px 14px;">
@@ -8436,7 +8436,7 @@
 
         if (start) {
             const count = calculateDaysBetween(start, end);
-            daysBadge.textContent = `${count} يوم`;
+            daysBadge.textContent = `${window.arCount ? window.arCount(count, 'day') : count + ' يوم'}`;
         }
     }
 
@@ -9237,7 +9237,7 @@
                                 </p>
                             </div>
                             <span style="font-size: 0.75rem; padding: 2px 10px; border-radius: 9999px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 800;">
-                                عرض ${filteredMilestones.length} من ${milestones.length} محطة
+                                عرض ${filteredMilestones.length} من ${window.arCount ? window.arCount(milestones.length, 'milestone') : milestones.length + ' محطة'}
                             </span>
                         </div>
                     </div>
@@ -9699,7 +9699,7 @@
 
         const badge = document.getElementById('ministerialSyncSelectedCountBadge');
         if (badge) {
-            badge.textContent = `${count} محطة وفرض مختار`;
+            badge.textContent = `${window.arCount ? window.arCount(count, 'milestone') : count + ' محطة'} وفرض مختار`;
         }
 
         renderMinisterialSyncPreviewList();

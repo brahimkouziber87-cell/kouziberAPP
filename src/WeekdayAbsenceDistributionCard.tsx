@@ -981,7 +981,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
                           <span aria-hidden="true">·</span>
                           <span className="text-rose-700 font-bold">{st.totalHours} س</span>
                           <span aria-hidden="true">·</span>
-                          <span>{st.incidents} مرات</span>
+                          <span>{arCount(st.incidents, ARABIC_NOUNS.time)}</span>
                         </div>
                       </div>
 

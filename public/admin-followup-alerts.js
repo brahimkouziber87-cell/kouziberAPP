@@ -217,7 +217,7 @@
                             </span>
                         </td>
                         <td style="padding: 10px 12px; text-align: center; font-size: 0.8rem; font-weight: 700; color: #334155;">
-                            ${slip.studentsCount} حالات
+                            ${window.arCount ? window.arCount(slip.studentsCount, 'case') : slip.studentsCount + ' حالات'}
                             ${slip.criticalCount > 0 ? `<div style="font-size: 0.68rem; color: #dc2626; font-weight: 800;">(${slip.criticalCount} حرجة)</div>` : ''}
                         </td>
                         <td style="padding: 10px 12px; text-align: center; font-size: 0.75rem;">
@@ -414,7 +414,7 @@
 الموضوع: تذكير إداري مستعجل بخصوص كشف المتابعة والإنذار المبكر رقم (${processedSlip.slipNumber})
 المرجع: كشف المتابعة المسلم لإدارة المؤسسة / الحراسة العامة بتاريخ ${formatIsoToUserDate(processedSlip.sentAt)}
 القسم المستهدف: ${processedSlip.className}
-عدد التلاميذ المعنيين: ${processedSlip.studentsCount} حالات تعثر وغياب متكرر
+عدد التلاميذ المعنيين: ${window.arCount ? window.arCount(processedSlip.studentsCount, 'case') : processedSlip.studentsCount + ' حالات'} تعثر وغياب متكرر
 
 تحية طيبة وتقدير،
 يؤسفني تذكيركم المحترم بأنه قد مضت ${processedSlip.timeElapsedText} (أكثر من 48 ساعة) على توجيه كشف تتبع حالات الغياب المتكرر والسلوك غير المنضبط للقسم أعلاه، ولم نتوصل بعد بتأشيرة الإدارة أو مآل استدعاء أولياء الأمور المعنيين.
@@ -793,7 +793,7 @@
                 actionType: 'followup_sent',
                 title: `إرسال وتوثيق كشف المتابعة الإداري (${slipNumber})`,
                 className: className,
-                details: `تم توجيه الكشف إلى ${targetOffice} ويتضمن ${countVal} حالات. تم تفعيل مراقبة أجل الـ 48 ساعة.`
+                details: `تم توجيه الكشف إلى ${targetOffice} ويتضمن ${window.arCount ? window.arCount(countVal, 'case') : countVal + ' حالات'}. تم تفعيل مراقبة أجل الـ 48 ساعة.`
             });
         }
 

@@ -91,7 +91,7 @@
                 statusBg = '#fef3c7';
                 statusBorder = '#fde68a';
             } else if (diffStartDays <= 7) {
-                statusBadge = `📅 بعد ${diffStartDays} أيام`;
+                statusBadge = `📅 بعد ${window.arCount ? window.arCount(diffStartDays, 'day') : diffStartDays + ' أيام'}`;
                 statusColor = '#1d4ed8';
                 statusBg = '#eff6ff';
                 statusBorder = '#bfdbfe';
@@ -883,7 +883,7 @@
                 <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 24px;">
                     <div style="padding: 12px 18px; background: #f8fafc; border-bottom: 1.5px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
                         <div style="font-weight: 800; color: #0f172a; font-size: 0.92rem;">
-                            الجدول البانورامي الشامل لمحطات الموسم الدراسي (${filtered.length} محطة)
+                            الجدول البانورامي الشامل لمحطات الموسم الدراسي (${window.arCount ? window.arCount(filtered.length, 'milestone') : filtered.length + ' محطة'})
                         </div>
                         <span style="font-size: 0.74rem; color: #64748b;">مناسب للمعاينة السريعة والطباعة الرسمية</span>
                     </div>

@@ -2098,7 +2098,7 @@
                             المواظبة على إنجاز الواجبات المنزلية:
                         </h4>
                         <div style="font-size: 0.84rem; color: #334155;">
-                            مرات عدم إنجاز الواجب: <strong style="color: ${d.missedHomeworkCount > 0 ? '#dc2626' : '#10b981'};">${d.missedHomeworkCount} مرات</strong>
+                            مرات عدم إنجاز الواجب: <strong style="color: ${d.missedHomeworkCount > 0 ? '#dc2626' : '#10b981'};">${window.arCount ? window.arCount(d.missedHomeworkCount, 'time') : d.missedHomeworkCount + ' مرات'}</strong>
                             <div style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">
                                 معدل الالتزام والجاهزية بالأنشطة المنزلية: <strong>${d.homeworkRate}%</strong>
                             </div>
@@ -2703,7 +2703,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <div>
                             <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #0f172a;">
-                                قائمة المواعيد والمهام المجدولة للتزامن في تقويم الهاتف (${events.length} موعد):
+                                قائمة المواعيد والمهام المجدولة للتزامن في تقويم الهاتف (${window.arCount ? window.arCount(events.length, 'appointment') : events.length + ' موعد'}):
                             </h4>
                             <p style="margin: 2px 0 0 0; font-size: 0.74rem; color: #64748b;">
                                 يتم تحديث هذه القائمة آلياً في هاتفك بشكل مستمر دون الحاجة لإعادة التنزيل.
@@ -2863,7 +2863,7 @@
                     </div>
                     <div style="font-size: 0.82rem; line-height: 1.6; color: #334155;">
                         • مجموع ساعات الغياب المسجلة: <strong>${window.arCount ? window.arCount(d.totalAbsentHours, 'hour') : d.totalAbsentHours + ' ساعة'}</strong> (${d.unjustifiedHours} غير مبررة + ${d.justifiedHours} مبررة).<br>
-                        • عدد التأخرات المسجلة: <strong>${d.lateCount} مرات</strong>.<br>
+                        • عدد التأخرات المسجلة: <strong>${window.arCount ? window.arCount(d.lateCount, 'time') : d.lateCount + ' مرات'}</strong>.<br>
                         • نسبة المواظبة العامة: <strong>${d.attendanceRate}%</strong>.
                     </div>
                 </div>
@@ -2936,7 +2936,7 @@
             `• المعدل العام للمراقبة: ${d.annualAvg !== null ? d.annualAvg.toFixed(2) : '-'} / 20\n` +
             `• نسبة المواظبة: ${d.attendanceRate}%\n` +
             `• مجموع ساعات الغياب: ${d.totalAbsentHours}س (${d.unjustifiedHours} غير مبررة)\n` +
-            `• إهمال الواجبات: ${d.missedHomeworkCount} مرات\n` +
+            `• إهمال الواجبات: ${window.arCount ? window.arCount(d.missedHomeworkCount, 'time') : d.missedHomeworkCount + ' مرات'}\n` +
             `• تقييم السلوك: ${d.behaviorRecord.status}\n` +
             `---\n` +
             `أستاذ مادة الرياضيات - الموسم الدراسي الحالي.`;
