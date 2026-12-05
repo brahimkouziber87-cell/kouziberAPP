@@ -203,6 +203,160 @@
     // ------------------------------------------------------------------------
     // Master Vector Object Renderer
     // ------------------------------------------------------------------------
+    // ===== أدوات رياضية لرسم المنحنيات بترميز الكتاب المدرسي =====
+    const SUPERSCRIPT_DIGITS = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+
+    // عدد بصيغة مختصرة: 2 بدل 2.00، -0.5 بدل -0.50
+    function formatMathNumber(n, digits = 2) {
+        if (!Number.isFinite(n)) return '';
+        const r = Number(n.toFixed(digits));
+        return String(Object.is(r, -0) ? 0 : r);
+    }
+
+    // y = mx + p بالترميز المدرسي: y = -x + 5 بدل y = -1x + 5، و y = 3 عند m = 0
+    function formatLinearEquation(m, p, lhs = 'y') {
+        const mr = Number(m.toFixed(2));
+        const pr = Number(p.toFixed(2));
+        let s = '';
+        if (mr === 1) s = 'x';
+        else if (mr === -1) s = '-x';
+        else if (mr !== 0) s = `${formatMathNumber(mr)}x`;
+        if (s === '') return `${lhs} = ${formatMathNumber(pr)}`;
+        if (pr > 0) s += ` + ${formatMathNumber(pr)}`;
+        else if (pr < 0) s += ` - ${formatMathNumber(-pr)}`;
+        return `${lhs} = ${s}`;
+    }
+
+    // 2*x^2 - 3*x + sqrt(x) → 2x² - 3x + √x  (عرض فقط؛ الحساب يتم على التعبير الأصلي)
+    function prettifyMathExpression(expr) {
+        let s = String(expr || '').trim();
+        s = s.replace(/\^\(?(-?\d+)\)?/g, (_, d) => d.split('').map(ch => SUPERSCRIPT_DIGITS[ch] || ch).join(''));
+        s = s.replace(/(\d|\))\s*\*\s*(?=[a-zA-Z(√])/g, '$1');
+        s = s.replace(/\*/g, '×');
+        s = s.replace(/sqrt\(([^()]+)\)/g, (_, inner) => /^[\w.]+$/.test(inner) ? `√${inner}` : `√(${inner})`);
+        s = s.replace(/\bexp\(x\)/g, 'eˣ');
+        return s;
+    }
+
+    // كشف المقاربات: عمودية (قطب في المجال المعروض)، أفقية أو مائلة عند ±∞
+    const asymptoteCache = new Map();
+    function detectCurveAsymptotes(evalFn, expr, xMin, xMax) {
+        const cacheKey = `${expr}|${xMin.toFixed(3)}|${xMax.toFixed(3)}`;
+        if (asymptoteCache.has(cacheKey)) return asymptoteCache.get(cacheKey);
+        const result = computeCurveAsymptotes(evalFn, expr, xMin, xMax);
+        if (asymptoteCache.size > 50) asymptoteCache.clear();
+        asymptoteCache.set(cacheKey, result);
+        return result;
+    }
+
+    function computeCurveAsymptotes(evalFn, expr, xMin, xMax) {
+        const f = (x) => { const y = evalFn(expr, x, false); return Number.isFinite(y) ? y : NaN; };
+        // مقارب عمودي x = a: |f| يتباعد عند a (قطب مثل 1/(x-1)، أو حافة مجال مثل ln عند 0)
+        const vertical = [];
+        const absF = (x) => Math.abs(f(x));
+        const diverges = (xp) => [-1, 1].some(side => {
+            const g = [3, 6, 9, 12].map(k => absF(xp + side * Math.pow(10, -k)));
+            if (!g.every(Number.isFinite)) return false;
+            return g[1] > g[0] && g[2] > g[1] && g[3] > g[2] && (g[3] - g[2]) > 1 && g[3] > 10;
+        });
+        const addVertical = (xp) => {
+            const r2 = Math.round(xp * 100) / 100;
+            const xv = Math.abs(xp - r2) < 1e-4 ? r2 : xp;
+            if (xv < xMin || xv > xMax || vertical.some(v => Math.abs(v - xv) < 0.05)) return;
+            if (diverges(xv) || diverges(xp)) vertical.push(xv);
+        };
+        const stepX = 0.01;
+        const n = Math.ceil((xMax - xMin) / stepX);
+        const xs = Array.from({ length: n + 1 }, (_, i) => xMin + i * stepX);
+        const vals = xs.map(absF);
+        for (let i = 1; i < n; i++) {
+            const a = vals[i];
+            if (!Number.isFinite(a)) {
+                // حافة المجال: نقطة معرفة يجاورها خارج المجال → حصر الحافة بالتنصيف
+                [i - 1, i + 1].forEach(j => {
+                    if (!Number.isFinite(vals[j])) return;
+                    let inside = xs[j], outside = xs[i];
+                    for (let k = 0; k < 50; k++) {
+                        const mid = (inside + outside) / 2;
+                        if (Number.isFinite(absF(mid))) inside = mid; else outside = mid;
+                    }
+                    addVertical(inside);
+                });
+                continue;
+            }
+            const left = Number.isFinite(vals[i - 1]) ? vals[i - 1] : 0;
+            const right = Number.isFinite(vals[i + 1]) ? vals[i + 1] : 0;
+            if (a > 20 && a >= left && a >= right) {
+                // قمة محلية لـ |f| → حصر موضعها بالبحث الثلاثي ثم التحقق من التباعد
+                let lo = xs[i] - stepX, hi = xs[i] + stepX;
+                for (let k = 0; k < 50; k++) {
+                    const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+                    const v1 = absF(m1), v2 = absF(m2);
+                    if ((Number.isFinite(v1) ? v1 : Infinity) < (Number.isFinite(v2) ? v2 : Infinity)) lo = m1; else hi = m2;
+                }
+                addVertical((lo + hi) / 2);
+            }
+        }
+
+        const atInfinity = (sign) => {
+            const X1 = sign * 1e5, X2 = sign * 1e6;
+            const y1 = f(X1), y2 = f(X2);
+            if (!Number.isFinite(y1) || !Number.isFinite(y2)) return null;
+            // دالة تآلفية أو ثابتة: المنحنى هو المستقيم نفسه، فلا مقارب
+            const onLine = (m, p) => [3, 7].every(t => Math.abs(f(sign * t) - (m * sign * t + p)) < 1e-6);
+            if (Math.abs(y2 - y1) < 1e-3 && Math.abs(y2) < 1e6) return onLine(0, y2) ? null : { kind: 'horizontal', m: 0, p: y2 };
+            // مقارب مائل y = mx + p: ميل القاطع ثم الأرتوب، مع التحقق من الاستقرار بين مقياسين
+            const X0 = sign * 1e4, y0 = f(X0);
+            if (!Number.isFinite(y0)) return null;
+            const mA = (y1 - y0) / (X1 - X0), mB = (y2 - y1) / (X2 - X1);
+            const pA = y1 - mA * X1, pB = y2 - mB * X2;
+            if (Math.abs(mB - mA) < 1e-4 && Math.abs(pB - pA) < 1e-2 && Math.abs(mB) > 1e-6 && Math.abs(mB) < 1e3) {
+                return onLine(mB, pB) ? null : { kind: 'oblique', m: mB, p: pB };
+            }
+            return null;
+        };
+        const plus = atInfinity(1);
+        const minus = atInfinity(-1);
+        const lines = [];
+        [plus, minus].forEach((a, i) => {
+            if (!a) return;
+            const existing = lines.find(l => Math.abs(l.m - a.m) < 1e-3 && Math.abs(l.p - a.p) < 1e-2);
+            if (existing) existing.sides.push(i === 0 ? '+∞' : '-∞');
+            else lines.push({ ...a, sides: [i === 0 ? '+∞' : '-∞'] });
+        });
+        return { vertical, lines };
+    }
+
+    // اسم متجهة بسهم مرسوم فوق الحرف (i⃗, j⃗, u⃗...): الحرف المركب U+20D7 لا يظهر في أغلب خطوط اللوحة
+    function fillVectorLabel(ctx, letter, x, y) {
+        const m = ctx.measureText(letter);
+        const w = m.width;
+        let dir = ctx.direction;
+        if (dir !== 'ltr' && dir !== 'rtl') {
+            dir = (ctx.canvas && typeof getComputedStyle === 'function') ? getComputedStyle(ctx.canvas).direction : 'ltr';
+        }
+        let align = ctx.textAlign;
+        if (align === 'start') align = dir === 'rtl' ? 'right' : 'left';
+        else if (align === 'end') align = dir === 'rtl' ? 'left' : 'right';
+        const left = align === 'center' ? x - w / 2 : (align === 'right' ? x - w : x);
+        const ascent = Number.isFinite(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : w * 1.2;
+        const ay = y - ascent - 3;
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.fillText(letter, left, y);
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(left, ay);
+        ctx.lineTo(left + w + 2, ay);
+        ctx.moveTo(left + w - 1.5, ay - 2.5);
+        ctx.lineTo(left + w + 2, ay);
+        ctx.lineTo(left + w - 1.5, ay + 2.5);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     function drawVectorObject(targetCtx, obj, env, onAsyncReady) {
         if (!targetCtx || !obj) return;
         const tool = obj.t || obj.tool || 'pen';
@@ -729,6 +883,8 @@
 
             targetCtx.save();
             targetCtx.globalCompositeOperation = 'source-over';
+            // جدول التغيرات رياضي: اتجاه LTR حتى تظهر -∞ و -1 بدل ∞- و 1-
+            targetCtx.direction = 'ltr';
             if (obj.blank) {
                 targetCtx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(248, 250, 252, 0.94)';
                 targetCtx.fillRect(x0, y0, tblW, tblH);
@@ -750,8 +906,10 @@
                 targetCtx.textAlign = 'center';
                 targetCtx.textBaseline = 'middle';
                 targetCtx.fillText('x', x0 + col1W / 2, y0 + row1H / 2);
+                targetCtx.direction = 'rtl';
                 targetCtx.fillText("إشارة f'(x)", x0 + col1W / 2, y0 + row1H + row2H / 2);
                 targetCtx.fillText('تغيرات f(x)', x0 + col1W / 2, y0 + row1H + row2H + (tblH - row1H - row2H) / 2);
+                targetCtx.direction = 'ltr';
 
                 targetCtx.font = 'bold 17px serif';
                 targetCtx.fillStyle = isDark ? '#fbbf24' : '#dc2626';
@@ -941,6 +1099,8 @@
             const step = obj.step || 40;
 
             targetCtx.save();
+            // الأعداد السالبة تُكتب -4 لا 4- حتى داخل واجهة عربية (الكانفاس يرث اتجاه RTL من الصفحة)
+            targetCtx.direction = 'ltr';
             targetCtx.globalCompositeOperation = 'source-over';
             targetCtx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
             targetCtx.lineWidth = 0.6;
@@ -1016,13 +1176,17 @@
             targetCtx.beginPath(); targetCtx.moveTo(cx, cy); targetCtx.lineTo(cx + step, cy); targetCtx.stroke();
             targetCtx.fillStyle = '#ef4444';
             targetCtx.beginPath(); targetCtx.moveTo(cx + step, cy); targetCtx.lineTo(cx + step - 7, cy - 4); targetCtx.lineTo(cx + step - 7, cy + 4); targetCtx.closePath(); targetCtx.fill();
-            targetCtx.fillText('i⃗', cx + step / 2, cy - 10);
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'bottom';
+            fillVectorLabel(targetCtx, 'i', cx + step / 2, cy - 6);
 
             targetCtx.strokeStyle = '#059669';
             targetCtx.beginPath(); targetCtx.moveTo(cx, cy); targetCtx.lineTo(cx, cy - step); targetCtx.stroke();
             targetCtx.fillStyle = '#059669';
             targetCtx.beginPath(); targetCtx.moveTo(cx, cy - step); targetCtx.lineTo(cx - 4, cy - step + 7); targetCtx.lineTo(cx + 4, cy - step + 7); targetCtx.closePath(); targetCtx.fill();
-            targetCtx.fillText('j⃗', cx + 18, cy - step / 2);
+            targetCtx.textAlign = 'left';
+            targetCtx.textBaseline = 'middle';
+            fillVectorLabel(targetCtx, 'j', cx + 8, cy - step / 2);
             targetCtx.restore();
             return;
         }
@@ -1038,6 +1202,9 @@
 
             targetCtx.save();
             targetCtx.globalCompositeOperation = 'source-over';
+            // تسميات رياضية مصممة لتخطيط LTR (الصفحة RTL تقلب المحاذاة وترتيب -ib)
+            targetCtx.direction = 'ltr';
+            targetCtx.textAlign = 'left';
             targetCtx.strokeStyle = axisColor;
             targetCtx.fillStyle = axisColor;
             targetCtx.lineWidth = 2;
@@ -1084,6 +1251,9 @@
 
             targetCtx.save();
             targetCtx.globalCompositeOperation = 'source-over';
+            // تسميات رياضية مصممة لتخطيط LTR (الصفحة RTL تقلب المحاذاة وترتيب -ib)
+            targetCtx.direction = 'ltr';
+            targetCtx.textAlign = 'left';
             targetCtx.strokeStyle = axisClr;
             targetCtx.fillStyle = axisClr;
             targetCtx.lineWidth = 2;
@@ -1114,8 +1284,8 @@
             targetCtx.moveTo(cx, cy); targetCtx.lineTo(cx, cy - unit);
             targetCtx.stroke();
             targetCtx.font = 'bold 13px sans-serif';
-            targetCtx.fillText('u⃗', cx + unit / 2 - 4, cy + 18);
-            targetCtx.fillText('v⃗', cx - 18, cy - unit / 2 + 4);
+            fillVectorLabel(targetCtx, 'u', cx + unit / 2 - 4, cy + 18);
+            fillVectorLabel(targetCtx, 'v', cx - 18, cy - unit / 2 + 4);
 
             const a = 2.4, b = 1.6;
             const mx = cx + a * unit, my = cy - b * unit, myConj = cy + b * unit;
@@ -1151,7 +1321,11 @@
             targetCtx.fillText('a = Re(z)', mx - 24, cy + 20);
             targetCtx.fillText('ib', cx - 24, my + 4);
             targetCtx.fillText('-ib', cx - 28, myConj + 4);
-            targetCtx.fillText('المحور الحقيقي (Re)', box.x + box.w - 155, cy - 10);
+            targetCtx.direction = 'rtl';
+            // أسفل المحور عند طرفه الأيمن، بعيداً عن θ = arg(z) و a = Re(z)
+            targetCtx.textAlign = 'right';
+            targetCtx.fillText('المحور الحقيقي (Re)', box.x + box.w - 22, cy + 42);
+            targetCtx.textAlign = 'left';
             targetCtx.fillText('المحور التخيلي (i·Im)', cx + 12, box.y + 32);
             targetCtx.restore();
             return;
@@ -1204,6 +1378,52 @@
                 targetCtx.fillText('المقارب العمودي: x = 1', asympX + 8, box.y + 40);
                 targetCtx.fillStyle = '#2563eb';
                 targetCtx.fillText('المقارب الأفقي: y = 2', box.x + box.w - 160, asympY - 8);
+                targetCtx.restore();
+            }
+
+            if (obj.expr && obj.withAsymptotes !== false) {
+                const asym = detectCurveAsymptotes(evalFn, obj.expr, xMin, xMax);
+                targetCtx.save();
+                targetCtx.lineWidth = 1.6;
+                targetCtx.setLineDash([5, 4]);
+                targetCtx.direction = 'ltr';
+                targetCtx.font = 'bold 12px "Cairo", sans-serif';
+                const drawAsymLabel = (text, x, y, align, fg) => {
+                    const w = targetCtx.measureText(text).width;
+                    const left = align === 'right' ? x - w : x;
+                    targetCtx.save();
+                    targetCtx.setLineDash([]);
+                    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    drawRoundRectPath(targetCtx, left - 4, y - 13, w + 8, 18, 4);
+                    targetCtx.fill();
+                    targetCtx.fillStyle = fg;
+                    targetCtx.textAlign = 'left';
+                    targetCtx.fillText(text, left, y);
+                    targetCtx.restore();
+                };
+                asym.vertical.forEach(xv => {
+                    const px = cx + xv * scale;
+                    if (px < box.x + 20 || px > box.x + box.w - 20) return;
+                    targetCtx.strokeStyle = '#ef4444';
+                    targetCtx.beginPath(); targetCtx.moveTo(px, box.y + 20); targetCtx.lineTo(px, box.y + box.h - 20); targetCtx.stroke();
+                    drawAsymLabel(`x = ${formatMathNumber(xv)}`, px + 6, box.y + box.h - 30, 'left', '#ef4444');
+                });
+                asym.lines.forEach((ln, i) => {
+                    const yAt = (x) => cy - (ln.m * x + ln.p) * scale;
+                    targetCtx.strokeStyle = '#2563eb';
+                    targetCtx.beginPath(); targetCtx.moveTo(box.x + 20, yAt(xMin + 20 / scale)); targetCtx.lineTo(box.x + box.w - 20, yAt(xMax - 20 / scale)); targetCtx.stroke();
+                    const text = `(Δ${asym.lines.length > 1 ? i + 1 : ''}): ${formatLinearEquation(ln.m, ln.p)}`;
+                    const xl = ln.sides.includes('+∞') ? xMax - 0.6 : xMin + 0.6;
+                    // نضع التسمية في الجهة المقابلة للمنحنى حتى لا تغطيه
+                    const fl = evalFn(obj.expr, xl, false);
+                    const curveAbove = Number.isFinite(fl) && fl > ln.m * xl + ln.p;
+                    const alignR = ln.sides.includes('+∞');
+                    const tw = targetCtx.measureText(text).width / scale;
+                    const yEnds = [yAt(xl), yAt(alignR ? xl - tw : xl + tw)];
+                    const yRaw = curveAbove ? Math.max(...yEnds) + 20 : Math.min(...yEnds) - 8;
+                    const yl = Math.min(box.y + box.h - 24, Math.max(box.y + 60, yRaw));
+                    drawAsymLabel(text, cx + xl * scale, yl, alignR ? 'right' : 'left', '#2563eb');
+                });
                 targetCtx.restore();
             }
 
@@ -1279,9 +1499,7 @@
                     targetCtx.stroke();
                     targetCtx.setLineDash([]);
                     targetCtx.beginPath(); targetCtx.arc(cx + x0 * scale, cy - y0 * scale, 4.5, 0, Math.PI * 2); targetCtx.fill();
-                    const mRound = Math.round(dy * 100) / 100;
-                    const pRound = Math.round((y0 - dy * x0) * 100) / 100;
-                    const tangentText = `(T): y = ${mRound}x ${pRound >= 0 ? '+ ' + pRound : pRound}`;
+                    const tangentText = `(T): ${formatLinearEquation(dy, y0 - dy * x0)}`;
                     targetCtx.direction = 'ltr';
                     targetCtx.textAlign = 'left';
                     targetCtx.font = 'bold 12px "Cairo", sans-serif';
@@ -1297,13 +1515,17 @@
                 }
             }
 
-            const curveLabel = obj.label || (obj.expr ? `(Cf): f(x) = ${obj.expr}` : 'Cf');
+            const autoLabel = obj.expr ? `(Cf): f(x) = ${obj.expr}` : 'Cf';
+            const curveLabel = (obj.label && obj.label !== autoLabel)
+                ? obj.label
+                : (obj.expr ? `(Cf): f(x) = ${prettifyMathExpression(obj.expr)}` : 'Cf');
             targetCtx.direction = 'ltr';
             targetCtx.textAlign = 'left';
             targetCtx.font = 'bold 13px "Cairo", sans-serif';
             const cWidth = targetCtx.measureText(curveLabel).width;
             const lx = box.x + 16;
-            const ly = box.y + 26;
+            // عدة منحنيات في نفس الصفحة: كل تسمية في سطر خاص بها
+            const ly = box.y + 26 + Math.min(6, Math.max(0, Number(obj.labelRow) || 0)) * 26;
             targetCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
             drawRoundRectPath(targetCtx, lx - 6, ly - 15, cWidth + 14, 22, 6);
             targetCtx.fill();
@@ -1354,7 +1576,7 @@
             targetCtx.stroke();
             targetCtx.fillStyle = '#1d4ed8';
             targetCtx.font = 'bold 13px "Cairo", sans-serif';
-            targetCtx.fillText(`(Cf): f(x) = ${expr}`, box.x + 16, box.y + 26);
+            targetCtx.fillText(`(Cf): f(x) = ${prettifyMathExpression(expr)}`, box.x + 16, box.y + 26);
 
             let currU = u0;
             for (let i = 0; i < steps; i++) {
@@ -1679,9 +1901,9 @@
                     targetCtx.fillText('x', endX.x - 14, endX.y + 12);
                     targetCtx.fillText('y', endY.x + 8, endY.y + 4);
                     targetCtx.fillText('z', endZ.x - 4, endZ.y - 10);
-                    targetCtx.fillStyle = '#dc2626'; targetCtx.fillText('i⃗', uX.x - 16, uX.y - 2);
-                    targetCtx.fillStyle = '#059669'; targetCtx.fillText('j⃗', uY.x - 4, uY.y + 16);
-                    targetCtx.fillStyle = '#2563eb'; targetCtx.fillText('k⃗', uZ.x - 18, uZ.y + 5);
+                    targetCtx.fillStyle = '#dc2626'; fillVectorLabel(targetCtx, 'i', uX.x - 16, uX.y - 2);
+                    targetCtx.fillStyle = '#059669'; fillVectorLabel(targetCtx, 'j', uY.x - 4, uY.y + 16);
+                    targetCtx.fillStyle = '#2563eb'; fillVectorLabel(targetCtx, 'k', uZ.x - 18, uZ.y + 5);
                 }
             } else if (tt === 'sphere_plane') {
                 const R = Math.min(box.w, box.h) * 0.38;
