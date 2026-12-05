@@ -2563,7 +2563,7 @@
                                         'Méthodologie de rédaction mathématique rigoureuse et participation active en classe'
                                     ]
                                     : [
-                                        `توضيح نظام المراقبة المستمرة: ${numExams} فروض محروسة (${examDur} س للفرض) و ${numHomeworks} فروض منزلية في كل أسدس`,
+                                        `توضيح نظام المراقبة المستمرة: ${window.arCount ? window.arCount(numExams, ['فرض محروس', 'فرضان محروسان', 'فروض محروسة']) : numExams + ' فروض محروسة'} (${examDur} س للفرض) و ${window.arCount ? window.arCount(numHomeworks, ['فرض منزلي', 'فرضان منزليان', 'فروض منزلية']) : numHomeworks + ' فروض منزلية'} في كل أسدس`,
                                         skillLevelsItemAr,
                                         'التعاقد حول منهجية التحرير الرياضي السليم والمشاركة الصفية الفعالة'
                                     ]
@@ -5619,7 +5619,7 @@
         const semBlocks = ledger.semesters.map(sem => {
             const statusTxt = sem.status === 'closed' ? 'منتهٍ' : (sem.status === 'active' ? 'جارٍ' : 'لم يبدأ');
             const warn = [];
-            if (sem.missingByNow > 0) warn.push(`<span style="color:#dc2626;">⚠ تأخر: ${sem.missingByNow} فرض مفترض إنجازه إلى اليوم غير مدون</span>`);
+            if (sem.missingByNow > 0) warn.push(`<span style="color:#dc2626;">⚠ تأخر: ${window.arCount ? window.arCount(sem.missingByNow, ['فرض مفترض إنجازه', 'فرضان مفترض إنجازهما', 'فروض مفترض إنجازها']) : sem.missingByNow + ' فرض مفترض إنجازه'} إلى اليوم غير مدون</span>`);
             if (sem.closeGaps > 0) warn.push(`<span style="color:#b45309;">⚠ ${window.arCount ? window.arCount(sem.closeGaps, 'exam') : sem.closeGaps + ' فرض'} بفاصل أقل من أسبوعين عن سابقه (يستحسن توزيعها بانتظام)</span>`);
             const rowsHtml = sem.rows.length
                 ? sem.rows.map(row => `
@@ -6522,7 +6522,7 @@
                 <!-- Sticky Session Action Footer Bar -->
                 <div class="sc-selector-footer-bar">
                     <div class="sc-selector-footer-meta">
-                        <span class="sc-footer-count-pill">${checkedCount} عنصر محدد</span>
+                        <span class="sc-footer-count-pill">${window.arCount ? window.arCount(checkedCount, ['عنصر محدد', 'عنصران محددان', 'عناصر محددة']) : checkedCount + ' عنصر محدد'}</span>
                         <span>الأقسام المستهدفة: <strong>${esc(Array.from(state.parallelTargets.size > 0 ? state.parallelTargets : (cls ? [cls] : [])).join(' ، ') || 'اختر قسماً')}</strong></span>
                     </div>
                     <div class="sc-selector-footer-actions">

@@ -2108,7 +2108,7 @@
                             <div style="font-size: 0.73rem; color: #94a3b8; font-weight: 700;">حماية الغياب الآلية</div>
                             <div style="font-size: 1.02rem; font-weight: 900; color: #34d399; display: flex; align-items: center; gap: 5px;">
                                 <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
-                                <span>نشطة (${stats.disabledAbsenceDays} يوم معفى)</span>
+                                <span>نشطة (${window.arCount ? window.arCount(stats.disabledAbsenceDays, ['يوم معفى', 'يومان معفيان', 'أيام معفاة']) : stats.disabledAbsenceDays + ' يوم معفى'})</span>
                             </div>
                         </div>
                     </div>
@@ -3630,7 +3630,7 @@
                         <tr style="background: #f0fdf4; font-weight: 900; color: #166534;">
                             <td colspan="5" style="border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left;">المجموع العام لأيام العطل المدرسية الرسمية خلال الموسم الدراسي:</td>
                             <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center; font-size: 12px;">${stats.totalHolidayDays} يوماً</td>
-                            <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center;">${stats.disabledAbsenceDays} يوم محمي</td>
+                            <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center;">${window.arCount ? window.arCount(stats.disabledAbsenceDays, ['يوم محمي', 'يومان محميان', 'أيام محمية']) : stats.disabledAbsenceDays + ' يوم محمي'}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -3687,7 +3687,7 @@
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #7c3aed; border-radius: 8px; padding: 7px 12px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">الفروض والامتحانات الموحدة</div>
-                        <div style="font-size: 15px; font-weight: 900; color: #6d28d9;">${examCount} محطة تقويمية</div>
+                        <div style="font-size: 15px; font-weight: 900; color: #6d28d9;">${window.arCount ? window.arCount(examCount, ['محطة تقويمية', 'محطتان تقويميتان', 'محطات تقويمية']) : examCount + ' محطة تقويمية'}</div>
                     </div>
                     <div style="border: 1px solid #cbd5e1; border-right: 4px solid #0891b2; border-radius: 8px; padding: 7px 12px; background: #f8fafc;">
                         <div style="font-size: 9.5px; color: #64748b; font-weight: 800;">توزيع الأسدوسين (S1 / S2)</div>
@@ -7729,7 +7729,7 @@
 
         unlock();
         if (typeof window.showNotification === 'function') {
-            window.showNotification(`تم اعتماد ${approvedMilestones.length} محطة تربوية و${approvedHolidays.length} عطلة رسمية بالتقويم بنجاح!`, 'success');
+            window.showNotification(`تم اعتماد ${window.arCount ? window.arCount(approvedMilestones.length, ['محطة تربوية', 'محطتان تربويتان', 'محطات تربوية']) : approvedMilestones.length + ' محطة تربوية'} و${approvedHolidays.length} عطلة رسمية بالتقويم بنجاح!`, 'success');
         } else {
             window.notifySafeToast('تم تطبيق بيانات المقرر الوزاري بنجاح!');
         }
@@ -8164,7 +8164,7 @@
                         ${stats.sickCount} <span style="font-size: 0.85rem; font-weight: 700; color: #64748b;">رخصة</span>
                     </div>
                     <div style="font-size: 0.74rem; color: #64748b; margin-top: 4px;">
-                        المجموع: ${stats.sickDays} أيام مبررة طبياً
+                        المجموع: ${window.arCount ? window.arCount(stats.sickDays, ['يوم مبرر', 'يومان مبرران', 'أيام مبررة']) : stats.sickDays + ' أيام مبررة'} طبياً
                     </div>
                 </div>
 

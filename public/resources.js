@@ -666,7 +666,7 @@
 
                 if (newCount > 0) {
                     const sample = newlyFoundNames.join('، ');
-                    showLibraryToast(`✓ تم العثور على ${newCount} ملف جديد في مجلد "${folder.name}" (${sample}) وإضافتها مباشرة داخل المكتبة!`);
+                    showLibraryToast(`✓ تم العثور على ${window.arCount ? window.arCount(newCount, ['ملف جديد', 'ملفان جديدان', 'ملفات جديدة']) : newCount + ' ملف جديد'} في مجلد "${folder.name}" (${sample}) وإضافتها مباشرة داخل المكتبة!`);
                     renderLibrary();
                     renderLinkedDriveFolders();
                 }
@@ -771,7 +771,7 @@
                     }
                 }
                 if (totalNew > 0) {
-                    showLibraryToast(`✓ تم اكتشاف ومزامنة ${totalNew} ملف جديد تلقائياً من مجلدات Google Drive!`);
+                    showLibraryToast(`✓ تم اكتشاف ومزامنة ${window.arCount ? window.arCount(totalNew, ['ملف جديد', 'ملفان جديدان', 'ملفات جديدة']) : totalNew + ' ملف جديد'} تلقائياً من مجلدات Google Drive!`);
                     renderLibrary();
                 }
             } catch(err) {
@@ -2949,7 +2949,7 @@
                                 </span>
                                 ${filterLevel !== 'all' ? `<span style="font-size: 0.74rem; font-weight: 800; background: #ffffff; color: #047857; padding: 2px 8px; border-radius: 9999px; border: 1px solid #a7f3d0;">المستوى: ${filterLevel}</span>` : ''}
                                 <span style="font-size: 0.75rem; font-weight: 800; background: ${activeMeta.color}; color: #ffffff; padding: 2px 9px; border-radius: 9999px;">
-                                    ${filtered.length} مورد مطابق
+                                    ${window.arCount ? window.arCount(filtered.length, ['مورد مطابق', 'موردان مطابقان', 'موارد مطابقة']) : filtered.length + ' مورد مطابق'}
                                 </span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -4273,7 +4273,7 @@
                         });
                         saveDB();
                         renderLibrary();
-                        window.notifySafeToast(`تم استيراد ${addedCount} مورد تعليمي بنجاح من ملف JSON.`);
+                        window.notifySafeToast(`تم استيراد ${window.arCount ? window.arCount(addedCount, ['مورد تعليمي', 'موردان تعليميان', 'موارد تعليمية']) : addedCount + ' مورد تعليمي'} بنجاح من ملف JSON.`);
                     } catch(err) {
                         window.notifySafeToast('حدث خطأ أثناء قراءة ملف JSON: ' + err.message);
                     } finally {
@@ -4332,7 +4332,7 @@
 
                         saveDB();
                         renderLibrary();
-                        window.notifySafeToast(`تم استيراد ${addedCount} مورد تعليمي بنجاح من جدول Excel.`);
+                        window.notifySafeToast(`تم استيراد ${window.arCount ? window.arCount(addedCount, ['مورد تعليمي', 'موردان تعليميان', 'موارد تعليمية']) : addedCount + ' مورد تعليمي'} بنجاح من جدول Excel.`);
                     } catch(err) {
                         window.notifySafeToast('حدث خطأ أثناء قراءة ملف Excel: ' + err.message);
                     } finally {

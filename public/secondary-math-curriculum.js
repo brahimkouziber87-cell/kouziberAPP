@@ -2677,7 +2677,7 @@
                     </div>
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
                         <div style="font-size: 0.72rem; color: #64748b; font-weight: 800;">الفروض المنزلية والدعم</div>
-                        <div style="font-size: 1.05rem; font-weight: 900; color: #b45309; margin-top: 2px;">${hwPerSem} فروض منزلية / دورة</div>
+                        <div style="font-size: 1.05rem; font-weight: 900; color: #b45309; margin-top: 2px;">${window.arCount ? window.arCount(hwPerSem, ['فرض منزلي', 'فرضان منزليان', 'فروض منزلية']) : hwPerSem + ' فروض منزلية'} / دورة</div>
                         <div style="font-size: 0.69rem; color: #b45309; margin-top: 2px;">+ حصة تصحيح ودعم عقب كل فرض محروس</div>
                     </div>
                     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 12px;">
@@ -3113,7 +3113,7 @@
                         <div style="font-size: 0.84rem; font-weight: 900; color: #92400e; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
                             <span>📋 جدولة الفروض المحروسة والفروض المنزلية ونسب الأهمية وأسابيع الإنجاز والتصحيح (${escapeHtml(sem.name)}) — المذكرة الوزارية رقم 142-08:</span>
                             <span style="font-size: 0.75rem; background: #fef3c7; color: #b45309; padding: 2px 10px; border-radius: 6px; border: 1px solid #fde68a; font-variant-numeric: tabular-nums;">
-                                ${examSched.length} فروض محروسة + ${examSched.length} فروض منزلية
+                                ${window.arCount ? window.arCount(examSched.length, ['فرض محروس', 'فرضان محروسان', 'فروض محروسة']) : examSched.length + ' فروض محروسة'} + ${window.arCount ? window.arCount(examSched.length, ['فرض منزلي', 'فرضان منزليان', 'فروض منزلية']) : examSched.length + ' فروض منزلية'}
                             </span>
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px;">
@@ -3873,7 +3873,7 @@
             ? '60% للمستوى المهاري الأول (12 نقط) و40% للمستوى المهاري الثاني (8 نقط) وفق البند 3 من الصفحة 9.'
             : 'تخصيص 10% إلى 20% للمستوى المهاري الثالث مع الحرص على التوازن بين المستويين الأول والثاني وفق البند 3 من الصفحة 9.';
         const recommendations = [
-            `الالتزام بمقتضيات المذكرة الوزارية رقم 142-08 (16 نونبر 2007): إنجاز ${examsPerSem} فروض محروسة في كل دورة (مدة كل فرض ${examDur === 1 ? 'ساعة واحدة 1h' : 'ساعتان 2h'}) + ${levelData.homeworkPerSemester || examsPerSem} فروض منزلية، بمعامل رسمي (${levelData.coefficient}).`,
+            `الالتزام بمقتضيات المذكرة الوزارية رقم 142-08 (16 نونبر 2007): إنجاز ${window.arCount ? window.arCount(examsPerSem, ['فرض محروس', 'فرضان محروسان', 'فروض محروسة']) : examsPerSem + ' فروض محروسة'} في كل دورة (مدة كل فرض ${examDur === 1 ? 'ساعة واحدة 1h' : 'ساعتان 2h'}) + ${levelData.homeworkPerSemester || examsPerSem} فروض منزلية، بمعامل رسمي (${levelData.coefficient}).`,
             `احترام مواصفات الصفحة 9 من المذكرة 142-08: تغطية ما لا يقل عن 75% من فقرات المقرر في الفرض المحروس، وتوزيع الأسئلة وفق المستويات المهارية المعتمدة (${skillDistributionNote}).`,
             'تخصيص حصة تصحيح ودعم بيداغوجي عقب كل فرض محروس لتصفية الصعوبات الفردية والجماعية وتدوينها في دفتر النصوص.',
             'إدماج البرمجيات التفاعلية (GeoGebra) والآلة الحاسبة العلمية في أنشطة البناء والتمثيل المبياني والهندسة وفق التوجيهات التربوية (نونبر 2007).'

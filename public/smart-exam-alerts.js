@@ -1211,7 +1211,7 @@
                             <h3 style="margin: 0; font-size: 0.98rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                                 <span>نظام الإشعارات والتذكير الذكي بالفروض المحروسة</span>
                                 <span style="background: ${mainBorderColor}; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 800;">
-                                    ${alertsToDisplay.length} محطة قادمة
+                                    ${window.arCount ? window.arCount(alertsToDisplay.length, ['محطة قادمة', 'محطتان قادمتان', 'محطات قادمة']) : alertsToDisplay.length + ' محطة قادمة'}
                                 </span>
                             </h3>
                             <p style="margin: 2px 0 0 0; font-size: 0.78rem; color: #475569;">
