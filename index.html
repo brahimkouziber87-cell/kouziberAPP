@@ -120,8 +120,8 @@
           } catch (err) {}
         });
 
-        var BASE_VERSION_NUM = 5.0;
-        var BASE_BUILD_VERSION = '2026.12.02.v5.0.0';
+        var BASE_VERSION_NUM = 5.1;
+        var BASE_BUILD_VERSION = '2026.12.05.v5.1.0';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -142,7 +142,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v5.0.0') {
+                if (key !== 'prof-digital-v5.1.0') {
                   return caches.delete(key);
                 }
               }));
@@ -154,7 +154,7 @@
         if ('serviceWorker' in navigator) {
           if (window.self === window.top) {
             window.addEventListener('load', function() {
-              navigator.serviceWorker.register('/sw.js?v=4.8.0', { scope: '/', updateViaCache: 'none' }).then(function(reg) {
+              navigator.serviceWorker.register('/sw.js?v=5.1.0', { scope: '/', updateViaCache: 'none' }).then(function(reg) {
                 reg.update().catch(function() {});
                 if (isOlderThanBase && reg.active) {
                   try { reg.active.postMessage({ type: 'CLEAR_ALL_CACHES' }); } catch (e) {}
@@ -175,12 +175,13 @@
     <!-- ضمان توفر كائن قاعدة البيانات الشاملة والمعتمدة دون أي أخطاء ReferenceError: db is not defined -->
     <script>
       (function() {
-        var ZERO_RESET_KEY = 'app_zero_reset_v2026_11_21';
+        var ZERO_RESET_KEY = 'app_zero_reset_v2026_12_05';
         try {
           if (localStorage.getItem(ZERO_RESET_KEY) !== '1') {
             var preservedVer = localStorage.getItem('prof_digital_app_version');
             var preservedBuild = localStorage.getItem('prof_digital_build_version');
             localStorage.clear();
+            try { sessionStorage.clear(); } catch (_) {}
             localStorage.setItem(ZERO_RESET_KEY, '1');
             if (preservedVer) localStorage.setItem('prof_digital_app_version', preservedVer);
             if (preservedBuild) localStorage.setItem('prof_digital_build_version', preservedBuild);

@@ -590,10 +590,11 @@
         document.addEventListener('DOMContentLoaded', updateOnlineStatus);
 
         var db = null;
-        const APP_CLEAN_ZERO_RESET_KEY = 'app_zero_reset_v2026_11_21';
+        const APP_CLEAN_ZERO_RESET_KEY = 'app_zero_reset_v2026_12_05';
         try {
             if (localStorage.getItem(APP_CLEAN_ZERO_RESET_KEY) !== '1') {
                 localStorage.clear();
+                try { sessionStorage.clear(); } catch (_) {}
                 localStorage.setItem(APP_CLEAN_ZERO_RESET_KEY, '1');
                 window._needsIdbZeroReset = true;
             }
