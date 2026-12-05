@@ -2025,9 +2025,18 @@ window.confirmGmailQuickSwitch = async (opts = {}) => {
     return;
   }
 
-  // إذا أدخل المستخدم قن المزامنة السحابي السري، نُوثّق الحساب تشفيرياً عبر الخادم لتفعيل المزامنة الفعلية
-  if (syncPin && typeof window.authenticateServerGmailVault === 'function') {
-    if (syncPin.length < 4) {
+  // إذا نقر المستخدم على زر الربط دون إدخال قن المزامنة السري، نوجّهه بوضوح لحقل القن السري أو نعتمد القن المحلي إن وجد
+  let effectiveSyncPin = syncPin;
+  if (!effectiveSyncPin && !(opts && opts.withOfficialOAuth)) {
+    const savedVaultPin = (typeof window !== 'undefined' && window.sessionStorage ? (window.sessionStorage.getItem('prof_gmail_sync_passkey_hint') || '') : '').trim();
+    if (savedVaultPin.length >= 4) {
+      effectiveSyncPin = savedVaultPin;
+    }
+  }
+
+  // إذا توفّر قن المزامنة السحابي السري، نُوثّق الحساب تشفيرياً عبر الخادم لتفعيل المزامنة الفعلية
+  if (effectiveSyncPin && typeof window.authenticateServerGmailVault === 'function') {
+    if (effectiveSyncPin.length < 4) {
       if (errEl) {
         errEl.style.display = 'block';
         errEl.textContent = '⚠️ قن المزامنة السحابي السري يجب أن يتكون من 4 أرقام أو أحرف على الأقل.';
@@ -2035,7 +2044,7 @@ window.confirmGmailQuickSwitch = async (opts = {}) => {
       if (pinInp) pinInp.focus();
       return;
     }
-    const authRes = await window.authenticateServerGmailVault(clean, syncPin);
+    const authRes = await window.authenticateServerGmailVault(clean, effectiveSyncPin);
     if (!authRes || !authRes.ok) {
       if (errEl) {
         errEl.style.display = 'block';
@@ -2045,6 +2054,7 @@ window.confirmGmailQuickSwitch = async (opts = {}) => {
       return;
     }
 
+    try { if (window.sessionStorage) window.sessionStorage.setItem('prof_gmail_sync_passkey_hint', effectiveSyncPin); } catch (_) {}
     window.closeGmailQuickSwitchModal();
     activateDirectGmailSession(clean, false, '', null, { explicitLink: true, serverVaultVerified: true });
 
@@ -2056,6 +2066,29 @@ window.confirmGmailQuickSwitch = async (opts = {}) => {
     if (advModal && advModal.style.display === 'flex' && typeof renderAdvancedCloudSyncModalContent === 'function') {
       renderAdvancedCloudSyncModalContent();
     }
+    return;
+  }
+
+  // إذا نقر المستخدم على زر "ربط وتفعيل المزامنة السحابية بهذا البريد فوراً" وترك حقل قن المزامنة فارغاً:
+  // نربط البريد محلياً وننبّهه داخل النافذة أو نوثّق عبر نافذة Google الرسمية إن رغب
+  if (!(opts && opts.withOfficialOAuth) && !effectiveSyncPin) {
+    // إذا كان هناك جلسة خادم موثقة مسبقاً لنفس البريد، نعتمدها مباشرة
+    if (window._verifiedServerVaultSession && normalizeGmailAddress(window._verifiedServerVaultSession.email || '') === clean) {
+      window.closeGmailQuickSwitchModal();
+      activateDirectGmailSession(clean, false, '', null, { explicitLink: true, serverVaultVerified: true });
+      const syncCenter = document.getElementById('driveSyncCenterModal');
+      if (syncCenter && syncCenter.style.display === 'flex') {
+        window.openDriveSyncCenterModal();
+      }
+      return;
+    }
+    if (errEl) {
+      errEl.style.display = 'block';
+      errEl.style.color = '#b45309';
+      errEl.textContent = '🔐 لتفعيل المزامنة السحابية الفورية لهذا البريد (' + clean + ')، أدخل قن المزامنة السري (4 أرقام أو أحرف فأكثر) في الحقل أعلاه ثم اضغط زر الربط الأخضر، أو اضغط زر Google بالأسفل.';
+    }
+    activateDirectGmailSession(clean, true, '', null, { explicitLink: true });
+    if (pinInp) pinInp.focus();
     return;
   }
 
@@ -2153,9 +2186,11 @@ function activateDirectGmailSession(email, skipUpdateCheck = false, displayName 
     }
   } catch (_) {}
 
-  if (hasOAuthOrFirebase) {
+  if (hasOAuthOrFirebase || isServerVaultVerified) {
     localStorage.setItem('gdrive_authenticated', 'true');
-    localStorage.setItem('userLoggedIn', 'true');
+    if (hasOAuthOrFirebase) {
+      localStorage.setItem('userLoggedIn', 'true');
+    }
   } else {
     // لا يجوز تجاوز القن السري المحلي عبر ربط نصي غير موثّق بالبريد فقط
     localStorage.removeItem('gdrive_authenticated');
@@ -2218,6 +2253,9 @@ function activateDirectGmailSession(email, skipUpdateCheck = false, displayName 
   const hasLocalPassword = !!(window.db && window.db.teacherProfile && window.db.teacherProfile.password);
   const loginScreen = document.getElementById('loginScreen');
   if (loginScreen && (hasOAuthOrFirebase || !hasLocalPassword)) {
+    if (!hasLocalPassword && isServerVaultVerified) {
+      localStorage.setItem('userLoggedIn', 'true');
+    }
     loginScreen.style.display = 'none';
   }
 
@@ -2227,7 +2265,7 @@ function activateDirectGmailSession(email, skipUpdateCheck = false, displayName 
     } else if (hasVerifiedAuth) {
       window.showAppToast(`✅ تم توثيق وتفعيل حساب Google (${cleanEmail}) بنجاح!`, 'success');
     } else {
-      window.showAppToast(`✅ تم ربط وتفعيل حساب Gmail (${cleanEmail}) بنجاح!`, 'success');
+      window.showAppToast(`✅ تم حفظ بريد Gmail (${cleanEmail}) — أدخل قن المزامنة السري لتوثيق المزامنة السحابية.`, 'info');
     }
   }
 
@@ -2336,6 +2374,9 @@ window.authenticateServerGmailVault = async (email, syncPin, extra = {}) => {
       return { ok: false, status: res.status, error: data?.error || 'تعذر توثيق حساب Gmail السحابي.' };
     }
     window._verifiedServerVaultToken = data.token || '';
+    if (data.token) {
+      try { localStorage.setItem('prof_gmail_vault_bearer_token', data.token); } catch (_) {}
+    }
     window._verifiedServerVaultSession = {
       uid: data.uid || computeGmailUid(data.email),
       email: data.email,
@@ -2352,8 +2393,9 @@ window.authenticateServerGmailVault = async (email, syncPin, extra = {}) => {
 
 window._pushServerGmailVaultBackup = async (dataObj) => {
   const headers = { 'Content-Type': 'application/json' };
-  if (window._verifiedServerVaultToken) {
-    headers.Authorization = `Bearer ${window._verifiedServerVaultToken}`;
+  const bearer = window._verifiedServerVaultToken || localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+  if (bearer) {
+    headers.Authorization = `Bearer ${bearer}`;
   }
   const deviceLabel = navigator.userAgent.includes('Mobile') ? 'هاتف محمول' : (navigator.userAgent.includes('Mac') ? 'جهاز Mac' : 'حاسوب مكتبي');
   const res = await fetch('/api/cloud-sync/push', {
@@ -2371,8 +2413,9 @@ window._pushServerGmailVaultBackup = async (dataObj) => {
 
 window._pullServerGmailVaultBackup = async () => {
   const headers = {};
-  if (window._verifiedServerVaultToken) {
-    headers.Authorization = `Bearer ${window._verifiedServerVaultToken}`;
+  const bearer = window._verifiedServerVaultToken || localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+  if (bearer) {
+    headers.Authorization = `Bearer ${bearer}`;
   }
   const res = await fetch('/api/cloud-sync/pull', {
     method: 'GET',
@@ -2394,8 +2437,9 @@ window._pullServerGmailVaultBackup = async () => {
 
 window._deleteServerGmailVaultBackup = async () => {
   const headers = { 'Content-Type': 'application/json' };
-  if (window._verifiedServerVaultToken) {
-    headers.Authorization = `Bearer ${window._verifiedServerVaultToken}`;
+  const bearer = window._verifiedServerVaultToken || localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+  if (bearer) {
+    headers.Authorization = `Bearer ${bearer}`;
   }
   const res = await fetch('/api/cloud-sync/delete', {
     method: 'POST',
@@ -2409,12 +2453,27 @@ window._deleteServerGmailVaultBackup = async () => {
 
 (async function restoreServerVaultSessionOnLoad() {
   try {
+    // عند تصفير التطبيق بالكامل، نفصل أي جلسة خزنة سابقة ونمسح الكوكيز حتى يبدأ التطبيق صَفرياً تماماً
+    if (window._needsIdbZeroReset) {
+      window._verifiedServerVaultSession = null;
+      window._verifiedServerVaultToken = '';
+      try { localStorage.removeItem('prof_gmail_vault_bearer_token'); } catch (_) {}
+      fetch('/api/cloud-sync/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+      try { signOut(auth).catch(() => {}); } catch (_) {}
+      return;
+    }
+
     fetch('/api/cloud-sync/oauth-config', { credentials: 'same-origin' })
       .then(r => r.ok ? r.json() : null)
       .then(cfg => { if (cfg && cfg.customClientId) _serverConfiguredClientId = cfg.customClientId; })
       .catch(() => {});
 
-    const res = await fetch('/api/cloud-sync/session', { credentials: 'same-origin' });
+    const savedBearer = localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+    if (savedBearer && !window._verifiedServerVaultToken) {
+      window._verifiedServerVaultToken = savedBearer;
+    }
+    const headers = savedBearer ? { Authorization: `Bearer ${savedBearer}` } : {};
+    const res = await fetch('/api/cloud-sync/session', { credentials: 'same-origin', headers });
     if (!res.ok) return;
     const sess = await res.json().catch(() => null);
     if (sess && sess.authenticated && sess.email) {
@@ -2427,6 +2486,7 @@ window._deleteServerGmailVaultBackup = async () => {
         authMethod: sess.authMethod || 'gmail_passkey'
       };
       localStorage.setItem('gdrive_last_email', sess.email);
+      localStorage.setItem('gdrive_authenticated', 'true');
       saveEmailToGmailHistory(sess.email);
       syncBackupUI(getVerifiedCloudUser());
       setTimeout(() => {
@@ -2491,6 +2551,7 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
       return;
     }
 
+    try { if (window.sessionStorage) window.sessionStorage.setItem('prof_gmail_sync_passkey_hint', syncPin); } catch (_) {}
     const hasLocalPassword = !!(window.db && window.db.teacherProfile && window.db.teacherProfile.password);
     activateDirectGmailSession(cleanEmail, true, '', null, { explicitLink: true, serverVaultVerified: true });
 
@@ -2510,6 +2571,7 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
         statusEl.style.color = '#15803d';
         statusEl.textContent = '✅ تم توثيق وتفعيل المزامنة السحابية لحساب Gmail (' + cleanEmail + ') بنجاح!';
       }
+      localStorage.setItem('userLoggedIn', 'true');
       const loginScreen = document.getElementById('loginScreen');
       if (loginScreen) loginScreen.style.display = 'none';
       if (typeof updateTeacherNameInHeader === 'function') updateTeacherNameInHeader();
@@ -2543,6 +2605,7 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
         statusEl.style.color = '#15803d';
         statusEl.textContent = '✅ تم ربط حساب Gmail (' + targetEmail + ') والدخول بنجاح.';
       }
+      localStorage.setItem('userLoggedIn', 'true');
       const loginScreen = document.getElementById('loginScreen');
       if (loginScreen) loginScreen.style.display = 'none';
       if (typeof updateTeacherNameInHeader === 'function') {
@@ -2560,15 +2623,25 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
     return true;
   };
 
-  // إذا نقر المستخدم على زر "ربط البريد الإلكتروني المدخل وتفعيل حساب Gmail" مباشرة
+  // إذا نقر المستخدم على زر "ربط البريد الإلكتروني المدخل وتفعيل حساب Gmail" مباشرة بدون إدخال قن المزامنة:
+  // ننبّهه لإدخال قن المزامنة السري إذا أراد المزامنة السحابية المشفرة، أو ندخله إذا لم يكن هناك قن محلي
   if (isDirectLinkOnly) {
     if (!cleanEmail) {
       if (statusEl) {
         statusEl.style.display = 'block';
         statusEl.style.color = '#dc2626';
-        statusEl.textContent = '⚠️ يرجى كتابة بريد Gmail الخاص بك في الحقل أعلاه أولاً (مثال: teacher@gmail.com).';
+        statusEl.textContent = '⚠️ يرجى كتابة بريد Gmail الخاص بك في الحقل رقم (1) أولاً (مثال: teacher@gmail.com).';
       }
       if (emailInput) emailInput.focus();
+      return;
+    }
+    if (!syncPin) {
+      if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#0369a1';
+        statusEl.textContent = '🔐 لتفعيل المزامنة السحابية الفورية لبريدك (' + cleanEmail + ')، أدخل قن المزامنة السري (4 أرقام أو أحرف فأكثر) في الحقل رقم (2) ثم اضغط الزر الأخضر مرة أخرى.';
+      }
+      if (pinInput) pinInput.focus();
       return;
     }
     applyDirectEmailLink(cleanEmail);
@@ -2608,6 +2681,7 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
       statusEl.style.color = '#15803d';
       statusEl.textContent = '✅ تم التوثيق الرسمي والربط عبر Google بنجاح: ' + finalEmail;
     }
+    localStorage.setItem('userLoggedIn', 'true');
     const loginScreen = document.getElementById('loginScreen');
     if (loginScreen) loginScreen.style.display = 'none';
     if (typeof updateTeacherNameInHeader === 'function') {
@@ -2616,18 +2690,14 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
     return;
   }
 
-  // إذا تم إدخال بريد Gmail صالح وتعذرت النافذة المنبثقة بسبب قيود المتصفح/المعاينة:
-  if (cleanEmail && isValidEmailFormat(cleanEmail)) {
-    applyDirectEmailLink(cleanEmail);
-    return;
-  }
-
+  // إذا تعذرت نافذة Google المنبثقة بسبب قيود إطار المعاينة (iframe) أو حظر النوافذ المنبثقة:
   if (statusEl) {
     statusEl.style.display = 'block';
-    statusEl.style.color = '#d97706';
-    statusEl.textContent = 'ℹ️ تعذر فتح نافذة Google المنبثقة في هذا المتصفح؛ يرجى كتابة بريد Gmail في الحقل أعلاه والضغط على زر الربط الأخضر.';
+    statusEl.style.color = '#0369a1';
+    statusEl.textContent = '🔐 نافذة Google المنبثقة محجوبة داخل إطار المعاينة؛ أدخل بريد Gmail في الحقل (1) وقن المزامنة السري في الحقل (2) ثم اضغط زر الربط الأخضر لتفعيل المزامنة السحابية فوراً.';
   }
-  if (emailInput) emailInput.focus();
+  if (!cleanEmail && emailInput) emailInput.focus();
+  else if (pinInput) pinInput.focus();
 };
 window.handleLoginScreenDriveSync = window.handleLoginScreenDirectGmail;
 
@@ -3022,6 +3092,8 @@ window.handleDriveLogoutSilently = () => {
   localStorage.removeItem('gdrive_last_email');
   localStorage.removeItem('gdrive_authenticated');
   localStorage.removeItem('userLoggedIn');
+  localStorage.removeItem('prof_gmail_vault_bearer_token');
+  try { sessionStorage.removeItem('prof_gmail_sync_passkey_hint'); } catch (_) {}
   try { fetch('/api/cloud-sync/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
   try { signOut(auth); } catch(e) {}
   syncBackupUI(null);
@@ -3074,6 +3146,8 @@ window.handleDriveLogout = async () => {
   window._directGmailUser = null;
   localStorage.removeItem('gdrive_last_email');
   localStorage.removeItem('gdrive_authenticated');
+  localStorage.removeItem('prof_gmail_vault_bearer_token');
+  try { sessionStorage.removeItem('prof_gmail_sync_passkey_hint'); } catch (_) {}
   try { await fetch('/api/cloud-sync/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
   try { await signOut(auth); } catch(e) {}
   syncBackupUI(null);
