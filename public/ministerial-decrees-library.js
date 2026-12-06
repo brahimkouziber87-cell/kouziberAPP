@@ -597,9 +597,9 @@
         const safeCurrPos = String(ref.curriculumPositionStr || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const safeExamStr = String(ref.examFrameworkStr || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const safeComp = String(ref.competency || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const safeClass = String(className || '').replace(/'/g, "\\'");
-        const safeLogId = String(log.id || '').replace(/'/g, "\\'");
-        const safeDecreeId = String(ref.decreeId || '').replace(/'/g, "\\'");
+        const safeClass = window.escapeJsAttr(String(className || ''));
+        const safeLogId = window.escapeJsAttr(String(log.id || ''));
+        const safeDecreeId = window.escapeJsAttr(String(ref.decreeId || ''));
 
         if (mode === 'print_compact') {
             return `
@@ -727,7 +727,7 @@
                 card.style.border = `1.5px solid ${ref.border}`;
                 card.style.borderRight = `4px solid ${ref.color}`;
 
-                const safeDecreeId = String(ref.decreeId || '').replace(/'/g, "\\'");
+                const safeDecreeId = window.escapeJsAttr(String(ref.decreeId || ''));
 
                 card.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">

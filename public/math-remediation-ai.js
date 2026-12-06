@@ -1,5 +1,6 @@
 /* escape-fallback */ if (typeof window !== 'undefined') {
     if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 /**
  * ====================================================================
@@ -479,7 +480,7 @@
             const availableTopics = currInfo[sem] || currInfo['s1'];
             topicsListEl.innerHTML = availableTopics.map((t) => `
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: #1e293b; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
-                    <input type="checkbox" name="mathRemediationTopicChk" value="${escapeQuotes(t)}" checked style="accent-color: #2563eb; width: 16px; height: 16px;">
+                    <input type="checkbox" name="mathRemediationTopicChk" value="${escHtml(t)}" checked style="accent-color: #2563eb; width: 16px; height: 16px;">
                     <span>${t}</span>
                 </label>
             `).join('');
@@ -490,7 +491,7 @@
         if (diffListEl) {
             diffListEl.innerHTML = COMMON_MATH_DIFFICULTIES.map((d, idx) => `
                 <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; color: #475569; background: #f8fafc; padding: 6px 8px; border-radius: 6px; border: 1px solid #e2e8f0; cursor: pointer;">
-                    <input type="checkbox" name="mathRemediationDiffChk" value="${escapeQuotes(d.label)}" ${idx < 3 ? 'checked' : ''} style="accent-color: #dc2626; width: 15px; height: 15px; margin-top: 2px;">
+                    <input type="checkbox" name="mathRemediationDiffChk" value="${escHtml(d.label)}" ${idx < 3 ? 'checked' : ''} style="accent-color: #dc2626; width: 15px; height: 15px; margin-top: 2px;">
                     <span>${window.escapeHtml(d.label)}</span>
                 </label>
             `).join('');
@@ -1212,7 +1213,7 @@
 
     function escapeQuotes(str) {
         if (!str) return '';
-        return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return window.escapeJsAttr(str);
     }
 
 
@@ -1462,7 +1463,7 @@
                                             <span style="font-size: 0.72rem; color: #64748b; font-weight: 700;">${act.duration}</span>
                                         </div>
                                         <h4 style="margin: 0; font-size: 0.98rem; font-weight: 900; color: #0f172a; line-height: 1.4;">
-                                            ${act.title}
+                                            ${window.escapeHtml(act.title)}
                                         </h4>
                                     </div>
 
@@ -1478,7 +1479,7 @@
 
                                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; line-height: 1.5; color: #334155; margin-bottom: 10px;">
                                     <div>
-                                        <b style="color: #0f172a;">الهدف الإجرائي:</b> ${act.objective}
+                                        <b style="color: #0f172a;">الهدف الإجرائي:</b> ${window.escapeHtml(act.objective)}
                                     </div>
                                     <div>
                                         <b style="color: #0f172a;">الصيغة البيداغوجية:</b> ${act.approach}

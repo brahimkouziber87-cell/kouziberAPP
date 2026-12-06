@@ -1,5 +1,6 @@
 /* escape-fallback */ if (typeof window !== 'undefined') {
     if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 /**
  * ====================================================================
@@ -2142,7 +2143,7 @@
                             </div>
                             ${activeHolInfo ? `
                                 <div style="font-size: 0.76rem; color: #166534; margin-top: 3px; font-weight: 700; display: flex; gap: 10px; flex-wrap: wrap;">
-                                    <span>📅 من <strong>${activeHolInfo.holiday.startDate}</strong> إلى <strong>${activeHolInfo.holiday.endDate || activeHolInfo.holiday.startDate}</strong> (${window.arCount ? window.arCount(activeHolInfo.totalDays, 'day') : activeHolInfo.totalDays + ' أيام'})</span>
+                                    <span>📅 من <strong>${window.escapeHtml(activeHolInfo.holiday.startDate)}</strong> إلى <strong>${window.escapeHtml(activeHolInfo.holiday.endDate || activeHolInfo.holiday.startDate)}</strong> (${window.arCount ? window.arCount(activeHolInfo.totalDays, 'day') : activeHolInfo.totalDays + ' أيام'})</span>
                                     <span>🔔 الاستئناف: <strong>${activeHolInfo.resumptionDate}</strong></span>
                                 </div>
                             ` : ''}
@@ -2182,7 +2183,7 @@
                             </div>
                             ${activeMsInfo ? `
                                 <div style="font-size: 0.76rem; color: #1e40af; margin-top: 3px; font-weight: 700; display: flex; gap: 10px; flex-wrap: wrap;">
-                                    <span>📅 من <strong>${activeMsInfo.milestone.startDate}</strong> إلى <strong>${activeMsInfo.milestone.endDate || activeMsInfo.milestone.startDate}</strong></span>
+                                    <span>📅 من <strong>${window.escapeHtml(activeMsInfo.milestone.startDate)}</strong> إلى <strong>${window.escapeHtml(activeMsInfo.milestone.endDate || activeMsInfo.milestone.startDate)}</strong></span>
                                     <span>👥 ${escapeHtml(activeMsInfo.milestone.targetLevels || 'جميع المستويات')}</span>
                                 </div>
                             ` : ''}
@@ -2562,8 +2563,8 @@
                     <td>${idx + 1}</td>
                     <td>${escapeHtml(h.title || '')}</td>
                     <td>${escapeHtml(h.categoryLabel || 'عطلة رسمية')}</td>
-                    <td>${h.startDate || ''}</td>
-                    <td>${h.endDate || h.startDate || ''}</td>
+                    <td>${window.escapeHtml(h.startDate || '')}</td>
+                    <td>${window.escapeHtml(h.endDate || h.startDate || '')}</td>
                     <td>${days}</td>
                     <td>${resDate}</td>
                     <td>${h.disableAbsence !== false ? 'معفى تلقائياً' : 'عادي'}</td>
@@ -2733,7 +2734,7 @@
                             { id: 'national', label: '🇲🇦 أعياد وطنية' },
                             { id: 'religious', label: '🕌 أعياد دينية' }
                         ].map(f => `
-                            <button type="button" onclick="window.setHolidaysCategoryFilter('${f.id}')" style="padding: 4px 10px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; border: 1px solid ${activeHolidaysCategoryFilter === f.id ? '#10b981' : '#cbd5e1'}; background: ${activeHolidaysCategoryFilter === f.id ? '#10b981' : '#ffffff'}; color: ${activeHolidaysCategoryFilter === f.id ? '#ffffff' : '#334155'};">
+                            <button type="button" onclick="window.setHolidaysCategoryFilter('${window.escapeJsAttr(f.id)}')" style="padding: 4px 10px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; border: 1px solid ${activeHolidaysCategoryFilter === f.id ? '#10b981' : '#cbd5e1'}; background: ${activeHolidaysCategoryFilter === f.id ? '#10b981' : '#ffffff'}; color: ${activeHolidaysCategoryFilter === f.id ? '#ffffff' : '#334155'};">
                                 ${f.label}
                             </button>
                         `).join('')}
@@ -2793,7 +2794,7 @@
                         </span>
                     </td>
                     <td style="padding: 10px 12px; text-align: center; font-family: monospace; font-weight: 700; color: #334155;">
-                        ${h.startDate}${end !== h.startDate ? ` ⬅ ${end}` : ''}
+                        ${window.escapeHtml(h.startDate)}${end !== h.startDate ? ` ⬅ ${end}` : ''}
                     </td>
                     <td style="padding: 10px 12px; text-align: center;">
                         <span style="font-weight: 800; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;">
@@ -2912,7 +2913,7 @@
                     <div style="background:#f0fdf4; border:1.5px solid #86efac; border-right:5px solid #10b981; border-radius:10px; padding:12px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                         <div>
                             <div style="font-weight:900; font-size:0.92rem; color:#166534;">🏖️ عطلة رسمية: ${escapeHtml(hol.title)}</div>
-                            <div style="font-size:0.76rem; color:#15803d; margin-top:2px;">من ${hol.startDate} إلى ${hol.endDate || hol.startDate} • الغياب معطل ومحمي تلقائياً</div>
+                            <div style="font-size:0.76rem; color:#15803d; margin-top:2px;">من ${window.escapeHtml(hol.startDate)} إلى ${window.escapeHtml(hol.endDate || hol.startDate)} • الغياب معطل ومحمي تلقائياً</div>
                         </div>
                         <div style="display:flex; gap:6px;">
                             <button type="button" onclick="document.getElementById('annualDayInspectorModal').style.display='none'; window.assignHolidayHomeworkFromCalendar('${hol.id}')" style="background:#ffffff; color:#047857; border:1px solid #86efac; border-radius:7px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer;">📚 واجب عطلة</button>
@@ -2925,7 +2926,7 @@
                     <div style="background:#f0f9ff; border:1.5px solid #bae6fd; border-right:5px solid #0284c7; border-radius:10px; padding:12px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                         <div>
                             <div style="font-weight:900; font-size:0.92rem; color:#0369a1;">📋 رخصة للأستاذ: ${escapeHtml(leave.title || leave.typeLabel)}</div>
-                            <div style="font-size:0.76rem; color:#0284c7; margin-top:2px;">من ${leave.startDate} إلى ${leave.endDate || leave.startDate} • ساعات غياب التلاميذ معفاة</div>
+                            <div style="font-size:0.76rem; color:#0284c7; margin-top:2px;">من ${window.escapeHtml(leave.startDate)} إلى ${window.escapeHtml(leave.endDate || leave.startDate)} • ساعات غياب التلاميذ معفاة</div>
                         </div>
                         <button type="button" onclick="document.getElementById('annualDayInspectorModal').style.display='none'; window.openEditTeacherLeaveModal('${leave.id}')" style="background:#0284c7; color:#ffffff; border:none; border-radius:7px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer;">✏️ تعديل الرخصة</button>
                     </div>
@@ -2950,7 +2951,7 @@
                         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid ${ms.color || '#2563eb'}; border-radius:8px; padding:8px 12px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                             <div>
                                 <div style="font-weight:800; font-size:0.85rem; color:#0f172a;">${escapeHtml(ms.title)}</div>
-                                <div style="font-size:0.73rem; color:#475569;">👥 ${escapeHtml(ms.targetLevels || 'جميع المستويات')} • 📅 ${ms.startDate} ⬅ ${ms.endDate || ms.startDate}</div>
+                                <div style="font-size:0.73rem; color:#475569;">👥 ${escapeHtml(ms.targetLevels || 'جميع المستويات')} • 📅 ${window.escapeHtml(ms.startDate)} ⬅ ${window.escapeHtml(ms.endDate || ms.startDate)}</div>
                             </div>
                             <div style="display:flex; gap:5px;">
                                 <button type="button" onclick="document.getElementById('annualDayInspectorModal').style.display='none'; window.openEditAcademicMilestoneModal('${ms.id}')" style="background:#2563eb; color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.73rem; font-weight:800; cursor:pointer;">✏️ تعديل</button>
@@ -7537,7 +7538,7 @@
                 return `
                     <div style="background: #ffffff; border: 1.5px solid ${borderColor}; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
                         <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
-                            <input type="checkbox" class="chk-decree-milestone" data-id="${m.id}" checked style="margin-top: 4px; accent-color: #7c3aed; width: 17px; height: 17px; cursor: pointer;">
+                            <input type="checkbox" class="chk-decree-milestone" data-id="${window.escapeHtml(m.id)}" checked style="margin-top: 4px; accent-color: #7c3aed; width: 17px; height: 17px; cursor: pointer;">
                             <div style="min-width: 0; flex: 1;">
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                     <span style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">${iconSymbol} ${escapeHtml(m.title)}</span>
@@ -7574,7 +7575,7 @@
                                     <input type="checkbox" class="chk-decree-holiday" data-id="${h.id}" checked style="accent-color: #16a34a; width: 16px; height: 16px; cursor: pointer;">
                                     <div style="min-width: 0;">
                                         <div style="font-weight: 800; font-size: 0.82rem; color: #14532d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(h.title)}</div>
-                                        <div style="font-size: 0.72rem; color: #16a34a;">${h.startDate}${h.endDate && h.endDate !== h.startDate ? ' إلى ' + h.endDate : ''} (${h.daysCount || 1} يوم)</div>
+                                        <div style="font-size: 0.72rem; color: #16a34a;">${window.escapeHtml(h.startDate)}${h.endDate && h.endDate !== h.startDate ? ' إلى ' + h.endDate : ''} (${h.daysCount || 1} يوم)</div>
                                     </div>
                                 </div>
                                 <span style="background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; flex-shrink: 0;">${escapeHtml(h.categoryLabel || 'عطلة')}</span>
@@ -7813,7 +7814,7 @@
                             </span>
                         </div>
                         <div style="font-size: 0.8rem; color: #334155; margin-top: 3px; line-height: 1.5;">
-                            وفقاً للتقويم السنوي المعتمد (${holiday.startDate} إلى ${holiday.endDate || holiday.startDate})، تم تفعيل <strong>الترحيل التلقائي للغياب</strong> لحماية التلاميذ من تسجيل أي غياب غير مبرر، وتثبيت حالتهم كـ 'عطلة رسمية معفية'.
+                            وفقاً للتقويم السنوي المعتمد (${window.escapeHtml(holiday.startDate)} إلى ${window.escapeHtml(holiday.endDate || holiday.startDate)})، تم تفعيل <strong>الترحيل التلقائي للغياب</strong> لحماية التلاميذ من تسجيل أي غياب غير مبرر، وتثبيت حالتهم كـ 'عطلة رسمية معفية'.
                         </div>
                     </div>
                 </div>
@@ -7854,7 +7855,7 @@
                             </span>
                         </div>
                         <div style="font-size: 0.8rem; color: #334155; margin-top: 3px; line-height: 1.5;">
-                            وفقاً للتشريع التربوي والقانوني، فإن غياب الأستاذ برخصة قانونية (${leave.startDate} إلى ${leave.endDate || leave.startDate}) مستثنى بالكامل من احتساب ساعات غياب التلاميذ ولا يتم خصمها من نسب مواظبتهم.
+                            وفقاً للتشريع التربوي والقانوني، فإن غياب الأستاذ برخصة قانونية (${window.escapeHtml(leave.startDate)} إلى ${window.escapeHtml(leave.endDate || leave.startDate)}) مستثنى بالكامل من احتساب ساعات غياب التلاميذ ولا يتم خصمها من نسب مواظبتهم.
                             ${leave.docRef ? `<strong style="display:inline-block; margin-right:6px; background:#bae6fd; color:#0369a1; padding:1px 8px; border-radius:6px;">مرجع: ${escapeHtml(leave.docRef)}</strong>` : ''}
                         </div>
                     </div>
@@ -8277,7 +8278,7 @@
                                     <!-- التواريخ والمدة -->
                                     <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 0.82rem; color: #334155; flex-wrap: wrap;">
                                         <span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 700;">
-                                            📅 من <strong>${leave.startDate}</strong> إلى <strong>${leave.endDate || leave.startDate}</strong>
+                                            📅 من <strong>${window.escapeHtml(leave.startDate)}</strong> إلى <strong>${window.escapeHtml(leave.endDate || leave.startDate)}</strong>
                                         </span>
                                         <span style="background: #e0f2fe; color: #0369a1; padding: 1px 8px; border-radius: 6px; font-weight: 800; font-size: 0.76rem;">
                                             ${leave.daysCount || 1} يوم
@@ -9030,8 +9031,8 @@
                     <td>${idx + 1}</td>
                     <td>${window.escapeHtml(typeObj.label)}</td>
                     <td>${window.escapeHtml(l.title || '')}</td>
-                    <td>${l.startDate}</td>
-                    <td>${l.endDate || l.startDate}</td>
+                    <td>${window.escapeHtml(l.startDate)}</td>
+                    <td>${window.escapeHtml(l.endDate || l.startDate)}</td>
                     <td>${l.daysCount || 1}</td>
                     <td>${scopeText}</td>
                     <td>${l.docRef || ''}</td>
@@ -9142,8 +9143,8 @@
                     <td>${escapeHtml(ms.title || '')}</td>
                     <td>${escapeHtml(ms.categoryLabel || ms.category || '')}</td>
                     <td>${ms.semester === 's2' ? 'الأسدوس الثاني' : 'الأسدوس الأول'}</td>
-                    <td>${ms.startDate || ''}</td>
-                    <td>${ms.endDate || ms.startDate || ''}</td>
+                    <td>${window.escapeHtml(ms.startDate || '')}</td>
+                    <td>${window.escapeHtml(ms.endDate || ms.startDate || '')}</td>
                     <td>${escapeHtml(ms.targetLevels || 'جميع المستويات')}</td>
                     <td>${isComp ? 'منجزة' : 'مبرمجة'}</td>
                     <td>${escapeHtml(ms.description || '')}</td>
@@ -9369,8 +9370,8 @@
 
                         <!-- تاريخ الإجراء والمدة -->
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #334155; margin-bottom: 8px; font-family: monospace; font-weight: 700; background: #f8fafc; padding: 4px 8px; border-radius: 6px; border: 1px solid #f1f5f9; flex-wrap: wrap;">
-                            <span>📅 من ${ms.startDate}</span>
-                            <span>إلى ${ms.endDate || ms.startDate}</span>
+                            <span>📅 من ${window.escapeHtml(ms.startDate)}</span>
+                            <span>إلى ${window.escapeHtml(ms.endDate || ms.startDate)}</span>
                             <span style="color: #64748b; font-size: 0.74rem;">(${daysCount} ${daysCount === 1 ? 'يوم' : daysCount === 2 ? 'يومان' : 'أيام'})</span>
                             ${ms.timeSlot ? `<span style="color: #7c3aed; font-size: 0.74rem; background: #faf5ff; padding: 1px 6px; border-radius: 4px; border: 1px solid #e9d5ff;">⏰ ${escapeHtml(ms.timeSlot)}</span>` : ''}
                         </div>
@@ -9424,7 +9425,7 @@
                                     📝 النقط
                                 </button>
                             ` : ''}
-                            <button type="button" onclick="window.navigateToMonthlyCalendarDate('${ms.startDate}')" class="btn-action" style="padding: 4px 8px; font-size: 0.72rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 6px; cursor: pointer; font-weight: 700;" title="عرض في التقويم الشهري">
+                            <button type="button" onclick="window.navigateToMonthlyCalendarDate('${window.escapeJsAttr(ms.startDate)}')" class="btn-action" style="padding: 4px 8px; font-size: 0.72rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 6px; cursor: pointer; font-weight: 700;" title="عرض في التقويم الشهري">
                                 📅 الشهري
                             </button>
                             <button type="button" onclick="window.openEditAcademicMilestoneModal('${ms.id}')" class="btn-action" style="padding: 4px 8px; font-size: 0.75rem; background: #f1f5f9; color: #2563eb; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;" title="تعديل المحطة">
@@ -9748,7 +9749,7 @@
                             <span style="font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; background: ${catColor}15; color: ${catColor}; font-weight: 700;">${escapeHtml(ms.categoryLabel || 'محطة')}</span>
                         </div>
                         <div style="font-size: 0.76rem; color: #64748b; font-family: monospace; margin-top: 2px;">
-                            📅 ${ms.startDate} ⬅️ ${ms.endDate || ms.startDate}
+                            📅 ${window.escapeHtml(ms.startDate)} ⬅️ ${window.escapeHtml(ms.endDate || ms.startDate)}
                         </div>
                     </div>
                     <button type="button" onclick="window.syncMilestoneToGoogleCalendar('${ms.id}')" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;" title="إضافة فردية إلى تقويم Google">
@@ -9819,7 +9820,7 @@
 
     function escapeQuotes(str) {
         if (!str) return '';
-        return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return window.escapeJsAttr(str);
     }
 
     // تصدير الدوال والواجهات إلى النطاق العالمي (window)

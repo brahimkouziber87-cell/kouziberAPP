@@ -1,5 +1,6 @@
 /* escape-fallback */ if (typeof window !== 'undefined') {
     if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 /**
  * upcoming-exams-timeline.js
@@ -617,7 +618,7 @@
             filteredClassesForForm.forEach(cls => {
                 const count = getClassStudentCount(cls);
                 const countSuffix = count > 0 ? ` (${window.arCount ? window.arCount(count, 'student') : count + ' تلميذ'})` : '';
-                html += `<option value="${cls}">${cls}${countSuffix}</option>`;
+                html += `<option value="${window.escapeHtml(cls)}">${window.escapeHtml(cls)}${countSuffix}</option>`;
             });
             formClassSelect.innerHTML = html;
 
@@ -640,8 +641,8 @@
                     const count = getClassStudentCount(cls);
                     return `
                         <label style="display:inline-flex; align-items:center; gap:5px; background:#faf5ff; border:1px solid #d8b4fe; padding:4px 10px; border-radius:6px; font-size:0.76rem; font-weight:800; color:#581c87; cursor:pointer;">
-                            <input type="checkbox" class="upcoming-exam-multiclass-cb" value="${cls}">
-                            <span>${cls}</span>
+                            <input type="checkbox" class="upcoming-exam-multiclass-cb" value="${window.escapeHtml(cls)}">
+                            <span>${window.escapeHtml(cls)}</span>
                             ${count > 0 ? `<span style="font-size:0.68rem; color:#7e22ce; background:#f3e8ff; padding:0 5px; border-radius:4px;">${count}</span>` : ''}
                         </label>
                     `;
@@ -653,7 +654,7 @@
             const prevFilter = filterClassSelect.value || currentFilterClass;
             let html = '<option value="all">كل الأقسام (' + allClasses.length + ')</option>';
             allClasses.forEach(cls => {
-                html += `<option value="${cls}">${cls}</option>`;
+                html += `<option value="${window.escapeHtml(cls)}">${window.escapeHtml(cls)}</option>`;
             });
             filterClassSelect.innerHTML = html;
             if (prevFilter && (prevFilter === 'all' || allClasses.includes(prevFilter))) {
@@ -700,7 +701,7 @@
             const bg = isSelected ? '#7e22ce' : '#f3e8ff';
             const color = isSelected ? '#ffffff' : '#6b21a8';
             const border = isSelected ? '#6b21a8' : '#d8b4fe';
-            const safeTopic = topic.replace(/'/g, "\\'");
+            const safeTopic = window.escapeJsAttr(topic);
             return `
                 <button type="button" onclick="window.toggleExamTopicChip('${safeTopic}')"
                     style="background:${bg}; color:${color}; border:1px solid ${border}; padding:2px 8px; border-radius:999px; font-size:0.71rem; font-weight:700; cursor:pointer; transition:all 0.15s;">
@@ -1060,16 +1061,16 @@
             const shortCorrDate = exam.correctionDate ? formatShortArabicDate(exam.correctionDate) : '';
 
             html += `
-                <div onclick="window.scrollToUpcomingExamCard('${exam.id}')"
+                <div onclick="window.scrollToUpcomingExamCard('${window.escapeJsAttr(exam.id)}')"
                     style="min-width: ${isHW ? '210px' : '170px'}; max-width: ${isHW ? '235px' : '200px'}; flex-shrink: 0; background: ${isHW ? '#fffbeb' : '#ffffff'}; border: 1.5px solid ${isHW ? '#fcd34d' : meta.cardBorder}; border-top: 3.5px solid ${isHW ? '#d97706' : meta.dotColor}; border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; position: relative; box-shadow: 0 2px 5px rgba(15,23,42,0.04);"
                     onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 12px rgba(147,51,234,0.12)';"
                     onmouseout="this.style.transform='none'; this.style.boxShadow='0 2px 5px rgba(15,23,42,0.04)';">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px;">
-                        <span style="font-size: 0.67rem; font-weight: 900; background: ${isHW ? '#fef3c7' : '#f3e8ff'}; color: ${isHW ? '#92400e' : '#6b21a8'}; padding: 1px 6px; border-radius: 4px;">${exam.className || 'عام'}</span>
+                        <span style="font-size: 0.67rem; font-weight: 900; background: ${isHW ? '#fef3c7' : '#f3e8ff'}; color: ${isHW ? '#92400e' : '#6b21a8'}; padding: 1px 6px; border-radius: 4px;">${window.escapeHtml(exam.className || 'عام')}</span>
                         <span style="font-size: 0.67rem; font-weight: 800; color: ${isHW ? '#b45309' : meta.badgeColor};">${isHW ? '📥 ' + shortDate : shortDate}</span>
                     </div>
                     <div style="font-size: 0.75rem; font-weight: 800; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; ${isDone ? 'text-decoration: line-through; color:#64748b;' : ''}">
-                        ${idx + 1}. ${exam.title}
+                        ${idx + 1}. ${window.escapeHtml(exam.title)}
                     </div>
                     ${isHW ? `
                     <div style="display:flex; flex-direction:column; gap:2px; margin-bottom:4px;">
@@ -1184,7 +1185,7 @@
                 nextExamHighlight.innerHTML = `
                     <span style="display:inline-flex; align-items:center; gap:6px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:800;">
                         <span>🎯 الموعد الأقرب:</span>
-                        <strong>${window.escapeHtml(nextExam.title)} (${nextExam.className || 'عام'})</strong>
+                        <strong>${window.escapeHtml(nextExam.title)} (${window.escapeHtml(nextExam.className || 'عام')})</strong>
                         <span style="background:#2563eb; color:#fff; padding:1px 7px; border-radius:999px; font-size:0.68rem;">${whenText}</span>
                     </span>
                 `;
@@ -1256,7 +1257,7 @@
                 const stepColor = done ? '#15803d' : '#64748b';
                 const stepBorder = done ? '#86efac' : '#e2e8f0';
                 return `
-                    <button type="button" onclick="window.toggleExamPrepStage('${exam.id}', '${st.key}')"
+                    <button type="button" onclick="window.toggleExamPrepStage('${window.escapeJsAttr(exam.id)}', '${st.key}')"
                         title="انقر لتبديل حالة: ${st.label}"
                         style="background:${stepBg}; color:${stepColor}; border:1px solid ${stepBorder}; padding:2px 8px; border-radius:6px; font-size:0.7rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:all 0.15s;">
                         <span>${done ? '☑️' : '⬜'}</span>
@@ -1266,7 +1267,7 @@
             }).join('<span style="color:#cbd5e1; font-size:0.7rem;">←</span>');
 
             html += `
-                <div id="upcomingExamCardItem_${exam.id}" style="position: relative; margin-bottom: 12px; padding-right: 22px; transition: box-shadow 0.3s; border-radius: 11px;">
+                <div id="upcomingExamCardItem_${window.escapeHtml(exam.id)}" style="position: relative; margin-bottom: 12px; padding-right: 22px; transition: box-shadow 0.3s; border-radius: 11px;">
                     <!-- عقدة الخط الزمني الدائرية -->
                     <span style="position: absolute; right: 1px; top: 16px; width: 15px; height: 15px; border-radius: 50%; background: ${isHW ? '#d97706' : meta.dotColor}; border: 3px solid #ffffff; box-shadow: 0 0 0 2px ${isHW ? '#d9770644' : meta.dotColor + '44'}; z-index: 2; ${meta.pulse ? 'animation: pulse 1.6s infinite;' : ''}"></span>
 
@@ -1277,16 +1278,16 @@
                             <div style="flex: 1; min-width: 240px;">
                                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
                                     <span style="font-weight: 900; font-size: 0.94rem; color: ${isDone ? '#64748b' : '#0f172a'}; ${isDone ? 'text-decoration: line-through;' : ''}">
-                                        ${isHW ? '🏠 ' : ''}${exam.title || 'فرض محروس'}
+                                        ${isHW ? '🏠 ' : ''}${window.escapeHtml(exam.title || 'فرض محروس')}
                                     </span>
                                     <span style="background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; padding: 1px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 900;">
-                                        🏫 ${exam.className || 'جميع الأقسام'}${studentCount > 0 ? ` (${window.arCount ? window.arCount(studentCount, 'student') : studentCount + ' تلميذ'})` : ''}
+                                        🏫 ${window.escapeHtml(exam.className || 'جميع الأقسام')}${studentCount > 0 ? ` (${window.arCount ? window.arCount(studentCount, 'student') : studentCount + ' تلميذ'})` : ''}
                                     </span>
                                     <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 1px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;">
                                         ${semesterLabel}
                                     </span>
                                     <span style="background: ${isHW ? '#fef3c7' : '#f0f9ff'}; color: ${isHW ? '#92400e' : '#0369a1'}; border: 1px solid ${isHW ? '#fcd34d' : '#bae6fd'}; padding: 1px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;">
-                                        ${exam.type || 'مراقبة مستمرة'} • ⏱️ ${durationLabel}
+                                        ${window.escapeHtml(exam.type || 'مراقبة مستمرة')} • ⏱️ ${durationLabel}
                                     </span>
                                     ${isHW ? `
                                     <span style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #78350f; border: 1.5px solid #f59e0b; padding: 2px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 900; box-shadow: 0 1px 3px rgba(245, 158, 11, 0.2);" title="الفرض المنزلي تقويم تكويني ودعم بيداغوجي يحله التلميذ في المنزل ويصحح في القسم، ولا تمسك نقطته في منظومة مسار">
@@ -1326,7 +1327,7 @@
                                     </span>
                                     ${exam.timeSlot ? `
                                     <span style="display: inline-flex; align-items: center; gap: 4px; color: #0369a1; font-weight: 700;">
-                                        <span>⏰</span> ${exam.timeSlot}
+                                        <span>⏰</span> ${window.escapeHtml(exam.timeSlot)}
                                     </span>` : ''}
                                     ${correctionDateFormatted ? `
                                     <span style="display: inline-flex; align-items: center; gap: 4px; color: #7e22ce; font-weight: 700;">
@@ -1342,7 +1343,7 @@
                                 <!-- الدروس المقررة والمحاور -->
                                 ${exam.topics ? `
                                 <div style="background: rgba(255,255,255,0.9); border: 1px dashed #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 0.75rem; color: #334155; margin-bottom: 8px; line-height: 1.5;">
-                                    <strong style="color: #6d28d9;">📖 الدروس والمحاور المقومة:</strong> ${exam.topics}
+                                    <strong style="color: #6d28d9;">📖 الدروس والمحاور المقومة:</strong> ${window.escapeHtml(exam.topics)}
                                 </div>` : ''}
 
                                 <!-- شريط مراحل الإعداد والتنفيذ التفاعلي -->
@@ -1364,32 +1365,32 @@
                             <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-end;">
                                 <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
                                     ${isHW ? `
-                                    <button type="button" onclick="window.markHomeworkCorrectedInClass('${exam.id}')" title="تأشير إنجاز حصة التصحيح الجماعي للفرض المنزلي في القسم وتوثيقها (نقطة الفرض المنزلي لا تمسك في مسار)" style="background: #fffbeb; color: #92400e; border: 1px solid #f59e0b; padding: 4px 9px; border-radius: 6px; font-size: 0.71rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                    <button type="button" onclick="window.markHomeworkCorrectedInClass('${window.escapeJsAttr(exam.id)}')" title="تأشير إنجاز حصة التصحيح الجماعي للفرض المنزلي في القسم وتوثيقها (نقطة الفرض المنزلي لا تمسك في مسار)" style="background: #fffbeb; color: #92400e; border: 1px solid #f59e0b; padding: 4px 9px; border-radius: 6px; font-size: 0.71rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                                         <span>👨‍🏫</span> تصحيح بالقسم (بدون مسار)
                                     </button>
                                     ` : `
-                                    <button type="button" onclick="window.PrefillExamReportFromTimeline('${exam.id}')" title="تعبئة بطاقة تقرير الفرض المحروس بمعطيات هذا الفرض" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
+                                    <button type="button" onclick="window.PrefillExamReportFromTimeline('${window.escapeJsAttr(exam.id)}')" title="تعبئة بطاقة تقرير الفرض المحروس بمعطيات هذا الفرض" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
                                         <span>📝</span> تقرير الفرض
                                     </button>
-                                    <button type="button" onclick="window.jumpToGradebookFromExam('${exam.id}')" title="الانتقال إلى رصد النقط لهذا القسم" style="background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
+                                    <button type="button" onclick="window.jumpToGradebookFromExam('${window.escapeJsAttr(exam.id)}')" title="الانتقال إلى رصد النقط لهذا القسم" style="background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
                                         <span>📊</span> رصد النقط
                                     </button>
                                     `}
-                                    <button type="button" onclick="window.shareUpcomingExamWhatsApp('${exam.id}')" title="نسخ أو إرسال إشعار رسمي بالفرض للتلاميذ وأولياء الأمور عبر واتساب" style="background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
+                                    <button type="button" onclick="window.shareUpcomingExamWhatsApp('${window.escapeJsAttr(exam.id)}')" title="نسخ أو إرسال إشعار رسمي بالفرض للتلاميذ وأولياء الأمور عبر واتساب" style="background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
                                         <span>📲</span> إشعار واتساب
                                     </button>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
-                                    <button type="button" onclick="window.toggleUpcomingExamStatus('${exam.id}')" title="${isDone ? 'إعادة لوضع قادم' : 'تأشير الفرض كمنجز ومصحح بالكامل'}" style="background: ${isDone ? '#f1f5f9' : '#dcfce7'}; color: ${isDone ? '#475569' : '#15803d'}; border: 1px solid ${isDone ? '#cbd5e1' : '#86efac'}; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer;">
+                                    <button type="button" onclick="window.toggleUpcomingExamStatus('${window.escapeJsAttr(exam.id)}')" title="${isDone ? 'إعادة لوضع قادم' : 'تأشير الفرض كمنجز ومصحح بالكامل'}" style="background: ${isDone ? '#f1f5f9' : '#dcfce7'}; color: ${isDone ? '#475569' : '#15803d'}; border: 1px solid ${isDone ? '#cbd5e1' : '#86efac'}; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 800; cursor: pointer;">
                                         ${isDone ? '↩️ استرجاع' : '✓ تأشير كمنجز'}
                                     </button>
-                                    <button type="button" onclick="window.duplicateUpcomingExam('${exam.id}')" title="استنساخ الفرض لقسم آخر" style="background: #faf5ff; color: #7e22ce; border: 1px solid #d8b4fe; padding: 4px 7px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="window.duplicateUpcomingExam('${window.escapeJsAttr(exam.id)}')" title="استنساخ الفرض لقسم آخر" style="background: #faf5ff; color: #7e22ce; border: 1px solid #d8b4fe; padding: 4px 7px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;">
                                         📋 نسخ
                                     </button>
-                                    <button type="button" onclick="window.editUpcomingExam('${exam.id}')" title="تعديل موعد ومعطيات الفرض" style="background: #f8fafc; color: #0284c7; border: 1px solid #bae6fd; padding: 4px 7px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="window.editUpcomingExam('${window.escapeJsAttr(exam.id)}')" title="تعديل موعد ومعطيات الفرض" style="background: #f8fafc; color: #0284c7; border: 1px solid #bae6fd; padding: 4px 7px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;">
                                         ✏️ تعديل
                                     </button>
-                                    <button type="button" onclick="window.deleteUpcomingExam('${exam.id}')" title="حذف الموعد" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 7px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="window.deleteUpcomingExam('${window.escapeJsAttr(exam.id)}')" title="حذف الموعد" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 4px 7px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;">
                                         🗑️
                                     </button>
                                 </div>
@@ -2244,11 +2245,11 @@
                 <tr style="background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'}; page-break-inside:avoid;">
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:800;">${i + 1}</td>
                     <td style="padding:7px 9px; border:1px solid #cbd5e1; font-weight:800; color:#1e1b4b;">${window.escapeHtml(e.title || '')}</td>
-                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:800; color:#4f46e5;">${e.className || 'عام'}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:800; color:#4f46e5;">${window.escapeHtml(e.className || 'عام')}</td>
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center;">${(e.semester === 's2') ? 'الأسدس 2' : 'الأسدس 1'}</td>
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center; font-weight:700;">${formatArabicDate(e.date)}</td>
-                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:center;">${e.duration || '2h'}${e.timeSlot ? `<br><small style="color:#475569;">${e.timeSlot}</small>` : ''}</td>
-                    <td style="padding:7px 9px; border:1px solid #cbd5e1; font-size:11.5px;">${e.topics || '-'}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:center;">${window.escapeHtml(e.duration || '2h')}${e.timeSlot ? `<br><small style="color:#475569;">${window.escapeHtml(e.timeSlot)}</small>` : ''}</td>
+                    <td style="padding:7px 9px; border:1px solid #cbd5e1; font-size:11.5px;">${window.escapeHtml(e.topics || '-')}</td>
                     <td style="padding:7px; border:1px solid #cbd5e1; text-align:center;">
                         <div style="font-weight:800; color:${prep.percent >= 75 ? '#059669' : (prep.percent >= 50 ? '#d97706' : '#dc2626')};">${prep.percent}% — ${meta.badgeText}</div>
                         <div style="font-size:10px; color:#64748b; margin-top:2px;">${stepsLabels}</div>
@@ -2262,7 +2263,7 @@
             <html lang="ar" dir="rtl">
             <head>
                 <meta charset="UTF-8">
-                <title>جدولة_مواعيد_الفروض_المحروسة_${classLabel}</title>
+                <title>جدولة_مواعيد_الفروض_المحروسة_${window.escapeHtml(classLabel)}</title>
                 <style>
                     body { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; color: #0f172a; direction: rtl; margin: 0; padding: 0; }
                     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
@@ -2274,16 +2275,16 @@
                     <div style="font-size: 11.5px; line-height: 1.5; font-weight: 700; color: #1e293b;">
                         <div>المملكة المغربية</div>
                         <div>وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                        <div>${academyName}</div>
-                        <div>${directorateName}</div>
+                        <div>${window.escapeHtml(academyName)}</div>
+                        <div>${window.escapeHtml(directorateName)}</div>
                     </div>
                     <div style="text-align: center;">
                         <div style="display:inline-block; background:#1e1b4b; color:#fff; padding:5px 16px; border-radius:6px; font-weight:900; font-size:14px;">جدولة مواعيد الفروض المحروسة والمراقبة المستمرة</div>
-                        <div style="font-size:11.5px; color:#475569; margin-top:5px; font-weight:700;">الأقسام المعنية: ${classLabel} | الموسم الدراسي: ${schoolYear}</div>
+                        <div style="font-size:11.5px; color:#475569; margin-top:5px; font-weight:700;">الأقسام المعنية: ${window.escapeHtml(classLabel)} | الموسم الدراسي: ${schoolYear}</div>
                     </div>
                     <div style="text-align: left; font-size: 11.5px; line-height: 1.5; font-weight: 700; color: #1e293b;">
-                        <div>المؤسسة: ${schoolName}</div>
-                        <div>الأستاذ(ة): ${teacherName}</div>
+                        <div>المؤسسة: ${window.escapeHtml(schoolName)}</div>
+                        <div>الأستاذ(ة): ${window.escapeHtml(teacherName)}</div>
                         <div>المادة: الرياضيات</div>
                         <div>تاريخ الاستخراج: ${formatArabicDate(getTodayISO())}</div>
                     </div>

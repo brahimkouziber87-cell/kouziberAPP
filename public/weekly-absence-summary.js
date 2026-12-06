@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 /**
  * ====================================================================
  * نظام توليد الملخص الأسبوعي الآلي للغياب (7 أيام) وإرساله للإدارة
@@ -636,7 +639,7 @@
                         <!-- End Date Picker -->
                         <div>
                             <label style="font-size: 0.74rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">تاريخ نهاية الـ 7 أيام:</label>
-                            <input type="date" id="weeklyFilterEndDate" value="${data.endDate}" onchange="onWeeklySummaryFilterChange('endDate', this.value)" style="padding: 5px 9px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.8rem; font-weight: 700; color: #334155; background: #fff; cursor: pointer;">
+                            <input type="date" id="weeklyFilterEndDate" value="${window.escapeHtml(data.endDate)}" onchange="onWeeklySummaryFilterChange('endDate', this.value)" style="padding: 5px 9px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.8rem; font-weight: 700; color: #334155; background: #fff; cursor: pointer;">
                         </div>
 
                         <!-- Sort Selector -->
@@ -878,7 +881,7 @@
                         </div>
                         <div>
                             <span style="color: #64748b; font-size: 0.75rem;">فترة التقرير (7 أيام):</span>
-                            <div style="font-weight: 800; color: #1e3a8a;">من ${summaryData.startDate} إلى ${summaryData.endDate}</div>
+                            <div style="font-weight: 800; color: #1e3a8a;">من ${window.escapeHtml(summaryData.startDate)} إلى ${window.escapeHtml(summaryData.endDate)}</div>
                         </div>
                         <div>
                             <span style="color: #64748b; font-size: 0.75rem;">عدد الحالات المتضمنة:</span>
@@ -1012,7 +1015,7 @@
         const emptyMessage = data.students.length === 0 ? `
             <tr>
                 <td colspan="9" style="text-align: center; padding: 24px; color: #059669; font-weight: bold;">
-                    ✓ لم تسجل أي حالة تجاوز لعتبة الغياب المحددة (${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'}) خلال هذه الفترة (7 أيام: ${data.startDate} إلى ${data.endDate}).
+                    ✓ لم تسجل أي حالة تجاوز لعتبة الغياب المحددة (${window.arCount ? window.arCount(data.threshold, 'hour') : data.threshold + ' ساعات'}) خلال هذه الفترة (7 أيام: ${window.escapeHtml(data.startDate)} إلى ${window.escapeHtml(data.endDate)}).
                 </td>
             </tr>
         ` : '';
@@ -1044,7 +1047,7 @@
                         <div style="text-align: left; font-size: 11px; font-weight: 700; width: 33%;">
                             <div>أستاذ(ة) المادة: <strong>${escapeHtml(teacherName)}</strong></div>
                             <div>مادة التدريس: <strong>${escapeHtml(subjectName)}</strong></div>
-                            <div>الفترة المشمولة: <strong>${data.startDate} إلى ${data.endDate}</strong></div>
+                            <div>الفترة المشمولة: <strong>${window.escapeHtml(data.startDate)} إلى ${window.escapeHtml(data.endDate)}</strong></div>
                             <div>تاريخ التوليد: <strong>${printDate}</strong></div>
                         </div>
                     </div>
@@ -1610,7 +1613,7 @@
                 <tr>
                     <td colspan="12" style="padding: 28px 16px; text-align: center; background: #f0fdf4; color: #065f46;">
                         <div style="font-size: 0.95rem; font-weight: 800; margin-bottom: 4px;">
-                            ✓ لم تُسجّل أي ساعات مفقودة مطابقة لمعايير التصفية خلال هذا الأسبوع (${data.startDate} إلى ${data.endDate})
+                            ✓ لم تُسجّل أي ساعات مفقودة مطابقة لمعايير التصفية خلال هذا الأسبوع (${window.escapeHtml(data.startDate)} إلى ${window.escapeHtml(data.endDate)})
                         </div>
                         <div style="font-size: 0.78rem; color: #047857; margin-bottom: 10px;">
                             يمكنك عرض الجدول الشامل لكافة تلاميذ القسم أو الانتقال إلى الأسبوع السابق لمعاينة الساعات المسجلة.
@@ -1728,7 +1731,7 @@
                         </div>
                         <p style="margin: 3px 0 0 0; font-size: 0.79rem; color: #64748b;">
                             توزيع تفصيلي لعدد الساعات المفقودة لكل تلميذ عبر أيام الأسبوع الدراسي من
-                            <strong style="color: #0f766e;">الإثنين ${data.startDate}</strong> إلى <strong style="color: #0f766e;">السبت ${data.endDate}</strong> مع إمكانية التصدير المباشر.
+                            <strong style="color: #0f766e;">الإثنين ${window.escapeHtml(data.startDate)}</strong> إلى <strong style="color: #0f766e;">السبت ${window.escapeHtml(data.endDate)}</strong> مع إمكانية التصدير المباشر.
                         </p>
                     </div>
                 </div>
@@ -1981,7 +1984,7 @@
         `).join('') : `
             <tr>
                 <td colspan="13" style="border: 1px solid #334155; padding: 18px; text-align: center; font-weight: bold; color: #059669;">
-                    ✓ لم تسجل أي ساعات مفقودة خلال هذا الأسبوع الدراسي (${data.startDate} إلى ${data.endDate}).
+                    ✓ لم تسجل أي ساعات مفقودة خلال هذا الأسبوع الدراسي (${window.escapeHtml(data.startDate)} إلى ${window.escapeHtml(data.endDate)}).
                 </td>
             </tr>
         `;
@@ -2001,7 +2004,7 @@
                     </div>
                     <div style="width: 34%; text-align: center;">
                         <div style="font-size: 16px; font-weight: 900; color: #0f766e;">جدول التتبع الأسبوعي لغياب التلاميذ</div>
-                        <div style="font-size: 11px; font-weight: 800; color: #334155; margin-top: 2px;">ملخص الساعات المفقودة من ${data.startDate} إلى ${data.endDate}</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #334155; margin-top: 2px;">ملخص الساعات المفقودة من ${window.escapeHtml(data.startDate)} إلى ${window.escapeHtml(data.endDate)}</div>
                         <div style="font-size: 10px; color: #64748b;">الموسم الدراسي: ${escapeHtml(season)}</div>
                     </div>
                     <div style="width: 33%; text-align: left; line-height: 1.45; font-weight: 700;">

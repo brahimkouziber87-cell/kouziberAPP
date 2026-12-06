@@ -269,7 +269,7 @@
 
         if (isPast) {
             return `
-                <div class="smart-exam-countdown-card" data-exam-id="${exam.id}" data-exam-date="${exam.startDate}" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 10px; font-size: 0.74rem; color: #64748b; font-weight: 700;">
+                <div class="smart-exam-countdown-card" data-exam-id="${window.escapeHtml(exam.id)}" data-exam-date="${window.escapeHtml(exam.startDate)}" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 10px; font-size: 0.74rem; color: #64748b; font-weight: 700;">
                     <span data-lucide="check-circle" data-size="14"></span>
                     <span>انقضت محطة الفرض</span>
                 </div>
@@ -281,7 +281,7 @@
         const numCol = isLiveNow ? '#dc2626' : isCritical ? '#c2410c' : '#1e3a8a';
 
         return `
-        <div class="smart-exam-countdown-card" id="${idPrefix}_exam_cd_card_${exam.id}" data-exam-id="${exam.id}" data-exam-date="${exam.startDate}" style="background: ${bgCol}; border: 1.5px solid ${borderCol}55; border-radius: 12px; padding: ${compact ? '6px 10px' : '8px 14px'}; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; box-sizing: border-box;">
+        <div class="smart-exam-countdown-card" id="${idPrefix}_exam_cd_card_${window.escapeHtml(exam.id)}" data-exam-id="${window.escapeHtml(exam.id)}" data-exam-date="${window.escapeHtml(exam.startDate)}" style="background: ${bgCol}; border: 1.5px solid ${borderCol}55; border-radius: 12px; padding: ${compact ? '6px 10px' : '8px 14px'}; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; box-sizing: border-box;">
             ${showHeader ? `
             <div style="display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;">
                 <div style="background: ${borderCol}; color: #ffffff; width: ${compact ? '26px' : '30px'}; height: ${compact ? '26px' : '30px'}; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
@@ -292,12 +292,12 @@
                         ${isLiveNow ? '🚨 موعد الفرض جارٍ اليوم!' : isCritical ? '⚠️ اقتراب موعد الفرض (أقل من 48 ساعة):' : '⏱️ العد التنازلي لموعد الفرض القادم:'}
                     </span>
                     <span style="font-size: 0.68rem; color: #64748b; font-weight: 600;">
-                        ${escapeHtml(exam.title)} (${exam.startDate})
+                        ${escapeHtml(exam.title)} (${window.escapeHtml(exam.startDate)})
                     </span>
                 </div>
             </div>
             ` : ''}
-            <div class="smart-exam-digits-display" id="${idPrefix}_digits_${exam.id}" style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; direction: ltr;">
+            <div class="smart-exam-digits-display" id="${idPrefix}_digits_${window.escapeHtml(exam.id)}" style="display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; direction: ltr;">
                 <div style="background: #ffffff; border: 1px solid ${borderCol}33; border-radius: 7px; padding: 2px 7px; text-align: center; min-width: 36px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
                     <span class="exam-cd-val-days" style="font-size: ${compact ? '0.86rem' : '1.05rem'}; color: ${numCol}; font-weight: 900;">${cd.days}</span>
                     <span style="font-size: 0.58rem; color: #64748b; display: block; line-height: 1; font-family: 'Cairo', sans-serif;">يوم</span>
@@ -1187,7 +1187,7 @@
                             <span data-lucide="volume-2" data-size="13"></span>
                             <span>رنين التنبيه</span>
                         </button>
-                        <button type="button" onclick="openSmartExamAlertModal('${exam.id}')" style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); color: #ffffff; border: none; font-size: 0.78rem; font-weight: 800; padding: 7px 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);">
+                        <button type="button" onclick="openSmartExamAlertModal('${window.escapeJsAttr(exam.id)}')" style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); color: #ffffff; border: none; font-size: 0.78rem; font-weight: 800; padding: 7px 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);">
                             <span data-lucide="users" data-size="14"></span>
                             <span>خطة الدعم الاستدراكي (${count})</span>
                         </button>
@@ -1315,7 +1315,7 @@
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap;">
-                    <button type="button" onclick="openSmartExamAlertModal('${exam.id}')" style="background: ${badgeBg}; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: opacity 0.2s;">
+                    <button type="button" onclick="openSmartExamAlertModal('${window.escapeJsAttr(exam.id)}')" style="background: ${badgeBg}; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: opacity 0.2s;">
                         <span data-lucide="users" data-size="15"></span>
                         <span>معاينة قائمة التلاميذ وإجراءات الدعم (${count})</span>
                     </button>
@@ -1376,7 +1376,7 @@
                 else if (days === 2) timeBadge = ' [بعد يومين 🚨]';
                 else if (days > 2) timeBadge = ` [بعد ${window.arCount ? window.arCount(days, 'day') : days + ' يوم'}]`;
                 else timeBadge = ' [مضى]';
-                return `<option value="${ex.id}" ${ex.id === targetExam.id ? 'selected' : ''}>${escapeHtml(ex.title)} - ${ex.startDate}${timeBadge}</option>`;
+                return `<option value="${window.escapeHtml(ex.id)}" ${ex.id === targetExam.id ? 'selected' : ''}>${escapeHtml(ex.title)} - ${ex.startDate}${timeBadge}</option>`;
             }).join('');
         }
 
@@ -1443,7 +1443,7 @@
                             <span style="font-weight: 800; color: #0f172a; font-size: 1rem;">${escapeHtml(exam.title)}</span>
                         </div>
                         <div style="font-size: 0.8rem; color: #64748b; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-                            <span>تاريخ الإجراء: <strong>${exam.startDate}</strong></span>
+                            <span>تاريخ الإجراء: <strong>${window.escapeHtml(exam.startDate)}</strong></span>
                             <span>الأقسام المعنية: <strong>${escapeHtml(exam.targetLevels)}</strong></span>
                             <span>الدورة: <strong>${escapeHtml(exam.semesterLabel)}</strong></span>
                         </div>
@@ -1452,10 +1452,10 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <button type="button" onclick="exportExamAlertStudentsToExcel('${exam.id}')" style="background: #059669; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                        <button type="button" onclick="exportExamAlertStudentsToExcel('${window.escapeJsAttr(exam.id)}')" style="background: #059669; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
                             <span data-lucide="file-spreadsheet" data-size="14"></span> تصدير لائحة التلاميذ (Excel)
                         </button>
-                        <button type="button" onclick="printExamAlertReport('${exam.id}')" style="background: #1e293b; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                        <button type="button" onclick="printExamAlertReport('${window.escapeJsAttr(exam.id)}')" style="background: #1e293b; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
                             <span data-lucide="printer" data-size="14"></span> طباعة الكشف
                         </button>
                     </div>
@@ -1719,7 +1719,7 @@
 <body>
     ${headerHtml}
     <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:11px;font-weight:700;">
-        📌 المحطة التقويمية: <strong>${window.escapeHtml(exam.title)}</strong> | تاريخ الإجراء: <strong dir="ltr">${exam.startDate}</strong> | الأقسام المعنية: <strong>${exam.targetLevels || 'جميع الأقسام'}</strong> | عدد التلاميذ المرصودين: <strong>${students.length}</strong>
+        📌 المحطة التقويمية: <strong>${window.escapeHtml(exam.title)}</strong> | تاريخ الإجراء: <strong dir="ltr">${window.escapeHtml(exam.startDate)}</strong> | الأقسام المعنية: <strong>${window.escapeHtml(exam.targetLevels || 'جميع الأقسام')}</strong> | عدد التلاميذ المرصودين: <strong>${students.length}</strong>
     </div>
     <table>
         <thead>

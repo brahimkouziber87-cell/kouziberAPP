@@ -74,6 +74,72 @@ test('toasts and calendar/library renderers escape imported titles', () => {
   assert.ok(calSrc.includes("title=\"${window.escapeHtml(monthMilestonesList.map(x => x.title).join(' • '))}\""), 'annual chip title must escape');
 });
 
+function listPublicJs(dir = path.join(process.cwd(), 'public')) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return listPublicJs(p);
+    return e.name.endsWith('.js') && !e.name.startsWith('__dbg') ? [p] : [];
+  });
+}
+
+test('class names are never interpolated raw into HTML', () => {
+  // A class name comes from Massar/Excel imports; '<img onerror>' or a quote in it must not reach the DOM unescaped.
+  const raw = /\$\{\s*(([\w.]+\.)?(className|targetClass|sourceClass|focusClass|currentClass)|cls|tClass)\s*(\|\|[^}]*)?\}/;
+  const bad = [];
+  for (const f of listPublicJs()) {
+    fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
+      // Only the template pieces that build markup; class="${cls}" is a CSS class, not a school class.
+      const pieces = l.includes('`') ? (l.match(/`[^`]*`?/g) || []) : [l];
+      if (pieces.some((p) => /<[a-zA-Z\/]/.test(p) && raw.test(p.replace(/class="\$\{[^}]*\}"/g, '')))) bad.push(`${path.relative(process.cwd(), f)}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, [], 'wrap class names with window.escapeHtml (HTML) or window.escapeJsAttr (inside on*="...\'...\'")');
+  const appSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'app.js'), 'utf8');
+  assert.ok(appSrc.includes("'<div class=\"slot-class\">' + window.escapeHtml(className) + '</div>'"), 'timetable cards (string concatenation) must escape the class name');
+  assert.ok(appSrc.includes('ص${idx+1}: ${window.escapeHtml(item.c)}'), 'timetable day summary must escape the class name');
+});
+
+test('escapeHtml is never followed by a quote-only JS escape (wrong order)', () => {
+  // escapeHtml(x).replace(/'/g, "\\'") finds no quote (already &#39;), the browser decodes it back: breakout.
+  const bad = [];
+  for (const f of listPublicJs()) {
+    fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
+      if (/(escapeHtml|escHtml)\([^()]*\)\.replace\(\/'\/g/.test(l)) bad.push(`${path.relative(process.cwd(), f)}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+  for (const f of ['annual-calendar.js', 'interactive-teaching.js', 'math-remediation-ai.js']) {
+    const src = fs.readFileSync(path.join(process.cwd(), 'public', f), 'utf8');
+    const m = src.match(/function escapeQuotes\(str\) \{[\s\S]*?\n    \}/);
+    assert.ok(m && m[0].includes('window.escapeJsAttr(str)'), `${f}: escapeQuotes must delegate to window.escapeJsAttr`);
+  }
+});
+
+test('every file that calls the escape helpers can run standalone', () => {
+  const missing = [];
+  for (const f of listPublicJs()) {
+    if (f.endsWith(path.join('public', 'app.js'))) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    const head = src.slice(0, 2000);
+    if (src.includes('window.escapeHtml(') && !head.includes('if (!window.escapeHtml) window.escapeHtml =')) missing.push(`${path.relative(process.cwd(), f)} (escapeHtml)`);
+    if (src.includes('window.escapeJsAttr(') && !head.includes('if (!window.escapeJsAttr) window.escapeJsAttr =')) missing.push(`${path.relative(process.cwd(), f)} (escapeJsAttr)`);
+  }
+  assert.deepEqual(missing, [], 'add the /* escape-fallback */ header');
+});
+
+test('print and preview sheets escape imported names, notes, titles and lesson numbers', () => {
+  const read = (f) => fs.readFileSync(path.join(process.cwd(), 'public', f), 'utf8');
+  const appSrc = read('app.js');
+  assert.ok(appSrc.includes('معاينة محتوى الحصة: ${window.escapeHtml(log.number || \'حصة بدون عنوان\')}'), 'lesson preview title must escape the lesson number');
+  assert.ok(appSrc.includes('            ${window.escapeHtml(noteText)}'), 'student focus card must escape the behaviour note');
+  assert.ok(appSrc.includes("toggleArchiveClass('${safeCls}')") && appSrc.includes('const safeCls = window.escapeJsAttr(className);'), 'archived class preview must JS-escape the class name');
+  assert.ok(appSrc.includes('${window.escapeHtml(window._currentLinkedCalendarEvent.title)}'), 'linked Google Calendar event title must be escaped');
+  assert.ok(read('upcoming-exams-timeline.js').includes('</strong> ${window.escapeHtml(exam.topics)}'), 'upcoming exam topics must be escaped');
+  assert.ok(read('resources.js').includes('<b style="color: #1e293b;">${window.escapeHtml(item.driveFolderName)}</b>'), 'Drive folder names must be escaped');
+  assert.ok(read('interactive-teaching.js').includes('${window.escapeHtml(trends.summaryString)}'), 'absence trend summary (contains the class name) must be escaped');
+  assert.ok(read('tutoring-advanced.js').includes("openTutoringGroupSessionModal('${window.escapeJsAttr(slot.group)}'"), 'tutoring group handlers must JS-escape the group');
+});
+
 test('Gmail cloud-sync auth checks token audience and blocks PIN takeover', () => {
   assert.ok(serverSrc.includes('await verifyGoogleAccessTokenAudience(googleAccessToken)'), 'Google token audience (aud/azp) must be verified');
   assert.ok(serverSrc.includes("gInfo?.email_verified !== true"), 'email_verified must be explicitly true');

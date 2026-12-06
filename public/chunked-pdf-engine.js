@@ -102,7 +102,7 @@
                 <!-- Body -->
                 <div style="padding: 20px;">
                     <div style="font-size: 0.84rem; font-weight: 800; color: #1e3a8a; margin-bottom: 4px;" id="chunkedPdfDocTitle">
-                        ${docTitle || 'جاري استخراج الملف الرسمي'}
+                        ${window.escapeHtml(docTitle || 'جاري استخراج الملف الرسمي')}
                     </div>
 
                     <!-- Current Target Class and Stage Badge -->
@@ -434,19 +434,19 @@
                                 <div style="text-align: right; font-size: 0.84rem; line-height: 1.6; color: #1e293b; font-weight: 700;">
                                     <div style="font-weight: 900; color: #0f172a;">المملكة المغربية</div>
                                     <div style="color: #1e3a8a; font-weight: 800;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                                    <div>${pAcademy}</div>
-                                    <div>${pDirectorate}</div>
-                                    <div>${pSchool}</div>
+                                    <div>${window.escapeHtml(pAcademy)}</div>
+                                    <div>${window.escapeHtml(pDirectorate)}</div>
+                                    <div>${window.escapeHtml(pSchool)}</div>
                                 </div>
                                 <div style="text-align: center; padding-top: 4px;">
                                     <div style="font-size: 1.25rem; font-weight: 900; color: #1e3a8a; letter-spacing: 0.5px;">سجل المواظبة والغياب الإداري</div>
-                                    <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; margin-top: 2px;">الموسم الدراسي: ${pYear}</div>
+                                    <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; margin-top: 2px;">الموسم الدراسي: ${window.escapeHtml(pYear)}</div>
                                     <div style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 2px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; margin-top: 4px;">المذكرة الوزارية 142-08</div>
                                 </div>
                                 <div style="text-align: left; font-size: 0.84rem; line-height: 1.6; color: #1e293b; font-weight: 700;">
                                     <div>السلك: الثانوي التأهيلي</div>
                                     <div>المادة: الرياضيات</div>
-                                    <div>الأستاذ(ة): ${pName}</div>
+                                    <div>الأستاذ(ة): ${window.escapeHtml(pName)}</div>
                                     <div>تاريخ الإصدار: ${typeof window.formatLocalDate === 'function' ? window.formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}</div>
                                 </div>
                             </div>
@@ -457,7 +457,7 @@
                                 كشف تتبع وضبط الغياب الرسمي
                             </div>
                             <div style="font-size: 2.1rem; font-weight: 900; color: #1e3a8a; margin: 12px 0;">
-                                قسم: ${className}
+                                قسم: ${window.escapeHtml(className)}
                             </div>
                             <div style="font-size: 0.95rem; color: #475569; font-weight: 700;">
                                 ${dateFrom && dateTo ? `الفترة الإدارية: من <strong>${dateFrom}</strong> إلى <strong>${dateTo}</strong>` : 'كشف الغياب الإجمالي الشامل للموسم الدراسي'}
@@ -629,23 +629,23 @@
                                     <div style="text-align: right; width: 33%; font-size: 0.72rem; line-height: 1.4; color: #334155; font-weight: 700;">
                                         <div style="font-weight: 900; color: #0f172a; font-size: 0.82rem;">المملكة المغربية</div>
                                         <div style="color: #1e3a8a; font-weight: 800; font-size: 0.73rem;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                                        <div>${pAcademy} · ${pDirectorate}</div>
-                                        <div>المؤسسة: <strong style="color: #0f172a;">${pSchool}</strong></div>
+                                        <div>${window.escapeHtml(pAcademy)} · ${window.escapeHtml(pDirectorate)}</div>
+                                        <div>المؤسسة: <strong style="color: #0f172a;">${window.escapeHtml(pSchool)}</strong></div>
                                     </div>
                                     <div style="text-align: center; width: 34%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                                         <div style="background: linear-gradient(135deg, #1e3a8a, #172554); color: #ffffff; padding: 5px 14px; border-radius: 6px; box-shadow: 0 1px 3px rgba(30, 58, 138, 0.25); width: 100%; box-sizing: border-box;">
                                             <div style="font-weight: 900; font-size: 1.05rem; letter-spacing: 0.3px;">كشف تفريغ وتتبع الغياب الإداري</div>
                                         </div>
                                         <div style="display: flex; gap: 6px; justify-content: center; align-items: center; margin-top: 3px; font-size: 0.72rem; font-weight: 800; color: #475569;">
-                                            <span>القسم: <strong style="color: #1e3a8a; font-size: 0.85rem; background: #e0f2fe; padding: 0 6px; border-radius: 4px;">${className}</strong></span>
+                                            <span>القسم: <strong style="color: #1e3a8a; font-size: 0.85rem; background: #e0f2fe; padding: 0 6px; border-radius: 4px;">${window.escapeHtml(className)}</strong></span>
                                             <span>•</span>
                                             <span>عدد المسجلين: <strong style="color: #047857;">${students.length}</strong></span>
                                         </div>
                                     </div>
                                     <div style="text-align: left; width: 33%; font-size: 0.72rem; line-height: 1.4; color: #334155; font-weight: 700;">
                                         <div>المادة: <strong style="color: #1e3a8a;">الرياضيات</strong> | السلك: الثانوي التأهيلي</div>
-                                        <div>الأستاذ(ة): <strong style="color: #0f172a;">${pName}</strong></div>
-                                        <div>${dateFrom && dateTo ? `الفترة: <strong style="color: #1e3a8a;">${dateFrom}</strong> إلى <strong style="color: #1e3a8a;">${dateTo}</strong>` : `الموسم الدراسي: <strong style="color: #1e3a8a;">${pYear}</strong>`}</div>
+                                        <div>الأستاذ(ة): <strong style="color: #0f172a;">${window.escapeHtml(pName)}</strong></div>
+                                        <div>${dateFrom && dateTo ? `الفترة: <strong style="color: #1e3a8a;">${dateFrom}</strong> إلى <strong style="color: #1e3a8a;">${dateTo}</strong>` : `الموسم الدراسي: <strong style="color: #1e3a8a;">${window.escapeHtml(pYear)}</strong>`}</div>
                                         <div style="color: #64748b; font-size: 0.68rem;">المذكرة الوزارية 142-08 وتوجيهات اليقظة</div>
                                     </div>
                                 </div>

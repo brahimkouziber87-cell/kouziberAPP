@@ -2853,7 +2853,7 @@
             if (regClassesGroup && db.classes) {
                 const classNames = Object.keys(db.classes);
                 if (classNames.length > 0) {
-                    regClassesGroup.innerHTML = classNames.map(c => `<option value="${c}">قسم: ${c}</option>`).join('');
+                    regClassesGroup.innerHTML = classNames.map(c => `<option value="${window.escapeHtml(c)}">قسم: ${window.escapeHtml(c)}</option>`).join('');
                 }
             }
 
@@ -3119,15 +3119,15 @@
                                     </div>
                                 </div>
 
-                                <button class="hide-in-presentation" onclick="openLinkResourceToLessonModal('', '', '${item.id}')" style="background: none; border: none; color: #0d9488; cursor: pointer; font-size: 0.85rem; padding: 2px 4px; line-height: 1; display: inline-flex; align-items: center;" title="ربط المورد بدرس ومحور دراسي">${lucideIcon('link-2', {size: 13})}</button>
-                                <button class="hide-in-presentation" onclick="aiClassifySingleResource('${item.id}')" style="background: none; border: none; color: #7c3aed; cursor: pointer; font-size: 0.85rem; padding: 2px 4px; line-height: 1; display: inline-flex; align-items: center;" title="تصنيف ذكي بالذكاء الاصطناعي">${lucideIcon('sparkles', {size: 13})}</button>
-                                <button class="hide-in-presentation" onclick="deleteLibraryItem('${item.id}')" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; padding: 2px; line-height: 1;" title="حذف المورد">${lucideIcon('trash2', {size: 12})}</button>
+                                <button class="hide-in-presentation" onclick="openLinkResourceToLessonModal('', '', '${window.escapeJsAttr(item.id)}')" style="background: none; border: none; color: #0d9488; cursor: pointer; font-size: 0.85rem; padding: 2px 4px; line-height: 1; display: inline-flex; align-items: center;" title="ربط المورد بدرس ومحور دراسي">${lucideIcon('link-2', {size: 13})}</button>
+                                <button class="hide-in-presentation" onclick="aiClassifySingleResource('${window.escapeJsAttr(item.id)}')" style="background: none; border: none; color: #7c3aed; cursor: pointer; font-size: 0.85rem; padding: 2px 4px; line-height: 1; display: inline-flex; align-items: center;" title="تصنيف ذكي بالذكاء الاصطناعي">${lucideIcon('sparkles', {size: 13})}</button>
+                                <button class="hide-in-presentation" onclick="deleteLibraryItem('${window.escapeJsAttr(item.id)}')" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; padding: 2px; line-height: 1;" title="حذف المورد">${lucideIcon('trash2', {size: 12})}</button>
                             </div>
                         </div>
 
                         <!-- Classification Badges & Linked Lesson Strip -->
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                            <span class="lib-card-badge" onclick="promptChangeItemCategory('${item.id}', '${itemCat}')" style="background: ${catBadge.bg}; color: ${catBadge.color}; border: 1.5px solid ${catBadge.border}; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);" title="انقر للتبديل السريع بين التصنيفات">
+                            <span class="lib-card-badge" onclick="promptChangeItemCategory('${window.escapeJsAttr(item.id)}', '${itemCat}')" style="background: ${catBadge.bg}; color: ${catBadge.color}; border: 1.5px solid ${catBadge.border}; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);" title="انقر للتبديل السريع بين التصنيفات">
                                 <span>${window.escapeHtml(catBadge.label)}</span>
                                 <span style="font-size: 0.65rem; opacity: 0.8;" title="تبديل التصنيف">↻</span>
                             </span>
@@ -3136,7 +3136,7 @@
                                     <span>📚 ${escapeHtml(primaryLinkedLesson.lesson.title)}</span>
                                 </span>
                             ` : `
-                                <button type="button" class="hide-in-presentation" onclick="openLinkResourceToLessonModal('', '', '${item.id}')" style="background: #f0fdfa; color: #0f766e; border: 1px dashed #5eead4; cursor: pointer; border-radius: 5px; padding: 2px 7px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 3px; font-weight: 700;" title="ربط هذا المورد بدرس ومحور دراسي">
+                                <button type="button" class="hide-in-presentation" onclick="openLinkResourceToLessonModal('', '', '${window.escapeJsAttr(item.id)}')" style="background: #f0fdfa; color: #0f766e; border: 1px dashed #5eead4; cursor: pointer; border-radius: 5px; padding: 2px 7px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 3px; font-weight: 700;" title="ربط هذا المورد بدرس ومحور دراسي">
                                     🔗 + ربط بدرس
                                 </button>
                             `}
@@ -3159,9 +3159,9 @@
                                 <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                     <span style="font-weight: 700; color: ${catBadge.accent};">${meta.typeLabel}</span>
                                     ${isDrive && item.driveFolderName ? `
-                                        <span style="color: #64748b;">• مجلد: <b style="color: #1e293b;">${item.driveFolderName}</b></span>
+                                        <span style="color: #64748b;">• مجلد: <b style="color: #1e293b;">${window.escapeHtml(item.driveFolderName)}</b></span>
                                     ` : (isLocal && item.fileName) ? `
-                                        <span style="color: #64748b; direction: ltr;" title="${item.fileName}">• ${item.fileName}</span>
+                                        <span style="color: #64748b; direction: ltr;" title="${window.escapeHtml(item.fileName)}">• ${window.escapeHtml(item.fileName)}</span>
                                     ` : ''}
                                 </div>
                                 <span style="font-weight: 800; font-size: 0.72rem; color: #0f172a; white-space: nowrap; margin-right: 6px;">
@@ -3181,11 +3181,11 @@
                             if (isTemplate && !item.url && !isLocal && !isDrive) {
                                 return `
                                     <div style="display: flex; gap: 6px; margin-top: 4px;">
-                                        <button type="button" onclick="openLessonTemplateViewerModal('${item.id}')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0d9488, #0f766e); color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 800;">
+                                        <button type="button" onclick="openLessonTemplateViewerModal('${window.escapeJsAttr(item.id)}')" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, #0d9488, #0f766e); color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 800;">
                                             <span>📐</span>
                                             <span>معاينة وطباعة قالب الدرس</span>
                                         </button>
-                                        <button type="button" onclick="openCreateLessonTemplateModal('', '${item.id}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #0f766e; border: 1px solid #99f6e4; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 700;" title="تعديل قالب الدرس">
+                                        <button type="button" onclick="openCreateLessonTemplateModal('', '${window.escapeJsAttr(item.id)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #0f766e; border: 1px solid #99f6e4; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 700;" title="تعديل قالب الدرس">
                                             <span>✏️</span>
                                         </button>
                                     </div>
@@ -3197,7 +3197,7 @@
                             if (isDrive) {
                                 return `
                                     <div style="display: flex; gap: 6px; margin-top: 4px;">
-                                        <button type="button" onclick="openInAppFileViewer({ type: 'drive', driveFileId: '${item.driveFileId}', title: '${encodeURIComponent(item.title)}', url: '${safeUrl}', downloadUrl: '${item.downloadUrl || ''}', fileType: '${isVideo ? 'video' : (isPdf ? 'doc' : '')}' })" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: ${isVideo ? '#2563eb' : (isPdf ? '#b91c1c' : '#0284c7')}; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: opacity 0.2s;">
+                                        <button type="button" onclick="openInAppFileViewer({ type: 'drive', driveFileId: '${window.escapeJsAttr(item.driveFileId)}', title: '${window.escapeJsAttr(encodeURIComponent(item.title))}', url: '${window.escapeJsAttr(safeUrl)}', downloadUrl: '${window.escapeJsAttr(item.downloadUrl || '')}', fileType: '${isVideo ? 'video' : (isPdf ? 'doc' : '')}' })" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: ${isVideo ? '#2563eb' : (isPdf ? '#b91c1c' : '#0284c7')}; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: opacity 0.2s;">
                                             <span>${isVideo ? lucideIcon('play', {size: 13}) : (isPdf ? lucideIcon('file-text', {size: 13}) : lucideIcon('eye', {size: 13}))}</span>
                                             <span>${isVideo ? 'تشغيل الفيديو' : (isPdf ? 'معاينة PDF' : 'معاينة')}</span>
                                         </button>
@@ -3217,14 +3217,14 @@
                             } else if (isLocal) {
                                 return `
                                     <div style="display: flex; gap: 6px; margin-top: 4px;">
-                                        <button type="button" onclick="openInAppFileViewer({ type: 'local', id: '${item.id}' })" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: ${isVideo ? '#2563eb' : (isPdf ? '#b91c1c' : 'var(--primary)')}; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: opacity 0.2s;">
+                                        <button type="button" onclick="openInAppFileViewer({ type: 'local', id: '${window.escapeJsAttr(item.id)}' })" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: ${isVideo ? '#2563eb' : (isPdf ? '#b91c1c' : 'var(--primary)')}; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: opacity 0.2s;">
                                             <span>${isVideo ? lucideIcon('play', {size: 13}) : (isPdf ? lucideIcon('file-text', {size: 13}) : lucideIcon('eye', {size: 13}))}</span>
                                             <span>${isVideo ? 'تشغيل الفيديو' : (isPdf ? 'معاينة PDF' : 'معاينة')}</span>
                                         </button>
-                                        <button type="button" onclick="copyLocalResourceInfo('${item.id}', '${window.escapeJsAttr(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ بيانات المورد">
+                                        <button type="button" onclick="copyLocalResourceInfo('${window.escapeJsAttr(item.id)}', '${window.escapeJsAttr(item.title)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 600;" title="نسخ بيانات المورد">
                                             <span>${lucideIcon('copy', {size: 12})}</span>
                                         </button>
-                                        <button type="button" onclick="openLocalResource('${item.id}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #059669; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: background 0.2s;" title="تحميل الملف إلى جهازك">
+                                        <button type="button" onclick="openLocalResource('${window.escapeJsAttr(item.id)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #059669; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: background 0.2s;" title="تحميل الملف إلى جهازك">
                                             <span>${lucideIcon('download', {size: 12})}</span>
                                         </button>
                                     </div>
@@ -3232,12 +3232,12 @@
                             } else {
                                 return `
                                     <div style="display: flex; gap: 6px; margin-top: 4px;">
-                                        <button type="button" onclick="openInAppFileViewer({ type: 'url', url: '${safeUrl}', title: '${encodeURIComponent(item.title)}', category: '${isVideo ? 'video' : (isPdf ? 'doc' : 'link')}' })" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: ${isVideo ? '#2563eb' : (isPdf ? '#b91c1c' : 'var(--primary)')}; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: opacity 0.2s;">
+                                        <button type="button" onclick="openInAppFileViewer({ type: 'url', url: '${window.escapeJsAttr(safeUrl)}', title: '${window.escapeJsAttr(encodeURIComponent(item.title))}', category: '${isVideo ? 'video' : (isPdf ? 'doc' : 'link')}' })" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; background: ${isVideo ? '#2563eb' : (isPdf ? '#b91c1c' : 'var(--primary)')}; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 700; transition: opacity 0.2s;">
                                             <span>${isVideo ? lucideIcon('play', {size: 13}) : (isPdf ? lucideIcon('file-text', {size: 13}) : lucideIcon('eye', {size: 13}))}</span>
                                             <span>${isVideo ? 'تشغيل الفيديو' : (isPdf ? 'معاينة PDF' : 'معاينة')}</span>
                                         </button>
                                         ${isTemplate ? `
-                                            <button type="button" onclick="openLessonTemplateViewerModal('${item.id}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f0fdfa; color: #0f766e; border: 1px solid #5eead4; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 800;" title="بطاقة قالب الدرس">
+                                            <button type="button" onclick="openLessonTemplateViewerModal('${window.escapeJsAttr(item.id)}')" style="display: flex; align-items: center; justify-content: center; gap: 4px; background: #f0fdfa; color: #0f766e; border: 1px solid #5eead4; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 800;" title="بطاقة قالب الدرس">
                                                 <span>📐</span>
                                             </button>
                                         ` : ''}
@@ -4675,22 +4675,22 @@
                 const suggestedLevel = res ? res.suggestedLevel : (item.level || 'عام');
 
                 html += `
-                    <tr style="border-bottom: 1px solid #f1f5f9;" id="batch_ai_row_${item.id}">
+                    <tr style="border-bottom: 1px solid #f1f5f9;" id="batch_ai_row_${window.escapeHtml(item.id)}">
                         <td style="padding: 10px; text-align: center;">
-                            <input type="checkbox" class="batch-ai-checkbox" data-id="${item.id}" checked onchange="updateBatchAiSelectionSummary()">
+                            <input type="checkbox" class="batch-ai-checkbox" data-id="${window.escapeHtml(item.id)}" checked onchange="updateBatchAiSelectionSummary()">
                         </td>
                         <td style="padding: 10px;">
                             <div style="font-weight: 700; color: #1e293b; font-size: 0.86rem; word-break: break-word;">${window.escapeHtml(item.title)}</div>
                             <div style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">
-                                ${item.fileName ? `ملف: ${item.fileName} | ` : ''}
+                                ${item.fileName ? `ملف: ${window.escapeHtml(item.fileName)} | ` : ''}
                                 ${item.topic ? `المحور الحالي: <span style="color: #475569;">${window.escapeHtml(item.topic)}</span>` : '<span style="color: #dc2626; font-weight: 600;">(بدون محور)</span>'}
                             </div>
                         </td>
                         <td style="padding: 10px;">
-                            <input type="text" id="batch_ai_topic_${item.id}" value="${suggestedTopic || currentTopic}" placeholder="المحور المقترح بالذكاء الاصطناعي..." style="width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid ${res ? '#a855f7' : '#cbd5e1'}; font-size: 0.82rem; background: ${res ? '#faf5ff' : '#ffffff'}; font-weight: 600;">
+                            <input type="text" id="batch_ai_topic_${window.escapeHtml(item.id)}" value="${suggestedTopic || currentTopic}" placeholder="المحور المقترح بالذكاء الاصطناعي..." style="width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid ${res ? '#a855f7' : '#cbd5e1'}; font-size: 0.82rem; background: ${res ? '#faf5ff' : '#ffffff'}; font-weight: 600;">
                         </td>
                         <td style="padding: 10px;">
-                            <select id="batch_ai_level_${item.id}" style="width: 100%; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; background: #fff;">
+                            <select id="batch_ai_level_${window.escapeHtml(item.id)}" style="width: 100%; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; background: #fff;">
                                 <option value="عام" ${suggestedLevel === 'عام' ? 'selected' : ''}>عام / مشترك</option>
                                 <option value="الجذع المشترك العلمي" ${suggestedLevel === 'الجذع المشترك العلمي' ? 'selected' : ''}>الجذع المشترك العلمي والتكنولوجي</option>
                                 <option value="الجذع المشترك للآداب" ${suggestedLevel === 'الجذع المشترك للآداب' ? 'selected' : ''}>الجذع المشترك للآداب والعلوم الإنسانية</option>
@@ -4707,7 +4707,7 @@
                                 ${item.type === 'doc' ? 'وثيقة/PDF' : (item.type === 'video' ? 'فيديو' : (item.type === 'link' ? 'رابط' : 'أخرى'))}
                             </span>
                         </td>
-                        <td style="padding: 10px; text-align: center;" id="batch_ai_status_${item.id}">
+                        <td style="padding: 10px; text-align: center;" id="batch_ai_status_${window.escapeHtml(item.id)}">
                             ${res ? '<span style="color: #059669; font-weight: 700; font-size: 0.78rem;">✓ تم الاقتراح</span>' : '<span style="color: #94a3b8; font-size: 0.76rem;">معلق</span>'}
                         </td>
                     </tr>
@@ -6395,15 +6395,15 @@
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span style="background: #f0fdf4; color: #166534; font-weight: 800; padding: 2px 7px; border-radius: 4px; border: 1px solid #bbf7d0; font-size: 0.72rem;">دفعة #${idx + 1}</span>
                             <span style="font-weight: 900; color: #0f172a; font-size: 0.92rem;">${item.amount} د.م</span>
-                            <span style="color: #64748b; font-size: 0.76rem;" dir="ltr">${item.date || ''}</span>
+                            <span style="color: #64748b; font-size: 0.76rem;" dir="ltr">${window.escapeHtml(item.date || '')}</span>
                             ${methodBadge}
                             ${noteBadge}
                         </div>
                         <div style="display: flex; gap: 5px; align-items: center;">
-                            <button type="button" onclick="editTutoringPaymentInstallment('${item.id}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; border-radius: 6px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 0.74rem; font-weight: 700;" title="تعديل بيانات هذه الدفعة">
+                            <button type="button" onclick="editTutoringPaymentInstallment('${window.escapeJsAttr(item.id)}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; border-radius: 6px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 0.74rem; font-weight: 700;" title="تعديل بيانات هذه الدفعة">
                                 ✏️ تعديل
                             </button>
-                            <button type="button" onclick="deleteTutoringPaymentInstallment('${item.id}')" style="background: #fee2e2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 6px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.8rem;" title="حذف هذه الدفعة">
+                            <button type="button" onclick="deleteTutoringPaymentInstallment('${window.escapeJsAttr(item.id)}')" style="background: #fee2e2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 6px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.8rem;" title="حذف هذه الدفعة">
                                 ✕
                             </button>
                         </div>
@@ -9328,7 +9328,7 @@
 
                     <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px;">
                         <button type="button" onclick="document.getElementById('libLessonTemplateViewerModal').style.display='none'" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer;">إغلاق</button>
-                        <button type="button" onclick="document.getElementById('libLessonTemplateViewerModal').style.display='none'; openCreateLessonTemplateModal('', '${item.id}')" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #5eead4; background: #f0fdfa; color: #0f766e; font-weight: 800; cursor: pointer;">✏️ تعديل القالب</button>
+                        <button type="button" onclick="document.getElementById('libLessonTemplateViewerModal').style.display='none'; openCreateLessonTemplateModal('', '${window.escapeJsAttr(item.id)}')" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #5eead4; background: #f0fdfa; color: #0f766e; font-weight: 800; cursor: pointer;">✏️ تعديل القالب</button>
                         <button type="button" onclick="printLessonTemplateCard()" style="padding: 8px 18px; border-radius: 8px; border: none; background: #0d9488; color: #ffffff; font-weight: 800; cursor: pointer;">🖨️ طباعة بطاقة القالب</button>
                     </div>
                 </div>
@@ -9791,13 +9791,13 @@
 
             let playClick = '';
             if (isDrive) {
-                playClick = `openInAppFileViewer({ type: 'drive', driveFileId: '${item.driveFileId}', title: '${encodeURIComponent(item.title || '')}', url: '${safeUrl}', downloadUrl: '${item.downloadUrl || ''}', fileType: '${isVideo ? 'video' : 'doc'}' })`;
+                playClick = `openInAppFileViewer({ type: 'drive', driveFileId: '${window.escapeJsAttr(item.driveFileId)}', title: '${window.escapeJsAttr(encodeURIComponent(item.title || ''))}', url: '${window.escapeJsAttr(safeUrl)}', downloadUrl: '${window.escapeJsAttr(item.downloadUrl || '')}', fileType: '${isVideo ? 'video' : 'doc'}' })`;
             } else if (isLocal) {
-                playClick = `openInAppFileViewer({ type: 'local', id: '${item.id}' })`;
+                playClick = `openInAppFileViewer({ type: 'local', id: '${window.escapeJsAttr(item.id)}' })`;
             } else if (item.isLessonTemplate && !item.url) {
-                playClick = `openLessonTemplateViewerModal('${item.id}')`;
+                playClick = `openLessonTemplateViewerModal('${window.escapeJsAttr(item.id)}')`;
             } else {
-                playClick = `openInAppFileViewer({ type: 'url', url: '${safeUrl}', title: '${encodeURIComponent(item.title || '')}', category: '${isVideo ? 'video' : (isPdf ? 'doc' : 'link')}' })`;
+                playClick = `openInAppFileViewer({ type: 'url', url: '${window.escapeJsAttr(safeUrl)}', title: '${window.escapeJsAttr(encodeURIComponent(item.title || ''))}', category: '${isVideo ? 'video' : (isPdf ? 'doc' : 'link')}' })`;
             }
 
             const borderColor = isVideo ? '#bfdbfe' : '#fecaca';
@@ -9817,7 +9817,7 @@
                             </div>
                         </div>
                         ${matchObj.isManual ? `
-                            <button type="button" onclick="unlinkResourceFromLesson('${item.id}', '${lessonId}')" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.78rem; padding: 2px 4px;" title="فك الارتباط اليدوي عن هذا الدرس">✕</button>
+                            <button type="button" onclick="unlinkResourceFromLesson('${window.escapeJsAttr(item.id)}', '${lessonId}')" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.78rem; padding: 2px 4px;" title="فك الارتباط اليدوي عن هذا الدرس">✕</button>
                         ` : ''}
                     </div>
                     <div style="display: flex; gap: 5px; align-items: center;">
@@ -10315,7 +10315,7 @@
                             </div>
                             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                                 <button type="button" onclick="document.getElementById('libLinkResourceToLessonModal').style.display='none'" style="padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer;">إلغاء</button>
-                                <button type="button" onclick="confirmSingleItemLinkToLesson('${item.id}')" style="padding: 8px 18px; border-radius: 8px; border: none; background: #0d9488; color: #ffffff; font-weight: 800; cursor: pointer;">✓ حفظ الربط بالدرس</button>
+                                <button type="button" onclick="confirmSingleItemLinkToLesson('${window.escapeJsAttr(item.id)}')" style="padding: 8px 18px; border-radius: 8px; border: none; background: #0d9488; color: #ffffff; font-weight: 800; cursor: pointer;">✓ حفظ الربط بالدرس</button>
                             </div>
                         </div>
                     </div>
