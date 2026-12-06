@@ -1827,9 +1827,7 @@
             video.addEventListener('play', resetInactivity);
 
             // Auto-start playback safely
-            video.play().catch(e => {
-                console.log('Autoplay prevented, awaiting user click:', e);
-            });
+            video.play().catch(() => {});
         }
 
         // --- Render Embedded Players (YouTube, Drive, Vimeo) ---
@@ -3112,7 +3110,7 @@
                                             ${item.level && item.level !== 'عام' ? `
                                                 <div class="lib-tooltip-row">
                                                     <span class="label">المستوى الدراسي:</span>
-                                                    <span class="val" style="direction: rtl; text-align: right; color: #f472b6; font-weight: 700;">${item.level}</span>
+                                                    <span class="val" style="direction: rtl; text-align: right; color: #f472b6; font-weight: 700;">${window.escapeHtml(item.level)}</span>
                                                 </div>
                                             ` : ''}
                                         </div>
@@ -3145,13 +3143,13 @@
                                     ✦ جديد
                                 </span>
                             ` : ''}
-                            ${item.level && item.level !== 'عام' ? `<span class="lib-card-badge" style="background: #fdf2f8; color: #9d174d; border: 1px solid #fbcfe8; font-weight: 700;">${lucideIcon('graduationcap', {size: 11})} ${item.level}</span>` : ''}
+                            ${item.level && item.level !== 'عام' ? `<span class="lib-card-badge" style="background: #fdf2f8; color: #9d174d; border: 1px solid #fbcfe8; font-weight: 700;">${lucideIcon('graduationcap', {size: 11})} ${window.escapeHtml(item.level)}</span>` : ''}
                         </div>
 
                         ${isTemplate && item.templateObjectives ? `
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-right: 3px solid #0d9488; border-radius: 6px; padding: 7px 9px; font-size: 0.75rem; color: #334155; line-height: 1.45;">
                                 <div style="font-weight: 800; color: #0f766e; margin-bottom: 2px;">🎯 الأهداف التربوية للقالب:</div>
-                                <div style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${item.templateObjectives}</div>
+                                <div style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${window.escapeHtml(item.templateObjectives)}</div>
                             </div>
                         ` : `
                             <!-- Quick File Details Strip (Revealed / Enhanced on Hover) -->
@@ -5527,20 +5525,51 @@
             const pillCountAll = document.getElementById('tutoringPillCountAll');
             const pillCountUnpaid = document.getElementById('tutoringPillCountUnpaid');
             const pillCountPartial = document.getElementById('tutoringPillCountPartial');
+            const pillCountLate = document.getElementById('tutoringPillCountLate');
             const pillCountPaid = document.getElementById('tutoringPillCountPaid');
             if (pillCountAll) pillCountAll.textContent = totalGroupCount;
             if (pillCountUnpaid) pillCountUnpaid.textContent = unpaidGroupCount;
             if (pillCountPartial) pillCountPartial.textContent = partialGroupCount;
+            if (pillCountLate) pillCountLate.textContent = unpaidGroupCount + partialGroupCount;
             if (pillCountPaid) pillCountPaid.textContent = paidGroupCount;
+
+            // Update Tutoring Sub-Tab Navigation Badges
+            const badgeStudents = document.getElementById('tutTabBadgeStudents');
+            const badgeSchedule = document.getElementById('tutTabBadgeSchedule');
+            const badgeGroups = document.getElementById('tutTabBadgeGroups');
+            const badgeAttendance = document.getElementById('tutTabBadgeAttendance');
+            const badgeAnalytics = document.getElementById('tutTabBadgeAnalytics');
+            if (badgeStudents) badgeStudents.textContent = (db.tutoring.students || []).length;
+            if (badgeSchedule) badgeSchedule.textContent = (db.tutoring.scheduleSlots || []).length;
+            if (badgeGroups) {
+                const grpNames = new Set();
+                (db.tutoring.groups || []).forEach(g => { if (g && g.name) grpNames.add(g.name); });
+                (db.tutoring.students || []).forEach(s => { if (s && s.group) grpNames.add(s.group); });
+                badgeGroups.textContent = grpNames.size;
+            }
+            if (badgeAttendance) {
+                let monthSessionsTotal = 0;
+                (db.tutoring.students || []).forEach(s => {
+                    (s.sessions || []).forEach(ss => {
+                        if (ss.date && ss.date.startsWith(month)) monthSessionsTotal++;
+                    });
+                });
+                badgeAttendance.textContent = monthSessionsTotal;
+            }
+            if (badgeAnalytics) {
+                const colRate = grandTotal > 0 ? Math.min(100, Math.round((collectedTotal / grandTotal) * 100)) : 100;
+                badgeAnalytics.textContent = colRate + '%';
+            }
 
             // Update active pill button styling
             const paymentFilter = document.getElementById('tutoringPaymentFilter') ? document.getElementById('tutoringPaymentFilter').value : 'all';
             const pillAll = document.getElementById('tutoringPillAll');
             const pillUnpaid = document.getElementById('tutoringPillUnpaid');
             const pillPartial = document.getElementById('tutoringPillPartial');
+            const pillLate = document.getElementById('tutoringPillLate');
             const pillPaid = document.getElementById('tutoringPillPaid');
 
-            [pillAll, pillUnpaid, pillPartial, pillPaid].forEach(p => {
+            [pillAll, pillUnpaid, pillPartial, pillLate, pillPaid].forEach(p => {
                 if (p) {
                     p.style.background = 'transparent';
                     p.style.boxShadow = 'none';
@@ -5553,6 +5582,9 @@
             } else if (paymentFilter === 'partial' && pillPartial) {
                 pillPartial.style.background = '#fff';
                 pillPartial.style.boxShadow = '0 1px 3px rgba(245,158,11,0.2)';
+            } else if (paymentFilter === 'unpaid_and_partial' && pillLate) {
+                pillLate.style.background = '#fff';
+                pillLate.style.boxShadow = '0 1px 3px rgba(225,29,72,0.18)';
             } else if (paymentFilter === 'paid' && pillPaid) {
                 pillPaid.style.background = '#fff';
                 pillPaid.style.boxShadow = '0 1px 3px rgba(22,163,74,0.15)';
@@ -5708,7 +5740,12 @@
                 }
             }
 
+            const tableFooterSummary = document.getElementById('tutoringTableFooterSummary');
             if (studentStats.length === 0) {
+                if (tableFooterSummary) {
+                    tableFooterSummary.style.display = 'none';
+                    tableFooterSummary.innerHTML = '';
+                }
                 tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:45px 20px; color:#64748b; font-size:1.05rem;"><span class="ui-icon" style="margin-bottom:10px; opacity:0.5;"><span data-lucide="inbox" data-size="36"></span></span><br>لا يوجد أي تلميذ مطابق للمعايير المحددة لهذا الشهر.</td></tr>`;
                 if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align:center; padding:45px 20px; color:#64748b; font-size:1.05rem; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0;"><span class="ui-icon" style="margin-bottom:10px; opacity:0.5;"><span data-lucide="inbox" data-size="36"></span></span><br>لا يوجد أي تلميذ مطابق للمعايير المحددة لهذا الشهر.</div>`;
 
@@ -5784,30 +5821,30 @@
                 let paymentBadge = '';
                 if (payInfo.status === 'paid') {
                     paymentBadge = `
-                        <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:6px 14px; border-radius:24px; font-size:0.82rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow};" title="تم الأداء بالكامل (${payInfo.paidAmount} د.م) - انقر لعرض التفاصيل أو التعديل">
-                            <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="check" data-size="12"></span></span>
-                            <span>${payInfo.noDue ? 'لا مستحقات هذا الشهر' : 'مؤدى بالكامل'}</span>
-                            ${payInfo.noDue ? '' : `<span style="font-size:0.72rem; font-weight:800; color:#166534; background:#bbf7d0; padding:1px 7px; border-radius:10px;">${payInfo.paidAmount} د.م</span>`}
+                        <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:4px 9px; border-radius:20px; font-size:0.74rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow}; white-space:nowrap;" title="تم الأداء بالكامل (${payInfo.paidAmount} د.م) - انقر لعرض التفاصيل أو التعديل">
+                            <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><span data-lucide="check" data-size="11"></span></span>
+                            <span>${payInfo.noDue ? 'لا مستحقات' : 'مؤدى بالكامل'}</span>
+                            ${payInfo.noDue ? '' : `<span style="font-size:0.68rem; font-weight:800; color:#166534; background:#bbf7d0; padding:1px 6px; border-radius:8px;">${payInfo.paidAmount} د.م</span>`}
                         </button>
                     `;
                 } else if (payInfo.status === 'partial') {
                     paymentBadge = `
-                        <div style="display:inline-flex; flex-direction:column; align-items:center; gap:3px;">
-                            <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:6px 13px; border-radius:20px; font-size:0.82rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow};" title="أداء جزئي: باقٍ ${payInfo.remaining} د.م - انقر لتسجيل دفعة جديدة">
-                                <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="pie-chart" data-size="12"></span></span>
-                                <span>أداء جزئي: متبقي ${payInfo.remaining} د.م</span>
+                        <div style="display:inline-flex; flex-direction:column; align-items:center; gap:2px;">
+                            <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:4px 9px; border-radius:18px; font-size:0.74rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow}; white-space:nowrap;" title="أداء جزئي: باقٍ ${payInfo.remaining} د.م - انقر لتسجيل دفعة جديدة">
+                                <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><span data-lucide="pie-chart" data-size="11"></span></span>
+                                <span>متبقي ${payInfo.remaining} د.م</span>
                             </button>
-                            <span style="font-size:0.71rem; color:#b45309; font-weight:700;">أُدّي ${payInfo.paidAmount} د.م من ${payInfo.totalDue} د.م (${payInfo.progressPercent}%)</span>
+                            <span style="font-size:0.65rem; color:#b45309; font-weight:700; white-space:nowrap;">أُدّي ${payInfo.paidAmount} من ${payInfo.totalDue} د.م (${payInfo.progressPercent}%)</span>
                         </div>
                     `;
                 } else {
                     paymentBadge = `
-                        <div style="display:inline-flex; flex-direction:column; align-items:center; gap:3px;">
-                            <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:6px 13px; border-radius:20px; font-size:0.82rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow};" title="غير مؤدى: مستحق كاملاً ${payInfo.totalDue} د.م - انقر لتسجيل الأداء">
-                                <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="alert-circle" data-size="12"></span></span>
-                                <span>غير مؤدى: مستحق ${payInfo.remaining} د.م</span>
+                        <div style="display:inline-flex; flex-direction:column; align-items:center; gap:2px;">
+                            <button type="button" class="btn-action tutoring-status-badge-btn" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:${statusCfg.badgeGradient}; color:${statusCfg.color}; padding:4px 9px; border-radius:18px; font-size:0.74rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.2s; border:1.5px solid ${statusCfg.borderColor}; box-shadow:${statusCfg.shadow}; white-space:nowrap;" title="غير مؤدى: مستحق كاملاً ${payInfo.totalDue} د.م - انقر لتسجيل الأداء">
+                                <span class="ui-icon" style="margin:0; background:${statusCfg.accentColor}; color:#fff; border-radius:50%; width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><span data-lucide="alert-circle" data-size="11"></span></span>
+                                <span>غير مؤدى: ${payInfo.remaining} د.م</span>
                             </button>
-                            <span style="font-size:0.71rem; color:#dc2626; font-weight:700;">مستحق بالكامل (لم تُؤدَّ أي دفعة)</span>
+                            <span style="font-size:0.65rem; color:#dc2626; font-weight:700; white-space:nowrap;">لم تُؤدَّ أي دفعة</span>
                         </div>
                     `;
                 }
@@ -5815,243 +5852,304 @@
                 // Progress Bar Cell
                 const progressBarColor = payInfo.progressPercent === 100 ? '#10b981' : (payInfo.progressPercent > 0 ? '#f59e0b' : '#cbd5e1');
                 const progressCell = `
-                    <div style="min-width: 140px; display: flex; flex-direction: column; gap: 3px;">
-                        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem;">
+                    <div style="min-width: 102px; max-width: 140px; margin: 0 auto; display: flex; flex-direction: column; gap: 3px;">
+                        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 0.73rem; gap: 4px; white-space: nowrap;">
                             <span style="font-weight: 900; color: ${payInfo.paidAmount > 0 ? '#15803d' : '#64748b'};">${payInfo.paidAmount} د.م</span>
-                            <span style="font-weight: 800; font-family: monospace; font-size: 0.8rem; color: ${payInfo.progressPercent === 100 ? '#15803d' : (payInfo.progressPercent > 0 ? '#d97706' : '#94a3b8')};">${payInfo.progressPercent}%</span>
+                            <span style="font-weight: 800; font-family: monospace; font-size: 0.74rem; color: ${payInfo.progressPercent === 100 ? '#15803d' : (payInfo.progressPercent > 0 ? '#d97706' : '#94a3b8')};">${payInfo.progressPercent}%</span>
                         </div>
-                        <div style="background: #e2e8f0; border-radius: 9999px; height: 7px; overflow: hidden;">
+                        <div style="background: #e2e8f0; border-radius: 9999px; height: 6px; overflow: hidden;">
                             <div style="width: ${payInfo.progressPercent}%; height: 100%; background: ${progressBarColor}; border-radius: 9999px; transition: width 0.3s ease;"></div>
                         </div>
-                        <div style="font-size: 0.69rem; color: #64748b; display: flex; justify-content: space-between;">
-                            <span>من أصل ${totalDue} د.م</span>
-                            <span style="font-weight: 600;">${payInfo.history.length > 0 ? `${payInfo.history.length} دفعة` : (payInfo.status === 'paid' ? 'دفعة كاملة' : '0 دفعة')}</span>
+                        <div style="font-size: 0.64rem; color: #64748b; display: flex; justify-content: space-between; white-space: nowrap; gap: 4px;">
+                            <span>أصل ${totalDue}</span>
+                            <span style="font-weight: 700;">${payInfo.history.length > 0 ? `${payInfo.history.length} دفعة` : (payInfo.status === 'paid' ? 'كاملاً' : '0 دفعة')}</span>
                         </div>
                     </div>
                 `;
 
                 let waActionBtn = '';
                 if (payInfo.remaining > 0) {
-                    waActionBtn = `<button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'unpaid')" style="padding: 7px 10px; border:none; background:#dcfce7; color:#16a34a; border-radius:6px; font-weight:bold; font-size:0.8rem; display:inline-flex; align-items:center; gap:4px;" title="إرسال تذكير بالأداء أو المتبقي (${payInfo.remaining} د.م) عبر واتساب"><span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="15"></span></span> تذكير</button>`;
+                    waActionBtn = `<button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'unpaid')" style="padding: 5px 6px; border:none; background:#dcfce7; color:#15803d; border-radius:6px; font-weight:800; font-size:0.7rem; display:inline-flex; align-items:center; justify-content:center; gap:2px; white-space:nowrap;" title="إرسال تذكير بالأداء أو المتبقي (${payInfo.remaining} د.م) عبر واتساب"><span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="14"></span></span></button>`;
                 } else {
-                    waActionBtn = `<button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'upcoming')" style="padding: 7px 10px; border:none; background:#f0fdf4; color:#16a34a; border-radius:6px; font-weight:bold; font-size:0.8rem; display:inline-flex; align-items:center; gap:4px;" title="إرسال تذكير بموعد الحصة عبر واتساب"><span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="15"></span></span> واتساب</button>`;
+                    waActionBtn = `<button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'upcoming')" style="padding: 5px 6px; border:none; background:#f0fdf4; color:#16a34a; border-radius:6px; font-weight:800; font-size:0.7rem; display:inline-flex; align-items:center; justify-content:center; gap:2px; white-space:nowrap;" title="إرسال تذكير بموعد الحصة عبر واتساب"><span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="14"></span></span></button>`;
                 }
 
                 const isSelected = window.selectedTutoringStudentIds && window.selectedTutoringStudentIds.has(std.id);
 
                 tr.innerHTML = `
-                    <td style="padding: 12px 8px; text-align: center;">
-                        <input type="checkbox" class="tutoring-row-checkbox" value="${std.id}" ${isSelected ? 'checked' : ''} onchange="onTutoringStudentCheckboxChange('${std.id}', this.checked)" style="cursor: pointer; width: 16px; height: 16px; accent-color: #4f46e5;">
+                    <td style="padding: 8px 4px; text-align: center; width: 32px;">
+                        <input type="checkbox" class="tutoring-row-checkbox" value="${std.id}" ${isSelected ? 'checked' : ''} onchange="onTutoringStudentCheckboxChange('${std.id}', this.checked)" style="cursor: pointer; width: 15px; height: 15px; accent-color: #4f46e5;">
                     </td>
-                    <td style="padding: 12px 14px; font-weight: bold; color:#1e293b;">
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <div style="position:relative; width:40px; height:40px; flex-shrink:0;">
-                                <div style="width:100%; height:100%; border-radius:50%; background:${statusCfg.avatarBg}; color:${statusCfg.avatarColor}; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.15rem; border:2px solid ${statusCfg.borderColor}; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+                    <td style="padding: 8px 8px; font-weight: bold; color:#1e293b;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="position:relative; width:34px; height:34px; flex-shrink:0;">
+                                <div style="width:100%; height:100%; border-radius:50%; background:${statusCfg.avatarBg}; color:${statusCfg.avatarColor}; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; border:1.5px solid ${statusCfg.borderColor}; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
                                     ${escapeTutoringHtml((std.name || 'ت').charAt(0))}
                                 </div>
-                                <span style="position:absolute; bottom:-3px; left:-3px; width:18px; height:18px; border-radius:50%; background:${statusCfg.accentColor}; color:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,0.25); border:2px solid #ffffff;" title="حالة الأداء المالي: ${statusCfg.longLabel}">
-                                    <span class="ui-icon" style="margin:0; color:#ffffff;"><span data-lucide="${statusCfg.subIcon}" data-size="10"></span></span>
+                                <span style="position:absolute; bottom:-2px; left:-2px; width:15px; height:15px; border-radius:50%; background:${statusCfg.accentColor}; color:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 2px rgba(0,0,0,0.2); border:1.5px solid #ffffff;" title="حالة الأداء المالي: ${statusCfg.longLabel}">
+                                    <span class="ui-icon" style="margin:0; color:#ffffff;"><span data-lucide="${statusCfg.subIcon}" data-size="9"></span></span>
                                 </span>
                             </div>
                             <div style="min-width:0;">
-                                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                                    <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${std.id}')" style="font-weight:800; font-size:0.96rem; color:#1e293b; text-decoration:none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='#1e293b'">${safeName}</a>
-                                    <span class="tutoring-status-tag ${statusCfg.key}" style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:20px; font-size:0.72rem; font-weight:800; background:${statusCfg.bgColor}; color:${statusCfg.color}; border:1px solid ${statusCfg.borderColor}; white-space:nowrap;" title="حالة الأداء المالي لشهر ${month}: ${statusCfg.longLabel}">
-                                        <span class="ui-icon" style="margin:0; color:${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="12"></span></span>
+                                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                                    <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${std.id}')" style="font-weight:800; font-size:0.86rem; color:#1e293b; text-decoration:none; line-height:1.25;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='#1e293b'">${safeName}</a>
+                                    <span class="tutoring-status-tag ${statusCfg.key}" style="display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:14px; font-size:0.65rem; font-weight:800; background:${statusCfg.bgColor}; color:${statusCfg.color}; border:1px solid ${statusCfg.borderColor}; white-space:nowrap;" title="حالة الأداء المالي لشهر ${month}: ${statusCfg.longLabel}">
+                                        <span class="ui-icon" style="margin:0; color:${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="10"></span></span>
                                         <span>${window.escapeHtml(statusCfg.label)}</span>
-                                        ${statusCfg.key === 'partial' ? `<span style="font-size:0.68rem; opacity:0.9; font-family:monospace;">${payInfo.progressPercent}%</span>` : ''}
+                                        ${statusCfg.key === 'partial' ? `<span style="font-size:0.62rem; opacity:0.9; font-family:monospace;">${payInfo.progressPercent}%</span>` : ''}
                                     </span>
                                     ${lastNotifiedChip}
                                     ${resChip}
                                     ${renewPackChip}
                                 </div>
-                                <div style="font-size:0.75rem; color:#64748b; margin-top:2px;" dir="ltr">${safePhone}</div>
                             </div>
                         </div>
                     </td>
-                    <td style="padding: 12px 14px; color:#475569;">
-                        <span class="tutoring-chip" style="background: #f1f5f9; color:#334155; font-size: 0.85rem;">${safeGroup}</span>
+                    <td style="padding: 8px 6px; text-align: center; color:#475569;">
+                        <span class="tutoring-chip" style="background: #f1f5f9; color:#334155; font-size: 0.76rem; padding: 3px 8px; border-radius: 8px; font-weight: 700; display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeGroup}">${safeGroup}</span>
                     </td>
-                    <td style="padding: 12px 14px; text-align: center; color:#475569; font-family:monospace; font-size:0.92rem;" dir="ltr">${safePhone || '-'}</td>
-                    <td style="padding: 12px 14px; text-align: center; font-weight:bold; color:#0f172a;">${hourlyRate} د.م</td>
-                    <td style="padding: 12px 14px; text-align: center; font-weight:bold; color:#3b82f6;">
-                        <span style="background: #eff6ff; padding: 4px 10px; border-radius: 20px; font-size:0.85rem;">${totalHours} س</span>
-                        ${absentCount > 0 ? `<div style="font-size:0.7rem; color:#ef4444; margin-top:4px;">${absentCount} غياب</div>` : ''}
+                    <td style="padding: 8px 6px; text-align: center; color:#475569; font-family:monospace; font-size:0.78rem; white-space:nowrap;" dir="ltr">
+                        ${safePhone ? `<a href="tel:${safePhone}" style="color:#334155; text-decoration:none; background:#f8fafc; border:1px solid #e2e8f0; padding:2px 6px; border-radius:6px; font-weight:700;" title="اتصال هاتفي مباشر">${safePhone}</a>` : '-'}
                     </td>
-                    <td style="padding: 12px 14px; text-align: center; font-weight:900; color:#0f172a; font-size:1.05rem;">
+                    <td style="padding: 8px 6px; text-align: center; font-weight:700; color:#0f172a; font-size:0.8rem; white-space:nowrap;">${hourlyRate} د.م</td>
+                    <td style="padding: 8px 6px; text-align: center; font-weight:bold; color:#3b82f6; white-space:nowrap;">
+                        <span style="background: #eff6ff; padding: 3px 8px; border-radius: 14px; font-size:0.78rem; border:1px solid #dbeafe;">${totalHours} س</span>
+                        ${absentCount > 0 ? `<div style="font-size:0.65rem; color:#ef4444; margin-top:2px;">${absentCount} غياب</div>` : ''}
+                    </td>
+                    <td style="padding: 8px 6px; text-align: center; font-weight:900; color:#0f172a; font-size:0.88rem; white-space:nowrap;">
                         ${totalDue} د.م
                     </td>
-                    <td style="padding: 12px 14px;">${progressCell}</td>
-                    <td style="padding: 12px 14px; text-align: center;">${paymentBadge}</td>
-                    <td style="padding: 12px 14px; text-align: center; display:flex; justify-content:center; gap:5px; align-items:center;">
-                        <button class="btn-action" onclick="openTutoringStudentProfileModal('${std.id}')" style="padding: 7px; border:none; background:#f1f5f9; color:#475569; border-radius:6px;" title="ملف التلميذ الشامل (Dossier)"><span class="ui-icon" style="margin:0"><span data-lucide="user" data-size="16"></span></span></button>
-                        ${waActionBtn}
-                        <button class="btn-action" onclick="openTutoringScheduleSlotModal('', 1, 'individual', '${std.id}')" style="padding: 7px; border:none; background:#fef3c7; color:#b45309; border-radius:6px;" title="برمجة موعد أسبوعي قار في جدول الحصص (دعم فردي 1-à-1)"><span class="ui-icon" style="margin:0"><span data-lucide="calendar" data-size="16"></span></span></button>
-                        <button class="btn-action" onclick="openTutoringSessionModal('${std.id}')" style="padding: 7px; border:none; background:#fef08a; color:#854d0e; border-radius:6px;" title="تسجيل حصة دعم"><span class="ui-icon" style="margin:0"><span data-lucide="clock" data-size="16"></span></span></button>
-                        <button class="btn-action" onclick="openTutoringStatementModal('${std.id}', '${month}')" style="padding: 7px; border:none; background:#eff6ff; color:#1d4ed8; border-radius:6px;" title="كشف حساب شهري PDF (تفاصيل الدفعات والمتبقي)"><span class="ui-icon" style="margin:0"><span data-lucide="file-text" data-size="16"></span></span></button>
-                        <button class="btn-action" onclick="printTutoringReceipt('${std.id}', '${month}', ${totalDue}, ${totalHours})" style="padding: 7px; border:none; background:#ecfdf5; color:#059669; border-radius:6px;" title="طباعة الوصل"><span class="ui-icon" style="margin:0"><span data-lucide="receipt" data-size="16"></span></span></button>
-                        <button class="btn-action hide-in-presentation" onclick="editTutoringStudent('${std.id}')" style="padding: 7px; border:none; background:#e0f2fe; color:#0284c7; border-radius:6px;" title="تعديل"><span class="ui-icon" style="margin:0"><span data-lucide="edit" data-size="16"></span></span></button>
-                        <button class="btn-action hide-in-presentation" onclick="deleteTutoringStudent('${std.id}')" style="padding: 7px; border:none; background:#fee2e2; color:#ef4444; border-radius:6px;" title="حذف"><span class="ui-icon" style="margin:0"><span data-lucide="trash-2" data-size="16"></span></span></button>
+                    <td style="padding: 8px 6px;">${progressCell}</td>
+                    <td style="padding: 8px 6px; text-align: center;">${paymentBadge}</td>
+                    <td style="padding: 8px 6px; text-align: center;">
+                        <div class="tutoring-row-actions-grid">
+                            <button class="btn-action" onclick="openTutoringStudentProfileModal('${std.id}')" style="padding: 5px 6px; border:none; background:#f1f5f9; color:#475569; border-radius:6px;" title="ملف التلميذ الشامل (Dossier)"><span class="ui-icon" style="margin:0"><span data-lucide="user" data-size="14"></span></span></button>
+                            ${waActionBtn}
+                            <button class="btn-action" onclick="openTutoringScheduleSlotModal('', 1, 'individual', '${std.id}')" style="padding: 5px 6px; border:none; background:#fef3c7; color:#b45309; border-radius:6px;" title="برمجة موعد أسبوعي قار في جدول الحصص (دعم فردي 1-à-1)"><span class="ui-icon" style="margin:0"><span data-lucide="calendar" data-size="14"></span></span></button>
+                            <button class="btn-action" onclick="openTutoringSessionModal('${std.id}')" style="padding: 5px 6px; border:none; background:#fef08a; color:#854d0e; border-radius:6px;" title="تسجيل حصة دعم"><span class="ui-icon" style="margin:0"><span data-lucide="clock" data-size="14"></span></span></button>
+                            <button class="btn-action" onclick="openTutoringStatementModal('${std.id}', '${month}')" style="padding: 5px 6px; border:none; background:#eff6ff; color:#1d4ed8; border-radius:6px;" title="كشف حساب شهري PDF (تفاصيل الدفعات والمتبقي)"><span class="ui-icon" style="margin:0"><span data-lucide="file-text" data-size="14"></span></span></button>
+                            <button class="btn-action" onclick="printTutoringReceipt('${std.id}', '${month}', ${totalDue}, ${totalHours})" style="padding: 5px 6px; border:none; background:#ecfdf5; color:#059669; border-radius:6px;" title="طباعة الوصل"><span class="ui-icon" style="margin:0"><span data-lucide="receipt" data-size="14"></span></span></button>
+                            <button class="btn-action hide-in-presentation" onclick="editTutoringStudent('${std.id}')" style="padding: 5px 6px; border:none; background:#e0f2fe; color:#0284c7; border-radius:6px;" title="تعديل"><span class="ui-icon" style="margin:0"><span data-lucide="edit" data-size="14"></span></span></button>
+                            <button class="btn-action hide-in-presentation" onclick="deleteTutoringStudent('${std.id}')" style="padding: 5px 6px; border:none; background:#fee2e2; color:#ef4444; border-radius:6px;" title="حذف"><span class="ui-icon" style="margin:0"><span data-lucide="trash-2" data-size="14"></span></span></button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
 
-                // Responsive mobile card
+                // Responsive mobile / grid card
                 if (cardsContainer) {
                     const card = document.createElement('div');
                     const cardStatusClass = payInfo.status === 'paid' ? 'paid-card' : (payInfo.status === 'partial' ? 'partial-card' : 'unpaid-card');
-                    card.className = `tutoring-student-card ${cardStatusClass}`;
+                    card.className = `tutoring-student-card ${cardStatusClass}${isSelected ? ' is-selected-card' : ''}`;
+                    card.setAttribute('data-student-id', std.id);
                     card.style.borderRight = `5px solid ${statusCfg.accentColor}`;
+
+                    const attendedMonthSessionsCount = (std.sessions || []).filter(s => s && s.date && s.date.startsWith(month) && s.attendance !== 'absent').length;
+                    const lastPaymentEntry = Array.isArray(payInfo.history) && payInfo.history.length > 0
+                        ? payInfo.history[payInfo.history.length - 1]
+                        : null;
+                    const lastPayDateText = (lastPaymentEntry && lastPaymentEntry.date)
+                        ? escapeTutoringHtml(String(lastPaymentEntry.date).slice(5, 10))
+                        : '';
 
                     let cardPhoneDisplay = '';
                     if (std.phone) {
-                        let cleanP = std.phone.replace(/[^0-9]/g, '');
-                        if (cleanP.startsWith('0')) cleanP = '212' + cleanP.substring(1);
                         cardPhoneDisplay = `
-                            <a href="tel:${safePhone}" style="color: #64748b; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem;" dir="ltr">
-                                <span class="ui-icon" style="color: #3b82f6;"><span data-lucide="phone" data-size="12"></span></span>
-                                ${safePhone}
+                            <a href="tel:${safePhone}" style="color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 7px; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; font-family: monospace; font-weight: 700;" dir="ltr" title="اتصال هاتفي مباشر">
+                                <span class="ui-icon" style="color: #2563eb; margin: 0;"><span data-lucide="phone" data-size="11"></span></span>
+                                <span>${safePhone}</span>
                             </a>
                         `;
+                    } else {
+                        cardPhoneDisplay = `<span style="color: #94a3b8; font-size: 0.72rem;">بدون رقم هاتف</span>`;
                     }
 
                     let cardStatusBtn = '';
                     if (payInfo.status === 'paid') {
-                        cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn paid" onclick="openTutoringPaymentModal('${std.id}', '${month}')" title="انقر لتعديل الدفعات">
-                            <span class="ui-icon" style="margin:0; background:#16a34a; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="check" data-size="13"></span></span>
-                            <span>${payInfo.noDue ? 'لا حصص ولا مستحقات هذا الشهر' : `تم الأداء بالكامل (${payInfo.paidAmount} د.م)`} • انقر للتعديل</span>
+                        cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn paid" onclick="openTutoringPaymentModal('${std.id}', '${month}')" title="انقر لعرض أو تعديل الدفعات">
+                            <span style="display:inline-flex; align-items:center; gap:7px;">
+                                <span class="ui-icon" style="margin:0; background:#16a34a; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><span data-lucide="check" data-size="12"></span></span>
+                                <span>${payInfo.noDue ? 'لا حصص ولا مستحقات هذا الشهر' : `تم الأداء بالكامل (${payInfo.paidAmount} د.م)`}</span>
+                            </span>
+                            <span style="font-size:0.72rem; background:#bbf7d0; color:#14532d; padding:2px 8px; border-radius:99px; font-weight:900;">سجل الأداء ←</span>
                            </button>`;
                     } else if (payInfo.status === 'partial') {
-                        cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn partial" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:#fffbeb; color:#92400e; border:1.5px solid #fde68a;" title="انقر لتسجيل دفعة جديدة">
-                            <span class="ui-icon" style="margin:0; background:#f59e0b; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="pie-chart" data-size="13"></span></span>
-                            <span>أداء جزئي: باقٍ ${payInfo.remaining} د.م • أُدّي ${payInfo.paidAmount} د.م (${payInfo.progressPercent}%)</span>
+                        cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn partial" onclick="openTutoringPaymentModal('${std.id}', '${month}')" title="انقر لتسجيل دفعة جديدة">
+                            <span style="display:inline-flex; align-items:center; gap:7px;">
+                                <span class="ui-icon" style="margin:0; background:#f59e0b; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><span data-lucide="pie-chart" data-size="12"></span></span>
+                                <span>أداء جزئي • متبقي <b>${payInfo.remaining} د.م</b></span>
+                            </span>
+                            <span style="font-size:0.72rem; background:#fde68a; color:#78350f; padding:2px 8px; border-radius:99px; font-weight:900;">+ دفعة ←</span>
                            </button>`;
                     } else {
-                        cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn unpaid" onclick="openTutoringPaymentModal('${std.id}', '${month}')" style="background:#fef2f2; color:#991b1b; border:1.5px solid #fca5a5;" title="انقر لتسجيل الأداء">
-                            <span class="ui-icon" style="margin:0; background:#ef4444; color:#fff; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center;"><span data-lucide="alert-circle" data-size="13"></span></span>
-                            <span>غير مؤدى (مستحق كاملاً: ${payInfo.remaining} د.م) • تسجيل دفعة</span>
+                        cardStatusBtn = `<button type="button" class="tutoring-status-toggle-btn unpaid" onclick="openTutoringPaymentModal('${std.id}', '${month}')" title="انقر لتسجيل الأداء">
+                            <span style="display:inline-flex; align-items:center; gap:7px;">
+                                <span class="ui-icon" style="margin:0; background:#ef4444; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><span data-lucide="alert-circle" data-size="12"></span></span>
+                                <span>غير مؤدى • مستحق <b>${payInfo.remaining} د.م</b></span>
+                            </span>
+                            <span style="font-size:0.72rem; background:#fecaca; color:#7f1d1d; padding:2px 8px; border-radius:99px; font-weight:900;">تسجيل أداء ←</span>
                            </button>`;
                     }
 
                     let cardWaReminderBtn = '';
                     if (payInfo.remaining > 0) {
                         cardWaReminderBtn = `
-                            <button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'unpaid')" style="background: #25D366; color: #fff; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.82rem; border: none; display: inline-flex; align-items: center; gap: 6px;" title="إرسال تذكير بالأداء أو المتبقي عبر واتساب">
-                                <span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="15"></span></span>
-                                <span>تذكير (${payInfo.remaining} د.م)</span>
+                            <button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'unpaid')" style="background: #25D366; color: #fff; padding: 7px 8px; border-radius: 8px; font-weight: 800; font-size: 0.76rem; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="إرسال تذكير بالأداء أو المتبقي (${payInfo.remaining} د.م) عبر واتساب">
+                                <span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="14"></span></span>
+                                <span>تذكير</span>
                             </button>
                         `;
                     } else {
                         cardWaReminderBtn = `
-                            <button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'upcoming')" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;" title="إرسال تذكير بموعد الحصة القادمة عبر واتساب">
-                                <span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="15"></span></span>
-                                <span>تذكير الموعد</span>
+                            <button type="button" class="btn-action" onclick="openTutoringWhatsAppModal('${std.id}', 'upcoming')" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 7px 8px; border-radius: 8px; font-weight: 800; font-size: 0.76rem; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="إرسال تذكير بموعد الحصة القادمة عبر واتساب">
+                                <span class="ui-icon" style="margin:0"><span data-lucide="message-circle" data-size="14"></span></span>
+                                <span>واتساب</span>
                             </button>
                         `;
                     }
 
                     let dueColor = payInfo.status === 'paid' ? '#15803d' : (payInfo.status === 'partial' ? '#b45309' : '#b91c1c');
-                    let dueBoxBg = payInfo.status === 'paid' ? '#f0fdf4' : (payInfo.status === 'partial' ? '#fef3c7' : '#fef2f2');
+                    let dueBoxBg = payInfo.status === 'paid' ? '#f0fdf4' : (payInfo.status === 'partial' ? '#fffbeb' : '#fef2f2');
                     let dueBoxBorder = payInfo.status === 'paid' ? '#bbf7d0' : (payInfo.status === 'partial' ? '#fde68a' : '#fecaca');
 
                     card.innerHTML = `
-                        <div class="tutoring-card-header">
-                            <div style="position: relative; width: 44px; height: 44px; flex-shrink: 0;">
-                                <div style="width: 100%; height: 100%; border-radius: 50%; background: ${statusCfg.avatarBg}; color: ${statusCfg.avatarColor}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.25rem; border: 2px solid ${statusCfg.borderColor}; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
-                                    ${escapeTutoringHtml((std.name || 'ت').charAt(0))}
-                                </div>
-                                <span style="position: absolute; bottom: -3px; left: -3px; width: 20px; height: 20px; border-radius: 50%; background: ${statusCfg.accentColor}; color: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.25); border: 2px solid #ffffff;" title="حالة الأداء: ${statusCfg.longLabel}">
-                                    <span class="ui-icon" style="margin: 0; color: #ffffff;"><span data-lucide="${statusCfg.subIcon}" data-size="11"></span></span>
-                                </span>
-                            </div>
-                            <div style="flex: 1; min-width: 0;">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;">
-                                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                        <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${std.id}')" style="font-weight: 800; color: #0f172a; font-size: 1.05rem; text-decoration: none;">${safeName}</a>
-                                        <span class="tutoring-status-tag ${statusCfg.key}" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 800; background: ${statusCfg.bgColor}; color: ${statusCfg.color}; border: 1px solid ${statusCfg.borderColor};" title="حالة الأداء المالي: ${statusCfg.longLabel}">
-                                            <span class="ui-icon" style="margin: 0; color: ${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="12"></span></span>
-                                            <span>${window.escapeHtml(statusCfg.label)}</span>
-                                            ${statusCfg.key === 'partial' ? `<span style="font-size: 0.68rem; opacity: 0.9; font-family: monospace;">(${payInfo.progressPercent}%)</span>` : ''}
+                        <div>
+                            <div class="tutoring-card-header">
+                                <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                                    <input type="checkbox" class="tutoring-row-checkbox" value="${std.id}" ${isSelected ? 'checked' : ''} onchange="onTutoringStudentCheckboxChange('${std.id}', this.checked)" title="تحديد التلميذ للإجراءات الجماعية" style="cursor: pointer; width: 16px; height: 16px; accent-color: #4f46e5;">
+                                    <div style="position: relative; width: 42px; height: 42px; flex-shrink: 0;">
+                                        <div style="width: 100%; height: 100%; border-radius: 50%; background: ${statusCfg.avatarBg}; color: ${statusCfg.avatarColor}; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.15rem; border: 2px solid ${statusCfg.borderColor}; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
+                                            ${escapeTutoringHtml((std.name || 'ت').charAt(0))}
+                                        </div>
+                                        <span style="position: absolute; bottom: -2px; left: -2px; width: 18px; height: 18px; border-radius: 50%; background: ${statusCfg.accentColor}; color: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.25); border: 2px solid #ffffff;" title="حالة الأداء: ${statusCfg.longLabel}">
+                                            <span class="ui-icon" style="margin: 0; color: #ffffff;"><span data-lucide="${statusCfg.subIcon}" data-size="10"></span></span>
                                         </span>
+                                    </div>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;">
+                                        <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${std.id}')" style="font-weight: 900; color: #0f172a; font-size: 0.98rem; text-decoration: none; line-height: 1.3;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='#0f172a'">${safeName}</a>
+                                        <span class="tutoring-chip" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; font-weight: 800; flex-shrink: 0; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${safeGroup}">${escapeTutoringHtml(std.group || 'عام')}</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px;">
+                                        <span class="tutoring-status-tag ${statusCfg.key}" style="display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 20px; font-size: 0.68rem; font-weight: 800; background: ${statusCfg.bgColor}; color: ${statusCfg.color}; border: 1px solid ${statusCfg.borderColor};" title="حالة الأداء المالي: ${statusCfg.longLabel}">
+                                            <span class="ui-icon" style="margin: 0; color: ${statusCfg.accentColor};"><span data-lucide="${statusCfg.icon}" data-size="11"></span></span>
+                                            <span>${window.escapeHtml(statusCfg.label)}</span>
+                                            ${statusCfg.key === 'partial' ? `<span style="font-size: 0.65rem; opacity: 0.95; font-family: monospace;">(${payInfo.progressPercent}%)</span>` : ''}
+                                        </span>
+                                        ${cardPhoneDisplay}
                                         ${lastNotifiedChip}
                                         ${resChip}
                                         ${renewPackChip}
                                     </div>
-                                    <span class="tutoring-chip" style="background: #f1f5f9; color: #334155; font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; font-weight: 700; flex-shrink: 0;">${escapeTutoringHtml(std.group || 'عام')}</span>
-                                </div>
-                                <div style="margin-top: 3px;">
-                                    ${cardPhoneDisplay}
                                 </div>
                             </div>
                         </div>
 
-                        <div class="tutoring-card-metrics">
-                            <div class="tutoring-metric-box">
-                                <span class="tutoring-metric-label">الساعات</span>
-                                <span class="tutoring-metric-val" style="color: #2563eb;">${totalHours} س</span>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div class="tutoring-card-metrics">
+                                <div class="tutoring-metric-box">
+                                    <span class="tutoring-metric-label">ساعات الشهر</span>
+                                    <span class="tutoring-metric-val" style="color: #2563eb;">${totalHours} س</span>
+                                    <span style="font-size: 0.62rem; color: ${absentCount > 0 ? '#ef4444' : '#64748b'}; font-weight: 700;">${absentCount > 0 ? `${absentCount} غياب` : `${attendedMonthSessionsCount} حصة`}</span>
+                                </div>
+                                <div class="tutoring-metric-box">
+                                    <span class="tutoring-metric-label">ثمن الساعة</span>
+                                    <span class="tutoring-metric-val">${hourlyRate} د.م</span>
+                                    <span style="font-size: 0.62rem; color: #64748b; font-weight: 700;">${(std.billingMode || std.billingType) === 'session_pack' ? 'نظام باقة' : ((std.billingMode || std.billingType) === 'fixed_monthly' ? 'شهري قار' : 'بالساعة')}</span>
+                                </div>
+                                <div class="tutoring-metric-box">
+                                    <span class="tutoring-metric-label">المستحق</span>
+                                    <span class="tutoring-metric-val" style="color: #0f172a;">${totalDue} د.م</span>
+                                    <span style="font-size: 0.62rem; color: #64748b; font-weight: 700;">${payInfo.history.length > 0 ? `${payInfo.history.length} دفعة` : '0 دفعة'}</span>
+                                </div>
+                                <div class="tutoring-metric-box" style="background: ${dueBoxBg}; border-color: ${dueBoxBorder};">
+                                    <span class="tutoring-metric-label" style="color: ${dueColor};">${payInfo.remaining > 0 ? 'المتبقي' : 'المؤدى'}</span>
+                                    <span class="tutoring-metric-val" style="color: ${dueColor};">
+                                        ${payInfo.remaining > 0 ? payInfo.remaining : payInfo.paidAmount} د.م
+                                    </span>
+                                    <span style="font-size: 0.62rem; color: ${dueColor}; font-weight: 800;">${payInfo.remaining > 0 ? `أُدّي ${payInfo.paidAmount}` : 'مكتمل ✓'}</span>
+                                </div>
                             </div>
-                            <div class="tutoring-metric-box">
-                                <span class="tutoring-metric-label">واجب الساعة</span>
-                                <span class="tutoring-metric-val">${hourlyRate} د.م</span>
-                            </div>
-                            <div class="tutoring-metric-box" style="background: ${dueBoxBg}; border-color: ${dueBoxBorder};">
-                                <span class="tutoring-metric-label" style="color: ${dueColor};">المستحق / المؤدى</span>
-                                <span class="tutoring-metric-val" style="color: ${dueColor}; font-size: 0.95rem;">
-                                    ${payInfo.status === 'partial' ? `${payInfo.paidAmount} / ${payInfo.totalDue}` : `${totalDue}`} د.م
-                                </span>
-                            </div>
-                        </div>
 
-                        <!-- Card Progress Bar -->
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; margin-bottom: 4px;">
-                                <span style="font-weight: 800; color: #334155;">نسبة الاستخلاص:</span>
-                                <span style="font-weight: 900; color: ${progressBarColor}; font-family: monospace;">${payInfo.noDue ? '—' : `${payInfo.progressPercent}% (${payInfo.paidAmount} د.م)`}</span>
+                            <!-- Card Progress Bar -->
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; margin-bottom: 4px;">
+                                    <span style="font-weight: 800; color: #334155;">تقدم الاستخلاص الشهري:</span>
+                                    <span style="font-weight: 900; color: ${progressBarColor}; font-family: monospace;">${payInfo.noDue ? '—' : `${payInfo.progressPercent}% (${payInfo.paidAmount} / ${totalDue} د.م)`}</span>
+                                </div>
+                                <div style="background: #e2e8f0; border-radius: 9999px; height: 6px; overflow: hidden;">
+                                    <div style="width: ${payInfo.noDue ? 0 : payInfo.progressPercent}%; height: 100%; background: ${progressBarColor}; border-radius: 9999px; transition: width 0.3s ease;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 0.66rem; color: #64748b;">
+                                    <span>${lastPayDateText ? `🗓️ آخر دفعة: ${lastPayDateText}` : 'لا دفعات مسجلة هذا الشهر'}</span>
+                                    ${payInfo.remaining > 0 ? `<span style="color: #b91c1c; font-weight: 800;">⚠️ باقٍ: ${payInfo.remaining} د.م</span>` : `<span style="color: #15803d; font-weight: 800;">✓ خالص</span>`}
+                                </div>
                             </div>
-                            <div style="background: #e2e8f0; border-radius: 9999px; height: 6px; overflow: hidden;">
-                                <div style="width: ${payInfo.noDue ? 0 : payInfo.progressPercent}%; height: 100%; background: ${progressBarColor}; border-radius: 9999px;"></div>
-                            </div>
-                            ${payInfo.remaining > 0 ? `<div style="font-size: 0.72rem; color: #b91c1c; font-weight: 800; margin-top: 4px; text-align: left;" dir="rtl">⚠️ المبلغ المتبقي: ${payInfo.remaining} د.م</div>` : ''}
-                        </div>
 
-                        ${cardStatusBtn}
+                            ${cardStatusBtn}
 
-                        <div style="display: flex; gap: 6px; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 10px; flex-wrap: wrap;">
-                            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                                ${cardWaReminderBtn}
-                                <button type="button" class="btn-action" onclick="openTutoringScheduleSlotModal('', 1, 'individual', '${std.id}')" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; padding: 7px 11px; border-radius: 7px; font-weight: 800; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px;" title="برمجة موعد أسبوعي قار بالجدول">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="calendar" data-size="14"></span></span>
-                                    <span>جدول الحصص</span>
-                                </button>
-                                <button type="button" class="btn-action" onclick="openTutoringSessionModal('${std.id}')" style="background: #fef08a; color: #854d0e; padding: 7px 11px; border-radius: 7px; font-weight: 800; font-size: 0.8rem; border: none; display: inline-flex; align-items: center; gap: 4px;" title="إضافة حصة للتلميذ">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="clock" data-size="14"></span></span>
-                                    <span>+ حصة</span>
-                                </button>
-                                <button type="button" class="btn-action" onclick="openTutoringStatementModal('${std.id}', '${month}')" style="background: #eff6ff; color: #1d4ed8; padding: 7px 11px; border-radius: 7px; font-weight: 800; font-size: 0.8rem; border: 1px solid #bfdbfe; display: inline-flex; align-items: center; gap: 4px;" title="كشف حساب شهري PDF">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="file-text" data-size="14"></span></span>
-                                    <span>كشف PDF</span>
-                                </button>
-                                <button type="button" class="btn-action" onclick="printTutoringReceipt('${std.id}', '${month}', ${totalDue}, ${totalHours})" style="background: #ecfdf5; color: #059669; padding: 7px 11px; border-radius: 7px; font-weight: 800; font-size: 0.8rem; border: none; display: inline-flex; align-items: center; gap: 4px;" title="طباعة وصل الأداء">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="receipt" data-size="14"></span></span>
-                                    <span>وصل</span>
-                                </button>
-                            </div>
-                            <div style="display: flex; gap: 6px; align-items: center; margin-right: auto;">
-                                <button type="button" class="btn-action" onclick="if(typeof openTutoringStudentProfileModal==='function') openTutoringStudentProfileModal('${std.id}');" style="background: #f1f5f9; color: #334155; width: 34px; height: 34px; border-radius: 7px; border: 1px solid #cbd5e1;" title="الملف الشامل للتلميذ">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="user" data-size="15"></span></span>
-                                </button>
-                                <button type="button" class="btn-action" onclick="editTutoringStudent('${std.id}')" style="background: #e0f2fe; color: #0284c7; width: 34px; height: 34px; border-radius: 7px; border: none;" title="تعديل بيانات التلميذ">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="edit" data-size="15"></span></span>
-                                </button>
-                                <button type="button" class="btn-action hide-in-presentation" onclick="deleteTutoringStudent('${std.id}')" style="background: #fee2e2; color: #ef4444; width: 34px; height: 34px; border-radius: 7px; border: none;" title="حذف التلميذ">
-                                    <span class="ui-icon" style="margin:0"><span data-lucide="trash-2" data-size="15"></span></span>
-                                </button>
+                            <!-- Two-tier Card Action Toolbar -->
+                            <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #e2e8f0; padding-top: 9px;">
+                                <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;">
+                                    <button type="button" class="btn-action" onclick="openTutoringSessionModal('${std.id}')" style="background: #fef08a; color: #854d0e; padding: 7px 6px; border-radius: 8px; font-weight: 800; font-size: 0.76rem; border: 1px solid #fde047; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="إضافة حصة للتلميذ">
+                                        <span class="ui-icon" style="margin:0"><span data-lucide="clock" data-size="14"></span></span>
+                                        <span>+ حصة</span>
+                                    </button>
+                                    ${cardWaReminderBtn}
+                                    <button type="button" class="btn-action" onclick="openTutoringScheduleSlotModal('', 1, 'individual', '${std.id}')" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; padding: 7px 6px; border-radius: 8px; font-weight: 800; font-size: 0.76rem; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="برمجة موعد أسبوعي قار بالجدول">
+                                        <span class="ui-icon" style="margin:0"><span data-lucide="calendar" data-size="14"></span></span>
+                                        <span>موعد قار</span>
+                                    </button>
+                                    <button type="button" class="btn-action" onclick="if(typeof openTutoringStudentProfileModal==='function') openTutoringStudentProfileModal('${std.id}');" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 7px 6px; border-radius: 8px; font-weight: 800; font-size: 0.76rem; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="الملف الشامل للتلميذ">
+                                        <span class="ui-icon" style="margin:0"><span data-lucide="user" data-size="14"></span></span>
+                                        <span>الملف</span>
+                                    </button>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 5px;">
+                                    <div style="display: flex; gap: 5px; flex: 1;">
+                                        <button type="button" class="btn-action" onclick="openTutoringStatementModal('${std.id}', '${month}')" style="flex: 1; background: #eff6ff; color: #1d4ed8; padding: 6px 8px; border-radius: 7px; font-weight: 800; font-size: 0.74rem; border: 1px solid #bfdbfe; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="كشف حساب شهري PDF">
+                                            <span class="ui-icon" style="margin:0"><span data-lucide="file-text" data-size="13"></span></span>
+                                            <span>كشف PDF</span>
+                                        </button>
+                                        <button type="button" class="btn-action" onclick="printTutoringReceipt('${std.id}', '${month}', ${totalDue}, ${totalHours})" style="flex: 1; background: #ecfdf5; color: #059669; padding: 6px 8px; border-radius: 7px; font-weight: 800; font-size: 0.74rem; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;" title="طباعة وصل الأداء">
+                                            <span class="ui-icon" style="margin:0"><span data-lucide="receipt" data-size="13"></span></span>
+                                            <span>طباعة وصل</span>
+                                        </button>
+                                    </div>
+                                    <div style="display: flex; gap: 5px; align-items: center;">
+                                        <button type="button" class="btn-action hide-in-presentation" onclick="editTutoringStudent('${std.id}')" style="background: #e0f2fe; color: #0284c7; width: 31px; height: 31px; border-radius: 7px; border: 1px solid #bae6fd; display: inline-flex; align-items: center; justify-content: center;" title="تعديل بيانات التلميذ">
+                                            <span class="ui-icon" style="margin:0"><span data-lucide="edit" data-size="14"></span></span>
+                                        </button>
+                                        <button type="button" class="btn-action hide-in-presentation" onclick="deleteTutoringStudent('${std.id}')" style="background: #fee2e2; color: #ef4444; width: 31px; height: 31px; border-radius: 7px; border: 1px solid #fecaca; display: inline-flex; align-items: center; justify-content: center;" title="حذف التلميذ">
+                                            <span class="ui-icon" style="margin:0"><span data-lucide="trash-2" data-size="14"></span></span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     `;
                     cardsContainer.appendChild(card);
                 }
             });
+
+            if (tableFooterSummary) {
+                const visDue = Math.round(studentStats.reduce((s, it) => s + (it.due || 0), 0) * 100) / 100;
+                const visPaid = Math.round(studentStats.reduce((s, it) => s + (it.payInfo.paidAmount || 0), 0) * 100) / 100;
+                const visRem = Math.round(studentStats.reduce((s, it) => s + (it.payInfo.remaining || 0), 0) * 100) / 100;
+                const visHours = Math.round(studentStats.reduce((s, it) => s + (it.hours || 0), 0) * 100) / 100;
+                const visRate = visDue > 0 ? Math.round((visPaid / visDue) * 100) : 0;
+                tableFooterSummary.style.display = 'flex';
+                tableFooterSummary.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-weight:800; color:#1e293b;">📊 حصيلة الجدول المعروض (${window.arCount ? window.arCount(studentStats.length, 'student') : studentStats.length + ' تلميذ'}):</span>
+                        <span style="background:#fff; border:1px solid #cbd5e1; padding:2px 8px; border-radius:6px; font-weight:700;">مجموع الساعات: <b style="color:#2563eb;">${visHours} س</b></span>
+                        <span style="background:#fff; border:1px solid #cbd5e1; padding:2px 8px; border-radius:6px; font-weight:700;">إجمالي المستحق: <b style="color:#0f172a;">${visDue} د.م</b></span>
+                        <span style="background:#f0fdf4; border:1px solid #bbf7d0; padding:2px 8px; border-radius:6px; font-weight:700; color:#166534;">المؤدى: <b>${visPaid} د.م</b> (${visRate}%)</span>
+                        <span style="background:${visRem > 0 ? '#fef2f2' : '#f8fafc'}; border:1px solid ${visRem > 0 ? '#fecaca' : '#cbd5e1'}; padding:2px 8px; border-radius:6px; font-weight:700; color:${visRem > 0 ? '#dc2626' : '#64748b'};">المتبقي: <b>${visRem} د.م</b></span>
+                    </div>
+                `;
+            }
 
             const collectionRate = grandTotal > 0 ? Math.round((collectedTotal / grandTotal) * 100) : 0;
 

@@ -3039,9 +3039,10 @@
         isLeftDockCollapsed = typeof forceState === 'boolean' ? !forceState : !isLeftDockCollapsed;
         dock.classList.toggle('wb-dock-collapsed', isLeftDockCollapsed);
         if (btn) {
-            btn.innerHTML = isLeftDockCollapsed ? '<span>▶ إظهار الأدوات</span>' : '<span>◀ طي الأدوات</span>';
-            btn.style.background = isLeftDockCollapsed ? '#eff6ff' : '#f8fafc';
-            btn.style.color = isLeftDockCollapsed ? '#1d4ed8' : '#334155';
+            btn.classList.toggle('active', isLeftDockCollapsed);
+            btn.innerHTML = isLeftDockCollapsed ? '<span>▶ إظهار شريط الأدوات الجانبي</span>' : '<span>◀ طي / إظهار شريط الأدوات الجانبي</span>';
+            btn.style.background = '';
+            btn.style.color = '';
         }
         setTimeout(() => resizeCanvas(true), 50);
     }
@@ -5230,8 +5231,13 @@
             dot.style.background = '#ef4444';
             dot.style.boxShadow = '0 0 8px #ef4444';
         }
+        const topRecDot = document.getElementById('wbTopRecStatusDot');
+        if (topRecDot) {
+            topRecDot.style.background = '#ef4444';
+            topRecDot.style.boxShadow = '0 0 6px #ef4444';
+        }
         const lbl = document.getElementById('btnProofRecordLabel');
-        if (lbl) lbl.textContent = '⏹️ إيقاف (00:00)';
+        if (lbl) lbl.textContent = '⏹️ إيقاف تسجيل البرهان (00:00)';
 
         if (proofRecording.timerInterval) clearInterval(proofRecording.timerInterval);
         proofRecording.timerInterval = setInterval(() => {
@@ -5240,7 +5246,7 @@
             const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
             const s = String(elapsed % 60).padStart(2, '0');
             const l = document.getElementById('btnProofRecordLabel');
-            if (l) l.textContent = `⏹️ إيقاف (${m}:${s})`;
+            if (l) l.textContent = `⏹️ إيقاف البرهان (${m}:${s})`;
         }, 1000);
 
         if (typeof window.showNotification === 'function') {
@@ -5260,8 +5266,13 @@
             dot.style.background = '#6d28d9';
             dot.style.boxShadow = 'none';
         }
+        const topRecDot = document.getElementById('wbTopRecStatusDot');
+        if (topRecDot && !videoRecorderState.isRecording) {
+            topRecDot.style.background = '#dc2626';
+            topRecDot.style.boxShadow = 'none';
+        }
         const lbl = document.getElementById('btnProofRecordLabel');
-        if (lbl) lbl.textContent = '⏺️ تسجيل برهان';
+        if (lbl) lbl.textContent = '⏺️ تسجيل البرهان الرياضي خطوة بخطوة';
 
         if (proofRecording.strokes.length === 0) {
             if (typeof window.showNotification === 'function') {
@@ -6758,16 +6769,36 @@
             const b = btn.getAttribute('data-bg');
             const isActive = b === currentBg;
             btn.classList.toggle('active', isActive);
-            btn.style.background = isActive ? '#eff6ff' : '#ffffff';
-            btn.style.borderColor = isActive ? '#2563eb' : '#cbd5e1';
+            btn.style.background = '';
+            btn.style.borderColor = '';
         });
+
+        const bgBadge = document.getElementById('wbCurrentBgBadge');
+        if (bgBadge) {
+            const bgLabels = {
+                grid: '📐 شبكة',
+                seyes: '📓 دفتر',
+                dots: '⠿ منقطة',
+                isometric: '🧊 فضائية',
+                white: '⚪ بيضاء',
+                green: '🟢 خضراء',
+                dark: '⚫ داكنة'
+            };
+            bgBadge.textContent = bgLabels[currentBg] || '📐 خلفية';
+        }
+
+        const colorPreview = document.getElementById('wbCurrentColorPreview');
+        if (colorPreview) {
+            colorPreview.style.background = currentColor;
+        }
 
         const spotlightTopBtn = document.getElementById('btnToggleSpotlightTop');
         if (spotlightTopBtn) {
             const isSpot = currentTool === 'spotlight';
-            spotlightTopBtn.style.background = isSpot ? '#d97706' : '#fffbeb';
-            spotlightTopBtn.style.color = isSpot ? '#ffffff' : '#92400e';
-            spotlightTopBtn.style.borderColor = isSpot ? '#b45309' : '#fcd34d';
+            spotlightTopBtn.classList.toggle('active', isSpot);
+            spotlightTopBtn.style.background = '';
+            spotlightTopBtn.style.color = '';
+            spotlightTopBtn.style.borderColor = '';
         }
 
         const slider = document.getElementById('whiteboardSizeSlider');
@@ -8071,8 +8102,9 @@
         }
         const btn = document.getElementById('btnToggleBoardCurtain');
         if (btn) {
-            btn.style.background = next ? '#0284c7' : '#f0f9ff';
-            btn.style.color = next ? '#ffffff' : '#0369a1';
+            btn.classList.toggle('active', !!next);
+            btn.style.background = '';
+            btn.style.color = '';
         }
         renderGeometricToolsOverlay();
     }
@@ -8222,6 +8254,7 @@
         const dot = document.getElementById('boardVideoRecDot');
         if (!btn || !lbl) return;
 
+        const topRecDot = document.getElementById('wbTopRecStatusDot');
         if (videoRecorderState.isRecording) {
             const elapsed = Math.max(0, Math.floor((Date.now() - videoRecorderState.startTime) / 1000));
             const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
@@ -8229,14 +8262,22 @@
             btn.style.background = '#dc2626';
             btn.style.color = '#ffffff';
             btn.style.borderColor = '#b91c1c';
-            lbl.textContent = `⏹ إيقاف (${m}:${s})`;
+            lbl.textContent = `⏹ إيقاف الفيديو (${m}:${s})`;
             if (dot) dot.style.background = '#fef08a';
+            if (topRecDot) {
+                topRecDot.style.background = '#ef4444';
+                topRecDot.style.boxShadow = '0 0 6px #ef4444';
+            }
         } else {
             btn.style.background = '#fef2f2';
             btn.style.color = '#b91c1c';
             btn.style.borderColor = '#fca5a5';
-            lbl.textContent = '🎥 تسجيل فيديو';
+            lbl.textContent = '🎥 تسجيل فيديو وصوت للحصة مباشرة';
             if (dot) dot.style.background = '#dc2626';
+            if (topRecDot && !proofRecording.isRecording) {
+                topRecDot.style.background = '#dc2626';
+                topRecDot.style.boxShadow = 'none';
+            }
         }
     }
 
@@ -9383,13 +9424,14 @@
         const btn = document.getElementById('btnToggleBoardZenMode');
         isZenMode = typeof forceState === 'boolean' ? forceState : !isZenMode;
         if (bar) {
-            bar.style.display = isZenMode ? 'none' : 'flex';
+            bar.style.display = isZenMode ? 'none' : 'inline-flex';
         }
         if (btn) {
-            btn.style.background = isZenMode ? '#0e7490' : '#ecfeff';
-            btn.style.color = isZenMode ? '#ffffff' : '#0e7490';
-            btn.style.borderColor = isZenMode ? '#0891b2' : '#67e8f9';
-            btn.innerHTML = isZenMode ? '<span>🔙 إظهار الاستوديو</span>' : '<span>📺 بث صافي</span>';
+            btn.classList.toggle('active', isZenMode);
+            btn.style.background = '';
+            btn.style.color = '';
+            btn.style.borderColor = '';
+            btn.innerHTML = isZenMode ? '<span>🔙 إظهار قوائم الاستوديو</span>' : '<span>📺 وضع البث الصافي (إخفاء الاستوديو)</span>';
         }
         setTimeout(() => resizeCanvas(true), 60);
         if (typeof window.showNotification === 'function') {
@@ -9430,10 +9472,11 @@
         pane.style.display = isSplitBoardMode ? 'flex' : 'none';
 
         if (btn) {
-            btn.style.background = isSplitBoardMode ? '#1d4ed8' : '#eff6ff';
-            btn.style.color = isSplitBoardMode ? '#ffffff' : '#1d4ed8';
-            btn.style.borderColor = isSplitBoardMode ? '#1e40af' : '#93c5fd';
-            btn.innerHTML = isSplitBoardMode ? '<span>🪟 إغلاق التقسيم</span>' : '<span>🪟 تقسيم السبورة</span>';
+            btn.classList.toggle('active', isSplitBoardMode);
+            btn.style.background = '';
+            btn.style.color = '';
+            btn.style.borderColor = '';
+            btn.innerHTML = isSplitBoardMode ? '<span>🪟 إغلاق تقسيم السبورة</span>' : '<span>🪟 تقسيم السبورة (التمرين بجانب الحل)</span>';
         }
 
         // Resize the 3 canvas layers seamlessly after DOM reflow
@@ -10082,5 +10125,45 @@
     window.jumpToFreehandPage = jumpToFreehandPage;
     window.openSaveBoardToLibraryModal = openSaveBoardToLibraryModal;
     window.openAttachBoardToTutoringModal = openAttachBoardToTutoringModal;
+
+    // 6. Whiteboard Top Toolbar Grouped Dropdowns Controller
+    function closeAllWbTopDropdowns(exceptId) {
+        document.querySelectorAll('#whiteboardTopToolbar .wb-top-dropdown.open').forEach(dd => {
+            if (!exceptId || dd.id !== exceptId) {
+                dd.classList.remove('open');
+            }
+        });
+    }
+
+    function toggleWbTopDropdown(dropdownId, evt) {
+        if (evt && typeof evt.stopPropagation === 'function') {
+            evt.stopPropagation();
+        }
+        const dd = document.getElementById(dropdownId);
+        if (!dd) return;
+        const willOpen = !dd.classList.contains('open');
+        closeAllWbTopDropdowns(dropdownId);
+        dd.classList.toggle('open', willOpen);
+    }
+
+    if (typeof document !== 'undefined' && !window.__wbTopDropdownListenerBound) {
+        window.__wbTopDropdownListenerBound = true;
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (!target || typeof target.closest !== 'function') return;
+            const insideDropdown = target.closest('#whiteboardTopToolbar .wb-top-dropdown');
+            if (!insideDropdown) {
+                closeAllWbTopDropdowns();
+                return;
+            }
+            const clickedItem = target.closest('.wb-dd-item');
+            if (clickedItem && clickedItem.getAttribute('data-keep-open') !== 'true') {
+                setTimeout(() => closeAllWbTopDropdowns(), 40);
+            }
+        });
+    }
+
+    window.toggleWbTopDropdown = toggleWbTopDropdown;
+    window.closeAllWbTopDropdowns = closeAllWbTopDropdowns;
 
 })(window);

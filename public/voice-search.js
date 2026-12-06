@@ -981,7 +981,8 @@
         btn.style.cssText = `
             position: fixed;
             bottom: 16px;
-            left: 16px;
+            right: 16px;
+            left: auto;
             width: 42px;
             height: 42px;
             border-radius: 50%;
