@@ -3318,7 +3318,7 @@
                             <strong style="font-size: 14px; color: #1e3a8a;">وثيقة التوزيع السنوي والمذكرة 142-08</strong>
                         </td>
                         <td style="width: 40%; text-align: left; vertical-align: top; font-size: 11px;">
-                            الموسم الدراسي: ${pYear}<br>
+                            الموسم الدراسي: ${window.escapeHtml(pYear)}<br>
                             المادة: الرياضيات<br>
                             الأستاذ(ة): ${pTeacher}<br>
                             السلك: ${levelData.cycle}

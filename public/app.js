@@ -7476,7 +7476,7 @@
                     </div>
                     <div class="header-title">
                         <h2>جدول الحصص الأسبوعي للأستاذ(ة)</h2>
-                        <h4>الموسم الدراسي: ${pYear} · السلك الثانوي التأهيلي</h4>
+                        <h4>الموسم الدراسي: ${window.escapeHtml(pYear)} · السلك الثانوي التأهيلي</h4>
                     </div>
                     <div class="header-side" style="text-align: left;" dir="rtl">
                         <div style="margin-bottom: 5px;">
@@ -22651,7 +22651,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                 <div style="font-weight: 900; font-size: 0.98rem; color: #0f172a;">بطاقة التتبع الفردي للتلميذ(ة)</div>
                                 <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">التحصيل الدراسي · الخريطة الحرارية للمواظبة · السلوك التربوي</div>
                             </div>
-                            <div style="font-size: 0.75rem; color: #334155; margin-top: 4px; font-weight: 700;">الموسم الدراسي: <strong>${pYear}</strong></div>
+                            <div style="font-size: 0.75rem; color: #334155; margin-top: 4px; font-weight: 700;">الموسم الدراسي: <strong>${window.escapeHtml(pYear)}</strong></div>
                         </div>
                         <div style="text-align: left; font-size: 0.78rem; line-height: 1.5; width: 33%; color: #0f172a;">
                             <div>المادة: <strong style="color: #1e3a8a;">الرياضيات (Mathématiques)</strong></div>
@@ -26901,7 +26901,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             const schoolYear = (db && db.teacherProfile && db.teacherProfile.academicYear) || (db && db.settings && db.settings.schoolYear) || (typeof getCurrentAcademicYear === 'function' ? getCurrentAcademicYear() : '2026/2027');
 
             const tiersRowsHtml = selectedTiers.map(tier => {
-                const names = tier.students.map(s => `${s.student.name} (${s.score.toFixed(2)})`).join(' ، ') || 'لا يوجد متعثرون في هذه الفئة';
+                const names = tier.students.map(s => `${window.escapeHtml(s.student.name)} (${s.score.toFixed(2)})`).join(' ، ') || 'لا يوجد متعثرون في هذه الفئة';
                 const acts = tier.activities.map((a, i) => `<div>${i + 1}. ${a}</div>`).join('');
                 return `
                     <tr>
@@ -26941,7 +26941,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         <div style="font-size: 12px; font-weight: 700; text-align: left;">
                             <div>الأستاذ: ${window.escapeHtml(teacherName)}</div>
                             <div>المادة: الرياضيات</div>
-                            <div>الموسم الدراسي: ${schoolYear}</div>
+                            <div>الموسم الدراسي: ${window.escapeHtml(schoolYear)}</div>
                         </div>
                     </div>
 
@@ -29425,7 +29425,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             <div style="font-size: ${isA5 ? '10.5px' : '12.5px'}; font-weight: 900; color: #ffffff;">بـطـاقـة الـتـتـبـع والـتـقـريـر الـفـردي</div>
                             <div style="font-size: ${isA5 ? '8.5px' : '9.8px'}; color: #e0f2fe; margin-top: 1px;">للتلميذ(ة) في مادة الرياضيات · الثانوي التأهيلي</div>
                         </div>
-                        <div style="font-size: ${isA5 ? '8.2px' : '9.8px'}; color: #475569; margin-top: 3px; font-weight: 700;">الموسم الدراسي: <strong>${schoolYear}</strong> · المذكرة 142-08</div>
+                        <div style="font-size: ${isA5 ? '8.2px' : '9.8px'}; color: #475569; margin-top: 3px; font-weight: 700;">الموسم الدراسي: <strong>${window.escapeHtml(schoolYear)}</strong> · المذكرة 142-08</div>
                     </div>
                     <div style="text-align: left; line-height: 1.42; font-size: ${isA5 ? '8.8px' : '10.8px'}; width: 32%;">
                         <div style="margin-bottom: 3px;">
@@ -30102,7 +30102,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                 <div style="font-size: 13.5px; font-weight: 900; color: #ffffff; letter-spacing: 0.3px;">كـشـف وتـقـريـر الـغـيـاب الـتـفـصـيـلـي</div>
                                 <div style="font-size: 9.5px; color: #e0f2fe; margin-top: 1px; font-weight: 700;">Relevé et Rapport Détaillé d'Assiduité</div>
                             </div>
-                            <div style="font-size: 10px; color: #475569; margin-top: 4px; font-weight: 700;">السنة الدراسية: <strong>${schoolYear}</strong> · السلك الثانوي التأهيلي</div>
+                            <div style="font-size: 10px; color: #475569; margin-top: 4px; font-weight: 700;">السنة الدراسية: <strong>${window.escapeHtml(schoolYear)}</strong> · السلك الثانوي التأهيلي</div>
                         </div>
                         <div style="text-align: left; line-height: 1.5; font-size: 11px; width: 32%;">
                             <div style="margin-bottom: 5px;">
@@ -46811,7 +46811,7 @@ ${log.notes || 'سير الحصة عادي'}
                         <div style="display: flex; gap: 5px; justify-content: center; align-items: center; margin-top: 3px; font-size: 0.70rem; font-weight: 800; color: #475569; flex-wrap: wrap;">
                             <span style="color: #0f766e; font-weight: 900;">${monthLabel}</span>
                             <span style="color: #cbd5e1;">•</span>
-                            <span>الموسم: <strong style="color: #1e3a8a;">${pYear}</strong></span>
+                            <span>الموسم: <strong style="color: #1e3a8a;">${window.escapeHtml(pYear)}</strong></span>
                             <span style="color: #cbd5e1;">•</span>
                             <span>السلك الثانوي التأهيلي</span>
                             <span style="color: #cbd5e1;">•</span>
@@ -50698,7 +50698,7 @@ ${log.notes || 'سير الحصة عادي'}
             <div style="margin-bottom: 5px;">
                 ${typeof getDualLogosHTML === 'function' ? getDualLogosHTML({ size: 40 }) : ''}
             </div>
-            الموسم الدراسي: <strong>${academicYear}</strong><br>
+            الموسم الدراسي: <strong>${window.escapeHtml(academicYear)}</strong><br>
             الأستاذ(ة): <strong>${window.escapeHtml(teacherName)}</strong><br>
             القسم: <strong style="color: #1e3a8a;">${window.escapeHtml(className)}</strong><br>
             تاريخ الطباعة: <strong>${new Date().toLocaleDateString("ar-MA")}</strong>
@@ -56908,7 +56908,7 @@ ${log.notes || 'سير الحصة عادي'}
                                 <div style="font-size: 0.72rem; font-weight: 700; color: #fde68a; margin-top: 2px;">لائحة التلاميذ المتعثرين والمحتاجين لتدخل إداري وتربوي عاجل</div>
                             </div>
                             <div style="font-size: 0.72rem; color: #475569; margin-top: 4px; font-weight: 700;">
-                                الموسم الدراسي: ${academicYear} · السلك الثانوي التأهيلي · المذكرة 142-08
+                                الموسم الدراسي: ${window.escapeHtml(academicYear)} · السلك الثانوي التأهيلي · المذكرة 142-08
                             </div>
                         </div>
 
