@@ -174,6 +174,10 @@
             }
         });
 
+        document.querySelectorAll('.tutoring-student-card').forEach(card => {
+            card.classList.toggle('is-selected-card', Boolean(isChecked));
+        });
+
         window.updateTutoringBatchBar();
     };
 
@@ -185,6 +189,15 @@
         }
 
         const rowCheckboxes = document.querySelectorAll('.tutoring-row-checkbox');
+        rowCheckboxes.forEach(cb => {
+            if (cb.value === String(id)) {
+                cb.checked = Boolean(checked);
+            }
+        });
+        document.querySelectorAll(`.tutoring-student-card[data-student-id="${id}"]`).forEach(card => {
+            card.classList.toggle('is-selected-card', Boolean(checked));
+        });
+
         const allChecked = rowCheckboxes.length > 0 && Array.from(rowCheckboxes).every(cb => cb.checked);
         ['tutoringMasterCheckbox', 'tutoringMasterSelectCb'].forEach(mcId => {
             const mc = document.getElementById(mcId);
@@ -217,6 +230,9 @@
 
         document.querySelectorAll('.tutoring-row-checkbox').forEach(cb => {
             cb.checked = false;
+        });
+        document.querySelectorAll('.tutoring-student-card.is-selected-card').forEach(card => {
+            card.classList.remove('is-selected-card');
         });
 
         window.updateTutoringBatchBar();
@@ -1324,6 +1340,14 @@
         window.openTutoringScheduleSlotModal(null, day);
     };
 
+    window.setTutoringScheduleTypeQuickFilter = function (typeVal) {
+        const typeFilterSelect = document.getElementById('tutoringScheduleTypeFilter');
+        if (typeFilterSelect) {
+            typeFilterSelect.value = typeVal || 'all';
+        }
+        window.renderTutoringWeeklySchedule();
+    };
+
     window.renderTutoringWeeklySchedule = function () {
         const container = document.getElementById('tutoringWeeklyScheduleGrid');
         if (!container) return;
@@ -1331,13 +1355,16 @@
         if (!db.tutoring.scheduleSlots) db.tutoring.scheduleSlots = [];
 
         const allSlots = db.tutoring.scheduleSlots;
+        const typeFilterSelect = document.getElementById('tutoringScheduleTypeFilter');
+        const activeTypeFilter = typeFilterSelect ? (typeFilterSelect.value || 'all') : 'all';
 
-        // 0. Update top stats badges (Weekly Summary)
+        // 0. Update top interactive filter & KPI pills (Weekly Summary without duplicate dropdowns)
         const statsContainer = document.getElementById('tutoringScheduleStatsBadges');
         if (statsContainer) {
             const totalSlots = allSlots.length;
             const groupSlots = allSlots.filter(s => s.slotType !== 'individual' && !s.studentId).length;
             const indivSlots = allSlots.filter(s => s.slotType === 'individual' || s.studentId).length;
+            const activeDaysCount = new Set(allSlots.map(s => parseInt(s.day, 10)).filter(d => !isNaN(d))).size;
             let totalWeeklyHours = 0;
             allSlots.forEach(s => {
                 const startM = window.timeToMinutes(s.startTime);
@@ -1345,22 +1372,29 @@
                 if (endM > startM) totalWeeklyHours += (endM - startM) / 60;
             });
 
+            const pillStyle = (isActive, bg, color, border, activeBg, activeColor) =>
+                `background: ${isActive ? activeBg : bg}; color: ${isActive ? activeColor : color}; border: 1.5px solid ${isActive ? activeBg : border}; font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: all 0.15s ease; box-shadow: ${isActive ? '0 2px 6px rgba(15,23,42,0.14)' : 'none'};`;
+
             statsContainer.innerHTML = `
-                <span style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
+                <button type="button" onclick="setTutoringScheduleTypeQuickFilter('all')" style="${pillStyle(activeTypeFilter === 'all', '#eef2ff', '#4338ca', '#c7d2fe', '#4f46e5', '#ffffff')}" title="عرض جميع المواعيد الأسبوعية">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="layers" data-size="12"></span></span>
-                    ${window.arCount ? window.arCount(totalSlots, ['موعد أسبوعي', 'موعدان أسبوعيان', 'مواعيد أسبوعية']) : totalSlots + ' مواعيد أسبوعية'}
-                </span>
-                <span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
+                    <span>الكل: ${window.arCount ? window.arCount(totalSlots, ['موعد', 'موعدان', 'مواعيد']) : totalSlots + ' مواعيد'}</span>
+                </button>
+                <button type="button" onclick="setTutoringScheduleTypeQuickFilter('group')" style="${pillStyle(activeTypeFilter === 'group', '#eff6ff', '#1d4ed8', '#bfdbfe', '#2563eb', '#ffffff')}" title="تصفية وعرض حصص المجموعات فقط">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="users" data-size="12"></span></span>
-                    ${window.arCount ? window.arCount(groupSlots, 'session') : groupSlots + ' حصص'} جماعية
-                </span>
-                <span style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
+                    <span>مجموعات: ${window.arCount ? window.arCount(groupSlots, 'session') : groupSlots + ' حصص'}</span>
+                </button>
+                <button type="button" onclick="setTutoringScheduleTypeQuickFilter('individual')" style="${pillStyle(activeTypeFilter === 'individual', '#fffbeb', '#b45309', '#fde68a', '#d97706', '#ffffff')}" title="تصفية وعرض حصص الدعم الفردي فقط">
                     <span class="ui-icon" style="margin: 0;"><span data-lucide="user-check" data-size="12"></span></span>
-                    ${window.arCount ? window.arCount(indivSlots, 'session') : indivSlots + ' حصص'} دعم فردي 👤
+                    <span>دعم فردي: ${window.arCount ? window.arCount(indivSlots, 'session') : indivSlots + ' حصص'}</span>
+                </button>
+                <span style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;" title="إجمالي الحجم الساعي الأسبوعي المبرمج">
+                    <span class="ui-icon" style="margin: 0;"><span data-lucide="timer" data-size="12"></span></span>
+                    <span>${totalWeeklyHours.toFixed(1)} س / أسبوع</span>
                 </span>
-                <span style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
-                    <span class="ui-icon" style="margin: 0;"><span data-lucide="clock" data-size="12"></span></span>
-                    ${totalWeeklyHours.toFixed(1)} س / أسبوع
+                <span style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;" title="عدد أيام الأسبوع التي تضم حصص دعم مبرمجة">
+                    <span class="ui-icon" style="margin: 0;"><span data-lucide="calendar-check" data-size="12"></span></span>
+                    <span>${activeDaysCount} / 7 أيام نشطة</span>
                 </span>
             `;
         }
@@ -1387,7 +1421,7 @@
                 optsHtml += '<optgroup label="👥 مجموعات الدعم">';
                 Array.from(groupSet).sort().forEach(gName => {
                     const count = allSlots.filter(s => s.slotType !== 'individual' && !s.studentId && s.group === gName).length;
-                    optsHtml += `<option value="grp:${gName}" ${currentVal === ('grp:' + gName) || currentVal === gName ? 'selected' : ''}>${gName} (${window.arCount ? window.arCount(count, 'session') : count + ' حصص'})</option>`;
+                    optsHtml += `<option value="grp:${window.escapeHtml(gName)}" ${currentVal === ('grp:' + gName) || currentVal === gName ? 'selected' : ''}>${window.escapeHtml(gName)} (${window.arCount ? window.arCount(count, 'session') : count + ' حصص'})</option>`;
                 });
                 optsHtml += '</optgroup>';
             }
@@ -1405,8 +1439,7 @@
         }
 
         const selectedGroupFilter = filterSelect ? filterSelect.value : 'all';
-        const typeFilterSelect = document.getElementById('tutoringScheduleTypeFilter');
-        const selectedTypeFilter = typeFilterSelect ? typeFilterSelect.value : 'all';
+        const selectedTypeFilter = activeTypeFilter;
 
         // 2. Active slots (filtered by session type and selected group/student)
         let visibleSlots = allSlots;
@@ -1448,7 +1481,7 @@
                     const name2 = window.getSlotDisplayName(c.slot2);
                     return `
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; margin-top: 4px;">
-                            <span>📅 <b>يوم ${c.dayName}:</b> تداخل بين <b>${name1}</b> (${c.slot1.startTime}-${c.slot1.endTime}) و <b>${name2}</b> (${c.slot2.startTime}-${c.slot2.endTime})</span>
+                            <span>📅 <b>يوم ${window.escapeHtml(c.dayName)}:</b> تداخل بين <b>${window.escapeHtml(name1)}</b> (${c.slot1.startTime}-${c.slot1.endTime}) و <b>${window.escapeHtml(name2)}</b> (${c.slot2.startTime}-${c.slot2.endTime})</span>
                             <button type="button" onclick="openTutoringScheduleSlotModal('${c.slot2.id}')" style="background: #ffffff; border: 1px solid #f87171; color: #b91c1c; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
                                 تعديل التوقيت
                             </button>
@@ -1498,7 +1531,7 @@
                                 <span style="background: #f59e0b; color: #fff; padding: 1px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 900;">👤 فردي</span>
                                 <span style="font-weight: 800; color: #fef08a;">${window.escapeHtml(studentName)}</span>
                                 <span dir="ltr" style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem;">${s.startTime} - ${s.endTime}</span>
-                                ${s.pedagogicalFocus ? `<span style="font-size: 0.74rem; color: #fef3c7;">🎯 ${s.pedagogicalFocus}</span>` : ''}
+                                ${s.pedagogicalFocus ? `<span style="font-size: 0.74rem; color: #fef3c7;">🎯 ${window.escapeHtml(s.pedagogicalFocus)}</span>` : ''}
                                 <button type="button" onclick="if(typeof openTutoringSessionModal==='function') openTutoringSessionModal('${s.studentId}', { date: (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA')), time: '${s.startTime}', hours: ${durationHours}, topic: '${window.escapeJsAttr(s.pedagogicalFocus || s.notes || 'حصة دعم خصوصي فردية')}' });" style="background: #10b981; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل حضور وإنجاز هذه الحصة الفردية الآن">
                                     ✍️ تسجيل الحصة
                                 </button>
@@ -1514,7 +1547,7 @@
                     const stds = (db.tutoring.students || []).filter(st => st.group === s.group);
                     return `
                         <div style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem;">
-                            <span style="font-weight: 800; color: #fbbf24;">${s.group}</span>
+                            <span style="font-weight: 800; color: #fbbf24;">${window.escapeHtml(s.group)}</span>
                             <span dir="ltr" style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem;">${s.startTime} - ${s.endTime}</span>
                             <span>👥 ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'}</span>
                             <button type="button" onclick="if(typeof openTutoringGroupSessionModal==='function') openTutoringGroupSessionModal('${window.escapeJsAttr(s.group)}', {durationHours: ${durationHours}, notes: '${window.escapeJsAttr(s.notes || '')}', time: '${s.startTime}'});" style="background: #10b981; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل حضور وإنجاز هذه الحصة الآن">
@@ -1524,7 +1557,7 @@
                     `;
                 }).join('');
 
-                todayBanner.innerHTML = `
+                todayBanner.innerHTML = window.currentTutoringScheduleView === 'today' ? '' : `
                     <div class="tutoring-today-banner">
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; color: #f8fafc;">
@@ -1535,28 +1568,19 @@
                                 ${slotsBadges}
                             </div>
                         </div>
-                        <div class="tutoring-today-banner-actions" style="display: flex; gap: 8px; align-items: center;">
-                            <button type="button" onclick="setTutoringScheduleView('today')" style="background: #3b82f6; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;">
-                                عرض شاشة اليوم المباشرة 🎯
-                            </button>
-                        </div>
                     </div>
                 `;
             } else {
-                todayBanner.innerHTML = `
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; color: #64748b;">
-                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem;">
-                            <span class="ui-icon" style="color: #10b981; margin: 0;"><span data-lucide="coffee" data-size="18"></span></span>
-                            <span><b>${todayDateStr}:</b> اليوم استراحة، لا توجد حصص دعم مبرمجة في هذا اليوم.</span>
+                todayBanner.innerHTML = window.currentTutoringScheduleView === 'today' ? '' : `
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; color: #64748b;">
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
+                            <span class="ui-icon" style="color: #10b981; margin: 0;"><span data-lucide="coffee" data-size="17"></span></span>
+                            <span><b>${todayDateStr}:</b> لا توجد حصص دعم مبرمجة في هذا اليوم.</span>
                         </div>
-                        <div style="display: flex; gap: 8px;">
-                            <button type="button" onclick="openTutoringScheduleSlotModal(null, ${todayIdx}, 'individual')" style="background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
-                                ➕ حصة دعم فردية لليوم ⭐
-                            </button>
-                            <button type="button" onclick="openAddTutoringScheduleSlotModal(${todayIdx})" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
-                                ➕ حصة جماعية لليوم
-                            </button>
-                        </div>
+                        <button type="button" onclick="openTutoringScheduleSlotModal(null, ${todayIdx})" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 5px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                            <span class="ui-icon" style="margin: 0; color: #4f46e5;"><span data-lucide="calendar-plus" data-size="13"></span></span>
+                            <span>برمجة موعد لليوم</span>
+                        </button>
                     </div>
                 `;
             }
@@ -1641,16 +1665,11 @@
             let slotsHtml = '';
             if (daySlots.length === 0) {
                 slotsHtml = `
-                    <div style="min-height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.76rem; gap: 4px;">
+                    <div style="min-height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.76rem; gap: 6px;">
                         <span>لا توجد حصص</span>
-                        <div style="display: flex; gap: 4px; margin-top: 2px;">
-                            <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id}, 'individual')" style="background: #fffbeb; border: 1px dashed #fde68a; color: #b45309; padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; cursor: pointer;" title="برمجة حصة دعم فردية لهذا اليوم">
-                                👤 فردي
-                            </button>
-                            <button type="button" onclick="openAddTutoringScheduleSlotModal(${d.id})" style="background: none; border: 1px dashed #cbd5e1; color: #64748b; padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; cursor: pointer;" title="إضافة حصة جماعية">
-                                👥 جماعي
-                            </button>
-                        </div>
+                        <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id})" style="background: #f8fafc; border: 1px dashed #cbd5e1; color: #475569; padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;" title="برمجة موعد جديد لهذا اليوم">
+                            + برمجة موعد
+                        </button>
                     </div>
                 `;
             } else {
@@ -1682,9 +1701,9 @@
                                     ${slot.individualFee ? `<span style="font-size: 0.72rem; font-weight: 900; color: #047857; background: #ecfdf5; padding: 1px 6px; border-radius: 4px;">${slot.individualFee} د.م</span>` : ''}
                                 </div>
 
-                                ${slot.pedagogicalFocus ? `<div style="font-size: 0.73rem; color: #92400e; font-weight: 700; margin-bottom: 4px; background: rgba(254, 243, 199, 0.7); padding: 3px 6px; border-radius: 4px; border: 1px dashed #fde68a;">🎯 ${slot.pedagogicalFocus}</div>` : ''}
+                                ${slot.pedagogicalFocus ? `<div style="font-size: 0.73rem; color: #92400e; font-weight: 700; margin-bottom: 4px; background: rgba(254, 243, 199, 0.7); padding: 3px 6px; border-radius: 4px; border: 1px dashed #fde68a;">🎯 ${window.escapeHtml(slot.pedagogicalFocus)}</div>` : ''}
 
-                                ${slot.level ? `<div style="font-size: 0.72rem; color: #475569; margin-bottom: 3px; font-weight: 600;">🎓 ${slot.level}</div>` : ''}
+                                ${slot.level ? `<div style="font-size: 0.72rem; color: #475569; margin-bottom: 3px; font-weight: 600;">🎓 ${window.escapeHtml(slot.level)}</div>` : ''}
 
                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; color: #64748b; margin-top: 3px;">
                                     <span>${slot.room ? `📍 ${window.escapeHtml(slot.room)}` : 'المقر'}</span>
@@ -1720,18 +1739,18 @@
                             ${hasConflict ? '<div style="color: #dc2626; font-size: 0.72rem; font-weight: 800; margin-bottom: 2px;">⚠️ تعارض توقيت!</div>' : ''}
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; margin-bottom: 4px;">
                                 <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a; line-height: 1.3;">
-                                    ${slot.group}
+                                    ${window.escapeHtml(slot.group)}
                                 </div>
                                 <span style="font-family: monospace; font-size: 0.72rem; font-weight: 800; background: ${color.pillBg}; color: ${color.pillText}; padding: 2px 6px; border-radius: 4px; white-space: nowrap;" dir="ltr">
                                     ${slot.startTime} - ${slot.endTime}
                                 </span>
                             </div>
 
-                            ${slot.level ? `<div style="font-size: 0.73rem; color: #475569; margin-bottom: 3px; font-weight: 600;">🎓 ${slot.level}</div>` : ''}
+                            ${slot.level ? `<div style="font-size: 0.73rem; color: #475569; margin-bottom: 3px; font-weight: 600;">🎓 ${window.escapeHtml(slot.level)}</div>` : ''}
 
                             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: #64748b; margin-top: 4px;">
                                 <span>${slot.room ? `📍 ${window.escapeHtml(slot.room)}` : 'المقر الرئيسي'}</span>
-                                <button type="button" onclick="openTutoringScheduleStudentsModal('${slot.group}', '${slot.startTime}', '${slot.endTime}')" style="background: none; border: none; padding: 0; color: #059669; font-weight: 800; font-size: 0.74rem; cursor: pointer; text-decoration: underline;" title="عرض قائمة تلاميذ هذه المجموعة">
+                                <button type="button" onclick="openTutoringScheduleStudentsModal('${window.escapeJsAttr(slot.group)}', '${slot.startTime}', '${slot.endTime}')" style="background: none; border: none; padding: 0; color: #059669; font-weight: 800; font-size: 0.74rem; cursor: pointer; text-decoration: underline;" title="عرض قائمة تلاميذ هذه المجموعة">
                                     👥 ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'}
                                 </button>
                             </div>
@@ -1756,12 +1775,9 @@
                         </div>
                     `;
                 }).join('') + `
-                    <div style="display: flex; gap: 4px; margin-top: 6px;">
-                        <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id}, 'individual')" style="flex: 1; background: #fffbeb; border: 1px dashed #fde68a; color: #b45309; padding: 4px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; cursor: pointer;" title="إضافة حصة دعم فردية لهذا اليوم">
-                            👤 فردي ⭐
-                        </button>
-                        <button type="button" onclick="openAddTutoringScheduleSlotModal(${d.id})" style="flex: 1; background: #f8fafc; border: 1px dashed #cbd5e1; color: #64748b; padding: 4px 6px; border-radius: 6px; font-size: 0.7rem; cursor: pointer;" title="إضافة موعد جماعي">
-                            👥 جماعي
+                    <div style="margin-top: 6px;">
+                        <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id})" style="width: 100%; background: #f8fafc; border: 1px dashed #cbd5e1; color: #475569; padding: 4px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; cursor: pointer;" title="إضافة موعد جديد لهذا اليوم">
+                            + برمجة موعد
                         </button>
                     </div>
                 `;
@@ -1816,14 +1832,11 @@
 
             if (daySlots.length === 0) {
                 html += `
-                    <div style="text-align: center; padding: 30px 10px; color: #94a3b8; font-size: 0.82rem;">
+                    <div style="text-align: center; padding: 26px 10px; color: #94a3b8; font-size: 0.82rem;">
                         لا توجد حصص مبرمجة في هذا اليوم
-                        <div style="margin-top: 10px; display: flex; justify-content: center; gap: 6px;">
-                            <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id}, 'individual')" style="background: #fffbeb; border: 1px dashed #fde68a; color: #b45309; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
-                                👤 دعم فردي ⭐
-                            </button>
-                            <button type="button" onclick="openAddTutoringScheduleSlotModal(${d.id})" style="background: #f8fafc; border: 1px dashed #cbd5e1; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
-                                👥 حصة جماعية
+                        <div style="margin-top: 10px; display: flex; justify-content: center;">
+                            <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id})" style="background: #f8fafc; border: 1px dashed #cbd5e1; color: #475569; padding: 5px 14px; border-radius: 7px; font-size: 0.76rem; font-weight: 800; cursor: pointer;">
+                                + برمجة موعد لهذا اليوم
                             </button>
                         </div>
                     </div>
@@ -1858,12 +1871,12 @@
                                     </div>
                                 </div>
 
-                                ${slot.pedagogicalFocus ? `<div style="font-size: 0.76rem; color: #92400e; font-weight: 700; margin: 6px 0; background: rgba(254, 243, 199, 0.85); padding: 4px 8px; border-radius: 6px; border: 1px dashed #fde68a;">🎯 الهدف: ${slot.pedagogicalFocus}</div>` : ''}
+                                ${slot.pedagogicalFocus ? `<div style="font-size: 0.76rem; color: #92400e; font-weight: 700; margin: 6px 0; background: rgba(254, 243, 199, 0.85); padding: 4px 8px; border-radius: 6px; border: 1px dashed #fde68a;">🎯 الهدف: ${window.escapeHtml(slot.pedagogicalFocus)}</div>` : ''}
 
-                                ${slot.level ? `<div style="font-size: 0.75rem; color: #475569; font-weight: 600;">🎓 المستوى: ${slot.level}</div>` : ''}
+                                ${slot.level ? `<div style="font-size: 0.75rem; color: #475569; font-weight: 600;">🎓 المستوى: ${window.escapeHtml(slot.level)}</div>` : ''}
 
                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #64748b; margin-top: 6px;">
-                                    <span>📍 ${window.escapeHtml(slot.room || 'المقر المعتاد')} ${slot.deliveryMode ? '(' + slot.deliveryMode + ')' : ''}</span>
+                                    <span>📍 ${window.escapeHtml(slot.room || 'المقر المعتاد')} ${slot.deliveryMode ? '(' + window.escapeHtml(slot.deliveryMode) + ')' : ''}</span>
                                     <span>⏱️ ${durationText}</span>
                                 </div>
 
@@ -1893,8 +1906,8 @@
                                 ${hasConflict ? '<div style="color: #dc2626; font-size: 0.75rem; font-weight: 800; margin-bottom: 4px;">⚠️ تعارض توقيت مع حصة أخرى في نفس اليوم!</div>' : ''}
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
                                     <div>
-                                        <div style="font-weight: 800; font-size: 0.92rem; color: #0f172a;">${slot.group}</div>
-                                        ${slot.level ? `<div style="font-size: 0.75rem; color: #475569; font-weight: 600;">🎓 ${slot.level}</div>` : ''}
+                                        <div style="font-weight: 800; font-size: 0.92rem; color: #0f172a;">${window.escapeHtml(slot.group)}</div>
+                                        ${slot.level ? `<div style="font-size: 0.75rem; color: #475569; font-weight: 600;">🎓 ${window.escapeHtml(slot.level)}</div>` : ''}
                                     </div>
                                     <span style="font-family: monospace; font-size: 0.75rem; font-weight: 800; color: ${color.pillText}; background: ${color.pillBg}; padding: 3px 8px; border-radius: 4px;" dir="ltr">
                                         ${slot.startTime} - ${slot.endTime}
@@ -1903,7 +1916,7 @@
 
                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #64748b; margin-top: 6px;">
                                     <span>${slot.room ? `📍 ${window.escapeHtml(slot.room)}` : 'المقر المعتاد'}</span>
-                                    <button type="button" onclick="openTutoringScheduleStudentsModal('${slot.group}', '${slot.startTime}', '${slot.endTime}')" style="background: none; border: none; color: #059669; font-weight: 800; font-size: 0.78rem; cursor: pointer; text-decoration: underline;">
+                                    <button type="button" onclick="openTutoringScheduleStudentsModal('${window.escapeJsAttr(slot.group)}', '${slot.startTime}', '${slot.endTime}')" style="background: none; border: none; color: #059669; font-weight: 800; font-size: 0.78rem; cursor: pointer; text-decoration: underline;">
                                         👥 ${window.arCount ? window.arCount(stds.length, 'student') : stds.length + ' تلاميذ'}
                                     </button>
                                 </div>
@@ -1931,12 +1944,9 @@
                 });
 
                 html += `
-                    <div style="display: flex; gap: 6px; margin-top: 6px;">
-                        <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id}, 'individual')" style="flex: 1; background: #fffbeb; border: 1px dashed #fde68a; color: #b45309; padding: 6px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
-                            ➕ دعم فردي ⭐
-                        </button>
-                        <button type="button" onclick="openAddTutoringScheduleSlotModal(${d.id})" style="flex: 1; background: #ffffff; border: 1px dashed #cbd5e1; color: #64748b; padding: 6px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
-                            ➕ موعد جماعي
+                    <div style="margin-top: 6px;">
+                        <button type="button" onclick="openTutoringScheduleSlotModal(null, ${d.id})" style="width: 100%; background: #f8fafc; border: 1px dashed #cbd5e1; color: #475569; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;">
+                            + برمجة موعد لهذا اليوم
                         </button>
                     </div>
                 `;
@@ -2026,11 +2036,11 @@
                                     </h4>
                                     <span class="tutoring-slot-badge-individual">⭐ دعم خصوصي فردي</span>
                                 </div>
-                                ${slot.level ? `<div style="font-size: 0.82rem; color: #475569; font-weight: 700; margin-bottom: 8px;">🎓 المستوى: ${slot.level}</div>` : ''}
+                                ${slot.level ? `<div style="font-size: 0.82rem; color: #475569; font-weight: 700; margin-bottom: 8px;">🎓 المستوى: ${window.escapeHtml(slot.level)}</div>` : ''}
 
                                 <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.82rem; color: #334155; display: flex; flex-direction: column; gap: 4px;">
-                                    ${slot.pedagogicalFocus ? `<div style="color: #92400e; font-weight: 800;">🎯 <b>الهدف:</b> ${slot.pedagogicalFocus}</div>` : ''}
-                                    <div>📍 <b>المقر / المكان:</b> ${window.escapeHtml(slot.room || 'المقر الرئيسي')} ${slot.deliveryMode ? '(' + slot.deliveryMode + ')' : ''}</div>
+                                    ${slot.pedagogicalFocus ? `<div style="color: #92400e; font-weight: 800;">🎯 <b>الهدف:</b> ${window.escapeHtml(slot.pedagogicalFocus)}</div>` : ''}
+                                    <div>📍 <b>المقر / المكان:</b> ${window.escapeHtml(slot.room || 'المقر الرئيسي')} ${slot.deliveryMode ? '(' + window.escapeHtml(slot.deliveryMode) + ')' : ''}</div>
                                     <div>⏱️ <b>المدة:</b> ${window.calculateDurationText(slot.startTime, slot.endTime)}</div>
                                     ${slot.individualFee ? `<div>💰 <b>التسعيرة الفردية:</b> <span style="color: #047857; font-weight: 800;">${slot.individualFee} درهم</span></div>` : ''}
                                     ${slot.notes ? `<div style="margin-top: 4px; padding-top: 4px; border-top: 1px dashed #fde68a; font-style: italic;">📝 <b>ملاحظات:</b> ${window.escapeHtml(slot.notes)}</div>` : ''}
@@ -2061,8 +2071,8 @@
                                     ${slot.startTime} - ${slot.endTime}
                                 </span>
                             </div>
-                            <h4 style="margin: 0 0 4px 0; font-size: 1.15rem; font-weight: 900; color: #0f172a;">${slot.group}</h4>
-                            ${slot.level ? `<div style="font-size: 0.82rem; color: #475569; font-weight: 700; margin-bottom: 8px;">🎓 المستوى: ${slot.level}</div>` : ''}
+                            <h4 style="margin: 0 0 4px 0; font-size: 1.15rem; font-weight: 900; color: #0f172a;">${window.escapeHtml(slot.group)}</h4>
+                            ${slot.level ? `<div style="font-size: 0.82rem; color: #475569; font-weight: 700; margin-bottom: 8px;">🎓 المستوى: ${window.escapeHtml(slot.level)}</div>` : ''}
 
                             <div style="background: #f8fafc; border-radius: 8px; padding: 10px; margin: 10px 0; font-size: 0.82rem; color: #334155; display: flex; flex-direction: column; gap: 4px;">
                                 <div>📍 <b>القاعة / المكان:</b> ${window.escapeHtml(slot.room || 'المقر الرئيسي المعتاد')}</div>
@@ -2077,7 +2087,7 @@
                                 <span class="ui-icon" style="margin: 0;"><span data-lucide="check-square" data-size="16"></span></span>
                                 <span>تسجيل الحصة والغياب الآن</span>
                             </button>
-                            <button type="button" onclick="openTutoringScheduleStudentsModal('${slot.group}', '${slot.startTime}', '${slot.endTime}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.82rem; cursor: pointer;">
+                            <button type="button" onclick="openTutoringScheduleStudentsModal('${window.escapeJsAttr(slot.group)}', '${slot.startTime}', '${slot.endTime}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 0.82rem; cursor: pointer;">
                                 👥 التلاميذ (${stds.length})
                             </button>
                         </div>
@@ -3046,9 +3056,18 @@
         const monthInput = document.getElementById('tutoringMonth');
         const month = monthInput ? monthInput.value : (window.formatLocalMonth ? window.formatLocalMonth() : (window.formatLocalDate ? window.formatLocalDate().slice(0, 7) : new Date().toLocaleDateString('en-CA').slice(0, 7)));
 
-        const groupsList = Array.from(groupMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+        const searchEl = document.getElementById('tutoringGroupsSearchInput');
+        const searchQuery = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
 
-        if (groupsList.length === 0) {
+        const allGroupsList = Array.from(groupMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+        const groupsList = searchQuery
+            ? allGroupsList.filter(g => (g.name && g.name.toLowerCase().includes(searchQuery)) || (g.level && g.level.toLowerCase().includes(searchQuery)) || (g.room && g.room.toLowerCase().includes(searchQuery)))
+            : allGroupsList;
+
+        const summaryStripEl = document.getElementById('tutoringGroupsSummaryStrip');
+
+        if (allGroupsList.length === 0) {
+            if (summaryStripEl) summaryStripEl.innerHTML = '';
             container.innerHTML = `
                 <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; color: #64748b;">
                     <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 8px;">لا توجد أي مجموعة دعم منشأة بعد</div>
@@ -3062,12 +3081,21 @@
         }
 
         const allExpenses = Array.isArray(db.tutoring.expenses) ? db.tutoring.expenses : [];
+        let grandGroupsStudents = 0;
+        let grandGroupsHours = 0;
+        let grandGroupsDue = 0;
+        let grandGroupsPaid = 0;
+        let grandGroupsNetProfit = 0;
+        let grandGroupsLateCount = 0;
+
         let html = '';
         groupsList.forEach(grp => {
             const stds = (db.tutoring.students || []).filter(s => s.group === grp.name);
             let totalMonthHours = 0;
             let totalMonthDue = 0;
             let totalMonthPaid = 0;
+            let lateInGroupCount = 0;
+            let paidInGroupCount = 0;
 
             stds.forEach(s => {
                 const sessions = (s.sessions || []).filter(ss => ss.date && ss.date.startsWith(month));
@@ -3086,7 +3114,16 @@
                 const pay = window.getTutoringPaymentInfo(s, month, fallbackDue);
                 totalMonthDue += (pay.totalDue || 0);
                 totalMonthPaid += (pay.paidAmount || 0);
+                if ((pay.remaining || 0) > 0) {
+                    lateInGroupCount++;
+                } else if ((pay.totalDue || 0) > 0 || (pay.paidAmount || 0) > 0) {
+                    paidInGroupCount++;
+                }
             });
+
+            totalMonthHours = Math.round(totalMonthHours * 100) / 100;
+            totalMonthDue = Math.round(totalMonthDue * 100) / 100;
+            totalMonthPaid = Math.round(totalMonthPaid * 100) / 100;
 
             const grpExpenses = Math.round(
                 allExpenses
@@ -3094,6 +3131,13 @@
                     .reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0) * 100
             ) / 100;
             const grpNetProfit = Math.round((totalMonthPaid - grpExpenses) * 100) / 100;
+
+            grandGroupsStudents += stds.length;
+            grandGroupsHours += totalMonthHours;
+            grandGroupsDue += totalMonthDue;
+            grandGroupsPaid += totalMonthPaid;
+            grandGroupsNetProfit += grpNetProfit;
+            grandGroupsLateCount += lateInGroupCount;
 
             const collectionPercent = totalMonthDue > 0 ? Math.min(100, Math.round((totalMonthPaid / totalMonthDue) * 100)) : 100;
             const billingSummary = grp.billingMode === 'monthly_fixed'
@@ -3104,7 +3148,7 @@
             const safeGrpNameAttr = window.escapeJsAttr(grp.name);
 
             html += `
-                <div style="background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between;">
+                <div style="background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 18px; box-shadow: 0 2px 5px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
@@ -3112,43 +3156,54 @@
                                     ${escHtml(grp.name.charAt(0))}
                                 </div>
                                 <div>
-                                    <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #0f172a;">${escHtml(grp.name)}</h4>
-                                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
+                                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                        <h4 style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #0f172a;">${escHtml(grp.name)}</h4>
+                                        ${lateInGroupCount > 0
+                                            ? `<span style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;">متأخرون: ${lateInGroupCount}</span>`
+                                            : `<span style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;">✓ خالص</span>`
+                                        }
+                                    </div>
+                                    <div style="font-size: 0.76rem; color: #64748b; margin-top: 2px;">
                                         ${escHtml(grp.level || 'مجموعة مستقلة')} • ${billingSummary}${grp.room ? ` • 📍 ${escHtml(grp.room)}` : ''}
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" onclick="openTutoringGroupManageModal('${safeGrpNameAttr}')" style="background: none; border: none; color: #94a3b8; cursor: pointer; padding: 4px;" title="إدارة المجموعة">
+                            <button type="button" onclick="openTutoringGroupManageModal('${safeGrpNameAttr}')" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; color: #475569; cursor: pointer; padding: 4px 7px; font-size: 0.8rem;" title="إعدادات وتعديل المجموعة">
                                 ⚙️
                             </button>
                         </div>
 
-                        <!-- Stats Row -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; text-align: center;">
-                            <div style="background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #f1f5f9;">
-                                <div style="font-size: 0.7rem; color: #64748b;">التلاميذ</div>
-                                <div style="font-size: 1.1rem; font-weight: 900; color: #2563eb;">${stds.length}</div>
+                        <!-- Stats Row (4 Compact Boxes) -->
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; text-align: center;">
+                            <div style="background: #f8fafc; padding: 7px 4px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <div style="font-size: 0.68rem; color: #64748b; font-weight: 700;">التلاميذ</div>
+                                <div style="font-size: 1rem; font-weight: 900; color: #2563eb;">${stds.length}</div>
                             </div>
-                            <div style="background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #f1f5f9;">
-                                <div style="font-size: 0.7rem; color: #64748b;">ساعات ${escHtml(month)}</div>
-                                <div style="font-size: 1.1rem; font-weight: 900; color: #059669;">${totalMonthHours} س</div>
+                            <div style="background: #f8fafc; padding: 7px 4px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <div style="font-size: 0.68rem; color: #64748b; font-weight: 700;">الساعات</div>
+                                <div style="font-size: 1rem; font-weight: 900; color: #059669;">${totalMonthHours} س</div>
                             </div>
-                            <div style="background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #f1f5f9;">
-                                <div style="font-size: 0.7rem; color: #64748b;">نسبة الاستخلاص</div>
-                                <div style="font-size: 1.1rem; font-weight: 900; color: ${collectionPercent >= 80 ? '#16a34a' : '#d97706'};">${collectionPercent}%</div>
+                            <div style="background: #f8fafc; padding: 7px 4px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <div style="font-size: 0.68rem; color: #64748b; font-weight: 700;">خالص / متأخر</div>
+                                <div style="font-size: 0.88rem; font-weight: 900;"><span style="color:#16a34a;">${paidInGroupCount}</span> / <span style="color:#dc2626;">${lateInGroupCount}</span></div>
+                            </div>
+                            <div style="background: #f8fafc; padding: 7px 4px; border-radius: 8px; border: 1px solid #f1f5f9;">
+                                <div style="font-size: 0.68rem; color: #64748b; font-weight: 700;">الاستخلاص</div>
+                                <div style="font-size: 1rem; font-weight: 900; color: ${collectionPercent >= 80 ? '#16a34a' : '#d97706'};">${collectionPercent}%</div>
                             </div>
                         </div>
 
                         <!-- Per-group expenses & net profit pill -->
-                        <div style="background: ${grpExpenses > 0 ? '#f0fdfa' : '#f8fafc'}; border: 1px solid ${grpExpenses > 0 ? '#99f6e4' : '#e2e8f0'}; border-radius: 8px; padding: 6px 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem;">
+                        <div style="background: ${grpExpenses > 0 ? '#f0fdfa' : '#f8fafc'}; border: 1px solid ${grpExpenses > 0 ? '#99f6e4' : '#e2e8f0'}; border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem;">
                             <span style="color: #0f766e; font-weight: 800;">💎 صافي المجموعة (${escHtml(month)}): <b style="color:${grpNetProfit >= 0 ? '#047857' : '#dc2626'};">${grpNetProfit} د.م</b></span>
                             <span style="color: #64748b; font-weight: 700;">مصاريف: ${grpExpenses} د.م</span>
                         </div>
 
                         <!-- Progress Bar -->
-                        <div style="margin-bottom: 14px;">
-                            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px; color: #475569;">
-                                <span>المؤدى: <b>${totalMonthPaid} د.م</b></span>
+                        <div style="margin-bottom: 12px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 4px; color: #475569;">
+                                <span>المؤدى: <b style="color:#16a34a;">${totalMonthPaid} د.م</b></span>
+                                <span>المتبقي: <b style="color:${(totalMonthDue - totalMonthPaid) > 0 ? '#dc2626' : '#64748b'};">${Math.max(0, Math.round((totalMonthDue - totalMonthPaid) * 100) / 100)} د.م</b></span>
                                 <span>المستحق: <b>${totalMonthDue} د.م</b></span>
                             </div>
                             <div style="background: #e2e8f0; border-radius: 999px; height: 6px; overflow: hidden;">
@@ -3160,25 +3215,71 @@
                     <!-- Action buttons -->
                     <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px dashed #e2e8f0;">
                         <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 6px;">
-                            <button type="button" onclick="openTutoringGroupBatchPerformanceReportModal('${safeGrpNameAttr}')" style="background: linear-gradient(135deg, #4f46e5, #4338ca); color: #fff; border: none; padding: 8px 10px; border-radius: 8px; font-weight: bold; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;" title="تصدير كشف أداء شهري مجمع لجميع تلاميذ هذه المجموعة في ملف PDF واحد">
+                            <button type="button" onclick="openTutoringGroupBatchPerformanceReportModal('${safeGrpNameAttr}')" style="background: linear-gradient(135deg, #4f46e5, #4338ca); color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;" title="تصدير كشف أداء شهري مجمع لجميع تلاميذ هذه المجموعة في ملف PDF واحد">
                                 📄 كشف الأداء (PDF)
                             </button>
-                            <button type="button" onclick="openGroupSeriesTrackerModal('${safeGrpNameAttr}')" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 8px 10px; border-radius: 8px; font-weight: bold; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;" title="تتبع السلاسل والتمارين والفروض التجريبية المنجزة مع هذه المجموعة">
+                            <button type="button" onclick="openGroupSeriesTrackerModal('${safeGrpNameAttr}')" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;" title="تتبع السلاسل والتمارين والفروض التجريبية المنجزة مع هذه المجموعة">
                                 📚 السلاسل (${((db.tutoring.groupSeries && db.tutoring.groupSeries[grp.name]) || []).length})
                             </button>
                         </div>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                            <button type="button" onclick="if(typeof openTutoringGroupSessionModal==='function') openTutoringGroupSessionModal('${safeGrpNameAttr}');" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 7px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">
+                            <button type="button" onclick="if(typeof openTutoringGroupSessionModal==='function') openTutoringGroupSessionModal('${safeGrpNameAttr}');" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 6px 4px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer;" title="تسجيل حصة جماعية لهذه المجموعة">
                                 ⚡ تسجيل حصة
                             </button>
-                            <button type="button" onclick="window.filterStudentsByGroup('${safeGrpNameAttr}')" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; padding: 7px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
-                                👥 عرض التلاميذ
+                            <button type="button" onclick="window.openGroupAttendanceLedger('${safeGrpNameAttr}')" style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; padding: 6px 4px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer;" title="فتح سجل المواظبة والغياب مصفى على هذه المجموعة">
+                                📋 المواظبة
+                            </button>
+                            <button type="button" onclick="window.filterStudentsByGroup('${safeGrpNameAttr}')" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; padding: 6px 4px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer;" title="عرض لائحة تلاميذ المجموعة وحساباتهم">
+                                👥 التلاميذ
                             </button>
                         </div>
                     </div>
                 </div>
             `;
         });
+
+        if (summaryStripEl) {
+            const grandCollectionPct = grandGroupsDue > 0 ? Math.min(100, Math.round((grandGroupsPaid / grandGroupsDue) * 100)) : 100;
+            summaryStripEl.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%); border: 1.5px solid #bae6fd; border-radius: 12px; padding: 12px 16px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 900;">🏫</div>
+                        <div>
+                            <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">إجمالي المجموعات</div>
+                            <div style="font-size: 1.05rem; font-weight: 900; color: #0f172a;">${groupsList.length} مجموعة</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: #dbeafe; color: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 900;">👥</div>
+                        <div>
+                            <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">تلاميذ المجموعات</div>
+                            <div style="font-size: 1.05rem; font-weight: 900; color: #1d4ed8;">${grandGroupsStudents} تلميذ</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center; font-weight: 900;">⏱️</div>
+                        <div>
+                            <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">ساعات (${escHtml(month)})</div>
+                            <div style="font-size: 1.05rem; font-weight: 900; color: #15803d;">${Math.round(grandGroupsHours * 100) / 100} ساعة</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: #ccfbf1; color: #0f766e; display: flex; align-items: center; justify-content: center; font-weight: 900;">💎</div>
+                        <div>
+                            <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">صافي ربح المجموعات</div>
+                            <div style="font-size: 1.05rem; font-weight: 900; color: #047857;">${Math.round(grandGroupsNetProfit * 100) / 100} د.م (${grandCollectionPct}%)</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 36px; height: 36px; border-radius: 9px; background: ${grandGroupsLateCount > 0 ? '#fee2e2' : '#dcfce7'}; color: ${grandGroupsLateCount > 0 ? '#dc2626' : '#16a34a'}; display: flex; align-items: center; justify-content: center; font-weight: 900;">🔔</div>
+                        <div>
+                            <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">متأخرون عن الأداء</div>
+                            <div style="font-size: 1.05rem; font-weight: 900; color: ${grandGroupsLateCount > 0 ? '#dc2626' : '#16a34a'};">${grandGroupsLateCount} تلميذ</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
 
         container.innerHTML = html;
         setTimeout(() => { if (window.renderLucide) window.renderLucide(); }, 30);
@@ -3192,6 +3293,22 @@
             if (typeof window.renderTutoringStudents === 'function') {
                 window.renderTutoringStudents();
             }
+        }
+    };
+
+    window.openGroupAttendanceLedger = function (groupName) {
+        if (typeof window.showTutoringSubTab === 'function') {
+            window.showTutoringSubTab('attendance');
+        }
+        if (typeof window.setTutoringAttViewMode === 'function') {
+            window.setTutoringAttViewMode('all');
+        }
+        const grpSelect = document.getElementById('tutoringAttGroupFilter');
+        if (grpSelect) {
+            grpSelect.value = groupName;
+        }
+        if (typeof window.renderTutoringAttendanceLedger === 'function') {
+            window.renderTutoringAttendanceLedger();
         }
     };
 
@@ -3433,12 +3550,28 @@
     // =========================================================================
     // 6. ANALYTICS & KPIS HUB (SUB-TAB 4)
     // =========================================================================
+    window.onTutoringAnalyticsMonthChange = function (newMonthVal) {
+        if (!newMonthVal) return;
+        const mainMonthInput = document.getElementById('tutoringMonth');
+        if (mainMonthInput && mainMonthInput.value !== newMonthVal) {
+            mainMonthInput.value = newMonthVal;
+        }
+        if (typeof window.renderTutoringStudents === 'function') {
+            window.renderTutoringStudents();
+        }
+        window.renderTutoringAnalytics();
+    };
+
     window.renderTutoringAnalytics = function () {
         const container = document.getElementById('tutPaneAnalytics') || document.getElementById('tutoringAnalyticsContent') || document.getElementById('tutoringAnalyticsPane');
         if (!container) return;
 
         const monthInput = document.getElementById('tutoringMonth');
         const month = monthInput ? monthInput.value : (window.formatLocalMonth ? window.formatLocalMonth() : (window.formatLocalDate ? window.formatLocalDate().slice(0, 7) : new Date().toLocaleDateString('en-CA').slice(0, 7)));
+        const analyticsMonthPicker = document.getElementById('tutoringAnalyticsMonthPicker');
+        if (analyticsMonthPicker && analyticsMonthPicker.value !== month) {
+            analyticsMonthPicker.value = month;
+        }
 
         const students = db.tutoring.students || [];
         let grandRevenue = 0;
@@ -5565,27 +5698,30 @@
                 `;
             } else {
                 indHtml += `
-                    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.03);">
-                        <div style="padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                            <span style="font-weight: 800; font-size: 0.88rem; color: #1e293b;">
-                                📜 سجل الحصص والمواظبة الفردية التفصيلية (${window.arCount ? window.arCount(studentSessions.length, 'session') : studentSessions.length + ' حصة'} مسجلة في الفترة):
+                    <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05); width: 100%; box-sizing: border-box;">
+                        <div style="padding: 10px 14px; background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%); border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <span style="font-weight: 800; font-size: 0.84rem; color: #0f172a; display: inline-flex; align-items: center; gap: 6px;">
+                                <span class="ui-icon" style="margin: 0; color: #4f46e5;"><span data-lucide="clipboard-list" data-size="16"></span></span>
+                                <span>سجل الحصص والمواظبة الفردية التفصيلية (${window.arCount ? window.arCount(studentSessions.length, 'session') : studentSessions.length + ' حصة'}):</span>
                             </span>
-                            <span style="font-size: 0.78rem; color: #64748b;">
-                                الفترة: <b>${window.escapeHtml(periodInfo.label)}</b>
-                            </span>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.74rem;">
+                                <span style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 99px; font-weight: 800;">✓ حضور: ${effectiveAttended} (${attRate}%)</span>
+                                <span style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 99px; font-weight: 800;">✕ غياب: ${absentCount}</span>
+                                <span style="background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 99px; font-weight: 700;">الفترة: <b>${window.escapeHtml(periodInfo.label)}</b></span>
+                            </div>
                         </div>
-                        <div style="overflow-x: auto;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: right;">
+                        <div style="overflow-x: auto; width: 100%;">
+                            <table style="width: 100%; border-collapse: collapse; table-layout: auto; font-size: 0.79rem; text-align: right; background: #fff;">
                                 <thead>
-                                    <tr style="background: #f1f5f9; color: #334155; border-bottom: 2px solid #cbd5e1; font-weight: 800;">
-                                        <th style="padding: 10px 12px; text-align: center; width: 45px;">#</th>
-                                        <th style="padding: 10px 14px;">اليوم والتاريخ</th>
-                                        <th style="padding: 10px 14px;">التوقيت والمدة (الساعة)</th>
-                                        <th style="padding: 10px 14px;">حالة الحضور</th>
-                                        <th style="padding: 10px 14px;">موضوع الحصة والأنشطة</th>
-                                        <th style="padding: 10px 14px;">التقييم البيداغوجي</th>
-                                        <th style="padding: 10px 14px;">الواجبات والتكليفات</th>
-                                        <th style="padding: 10px 14px; text-align: center;">إجراءات</th>
+                                    <tr style="background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); color: #334155; border-bottom: 2px solid #cbd5e1; font-weight: 800; font-size: 0.76rem; white-space: nowrap;">
+                                        <th style="padding: 8px 6px; text-align: center; width: 32px;">#</th>
+                                        <th style="padding: 8px 8px;">اليوم والتاريخ</th>
+                                        <th style="padding: 8px 8px;">التوقيت والمدة</th>
+                                        <th style="padding: 8px 8px; text-align: center;">الحضور</th>
+                                        <th style="padding: 8px 8px;">موضوع الحصة والأنشطة</th>
+                                        <th style="padding: 8px 8px; text-align: center;">التقييم</th>
+                                        <th style="padding: 8px 8px;">الواجبات</th>
+                                        <th style="padding: 8px 8px; text-align: center; width: 112px;">إجراءات</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -5598,83 +5734,84 @@
 
                     let attBadge = '';
                     if (att === 'absent') {
-                        attBadge = '<span style="background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 4px;">❌ غائب (0 س)</span>';
+                        attBadge = '<span style="background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">❌ غائب (0 س)</span>';
                     } else if (att === 'excused') {
-                        attBadge = '<span style="background: #fef3c7; color: #b45309; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 4px;">⚠️ غياب بعذر</span>';
+                        attBadge = '<span style="background: #fef3c7; color: #b45309; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">⚠️ غياب بعذر</span>';
                     } else if (att === 'late') {
-                        attBadge = `<span style="background: #fff7ed; color: #c2410c; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #fed7aa; display: inline-flex; align-items: center; gap: 4px;">⏱️ متأخر (${sess.hours || 2} س)</span>`;
+                        attBadge = `<span style="background: #fff7ed; color: #c2410c; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #fed7aa; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">⏱️ متأخر (${sess.hours || 2} س)</span>`;
                     } else {
-                        attBadge = `<span style="background: #ecfdf5; color: #059669; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 4px;">✓ حاضر (${sess.hours || 2} س)</span>`;
+                        attBadge = `<span style="background: #ecfdf5; color: #059669; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">✓ حاضر (${sess.hours || 2} س)</span>`;
                     }
 
-                    let evalBadge = '<span style="color: #94a3b8; font-size: 0.75rem;">-</span>';
+                    let evalBadge = '<span style="color: #94a3b8; font-size: 0.72rem;">-</span>';
                     if (sess.evaluation === 'excellent') {
-                        evalBadge = '<span style="background: #ecfdf5; color: #059669; font-weight: bold; padding: 3px 8px; border-radius: 5px; border: 1px solid #a7f3d0; font-size: 0.74rem;">⭐⭐⭐ استيعاب ممتاز</span>';
+                        evalBadge = '<span style="background: #ecfdf5; color: #059669; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #a7f3d0; font-size: 0.71rem; white-space: nowrap;">⭐⭐⭐ ممتاز</span>';
                     } else if (sess.evaluation === 'very_good') {
-                        evalBadge = '<span style="background: #eff6ff; color: #2563eb; font-weight: bold; padding: 3px 8px; border-radius: 5px; border: 1px solid #bfdbfe; font-size: 0.74rem;">⭐⭐ جيد جداً</span>';
+                        evalBadge = '<span style="background: #eff6ff; color: #2563eb; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #bfdbfe; font-size: 0.71rem; white-space: nowrap;">⭐⭐ جيد جداً</span>';
                     } else if (sess.evaluation === 'good') {
-                        evalBadge = '<span style="background: #f8fafc; color: #475569; font-weight: bold; padding: 3px 8px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 0.74rem;">⭐ حسن</span>';
+                        evalBadge = '<span style="background: #f8fafc; color: #475569; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 0.71rem; white-space: nowrap;">⭐ حسن</span>';
                     } else if (sess.evaluation === 'needs_support') {
-                        evalBadge = '<span style="background: #fef2f2; color: #dc2626; font-weight: bold; padding: 3px 8px; border-radius: 5px; border: 1px solid #fca5a5; font-size: 0.74rem;">⚠️ بحاجة لدعم</span>';
+                        evalBadge = '<span style="background: #fef2f2; color: #dc2626; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #fca5a5; font-size: 0.71rem; white-space: nowrap;">⚠️ بحاجة لدعم</span>';
                     }
 
+                    const rowBg = att === 'absent' ? '#fff8f8' : (idx % 2 === 0 ? '#ffffff' : '#f8fafc');
                     indHtml += `
-                        <tr style="border-bottom: 1px solid #f1f5f9; ${att === 'absent' ? 'background: #fff8f8;' : ''}">
-                            <td style="padding: 10px 12px; text-align: center; font-weight: bold; color: #64748b;">
+                        <tr style="border-bottom: 1px solid #e2e8f0; background: ${rowBg}; transition: background-color 0.15s ease;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='${rowBg}'">
+                            <td style="padding: 7px 5px; text-align: center; font-weight: 800; color: #64748b; font-size: 0.74rem;">
                                 ${idx + 1}
                             </td>
-                            <td style="padding: 10px 14px; white-space: nowrap;">
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    <span style="background: #e0e7ff; color: #3730a3; font-weight: 800; font-size: 0.74rem; padding: 2px 7px; border-radius: 5px;">
+                            <td style="padding: 7px 8px; white-space: nowrap;">
+                                <div style="display: inline-flex; align-items: center; gap: 5px;">
+                                    <span style="background: #e0e7ff; color: #3730a3; font-weight: 800; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px;">
                                         ${dayName || 'يوم'}
                                     </span>
-                                    <strong style="color: #0f172a; font-size: 0.84rem;">${sess.date}</strong>
+                                    <strong style="color: #0f172a; font-size: 0.78rem; font-family: monospace;">${sess.date}</strong>
                                 </div>
                             </td>
-                            <td style="padding: 10px 14px; white-space: nowrap;">
-                                <div style="display: flex; align-items: center; gap: 6px;">
-                                    <span style="color: #0369a1; font-weight: 800; font-size: 0.78rem; background: #f0f9ff; padding: 2px 8px; border-radius: 5px; border: 1px solid #bae6fd;" dir="ltr">
-                                        ⏰ ${timeSpan}
+                            <td style="padding: 7px 8px; white-space: nowrap;">
+                                <div style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <span style="color: #0369a1; font-weight: 800; font-size: 0.73rem; background: #f0f9ff; padding: 2px 6px; border-radius: 5px; border: 1px solid #bae6fd; font-family: monospace;" dir="ltr">
+                                        ${timeSpan}
                                     </span>
-                                    <span style="color: #475569; font-size: 0.75rem; font-weight: bold;">(${sess.hours || 2} س)</span>
+                                    <span style="color: #475569; font-size: 0.71rem; font-weight: 800;">(${sess.hours || 2} س)</span>
                                 </div>
                             </td>
-                            <td style="padding: 10px 14px;">
+                            <td style="padding: 7px 6px; text-align: center;">
                                 ${attBadge}
                             </td>
-                            <td style="padding: 10px 14px; max-width: 220px;">
+                            <td style="padding: 7px 8px; max-width: 185px;">
                                 ${sess.topic ? `
-                                    <div style="font-weight: 700; color: #1e3a8a; font-size: 0.82rem;">
+                                    <div style="font-weight: 700; color: #1e3a8a; font-size: 0.77rem; line-height: 1.3;">
                                         ${escapeTutoringHtml(sess.topic)}
                                     </div>
-                                ` : '<span style="color: #94a3b8; font-size: 0.76rem;">حصة عامة</span>'}
+                                ` : '<span style="color: #94a3b8; font-size: 0.73rem;">حصة عامة</span>'}
                                 ${sess.evaluationNotes ? `
-                                    <div style="font-size: 0.73rem; color: #64748b; margin-top: 3px; font-style: italic;">
+                                    <div style="font-size: 0.69rem; color: #64748b; margin-top: 2px; font-style: italic; line-height: 1.25;">
                                         💬 ${escapeTutoringHtml(sess.evaluationNotes)}
                                     </div>
                                 ` : ''}
                             </td>
-                            <td style="padding: 10px 14px;">
+                            <td style="padding: 7px 6px; text-align: center;">
                                 ${evalBadge}
                             </td>
-                            <td style="padding: 10px 14px; max-width: 180px;">
+                            <td style="padding: 7px 8px; max-width: 150px;">
                                 ${sess.homework ? `
-                                    <div style="background: #fefce8; border: 1px solid #fef08a; padding: 3px 8px; border-radius: 5px; font-size: 0.75rem; color: #854d0e; font-weight: 600;">
+                                    <div style="background: #fefce8; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 5px; font-size: 0.71rem; color: #854d0e; font-weight: 700; line-height: 1.25;">
                                         📝 ${escapeTutoringHtml(sess.homework)}
                                     </div>
-                                ` : '<span style="color: #94a3b8; font-size: 0.75rem;">-</span>'}
+                                ` : '<span style="color: #94a3b8; font-size: 0.72rem;">-</span>'}
                             </td>
-                            <td style="padding: 10px 14px; text-align: center; white-space: nowrap;">
-                                <div style="display: inline-flex; align-items: center; gap: 5px;">
-                                    <button type="button" onclick="shareTutoringSessionWhatsApp('${targetStudent.id}', '${sess.id}')" style="background: #25D366; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إرسال تقرير هذه الحصة لولي الأمر عبر واتساب">
+                            <td style="padding: 7px 6px; text-align: center; white-space: nowrap;">
+                                <div style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <button type="button" onclick="shareTutoringSessionWhatsApp('${targetStudent.id}', '${sess.id}')" style="background: #25D366; color: #fff; border: none; padding: 4px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إرسال تقرير هذه الحصة لولي الأمر عبر واتساب">
                                         <span class="ui-icon" style="margin:0;"><span data-lucide="message-circle" data-size="12"></span></span>
                                         <span>واتساب</span>
                                     </button>
-                                    <button type="button" onclick="editTutoringSingleSession('${targetStudent.id}', '${sess.id}')" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; cursor: pointer; padding: 4px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: bold;" title="تعديل الحصة">
+                                    <button type="button" onclick="editTutoringSingleSession('${targetStudent.id}', '${sess.id}')" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; cursor: pointer; padding: 4px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 800;" title="تعديل الحصة">
                                         تعديل
                                     </button>
-                                    <button type="button" onclick="deleteTutoringSession('${targetStudent.id}', '${sess.id}')" style="background: #fee2e2; border: 1px solid #fecaca; color: #ef4444; cursor: pointer; padding: 4px 7px; border-radius: 6px;" title="حذف الحصة">
-                                        <span class="ui-icon" style="margin:0;"><span data-lucide="trash-2" data-size="13"></span></span>
+                                    <button type="button" onclick="deleteTutoringSession('${targetStudent.id}', '${sess.id}')" style="background: #fee2e2; border: 1px solid #fecaca; color: #ef4444; cursor: pointer; padding: 4px 6px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;" title="حذف الحصة">
+                                        <span class="ui-icon" style="margin:0;"><span data-lucide="trash-2" data-size="12"></span></span>
                                     </button>
                                 </div>
                             </td>
@@ -5685,6 +5822,10 @@
                 indHtml += `
                                 </tbody>
                             </table>
+                        </div>
+                        <div style="background: #f8fafc; border-top: 1px solid #cbd5e1; padding: 7px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: #475569; font-weight: 700;">
+                            <span>📊 حصيلة السجل الفردي المعروض: <b>${studentSessions.length}</b> حصة • مجموع الساعات المستفادة: <b style="color: #059669;">${totalHours} س</b></span>
+                            <span>إنجاز الواجبات: <b style="color: #7c3aed;">${hwCount}</b> (${hwRate}%) • تقييم متميز: <b style="color: #2563eb;">${excellentCount}</b></span>
                         </div>
                     </div>
                 `;
@@ -5810,125 +5951,131 @@
         }
 
         let tableHtml = `
-            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
-                <div style="padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                    <span style="font-weight: 800; font-size: 0.88rem; color: #1e293b;">
-                        عرض سجل الحصص والمواظبة (${allEntries.length} تسجيل):
+            <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05); width: 100%; box-sizing: border-box;">
+                <div style="padding: 10px 14px; background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%); border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <span style="font-weight: 800; font-size: 0.84rem; color: #0f172a; display: inline-flex; align-items: center; gap: 6px;">
+                        <span class="ui-icon" style="margin: 0; color: #4f46e5;"><span data-lucide="clipboard-check" data-size="16"></span></span>
+                        <span>سجل الحصص والمواظبة الجماعي (${allEntries.length} تسجيل):</span>
                     </span>
-                    <span style="font-size: 0.78rem; color: #64748b;">
-                        نطاق الفترة: <b>${window.escapeHtml(periodInfo.label)}</b> • المجموعة: <b>${selectedGroup === 'all' ? 'جميع المجموعات' : selectedGroup}</b>
-                    </span>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.74rem;">
+                        <span style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 99px; font-weight: 800;">✓ حضور: ${effectiveAttended} (${attRate}%)</span>
+                        <span style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 99px; font-weight: 800;">✕ غياب: ${totalAbsent}</span>
+                        <span style="background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 99px; font-weight: 700;">الفترة: <b>${window.escapeHtml(periodInfo.label)}</b> • المجموعة: <b>${selectedGroup === 'all' ? 'الكل' : escapeTutoringHtml(selectedGroup)}</b></span>
+                    </div>
                 </div>
-                <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: right;">
+                <div style="overflow-x: auto; width: 100%;">
+                    <table style="width: 100%; border-collapse: collapse; table-layout: auto; font-size: 0.79rem; text-align: right; background: #fff;">
                         <thead>
-                            <tr style="background: #f1f5f9; color: #334155; border-bottom: 2px solid #cbd5e1; font-weight: 800;">
-                                <th style="padding: 10px 14px;">التلميذ والمجموعة</th>
-                                <th style="padding: 10px 14px;">اليوم والتاريخ</th>
-                                <th style="padding: 10px 14px;">التوقيت والمدة</th>
-                                <th style="padding: 10px 14px;">حالة الحضور</th>
-                                <th style="padding: 10px 14px;">موضوع الحصة والأنشطة</th>
-                                <th style="padding: 10px 14px;">التقييم البيداغوجي</th>
-                                <th style="padding: 10px 14px;">الواجب والتكليف</th>
-                                <th style="padding: 10px 14px; text-align: center;">إجراءات وتواصل</th>
+                            <tr style="background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); color: #334155; border-bottom: 2px solid #cbd5e1; font-weight: 800; font-size: 0.76rem; white-space: nowrap;">
+                                <th style="padding: 8px 8px;">التلميذ والمجموعة</th>
+                                <th style="padding: 8px 8px;">اليوم والتاريخ</th>
+                                <th style="padding: 8px 8px;">التوقيت والمدة</th>
+                                <th style="padding: 8px 6px; text-align: center;">الحضور</th>
+                                <th style="padding: 8px 8px;">موضوع الحصة والأنشطة</th>
+                                <th style="padding: 8px 6px; text-align: center;">التقييم</th>
+                                <th style="padding: 8px 8px;">الواجبات</th>
+                                <th style="padding: 8px 8px; text-align: center; width: 112px;">إجراءات</th>
                             </tr>
                         </thead>
                         <tbody>
         `;
 
-        allEntries.forEach(({ student, session }) => {
+        allEntries.forEach(({ student, session }, rowIdx) => {
             const dayName = window.getArabicDayName(session.date);
             const timeSpan = window.formatSessionTimeSpan(session.time || '18:00', session.hours || 2);
             const att = session.attendance || 'present';
 
             let attBadge = '';
             if (att === 'absent') {
-                attBadge = '<span style="background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 4px;">❌ غائب (0 س)</span>';
+                attBadge = '<span style="background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #fca5a5; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">❌ غائب (0 س)</span>';
             } else if (att === 'excused') {
-                attBadge = '<span style="background: #fef3c7; color: #b45309; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 4px;">⚠️ غياب مبرر</span>';
+                attBadge = '<span style="background: #fef3c7; color: #b45309; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #fde68a; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">⚠️ غياب مبرر</span>';
             } else if (att === 'late') {
-                attBadge = `<span style="background: #fff7ed; color: #c2410c; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #fed7aa; display: inline-flex; align-items: center; gap: 4px;">⏱️ متأخر (${session.hours || 2} س)</span>`;
+                attBadge = `<span style="background: #fff7ed; color: #c2410c; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #fed7aa; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">⏱️ متأخر (${session.hours || 2} س)</span>`;
             } else {
-                attBadge = `<span style="background: #ecfdf5; color: #059669; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 4px;">✓ حاضر (${session.hours || 2} س)</span>`;
+                attBadge = `<span style="background: #ecfdf5; color: #059669; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.71rem; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">✓ حاضر (${session.hours || 2} س)</span>`;
             }
 
-            let evalBadge = '<span style="color: #94a3b8; font-size: 0.75rem;">-</span>';
+            let evalBadge = '<span style="color: #94a3b8; font-size: 0.72rem;">-</span>';
             if (session.evaluation === 'excellent') {
-                evalBadge = '<span style="background: #ecfdf5; color: #059669; font-weight: bold; padding: 2px 7px; border-radius: 4px; border: 1px solid #a7f3d0; font-size: 0.74rem;">⭐⭐⭐ استيعاب ممتاز</span>';
+                evalBadge = '<span style="background: #ecfdf5; color: #059669; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #a7f3d0; font-size: 0.71rem; white-space: nowrap;">⭐⭐⭐ ممتاز</span>';
             } else if (session.evaluation === 'very_good') {
-                evalBadge = '<span style="background: #eff6ff; color: #2563eb; font-weight: bold; padding: 2px 7px; border-radius: 4px; border: 1px solid #bfdbfe; font-size: 0.74rem;">⭐⭐ جيد جداً</span>';
+                evalBadge = '<span style="background: #eff6ff; color: #2563eb; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #bfdbfe; font-size: 0.71rem; white-space: nowrap;">⭐⭐ جيد جداً</span>';
             } else if (session.evaluation === 'good') {
-                evalBadge = '<span style="background: #f8fafc; color: #475569; font-weight: bold; padding: 2px 7px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 0.74rem;">⭐ حسن</span>';
+                evalBadge = '<span style="background: #f8fafc; color: #475569; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #cbd5e1; font-size: 0.71rem; white-space: nowrap;">⭐ حسن</span>';
             } else if (session.evaluation === 'needs_support') {
-                evalBadge = '<span style="background: #fef2f2; color: #dc2626; font-weight: bold; padding: 2px 7px; border-radius: 4px; border: 1px solid #fca5a5; font-size: 0.74rem;">⚠️ بحاجة لدعم</span>';
+                evalBadge = '<span style="background: #fef2f2; color: #dc2626; font-weight: 800; padding: 2px 7px; border-radius: 5px; border: 1px solid #fca5a5; font-size: 0.71rem; white-space: nowrap;">⚠️ بحاجة لدعم</span>';
             }
 
+            const rowBg = att === 'absent' ? '#fff8f8' : (rowIdx % 2 === 0 ? '#ffffff' : '#f8fafc');
             tableHtml += `
-                <tr style="border-bottom: 1px solid #f1f5f9; ${att === 'absent' ? 'background: #fffdfd;' : ''}">
-                    <td style="padding: 10px 14px;">
-                        <div style="font-weight: 800; color: #0f172a;">
-                            <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${student.id}')" style="color: #0284c7; text-decoration: none;" title="عرض الملف الشخصي">
+                <tr style="border-bottom: 1px solid #e2e8f0; background: ${rowBg}; transition: background-color 0.15s ease;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='${rowBg}'">
+                    <td style="padding: 7px 8px;">
+                        <div style="font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+                            <a href="#" onclick="event.preventDefault(); openTutoringStudentProfileModal('${student.id}')" style="color: #0284c7; text-decoration: none; font-size: 0.81rem;" title="عرض الملف الشخصي">
                                 ${escapeTutoringHtml(student.name)}
                             </a>
-                            <button type="button" onclick="const sel=document.getElementById('tutoringAttStudentFilter'); if(sel){ sel.value='${student.id}'; window.setTutoringAttViewMode('individual'); }" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 1px 6px; font-size: 0.7rem; color: #475569; cursor: pointer; margin-right: 6px;" title="فتح السجل الفردي لهذا التلميذ">
-                                👤 السجل الفردي
+                            <button type="button" onclick="const sel=document.getElementById('tutoringAttStudentFilter'); if(sel){ sel.value='${student.id}'; window.setTutoringAttViewMode('individual'); }" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 1px 5px; font-size: 0.66rem; font-weight: 700; color: #475569; cursor: pointer;" title="فتح السجل الفردي لهذا التلميذ">
+                                👤 سجل فردي
                             </button>
                         </div>
-                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                        <div style="font-size: 0.7rem; color: #64748b; margin-top: 2px;">
                             ${student.group ? `مجموعة: <b style="color:#334155;">${escapeTutoringHtml(student.group)}</b>` : 'فردي'}
                             ${student.level ? ` • ${escapeTutoringHtml(student.level)}` : ''}
                         </div>
                     </td>
-                    <td style="padding: 10px 14px; white-space: nowrap;">
-                        <div style="display: flex; align-items: center; gap: 5px;">
-                            <span style="background: #e0e7ff; color: #3730a3; font-weight: 800; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px;">
+                    <td style="padding: 7px 8px; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; gap: 5px;">
+                            <span style="background: #e0e7ff; color: #3730a3; font-weight: 800; font-size: 0.7rem; padding: 1px 6px; border-radius: 4px;">
                                 ${dayName || 'يوم'}
                             </span>
-                            <span style="font-weight: bold; color: #1e293b;">${session.date}</span>
+                            <span style="font-weight: 800; color: #1e293b; font-size: 0.78rem; font-family: monospace;">${session.date}</span>
                         </div>
                     </td>
-                    <td style="padding: 10px 14px; white-space: nowrap;">
-                        <div style="font-size: 0.76rem; color: #0284c7; font-weight: 800; background: #f0f9ff; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd; display: inline-block;" dir="ltr">
-                            ⏰ ${timeSpan}
+                    <td style="padding: 7px 8px; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; gap: 4px;">
+                            <span style="font-size: 0.73rem; color: #0284c7; font-weight: 800; background: #f0f9ff; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd; font-family: monospace;" dir="ltr">
+                                ${timeSpan}
+                            </span>
+                            <span style="font-size: 0.7rem; color: #475569; font-weight: 800;">(${session.hours || 2} س)</span>
                         </div>
-                        <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">المدة: ${session.hours || 2} ساعات</div>
                     </td>
-                    <td style="padding: 10px 14px;">
+                    <td style="padding: 7px 6px; text-align: center;">
                         ${attBadge}
                     </td>
-                    <td style="padding: 10px 14px; max-width: 220px;">
+                    <td style="padding: 7px 8px; max-width: 185px;">
                         ${session.topic ? `
-                            <div style="font-weight: 600; color: #0369a1; font-size: 0.8rem;">
+                            <div style="font-weight: 700; color: #0369a1; font-size: 0.77rem; line-height: 1.3;">
                                 ${escapeTutoringHtml(session.topic)}
                             </div>
-                        ` : '<span style="color: #94a3b8; font-size: 0.76rem;">حصة عامة</span>'}
+                        ` : '<span style="color: #94a3b8; font-size: 0.73rem;">حصة عامة</span>'}
                         ${session.evaluationNotes ? `
-                            <div style="font-size: 0.73rem; color: #64748b; margin-top: 2px; font-style: italic;">
+                            <div style="font-size: 0.69rem; color: #64748b; margin-top: 2px; font-style: italic; line-height: 1.25;">
                                 💬 ${escapeTutoringHtml(session.evaluationNotes)}
                             </div>
                         ` : ''}
                     </td>
-                    <td style="padding: 10px 14px;">
+                    <td style="padding: 7px 6px; text-align: center;">
                         ${evalBadge}
                     </td>
-                    <td style="padding: 10px 14px; max-width: 180px;">
+                    <td style="padding: 7px 8px; max-width: 150px;">
                         ${session.homework ? `
-                            <div style="background: #fefce8; border: 1px solid #fef08a; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; color: #854d0e; font-weight: 600;">
+                            <div style="background: #fefce8; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 4px; font-size: 0.71rem; color: #854d0e; font-weight: 700; line-height: 1.25;">
                                 📝 ${escapeTutoringHtml(session.homework)}
                             </div>
-                        ` : '<span style="color: #94a3b8; font-size: 0.75rem;">-</span>'}
+                        ` : '<span style="color: #94a3b8; font-size: 0.72rem;">-</span>'}
                     </td>
-                    <td style="padding: 10px 14px; text-align: center; white-space: nowrap;">
-                        <div style="display: inline-flex; align-items: center; gap: 5px;">
-                            <button type="button" onclick="shareTutoringSessionWhatsApp('${student.id}', '${session.id}')" style="background: #25D366; color: #fff; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إرسال تقرير الحصة لولي الأمر عبر واتساب">
+                    <td style="padding: 7px 6px; text-align: center; white-space: nowrap;">
+                        <div style="display: inline-flex; align-items: center; gap: 4px;">
+                            <button type="button" onclick="shareTutoringSessionWhatsApp('${student.id}', '${session.id}')" style="background: #25D366; color: #fff; border: none; padding: 4px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إرسال تقرير الحصة لولي الأمر عبر واتساب">
                                 <span class="ui-icon" style="margin:0;"><span data-lucide="message-circle" data-size="12"></span></span>
                                 <span>واتساب</span>
                             </button>
-                            <button type="button" onclick="editTutoringSingleSession('${student.id}', '${session.id}')" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; cursor: pointer; padding: 4px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: bold;" title="تعديل الحصة">
+                            <button type="button" onclick="editTutoringSingleSession('${student.id}', '${session.id}')" style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; cursor: pointer; padding: 4px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 800;" title="تعديل الحصة">
                                 تعديل
                             </button>
-                            <button type="button" onclick="deleteTutoringSession('${student.id}', '${session.id}')" style="background: #fee2e2; border: 1px solid #fecaca; color: #ef4444; cursor: pointer; padding: 4px 7px; border-radius: 6px;" title="حذف الحصة">
-                                <span class="ui-icon" style="margin:0;"><span data-lucide="trash-2" data-size="13"></span></span>
+                            <button type="button" onclick="deleteTutoringSession('${student.id}', '${session.id}')" style="background: #fee2e2; border: 1px solid #fecaca; color: #ef4444; cursor: pointer; padding: 4px 6px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;" title="حذف الحصة">
+                                <span class="ui-icon" style="margin:0;"><span data-lucide="trash-2" data-size="12"></span></span>
                             </button>
                         </div>
                     </td>
@@ -5939,6 +6086,10 @@
         tableHtml += `
                         </tbody>
                     </table>
+                </div>
+                <div style="background: #f8fafc; border-top: 1px solid #cbd5e1; padding: 7px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: #475569; font-weight: 700;">
+                    <span>📊 حصيلة السجل المعروض: <b>${allEntries.length}</b> تسجيل حصة • نسبة المواظبة: <b style="color: #059669;">${attRate}%</b></span>
+                    <span>الواجبات المرصودة: <b style="color: #7c3aed;">${totalHomeworkCount}</b> (${hwRate}%) • تقييم استيعاب متميز: <b style="color: #2563eb;">${goodOrExcellentCount}</b></span>
                 </div>
             </div>
         `;

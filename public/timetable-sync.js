@@ -173,7 +173,7 @@
             osc2.start(now + 0.12);
             osc2.stop(now + 0.55);
         } catch (e) {
-            console.log('Audio chime played in background or blocked');
+            // Audio chime blocked by browser autoplay policy
         }
     }
 

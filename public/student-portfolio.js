@@ -2521,7 +2521,6 @@
                 body: JSON.stringify({ studentId, className, events })
             });
             if (res.ok) {
-                console.log(`[iCal Sync] Successfully synced ${events.length} portfolio events to server.`);
                 return true;
             }
         } catch (e) {

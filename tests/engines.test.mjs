@@ -4873,7 +4873,7 @@ test('Live 14-Tab QA Fixes v5.0.3: insertBefore fix, ttSync modal CSS, teacher-p
     assert.ok(appSrc.includes("const examsLabel = count === 1 ? 'فرض واحد' : count === 2 ? 'فرضان' : `${count} فروض`;"), 'refreshClassDropdown must display 4 فروض for Sciences Maths classes');
     assert.ok(appSrc.includes('_(?:hrs|hours|time|room|note)$') && appSrc.includes('structuredSlots'), 'getTodayScheduledSessionsForWeather must ignore numeric duration keys in db.timetable');
     assert.ok(appSrc.includes("badge.className = 'nav-tab-badge lesson-log-badge';") && styleSrc.includes('.nav-tab .lesson-log-badge'), 'lesson-log-badge must be absolutely positioned so tab label stays visible');
-    assert.ok(voiceSrc.includes('left: 16px;') && htmlSrc.includes('id="headerDarkModeBtn"') && appSrc.includes('function toggleAppDarkMode()'), 'voice FAB clearance and Dark Mode toggle button must be wired');
+    assert.ok(voiceSrc.includes('right: 16px;') && htmlSrc.includes('id="headerDarkModeBtn"') && appSrc.includes('function toggleAppDarkMode()'), 'voice FAB clearance and Dark Mode toggle button must be wired');
     assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[3-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.3');
 });
 
@@ -5023,11 +5023,58 @@ test('Smart QR Portfolio Pass & Class QR Batch Export: buildReadableStudentQrPay
     assert.ok(printModalPayload.html.includes('data:image/png;base64,'), 'Batch export must await async QRCode.toDataURL and embed PNG QR images');
 });
 
+test('UI & Functional Audit v5.0.7: Header Full-Icon Visibility, Whiteboard Grouped Dropdowns, Tutoring Unified Controls, Cards/Table & Compact Attendance Ledger', () => {
+    const htmlCode = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const cssCode = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const dtCode = fs.readFileSync(path.join(ROOT, 'public/distance-teaching.js'), 'utf8');
+    const tutAdvCode = fs.readFileSync(path.join(ROOT, 'public/tutoring-advanced.js'), 'utf8');
+    const resCode = fs.readFileSync(path.join(ROOT, 'public/resources.js'), 'utf8');
 
+    // 1. Header Row 1 (.header-top-row) & Row 2 (#headerShortcutsBar) right-shift and full visibility
+    assert.ok(cssCode.includes('.header-top-row') && cssCode.includes('margin-right: -6px'), 'Header top row must be shifted slightly right so all icons fit');
+    assert.ok(cssCode.includes('#headerShortcutsBar') && cssCode.includes('justify-content: flex-start'), 'Header shortcuts bar must align right with all 14 buttons visible');
 
+    // 2. Whiteboard Top Toolbar (#whiteboardTopToolbar) grouped dropdown menus (.wb-top-dropdown)
+    for (const ddId of [
+        'wbDropdownStrokeColor',
+        'wbDropdownBg',
+        'wbDropdownPageOps',
+        'wbDropdownPdf',
+        'wbDropdownLessonTools',
+        'wbDropdownInteraction',
+        'wbDropdownRecording',
+        'wbDropdownExport',
+        'wbDropdownView'
+    ]) {
+        assert.ok(htmlCode.includes(`id="${ddId}"`), `Whiteboard top toolbar must include grouped dropdown #${ddId}`);
+    }
+    assert.ok(dtCode.includes('window.toggleWbTopDropdown = toggleWbTopDropdown'), 'distance-teaching.js must export toggleWbTopDropdown');
+    assert.ok(dtCode.includes('window.closeAllWbTopDropdowns = closeAllWbTopDropdowns'), 'distance-teaching.js must export closeAllWbTopDropdowns');
 
+    // 3. Tutoring Unified Filter Command Bar (#tutoringUnifiedFilterCommandBar) without duplicate status dropdown or icons
+    assert.ok(htmlCode.includes('id="tutoringUnifiedFilterCommandBar"'), 'Tutoring students pane must feature the merged #tutoringUnifiedFilterCommandBar');
+    assert.ok(htmlCode.includes('id="tutoringPillLate"') && htmlCode.includes('id="tutoringPillCountLate"'), 'Unified status pills must include the 5th Late/Overdue pill (#tutoringPillLate)');
+    assert.ok(resCode.includes("getElementById('tutoringPillCountLate')") && resCode.includes("getElementById('tutoringPillLate')"), 'renderTutoringStudents must update #tutoringPillCountLate and highlight #tutoringPillLate');
 
+    // 4. Tutoring Sub-Tab Live Counter Badges & Groups/Analytics Upgrades
+    for (const badgeId of ['tutTabBadgeStudents', 'tutTabBadgeSchedule', 'tutTabBadgeGroups', 'tutTabBadgeAttendance', 'tutTabBadgeAnalytics']) {
+        assert.ok(htmlCode.includes(`id="${badgeId}"`), `Tutoring sub-tab must include live counter badge #${badgeId}`);
+    }
+    assert.ok(htmlCode.includes('id="tutoringGroupsSummaryStrip"') && htmlCode.includes('id="tutoringGroupsSearchInput"'), 'Tutoring groups pane must include KPI summary strip and search input');
+    assert.ok(tutAdvCode.includes('window.openGroupAttendanceLedger = function'), 'tutoring-advanced.js must export openGroupAttendanceLedger bridge');
+    assert.ok(htmlCode.includes('id="tutoringAnalyticsMonthPicker"') && tutAdvCode.includes('window.onTutoringAnalyticsMonthChange = function'), 'Tutoring analytics pane must include synced month picker');
 
+    // 5. Tutoring Table (.tutoring-row-actions-grid & #tutoringTableFooterSummary) & Student Cards (.tutoring-card-metrics 4-column grid)
+    assert.ok(htmlCode.includes('id="tutoringTableFooterSummary"'), 'Tutoring table must include #tutoringTableFooterSummary');
+    assert.ok(resCode.includes('tutoring-row-actions-grid'), 'Tutoring table rows must use compact 2x4 .tutoring-row-actions-grid');
+    assert.ok(htmlCode.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'Tutoring student cards must display 4-column KPI metrics grid');
 
+    // 6. Tutoring Weekly Schedule Single-Line Toolbar (.tutoring-schedule-toolbar-row) & Interactive Stats Filter Pills
+    assert.ok(htmlCode.includes('class="tutoring-schedule-toolbar-row"'), 'Weekly schedule must use single-line .tutoring-schedule-toolbar-row');
+    assert.ok(cssCode.includes('.tutoring-schedule-toolbar-row') && cssCode.includes('flex-wrap: nowrap'), 'CSS must keep .tutoring-schedule-toolbar-row on a single line');
+    assert.ok(tutAdvCode.includes('window.setTutoringScheduleTypeQuickFilter = function'), 'tutoring-advanced.js must export setTutoringScheduleTypeQuickFilter for interactive schedule pills');
 
-
+    // 7. Tutoring Attendance Ledger (#tutoringAttendanceLedgerContainer) compact 8-column layout & footer summary
+    assert.ok(tutAdvCode.includes('📊 حصيلة السجل المعروض:'), 'Attendance ledger must render compact footer summary strip');
+    assert.ok(tutAdvCode.includes('سجل الحصص والمواظبة الجماعي'), 'Collective attendance ledger must render compact header summary strip');
+});

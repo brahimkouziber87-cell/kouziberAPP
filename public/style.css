@@ -6657,37 +6657,58 @@ body.presentation-mode {
 /* ==========================================================================
    ADVANCED TUTORING WEEKLY TIMETABLE STYLES
    ========================================================================== */
+.tutoring-schedule-toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap !important;
+    width: 100%;
+}
+.tutoring-schedule-toolbar-row > select#tutoringScheduleGroupFilter {
+    width: auto !important;
+    margin: 0 !important;
+}
+.tutoring-schedule-toolbar-row > button {
+    margin: 0 !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
 .tutoring-schedule-view-toggle {
     display: inline-flex;
-    background: #f1f5f9;
+    align-items: center;
+    background: #e2e8f0;
     padding: 3px;
-    border-radius: 10px;
+    border-radius: 9px;
     border: 1px solid #cbd5e1;
-    gap: 2px;
+    gap: 3px;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 .tutoring-schedule-view-btn {
     border: none;
     background: transparent;
-    padding: 6px 13px;
+    padding: 5px 12px;
     border-radius: 7px;
-    font-size: 0.82rem;
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 800;
     color: #475569;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     transition: all 0.2s ease;
     font-family: 'Cairo', sans-serif;
+    white-space: nowrap;
+    margin: 0 !important;
 }
 .tutoring-schedule-view-btn:hover {
     color: #1e293b;
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.65);
 }
 .tutoring-schedule-view-btn.active {
     background: #ffffff;
     color: #4f46e5;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
 /* Matrix Table View */
@@ -16089,6 +16110,188 @@ body.dark-mode #homeSectionsNav .section-nav-pill-qr {
     color: #5eead4;
 }
 
+/* ==========================================================================
+   شريط السبورة التفاعلية العلوي المطور باللوائح المنسدلة (Whiteboard Top Dropdowns)
+   ========================================================================== */
+#whiteboardTopToolbar {
+    position: relative;
+    z-index: 45;
+    overflow: visible !important;
+}
 
+.wb-top-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
 
+.wb-top-dropdown-btn {
+    height: 24px;
+    padding: 2px 7px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.67rem;
+    font-weight: 800;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+    line-height: 1;
+}
+
+.wb-top-dropdown-btn:hover,
+.wb-top-dropdown.open > .wb-top-dropdown-btn {
+    border-color: #2563eb;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+    transform: translateY(-0.5px);
+}
+
+.wb-top-dropdown-caret {
+    font-size: 0.56rem;
+    opacity: 0.75;
+    transition: transform 0.15s ease;
+}
+
+.wb-top-dropdown.open > .wb-top-dropdown-btn .wb-top-dropdown-caret {
+    transform: rotate(180deg);
+}
+
+.wb-top-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    min-width: 215px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(37, 99, 235, 0.08);
+    z-index: 150;
+    flex-direction: column;
+    gap: 3px;
+    direction: rtl;
+    text-align: right;
+    box-sizing: border-box;
+}
+
+.wb-top-dropdown-menu.wb-dd-align-left {
+    right: auto;
+    left: 0;
+}
+
+.wb-top-dropdown.open > .wb-top-dropdown-menu {
+    display: flex !important;
+}
+
+.wb-dd-section-title {
+    font-size: 0.61rem;
+    font-weight: 900;
+    color: #64748b;
+    padding: 3px 6px 1px;
+    user-select: none;
+}
+
+.wb-dd-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 2px 0;
+}
+
+.wb-dd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #1e293b;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.71rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: right;
+    white-space: nowrap;
+    transition: all 0.12s ease;
+    box-sizing: border-box;
+}
+
+.wb-dd-item:hover {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    color: #1d4ed8 !important;
+}
+
+.wb-dd-item.active {
+    background: #eff6ff !important;
+    border-color: #2563eb !important;
+    color: #1d4ed8 !important;
+}
+
+body.dark-mode #whiteboardTopToolbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .wb-top-dropdown-btn {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+
+body.dark-mode .wb-top-dropdown-menu {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.dark-mode .wb-dd-item {
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .wb-dd-item:hover,
+body.dark-mode .wb-dd-item.active {
+    background: #1e293b !important;
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+}
+
+body.dark-mode .wb-dd-divider {
+    background: #334155 !important;
+}
+
+body.dark-mode #tutoringUnifiedFilterCommandBar,
+body.dark-mode .tutoring-schedule-controls {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode #tutoringTableFooterSummary {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%) !important;
+    border-top-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .tutoring-student-card {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .tutoring-student-card .tutoring-metric-box {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .tutoring-student-card .tutoring-metric-val {
+    color: #f8fafc !important;
+}
 

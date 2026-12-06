@@ -33438,7 +33438,7 @@ window.isPresentationMode = isPresentationMode;
                 osc.start(now);
                 osc.stop(now + 0.65);
             } catch (e) {
-                console.log('Audio chime not supported or muted');
+                // Audio chime not supported or muted
             }
         }
 
