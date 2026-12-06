@@ -257,7 +257,7 @@
             display: flex !important;
             flex-direction: row !important;
             align-items: center !important;
-            gap: 12px !important;
+            gap: 8px !important;
             box-sizing: border-box !important;
         }
 
@@ -288,12 +288,14 @@
             justify-content: space-between !important;
             align-items: center !important;
             width: 100% !important;
-            gap: 8px !important;
+            gap: 4px !important;
+            margin-right: -6px !important;
+            padding-right: 0 !important;
             padding-bottom: 4px !important;
             border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
             flex-wrap: nowrap !important;
-            overflow-x: auto !important;
-            overflow-y: hidden !important;
+            overflow-x: visible !important;
+            overflow-y: visible !important;
             scrollbar-width: none !important;
             height: 26px !important;
             min-height: 26px !important;
@@ -303,12 +305,69 @@
             display: none !important;
         }
 
+        .header-top-row .header-brand-group,
+        .header-top-row .header-title-wrapper {
+            gap: 3px !important;
+            min-width: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .header-top-row .header-title-text {
+            font-size: 12px !important;
+            padding-left: 1px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .header-top-row .header-discipline-pill,
+        .header-top-row .header-chip {
+            padding: 1px 5px !important;
+            font-size: 0.615rem !important;
+            gap: 2.5px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .header-top-row #headerQuickLockBtn,
+        .header-top-row #headerAdminComprehensivePdfBtn {
+            padding: 0 3px !important;
+            width: 22px !important;
+            min-width: 22px !important;
+            max-width: 22px !important;
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            flex-shrink: 0 !important;
+        }
+
+        .header-top-row .ui-icon,
+        .header-top-row [data-lucide],
+        .header-top-row svg {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        .header-top-row .header-v-sep {
+            margin: 0 1px !important;
+        }
+
+        .header-top-row #headerDriveSyncText {
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
         .header-bottom-row {
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
             width: 100% !important;
-            gap: 8px !important;
+            gap: 4px !important;
             padding-top: 2px !important;
             flex-wrap: nowrap !important;
             overflow: visible !important;
@@ -323,7 +382,7 @@
         .header-cycle-companions-group {
             display: inline-flex !important;
             align-items: center !important;
-            gap: 5px !important;
+            gap: 3px !important;
             flex-wrap: nowrap !important;
             flex-shrink: 0 !important;
             justify-content: flex-end !important;
