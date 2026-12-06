@@ -549,8 +549,8 @@
                             <span class="ui-icon" style="color: #fbbf24; margin: 0;"><span data-lucide="image" data-size="12"></span></span>
                             <span>الرموز والترويسة SVG</span>
                         </button>
-                        <button type="button" id="headerMathSvgDropdownTrigger" class="header-dashboard-btn" onclick="openCombinedMathSymbolsAndSvgModal(event)" title="فتح مركز الرموز الرياضية وترويسة المطبوعات الرسمية" style="border-color: rgba(56, 189, 248, 0.65); border-right: none; background: rgba(30, 41, 59, 0.92); color: #93c5fd; padding: 0 6px; border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -1px; cursor: pointer;">
-                            <span data-lucide="chevron-down" data-size="11"></span>
+                        <button type="button" id="headerMathSvgDropdownTrigger" class="header-dashboard-btn" onclick="openCombinedMathSymbolsAndSvgModal(event)" title="فتح مركز الرموز الرياضية وترويسة المطبوعات الرسمية" style="border-color: rgba(56, 189, 248, 0.65); border-right: none; background: rgba(30, 41, 59, 0.92); color: #93c5fd; padding: 0 5px; border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -1px; cursor: pointer;">
+                            <span class="ui-icon" style="color: #93c5fd; margin: 0;"><span data-lucide="chevron-down" data-size="11"></span></span>
                         </button>
                     </div>
                     <!-- توافق خلفي للمعرفات السابقة -->
@@ -8089,176 +8089,175 @@
         <!-- تبويب السبورة التفاعلية والتدريس عن بعد: معاينة ملفات PDF والاشتغال عليها مباشرة -->
         <div id="distanceTeachingView" style="display: none; width: 100%; margin: 0 auto; box-sizing: border-box;">
             <!-- الحاوية الموحدة للسبورة التفاعلية ومعاينة PDF -->
-            <div id="distanceBoardPane" class="card" style="padding: 10px 12px; background: #ffffff; border: 1.5px solid #2563eb; border-radius: 14px; box-shadow: 0 4px 20px rgba(37,99,235,0.08); display: flex; flex-direction: column; gap: 6px; transition: all 0.25s ease;">
+            <div id="distanceBoardPane" class="card" style="padding: 5px 8px; background: #ffffff; border: 1.5px solid #2563eb; border-radius: 14px; box-shadow: 0 4px 20px rgba(37,99,235,0.08); display: flex; flex-direction: column; gap: 4px; transition: all 0.25s ease;">
 
-                <!-- 1. الشريط العلوي المنظم: الأساسيات + استوديو التدريس عن بعد -->
-                <div id="whiteboardTopToolbar" style="display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
-                    <!-- الصف الأول: العنوان + الألوان والخط والخلفية + العمليات الأساسية -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                        <!-- العنوان وحالة الحفظ -->
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 2px 5px rgba(37,99,235,0.25);">
-                                📐
-                            </span>
-                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                <span style="color: #1e3a8a; font-size: 0.96rem; font-weight: 800;">السبورة التفاعلية</span>
-                                <span id="whiteboardPersistBadge" style="font-size: 0.66rem; background: #ecfdf5; color: #047857; padding: 1px 7px; border-radius: 5px; font-weight: 800; border: 1px solid #a7f3d0;" title="حفظ فوري وتلقائي للرسومات في قاعدة بيانات IndexedDB عند كل حركة">✓ محفوظ تلقائياً</span>
-                                <span id="whiteboardPdfActiveBadge" style="display: none; font-size: 0.68rem; background: #e0f2fe; color: #0369a1; padding: 1px 7px; border-radius: 5px; font-weight: 800; border: 1px solid #bae6fd;">📄 PDF نشط</span>
-                            </div>
+                <!-- 1. الشريط العلوي المدمج والمطور: أدوات السبورة الأساسية + استوديو التدريس عن بعد في وحدة مدمجة عالية الكثافة لربح مساحة السبورة -->
+                <div id="whiteboardTopToolbar" style="display: flex; flex-direction: column; gap: 3px; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1px solid #cbd5e1; border-radius: 10px; padding: 3px 6px;">
+                    <!-- الصف الأول المدمج: العنوان + الألوان والسمك والخلفية + الصفحات والتصدير والعرض في سطر واحد رشيق -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; min-height: 26px;">
+                        <!-- العنوان المدمج وحالة الحفظ -->
+                        <div style="display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; background: #ffffff; border: 1px solid #dbeafe; border-radius: 7px; padding: 2px 6px;">
+                            <span style="width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; box-shadow: 0 1px 3px rgba(37,99,235,0.22);">📐</span>
+                            <span style="color: #1e3a8a; font-size: 0.76rem; font-weight: 900; white-space: nowrap;">السبورة</span>
+                            <span id="whiteboardPersistBadge" style="font-size: 0.58rem; background: #ecfdf5; color: #047857; padding: 0 5px; border-radius: 4px; font-weight: 800; border: 1px solid #a7f3d0; white-space: nowrap;" title="حفظ فوري وتلقائي للرسومات في قاعدة بيانات IndexedDB عند كل حركة">✓ محفوظ</span>
+                            <span id="whiteboardPdfActiveBadge" style="display: none; font-size: 0.58rem; background: #e0f2fe; color: #0369a1; padding: 0 5px; border-radius: 4px; font-weight: 800; border: 1px solid #bae6fd; white-space: nowrap;">📄 PDF</span>
                         </div>
 
-                        <!-- الألوان + السمك + الخلفية -->
-                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 8px;">
+                        <!-- كبسولة الألوان + السمك + الخلفية المدمجة -->
+                        <div style="display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 2px 6px;">
                             <!-- الألوان -->
-                            <div style="display: flex; align-items: center; gap: 4px;">
-                                <button type="button" onclick="window.setBoardColor('#1e3a8a')" class="board-color-btn active" data-color="#1e3a8a" style="width: 18px; height: 18px; border-radius: 50%; background: #1e3a8a; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="أزرق ملكي"></button>
-                                <button type="button" onclick="window.setBoardColor('#2563eb')" class="board-color-btn" data-color="#2563eb" style="width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="أزرق ساطع"></button>
-                                <button type="button" onclick="window.setBoardColor('#dc2626')" class="board-color-btn" data-color="#dc2626" style="width: 18px; height: 18px; border-radius: 50%; background: #dc2626; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="أحمر"></button>
-                                <button type="button" onclick="window.setBoardColor('#16a34a')" class="board-color-btn" data-color="#16a34a" style="width: 18px; height: 18px; border-radius: 50%; background: #16a34a; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="أخضر"></button>
-                                <button type="button" onclick="window.setBoardColor('#7c3aed')" class="board-color-btn" data-color="#7c3aed" style="width: 18px; height: 18px; border-radius: 50%; background: #7c3aed; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="بنفسجي"></button>
-                                <button type="button" onclick="window.setBoardColor('#ea580c')" class="board-color-btn" data-color="#ea580c" style="width: 18px; height: 18px; border-radius: 50%; background: #ea580c; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="برتقالي"></button>
-                                <button type="button" onclick="window.setBoardColor('#eab308')" class="board-color-btn" data-color="#eab308" style="width: 18px; height: 18px; border-radius: 50%; background: #eab308; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="أصفر فسفوري"></button>
-                                <button type="button" onclick="window.setBoardColor('#0f172a')" class="board-color-btn" data-color="#0f172a" style="width: 18px; height: 18px; border-radius: 50%; background: #0f172a; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer;" title="أسود"></button>
-                                <button type="button" onclick="window.setBoardColor('#ffffff')" class="board-color-btn" data-color="#ffffff" style="width: 18px; height: 18px; border-radius: 50%; background: #ffffff; border: 1.5px solid #94a3b8; cursor: pointer;" title="أبيض"></button>
-                                <input type="color" id="whiteboardCustomColorPicker" value="#1e3a8a" oninput="window.setBoardColor(this.value)" style="width: 20px; height: 20px; border: none; padding: 0; background: transparent; cursor: pointer;" title="لون مخصص">
+                            <div style="display: inline-flex; align-items: center; gap: 3px;">
+                                <button type="button" onclick="window.setBoardColor('#1e3a8a')" class="board-color-btn active" data-color="#1e3a8a" style="width: 15px; height: 15px; border-radius: 50%; background: #1e3a8a; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="أزرق ملكي"></button>
+                                <button type="button" onclick="window.setBoardColor('#2563eb')" class="board-color-btn" data-color="#2563eb" style="width: 15px; height: 15px; border-radius: 50%; background: #2563eb; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="أزرق ساطع"></button>
+                                <button type="button" onclick="window.setBoardColor('#dc2626')" class="board-color-btn" data-color="#dc2626" style="width: 15px; height: 15px; border-radius: 50%; background: #dc2626; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="أحمر"></button>
+                                <button type="button" onclick="window.setBoardColor('#16a34a')" class="board-color-btn" data-color="#16a34a" style="width: 15px; height: 15px; border-radius: 50%; background: #16a34a; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="أخضر"></button>
+                                <button type="button" onclick="window.setBoardColor('#7c3aed')" class="board-color-btn" data-color="#7c3aed" style="width: 15px; height: 15px; border-radius: 50%; background: #7c3aed; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="بنفسجي"></button>
+                                <button type="button" onclick="window.setBoardColor('#ea580c')" class="board-color-btn" data-color="#ea580c" style="width: 15px; height: 15px; border-radius: 50%; background: #ea580c; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="برتقالي"></button>
+                                <button type="button" onclick="window.setBoardColor('#eab308')" class="board-color-btn" data-color="#eab308" style="width: 15px; height: 15px; border-radius: 50%; background: #eab308; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="أصفر فسفوري"></button>
+                                <button type="button" onclick="window.setBoardColor('#0f172a')" class="board-color-btn" data-color="#0f172a" style="width: 15px; height: 15px; border-radius: 50%; background: #0f172a; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; padding: 0;" title="أسود"></button>
+                                <button type="button" onclick="window.setBoardColor('#ffffff')" class="board-color-btn" data-color="#ffffff" style="width: 15px; height: 15px; border-radius: 50%; background: #ffffff; border: 1.5px solid #94a3b8; cursor: pointer; padding: 0;" title="أبيض"></button>
+                                <input type="color" id="whiteboardCustomColorPicker" value="#1e3a8a" oninput="window.setBoardColor(this.value)" style="width: 17px; height: 17px; border: none; padding: 0; background: transparent; cursor: pointer;" title="لون مخصص">
                             </div>
 
-                            <div style="height: 16px; width: 1px; background: #cbd5e1;"></div>
+                            <div style="height: 14px; width: 1px; background: #cbd5e1;"></div>
 
                             <!-- سمك الخط -->
-                            <div style="display: flex; align-items: center; gap: 4px;">
-                                <button type="button" onclick="window.setBoardSize(2)" class="board-size-btn btn-secondary" data-size="2" style="padding: 1px 5px; font-size: 0.66rem; font-weight: bold;" title="سمك رفيع">2</button>
-                                <button type="button" onclick="window.setBoardSize(4)" class="board-size-btn btn-secondary" data-size="4" style="padding: 1px 5px; font-size: 0.66rem; font-weight: bold;" title="سمك متوسط">4</button>
-                                <button type="button" onclick="window.setBoardSize(8)" class="board-size-btn btn-secondary" data-size="8" style="padding: 1px 5px; font-size: 0.66rem; font-weight: bold;" title="سمك عريض">8</button>
-                                <input type="range" id="whiteboardSizeSlider" min="1" max="24" value="3" oninput="window.setBoardSize(this.value)" style="width: 55px; accent-color: #2563eb; cursor: pointer;" title="سمك القلم والممحاة">
-                                <span id="whiteboardSizeBadge" style="font-size: 0.68rem; font-weight: 800; color: #1e3a8a; min-width: 24px;">3px</span>
+                            <div style="display: inline-flex; align-items: center; gap: 2px;">
+                                <button type="button" onclick="window.setBoardSize(2)" class="board-size-btn btn-secondary" data-size="2" style="padding: 0 4px; height: 19px; font-size: 0.62rem; font-weight: 800;" title="سمك رفيع">2</button>
+                                <button type="button" onclick="window.setBoardSize(4)" class="board-size-btn btn-secondary" data-size="4" style="padding: 0 4px; height: 19px; font-size: 0.62rem; font-weight: 800;" title="سمك متوسط">4</button>
+                                <button type="button" onclick="window.setBoardSize(8)" class="board-size-btn btn-secondary" data-size="8" style="padding: 0 4px; height: 19px; font-size: 0.62rem; font-weight: 800;" title="سمك عريض">8</button>
+                                <input type="range" id="whiteboardSizeSlider" min="1" max="24" value="3" oninput="window.setBoardSize(this.value)" style="width: 44px; accent-color: #2563eb; cursor: pointer;" title="سمك القلم والممحاة">
+                                <span id="whiteboardSizeBadge" style="font-size: 0.62rem; font-weight: 800; color: #1e3a8a; min-width: 20px;">3px</span>
                             </div>
 
-                            <div style="height: 16px; width: 1px; background: #cbd5e1;"></div>
+                            <div style="height: 14px; width: 1px; background: #cbd5e1;"></div>
 
                             <!-- خلفية السبورة -->
-                            <div style="display: flex; align-items: center; gap: 3px;">
-                                <button type="button" onclick="window.setBoardBg('grid')" class="board-bg-btn active" data-bg="grid" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="شبكة تربيعية متعامدة">📐</button>
-                                <button type="button" onclick="window.setBoardBg('seyes')" class="board-bg-btn" data-bg="seyes" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="دفتر مدرسي مغربي (Seyes Grands Carreaux)">📓</button>
-                                <button type="button" onclick="window.setBoardBg('dots')" class="board-bg-btn" data-bg="dots" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة منقطة">⠿</button>
-                                <button type="button" onclick="window.setBoardBg('isometric')" class="board-bg-btn" data-bg="isometric" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="شبكة الهندسة الفضائية المتقايسة (3D Isometric Grid)">🧊</button>
-                                <button type="button" onclick="window.setBoardBg('white')" class="board-bg-btn" data-bg="white" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة بيضاء">⚪</button>
-                                <button type="button" onclick="window.setBoardBg('green')" class="board-bg-btn" data-bg="green" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة خضراء كلاسيكية">🟢</button>
-                                <button type="button" onclick="window.setBoardBg('dark')" class="board-bg-btn" data-bg="dark" style="padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة داكنة عالية التباين">⚫</button>
+                            <div style="display: inline-flex; align-items: center; gap: 2px;">
+                                <button type="button" onclick="window.setBoardBg('grid')" class="board-bg-btn active" data-bg="grid" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="شبكة تربيعية متعامدة">📐</button>
+                                <button type="button" onclick="window.setBoardBg('seyes')" class="board-bg-btn" data-bg="seyes" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="دفتر مدرسي مغربي (Seyes Grands Carreaux)">📓</button>
+                                <button type="button" onclick="window.setBoardBg('dots')" class="board-bg-btn" data-bg="dots" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة منقطة">⠿</button>
+                                <button type="button" onclick="window.setBoardBg('isometric')" class="board-bg-btn" data-bg="isometric" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="شبكة الهندسة الفضائية المتقايسة (3D Isometric Grid)">🧊</button>
+                                <button type="button" onclick="window.setBoardBg('white')" class="board-bg-btn" data-bg="white" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة بيضاء">⚪</button>
+                                <button type="button" onclick="window.setBoardBg('green')" class="board-bg-btn" data-bg="green" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة خضراء كلاسيكية">🟢</button>
+                                <button type="button" onclick="window.setBoardBg('dark')" class="board-bg-btn" data-bg="dark" style="padding: 1px 4px; border-radius: 4px; font-size: 0.64rem; font-weight: 700; border: 1px solid #cbd5e1; background: #fff;" title="سبورة داكنة عالية التباين">⚫</button>
                             </div>
                         </div>
 
-                        <!-- العمليات الأساسية وإدارة الصفحات والبث -->
-                        <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-                            <button type="button" onclick="window.triggerWhiteboardPdfImport()" class="btn-primary" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: none; padding: 4px 9px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="استيراد ملف PDF من الحاسوب">
-                                <span>📄 فتح PDF</span>
+                        <!-- كبسولة الملفات والصفحات والتصدير والعرض المدمجة -->
+                        <div style="display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; flex-shrink: 0;">
+                            <button type="button" onclick="window.triggerWhiteboardPdfImport()" class="btn-primary" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: none; padding: 2px 7px; height: 22px; font-size: 0.66rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;" title="استيراد ملف PDF من الحاسوب">
+                                <span>📄 PDF</span>
                             </button>
                             <input type="file" id="whiteboardPdfInput" accept="application/pdf,.pdf" style="display: none;" onchange="window.handleWhiteboardPdfFile(event)">
 
-                            <button type="button" onclick="window.loadSampleMathPdfWorksheet()" class="btn-secondary" style="background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer;" title="نموذج فرض محروس / تمارين جاهز">
+                            <button type="button" onclick="window.loadSampleMathPdfWorksheet()" class="btn-secondary" style="background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; padding: 2px 6px; height: 22px; font-size: 0.66rem; font-weight: 800; border-radius: 5px; cursor: pointer; white-space: nowrap;" title="نموذج فرض محروس / تمارين جاهز">
                                 <span>📝 نموذج</span>
                             </button>
 
-                            <button type="button" onclick="window.openLibraryPdfForWhiteboard()" class="btn-secondary" style="background: #faf5ff; border: 1px solid #d8b4fe; color: #6d28d9; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer;" title="فتح ملف PDF من الخزانة">
+                            <button type="button" onclick="window.openLibraryPdfForWhiteboard()" class="btn-secondary" style="background: #faf5ff; border: 1px solid #d8b4fe; color: #6d28d9; padding: 2px 6px; height: 22px; font-size: 0.66rem; font-weight: 800; border-radius: 5px; cursor: pointer; white-space: nowrap;" title="فتح ملف PDF من الخزانة">
                                 <span>📚 الخزانة</span>
                             </button>
 
-                            <div style="display: inline-flex; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 1px 5px; gap: 3px;">
-                                <button type="button" onclick="window.toggleFreehandPagesDrawer()" id="btnToggleFreehandPages" style="background: #dbeafe; color: #1e40af; border: none; border-radius: 4px; padding: 1px 6px; cursor: pointer; font-weight: 800; font-size: 0.68rem;" title="إظهار/إخفاء مصغرات صفحات السبورة وإعادة ترتيبها">🗂️</button>
-                                <button type="button" onclick="window.prevBoardPage()" style="background: none; border: none; cursor: pointer; font-size: 0.74rem; font-weight: bold; color: #1d4ed8;" title="الصفحة السابقة">◀</button>
-                                <span id="boardPageIndicator" style="font-size: 0.7rem; font-weight: 800; color: #1d4ed8;">1/1</span>
-                                <button type="button" onclick="window.nextBoardPage()" style="background: none; border: none; cursor: pointer; font-size: 0.74rem; font-weight: bold; color: #1d4ed8;" title="الصفحة التالية">▶</button>
-                                <button type="button" onclick="window.addBoardPage()" style="background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 1px 5px; cursor: pointer; font-weight: 800; font-size: 0.68rem;" title="إضافة صفحة جديدة فارغة">+</button>
-                                <button type="button" onclick="window.duplicateBoardPage()" style="background: #0284c7; color: #fff; border: none; border-radius: 4px; padding: 1px 5px; cursor: pointer; font-weight: 800; font-size: 0.66rem;" title="مضاعفة/نسخ الصفحة الحالية للحل بطريقة ثانية">⧉</button>
-                                <button type="button" onclick="window.deleteBoardPage()" style="background: #e11d48; color: #fff; border: none; border-radius: 4px; padding: 1px 5px; cursor: pointer; font-weight: 800; font-size: 0.66rem;" title="حذف الصفحة الحالية">−</button>
+                            <div style="display: inline-flex; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 5px; padding: 1px 4px; height: 22px; gap: 2px; box-sizing: border-box;">
+                                <button type="button" onclick="window.toggleFreehandPagesDrawer()" id="btnToggleFreehandPages" style="background: #dbeafe; color: #1e40af; border: none; border-radius: 4px; padding: 0 4px; height: 18px; cursor: pointer; font-weight: 800; font-size: 0.64rem;" title="إظهار/إخفاء مصغرات صفحات السبورة وإعادة ترتيبها">🗂️</button>
+                                <button type="button" onclick="window.prevBoardPage()" style="background: none; border: none; cursor: pointer; font-size: 0.68rem; font-weight: bold; color: #1d4ed8; padding: 0 2px;" title="الصفحة السابقة">◀</button>
+                                <span id="boardPageIndicator" style="font-size: 0.65rem; font-weight: 800; color: #1d4ed8;">1/1</span>
+                                <button type="button" onclick="window.nextBoardPage()" style="background: none; border: none; cursor: pointer; font-size: 0.68rem; font-weight: bold; color: #1d4ed8; padding: 0 2px;" title="الصفحة التالية">▶</button>
+                                <button type="button" onclick="window.addBoardPage()" style="background: #2563eb; color: #fff; border: none; border-radius: 3px; padding: 0 4px; height: 17px; cursor: pointer; font-weight: 800; font-size: 0.64rem;" title="إضافة صفحة جديدة فارغة">+</button>
+                                <button type="button" onclick="window.duplicateBoardPage()" style="background: #0284c7; color: #fff; border: none; border-radius: 3px; padding: 0 4px; height: 17px; cursor: pointer; font-weight: 800; font-size: 0.62rem;" title="مضاعفة/نسخ الصفحة الحالية للحل بطريقة ثانية">⧉</button>
+                                <button type="button" onclick="window.deleteBoardPage()" style="background: #e11d48; color: #fff; border: none; border-radius: 3px; padding: 0 4px; height: 17px; cursor: pointer; font-weight: 800; font-size: 0.62rem;" title="حذف الصفحة الحالية">−</button>
                             </div>
 
-                            <button type="button" onclick="window.undoBoard()" class="btn-secondary" style="padding: 4px 7px; font-size: 0.72rem; font-weight: 800;" title="تراجع (Ctrl+Z)">↩️</button>
-                            <button type="button" onclick="window.redoBoard()" class="btn-secondary" style="padding: 4px 7px; font-size: 0.72rem; font-weight: 800;" title="إعادة (Ctrl+Y)">↪️</button>
-                            <button type="button" onclick="window.clearBoard()" class="btn-secondary" style="background: #fee2e2; color: #dc2626; border-color: #fca5a5; padding: 4px 8px; font-size: 0.72rem; font-weight: 800;" title="مسح رسومات الصفحة الحالية">🗑️</button>
-                            <button type="button" onclick="window.exportBoardImage()" class="btn-primary" style="background: linear-gradient(135deg, #059669, #047857); padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px;" title="حفظ كصورة PNG">💾 صورة</button>
-                            <button type="button" id="btnExportAllBoardPdf" onclick="window.exportAllWhiteboardPagesToPDF()" class="btn-primary" style="background: linear-gradient(135deg, #0284c7, #1d4ed8); padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px;" title="تصدير دفتر السبورة الكامل (جميع الصفحات) كملف PDF واحد متعدد الصفحات">📑 PDF شامل</button>
-                            <button type="button" id="btnPrintAnnotatedPdf" onclick="window.printAnnotatedWhiteboardPages()" class="btn-primary" style="background: linear-gradient(135deg, #4f46e5, #4338ca); padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px;" title="طباعة السبورة أو صفحات الـ PDF مع الحلول">🖨️ طباعة</button>
+                            <div style="display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 3px; height: 22px; gap: 2px; box-sizing: border-box;">
+                                <button type="button" onclick="window.undoBoard()" class="btn-secondary" style="padding: 0 4px; height: 18px; border: none; background: transparent; font-size: 0.68rem; font-weight: 800;" title="تراجع (Ctrl+Z)">↩️</button>
+                                <button type="button" onclick="window.redoBoard()" class="btn-secondary" style="padding: 0 4px; height: 18px; border: none; background: transparent; font-size: 0.68rem; font-weight: 800;" title="إعادة (Ctrl+Y)">↪️</button>
+                                <button type="button" onclick="window.clearBoard()" class="btn-secondary" style="background: #fee2e2; color: #dc2626; border: none; border-radius: 3px; padding: 0 4px; height: 18px; font-size: 0.66rem; font-weight: 800;" title="مسح رسومات الصفحة الحالية">🗑️</button>
+                            </div>
 
-                            <button type="button" id="btnToggleBoardSplitMode" onclick="window.toggleWhiteboardSplitMode()" class="btn-secondary" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="وضع السبورة المقسمة: عرض نص التمرين أو وثيقة المرجع بجانب مساحة الحل">
-                                <span>🪟 تقسيم السبورة</span>
+                            <button type="button" onclick="window.exportBoardImage()" class="btn-primary" style="background: linear-gradient(135deg, #059669, #047857); padding: 2px 6px; height: 22px; font-size: 0.65rem; font-weight: 800; border-radius: 5px; white-space: nowrap;" title="حفظ كصورة PNG">💾 صورة</button>
+                            <button type="button" id="btnExportAllBoardPdf" onclick="window.exportAllWhiteboardPagesToPDF()" class="btn-primary" style="background: linear-gradient(135deg, #0284c7, #1d4ed8); padding: 2px 6px; height: 22px; font-size: 0.65rem; font-weight: 800; border-radius: 5px; white-space: nowrap;" title="تصدير دفتر السبورة الكامل (جميع الصفحات) كملف PDF واحد متعدد الصفحات">📑 PDF شامل</button>
+                            <button type="button" id="btnPrintAnnotatedPdf" onclick="window.printAnnotatedWhiteboardPages()" class="btn-primary" style="background: linear-gradient(135deg, #4f46e5, #4338ca); padding: 2px 6px; height: 22px; font-size: 0.65rem; font-weight: 800; border-radius: 5px; white-space: nowrap;" title="طباعة السبورة أو صفحات الـ PDF مع الحلول">🖨️ طباعة</button>
+
+                            <button type="button" id="btnToggleBoardSplitMode" onclick="window.toggleWhiteboardSplitMode()" class="btn-secondary" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 2px 6px; height: 22px; font-size: 0.65rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="وضع السبورة المقسمة: عرض نص التمرين أو وثيقة المرجع بجانب مساحة الحل">
+                                <span>🪟 تقسيم</span>
                             </button>
 
-                            <button type="button" id="btnToggleLeftToolsDock" onclick="window.toggleLeftToolsDock()" class="btn-secondary" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="طي / إظهار شريط الأدوات الجانبي لتوسيع السبورة">
-                                <span>◀ طي الأدوات</span>
+                            <button type="button" id="btnToggleLeftToolsDock" onclick="window.toggleLeftToolsDock()" class="btn-secondary" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 2px 6px; height: 22px; font-size: 0.65rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="طي / إظهار شريط الأدوات الجانبي لتوسيع السبورة">
+                                <span>◀ الأدوات</span>
                             </button>
 
-                            <button type="button" id="btnToggleBoardZenMode" onclick="window.toggleWhiteboardZenMode()" class="btn-secondary" style="background: #ecfeff; border: 1px solid #67e8f9; color: #0e7490; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="وضع البث الصافي (إخفاء شريط الاستوديو لتوسيع مساحة العرض أثناء مشاركة الشاشة)">
+                            <button type="button" id="btnToggleBoardZenMode" onclick="window.toggleWhiteboardZenMode()" class="btn-secondary" style="background: #ecfeff; border: 1px solid #67e8f9; color: #0e7490; padding: 2px 6px; height: 22px; font-size: 0.65rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="وضع البث الصافي (إخفاء/إظهار شريط الاستوديو المدمج لتوسيع مساحة العرض أثناء مشاركة الشاشة)">
                                 <span>📺 بث صافي</span>
                             </button>
 
-                            <button type="button" id="btnWhiteboardFullscreen" onclick="window.toggleWhiteboardFullscreen()" class="btn-secondary" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; padding: 4px 8px; font-size: 0.72rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="ملء الشاشة (Esc للخروج)">
-                                <span id="whiteboardFullscreenIcon" data-lucide="maximize" data-size="13"></span>
+                            <button type="button" id="btnWhiteboardFullscreen" onclick="window.toggleWhiteboardFullscreen()" class="btn-secondary" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; padding: 2px 6px; height: 22px; font-size: 0.66rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;" title="ملء الشاشة (Esc للخروج)">
+                                <span id="whiteboardFullscreenIcon" data-lucide="maximize" data-size="12"></span>
                                 <span id="whiteboardFullscreenLabel">⛶</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- الصف الثاني: استوديو التدريس عن بعد والتقويم التفاعلي (قابل للإخفاء في وضع البث الصافي) -->
-                    <div id="whiteboardRemoteStudioBar" style="display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px;">
-                        <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-                            <span style="font-size: 0.68rem; font-weight: 800; color: #475569; padding-left: 4px;">🎓 استوديو الحصة عن بعد:</span>
-                            <div style="display: inline-flex; align-items: stretch; border: 1px solid #86efac; border-radius: 6px; overflow: hidden; background: #f0fdf4;">
-                                <button type="button" onclick="window.openLessonHeaderModal ? window.openLessonHeaderModal() : window.insertCurrentLessonHeaderOnBoard()" class="btn-secondary" style="background: #f0fdf4; border: none; color: #166534; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="فتح استوديو تخصيص وإدراج ترويسة الدرس (متزامنة مع دفتر النصوص والمقرر الرسمي)">
+                    <!-- الصف الثاني المدمج: شريط استوديو الحصة عن بعد والتقويم التفاعلي في سطر واحد مضغوط ومتكامل مع الشريط الأول -->
+                    <div id="whiteboardRemoteStudioBar" style="display: flex; align-items: center; justify-content: space-between; gap: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-top: 1px dashed #cbd5e1; padding: 3px 2px 1px 2px; min-height: 24px;">
+                        <div style="display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; flex-shrink: 0;">
+                            <span style="font-size: 0.63rem; font-weight: 900; color: #1e3a8a; background: #dbeafe; border: 1px solid #93c5fd; border-radius: 5px; padding: 1px 5px; white-space: nowrap;">🎓 الاستوديو:</span>
+                            <div style="display: inline-flex; align-items: stretch; border: 1px solid #86efac; border-radius: 5px; overflow: hidden; background: #f0fdf4; height: 21px;">
+                                <button type="button" onclick="window.openLessonHeaderModal ? window.openLessonHeaderModal() : window.insertCurrentLessonHeaderOnBoard()" class="btn-secondary" style="background: #f0fdf4; border: none; color: #166534; padding: 1px 6px; font-size: 0.64rem; font-weight: 800; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="فتح استوديو تخصيص وإدراج ترويسة الدرس (متزامنة مع دفتر النصوص والمقرر الرسمي)">
                                     <span>📌 ترويسة الدرس</span>
                                 </button>
-                                <button type="button" onclick="window.insertCurrentLessonHeaderOnBoard()" class="btn-secondary" style="background: #dcfce7; border: none; border-right: 1px solid #86efac; color: #15803d; padding: 3px 6px; font-size: 0.7rem; font-weight: 800; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center;" title="إدراج فوري ومباشر لترويسة الدرس الحالي أعلى السبورة دون نافذة">
+                                <button type="button" onclick="window.insertCurrentLessonHeaderOnBoard()" class="btn-secondary" style="background: #dcfce7; border: none; border-right: 1px solid #86efac; color: #15803d; padding: 1px 5px; font-size: 0.64rem; font-weight: 800; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center;" title="إدراج فوري ومباشر لترويسة الدرس الحالي أعلى السبورة دون نافذة">
                                     <span>⚡</span>
                                 </button>
                             </div>
-                            <button type="button" onclick="window.toggleBoardExerciseTimer()" class="btn-secondary" style="background: #fefce8; border: 1px solid #fde047; color: #854d0e; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="مؤقت إنجاز التمرين التطبيقي على السبورة">
-                                <span>⏱️ مؤقت تمرين</span>
+                            <button type="button" onclick="window.toggleBoardExerciseTimer()" class="btn-secondary" style="background: #fefce8; border: 1px solid #fde047; color: #854d0e; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="مؤقت إنجاز التمرين التطبيقي على السبورة">
+                                <span>⏱️ مؤقت</span>
                             </button>
-                            <button type="button" id="btnToggleBoardCurtain" onclick="window.toggleBoardCurtain()" class="btn-secondary" style="background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="ستار الإخفاء التدريجي لكشف الحلول خطوة بخطوة">
-                                <span>🎭 ستار الإخفاء</span>
+                            <button type="button" id="btnToggleBoardCurtain" onclick="window.toggleBoardCurtain()" class="btn-secondary" style="background: #f0f9ff; border: 1px solid #7dd3fc; color: #0369a1; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="ستار الإخفاء التدريجي لكشف الحلول خطوة بخطوة">
+                                <span>🎭 ستار</span>
                             </button>
-                            <button type="button" id="btnToggleSpotlightTop" onclick="window.setBoardTool(window.getBoardCurrentTool && window.getBoardCurrentTool() === 'spotlight' ? 'pen' : 'spotlight')" class="btn-secondary" style="background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="مصباح التركيز التفاعلي (تظليل الشاشة وإضاءة موضع الشرح فقط)">
-                                <span>🔦 بقعة التركيز</span>
+                            <button type="button" id="btnToggleSpotlightTop" onclick="window.setBoardTool(window.getBoardCurrentTool && window.getBoardCurrentTool() === 'spotlight' ? 'pen' : 'spotlight')" class="btn-secondary" style="background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="مصباح التركيز التفاعلي (تظليل الشاشة وإضاءة موضع الشرح فقط)">
+                                <span>🔦 تركيز</span>
                             </button>
-                            <button type="button" onclick="window.toggleBoardCalculatorWidget()" class="btn-secondary" style="background: #eef2ff; border: 1px solid #a5b4fc; color: #3730a3; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="فتح حاسبة علمية عائمة أثناء الشرح المباشر مع لصق النتيجة على السبورة">
-                                <span>🧮 حاسبة علمية</span>
+                            <button type="button" onclick="window.toggleBoardCalculatorWidget()" class="btn-secondary" style="background: #eef2ff; border: 1px solid #a5b4fc; color: #3730a3; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="فتح حاسبة علمية عائمة أثناء الشرح المباشر مع لصق النتيجة على السبورة">
+                                <span>🧮 حاسبة</span>
                             </button>
-                            <button type="button" onclick="window.openMathQuickQuizModal()" class="btn-secondary" style="background: #fdf2f8; border: 1px solid #f472b6; color: #9d174d; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="رائز المكتسبات القبلية والتقويم التكويني السريع (بدون احتساب في النقط)">
+                            <button type="button" onclick="window.openMathQuickQuizModal()" class="btn-secondary" style="background: #fdf2f8; border: 1px solid #f472b6; color: #9d174d; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="رائز المكتسبات القبلية والتقويم التكويني السريع (بدون احتساب في النقط)">
                                 <span>⚡ رائز قبلي</span>
                             </button>
-                            <button type="button" onclick="window.drawBlankVariationTableOnBoard && window.drawBlankVariationTableOnBoard()" class="btn-secondary" style="background: #f0fdfa; border: 1px solid #5eead4; color: #0f766e; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إدراج قالب جدول الإشارة والتغيرات فارغ مباشرة على السبورة للملء بالقلم">
-                                <span>📊 قالب جدول التغيرات</span>
+                            <button type="button" onclick="window.drawBlankVariationTableOnBoard && window.drawBlankVariationTableOnBoard()" class="btn-secondary" style="background: #f0fdfa; border: 1px solid #5eead4; color: #0f766e; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="إدراج قالب جدول الإشارة والتغيرات فارغ مباشرة على السبورة للملء بالقلم">
+                                <span>📊 جدول التغيرات</span>
                             </button>
-                            <button type="button" onclick="window.toggleClassroomPrivacyMode && window.toggleClassroomPrivacyMode()" class="btn-secondary" style="background: #f8fafc; border: 1px solid #94a3b8; color: #0f172a; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="تفعيل/إيقاف تمويه أسماء التلاميذ وأرقام مسار عند العرض على السبورة (القانون 09-08)">
-                                <span>🛡️ خصوصية 09-08</span>
+                            <button type="button" onclick="window.toggleClassroomPrivacyMode && window.toggleClassroomPrivacyMode()" class="btn-secondary" style="background: #f8fafc; border: 1px solid #94a3b8; color: #0f172a; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="تفعيل/إيقاف تمويه أسماء التلاميذ وأرقام مسار عند العرض على السبورة (القانون 09-08)">
+                                <span>🛡️ 09-08</span>
                             </button>
                         </div>
 
-                        <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-                            <button type="button" id="btnToggleProofRecord" onclick="window.toggleProofRecording()" class="btn-secondary" style="background: #faf5ff; border: 1px solid #d8b4fe; color: #6d28d9; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل البرهان الرياضي وإعادة تشغيله خطوة بخطوة">
-                                <span id="proofRecordDot" style="width: 7px; height: 7px; border-radius: 50%; background: #6d28d9; display: inline-block;"></span>
-                                <span id="btnProofRecordLabel">⏺️ تسجيل برهان</span>
+                        <div style="display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; flex-shrink: 0;">
+                            <button type="button" id="btnToggleProofRecord" onclick="window.toggleProofRecording()" class="btn-secondary" style="background: #faf5ff; border: 1px solid #d8b4fe; color: #6d28d9; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;" title="تسجيل البرهان الرياضي وإعادة تشغيله خطوة بخطوة">
+                                <span id="proofRecordDot" style="width: 6px; height: 6px; border-radius: 50%; background: #6d28d9; display: inline-block;"></span>
+                                <span id="btnProofRecordLabel">⏺️ برهان</span>
                             </button>
-                            <button type="button" id="btnToggleBoardVideoRec" onclick="window.toggleBoardVideoRecorder()" class="btn-secondary" style="background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تسجيل فيديو وصوت للحصة مباشرة من السبورة">
-                                <span id="boardVideoRecDot" style="width: 7px; height: 7px; border-radius: 50%; background: #dc2626; display: inline-block;"></span>
-                                <span id="btnBoardVideoRecLabel">🎥 تسجيل فيديو</span>
+                            <button type="button" id="btnToggleBoardVideoRec" onclick="window.toggleBoardVideoRecorder()" class="btn-secondary" style="background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;" title="تسجيل فيديو وصوت للحصة مباشرة من السبورة">
+                                <span id="boardVideoRecDot" style="width: 6px; height: 6px; border-radius: 50%; background: #dc2626; display: inline-block;"></span>
+                                <span id="btnBoardVideoRecLabel">🎥 فيديو</span>
                             </button>
-                            <button type="button" onclick="window.openBoardLiveShareModal()" class="btn-secondary" style="background: #eef2ff; border: 1px solid #a5b4fc; color: #3730a3; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="مشاركة السبورة وحلول التمارين مع التلاميذ عبر QR">
+                            <button type="button" onclick="window.openBoardLiveShareModal()" class="btn-secondary" style="background: #eef2ff; border: 1px solid #a5b4fc; color: #3730a3; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="مشاركة السبورة وحلول التمارين مع التلاميذ عبر QR">
                                 <span>📡 مشاركة QR</span>
                             </button>
-                            <button type="button" onclick="window.openHomeworkCorrectionModal()" class="btn-secondary" style="background: #ecfdf5; border: 1px solid #6ee7b7; color: #047857; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="تصحيح الفروض المنزلية مع أختام التقييم">
-                                <span>📝 تصحيح الفروض</span>
+                            <button type="button" onclick="window.openHomeworkCorrectionModal()" class="btn-secondary" style="background: #ecfdf5; border: 1px solid #6ee7b7; color: #047857; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="تصحيح الفروض المنزلية مع أختام التقييم">
+                                <span>📝 تصحيح</span>
                             </button>
-                            <button type="button" onclick="window.openStudentCallModal()" class="btn-secondary" style="background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="استدعاء تلميذ للسبورة التشاركية">
-                                <span>👥 استدعاء تلميذ</span>
+                            <button type="button" onclick="window.openStudentCallModal()" class="btn-secondary" style="background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="استدعاء تلميذ للسبورة التشاركية">
+                                <span>👥 استدعاء</span>
                             </button>
-                            <button type="button" onclick="window.saveBoardToLessonLog()" class="btn-secondary" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="ترحيل ملخص السبورة إلى دفتر النصوص">
+                            <button type="button" onclick="window.saveBoardToLessonLog()" class="btn-secondary" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="ترحيل ملخص السبورة إلى دفتر النصوص">
                                 <span>📓 لدفتر النصوص</span>
                             </button>
-                            <button type="button" onclick="window.openSaveBoardToLibraryModal()" class="btn-secondary" style="background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="حفظ اللوحة والحلول في المكتبة الرقمية">
+                            <button type="button" onclick="window.openSaveBoardToLibraryModal()" class="btn-secondary" style="background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="حفظ اللوحة والحلول في المكتبة الرقمية">
                                 <span>📚 للمكتبة</span>
                             </button>
-                            <button type="button" onclick="window.openAttachBoardToTutoringModal()" class="btn-secondary" style="background: #f0fdfa; border: 1px solid #5eead4; color: #0f766e; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="إرفاق السبورة بسجل تلميذ أو فوج في الدعم الخصوصي">
+                            <button type="button" onclick="window.openAttachBoardToTutoringModal()" class="btn-secondary" style="background: #f0fdfa; border: 1px solid #5eead4; color: #0f766e; padding: 1px 6px; height: 21px; font-size: 0.64rem; font-weight: 800; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;" title="إرفاق السبورة بسجل تلميذ أو فوج في الدعم الخصوصي">
                                 <span>🎓 للدعم</span>
                             </button>
                         </div>
@@ -8310,10 +8309,10 @@
 
                 <!-- 3. منطقة العمل الرئيسية: مصغرات PDF + مساحة السبورة + شريط الأدوات على يسار السبورة -->
                 <!-- في واجهة RTL، العنصر الأول يظهر يميناً والعنصر الأخير يظهر على يسار السبورة -->
-                <div id="whiteboardWorkspaceWrapper" style="display: flex; flex-direction: row; gap: 8px; width: 100%; min-height: 620px; flex: 1; position: relative; align-items: stretch;">
+                <div id="whiteboardWorkspaceWrapper" style="display: flex; flex-direction: row; gap: 6px; width: 100%; min-height: 675px; flex: 1; position: relative; align-items: stretch;">
 
                     <!-- الشريط الجانبي لمصغرات صفحات PDF (يظهر عند تفعيله مع مستند PDF) -->
-                    <div id="whiteboardPdfThumbnailsPanel" style="display: none; width: 145px; min-width: 145px; max-height: 640px; overflow-y: auto; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px; flex-direction: column; gap: 6px; box-sizing: border-box;">
+                    <div id="whiteboardPdfThumbnailsPanel" style="display: none; width: 145px; min-width: 145px; max-height: 700px; overflow-y: auto; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px; flex-direction: column; gap: 6px; box-sizing: border-box;">
                         <div style="font-size: 0.72rem; font-weight: 800; color: #1e3a8a; text-align: center; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0;">
                             📑 صفحات PDF
                         </div>
@@ -8321,7 +8320,7 @@
                     </div>
 
                     <!-- درج مصغرات صفحات السبورة الحرة (إعادة الترتيب / التنقل / الحذف) -->
-                    <div id="whiteboardFreehandPagesPanel" style="display: none; width: 155px; min-width: 155px; max-height: 640px; overflow-y: auto; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 6px; flex-direction: column; gap: 6px; box-sizing: border-box;">
+                    <div id="whiteboardFreehandPagesPanel" style="display: none; width: 155px; min-width: 155px; max-height: 700px; overflow-y: auto; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 6px; flex-direction: column; gap: 6px; box-sizing: border-box;">
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 800; color: #1e3a8a; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0;">
                             <span>🗂️ صفحات السبورة</span>
                             <button type="button" onclick="window.toggleFreehandPagesDrawer(false)" style="background: none; border: none; cursor: pointer; font-size: 0.75rem; color: #64748b;">✕</button>
@@ -8330,7 +8329,7 @@
                     </div>
 
                     <!-- ركن السبورة المقسمة: عرض نص التمرين أو وثيقة المرجع الثابتة بجانب مساحة الحل (#whiteboardSplitExercisePane) -->
-                    <div id="whiteboardSplitExercisePane" style="display: none; width: 37%; min-width: 280px; max-width: 500px; height: 640px; background: #f8fafc; border: 2px solid #3b82f6; border-radius: 12px; flex-direction: column; overflow: hidden; box-shadow: 0 4px 16px rgba(37,99,235,0.1); box-sizing: border-box;">
+                    <div id="whiteboardSplitExercisePane" style="display: none; width: 37%; min-width: 280px; max-width: 500px; height: calc(100vh - 145px); min-height: 675px; background: #f8fafc; border: 2px solid #3b82f6; border-radius: 12px; flex-direction: column; overflow: hidden; box-shadow: 0 4px 16px rgba(37,99,235,0.1); box-sizing: border-box;">
                         <!-- شريط عنوان ركن التمرين -->
                         <div style="background: linear-gradient(90deg, #1e3a8a, #2563eb); color: #ffffff; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
                             <div style="display: flex; align-items: center; gap: 6px;">
@@ -8396,7 +8395,7 @@ f(x) = x - 1 + ln(x) / x
                     </div>
 
                     <!-- مساحة الرسم والسبورة التفاعلية (طبقة الخلفية/PDF + طبقة الرسم + طبقة الأدوات الهندسية) -->
-                    <div id="whiteboardCanvasContainer" style="position: relative; width: 100%; height: 640px; min-height: 560px; flex: 1; border: 2px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #ffffff; box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);">
+                    <div id="whiteboardCanvasContainer" style="position: relative; width: 100%; height: calc(100vh - 145px); min-height: 675px; flex: 1; border: 2px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #ffffff; box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);">
                         <!-- طبقة الخلفية وملف الـ PDF (لا تتأثر بالممحاة) -->
                         <canvas id="whiteboardBgCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;"></canvas>
                         <!-- طبقة الرسم والتأشير التفاعلي للأستاذ -->
