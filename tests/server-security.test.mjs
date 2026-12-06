@@ -138,6 +138,10 @@ test('print and preview sheets escape imported names, notes, titles and lesson n
   assert.ok(read('resources.js').includes('<b style="color: #1e293b;">${window.escapeHtml(item.driveFolderName)}</b>'), 'Drive folder names must be escaped');
   assert.ok(read('interactive-teaching.js').includes('${window.escapeHtml(trends.summaryString)}'), 'absence trend summary (contains the class name) must be escaped');
   assert.ok(read('tutoring-advanced.js').includes("openTutoringGroupSessionModal('${window.escapeJsAttr(slot.group)}'"), 'tutoring group handlers must JS-escape the group');
+  assert.ok(appSrc.includes('tier.students.map(s => `${window.escapeHtml(s.student.name)} ('), 'remediation plan must escape student names');
+  for (const v of ['pYear', 'schoolYear', 'academicYear']) {
+    assert.ok(!new RegExp(`(الموسم الدراسي|السنة الدراسية|الموسم): (<strong[^>]*>)?\\$\\{${v}\\}`).test(appSrc + read('secondary-math-curriculum.js')), `school year (${v}) must be escaped in print headers`);
+  }
 });
 
 test('Gmail cloud-sync auth checks token audience and blocks PIN takeover', () => {
