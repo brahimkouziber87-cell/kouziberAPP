@@ -3706,10 +3706,10 @@
                 deltaHtml = `<span style="font-size:0.68rem; font-weight:800; color:${up ? '#15803d' : '#dc2626'}; background:${up ? '#dcfce7' : '#fee2e2'}; padding:1px 6px; border-radius:4px;">${up ? '+' : ''}${item.delta} ${up ? '↑' : '↓'}</span>`;
             }
             return `
-                <button type="button" onclick="const sel=document.getElementById('examReportNumber'); if(sel){sel.value='${item.examNumber}'; window.loadOrBuildReportForForm();}"
+                <button type="button" onclick="const sel=document.getElementById('examReportNumber'); if(sel){sel.value='${window.escapeJsAttr(item.examNumber)}'; window.loadOrBuildReportForForm();}"
                     style="text-align:right; background:${isCurrent ? '#eff6ff' : '#f8fafc'}; border:${isCurrent ? '2px solid #2563eb' : '1px solid #cbd5e1'}; border-radius:8px; padding:7px 10px; cursor:pointer; display:flex; flex-direction:column; gap:3px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                        <strong style="font-size:0.78rem; color:#1e3a8a;">الفرض ${item.examNumber} (F${item.examNumber})</strong>
+                        <strong style="font-size:0.78rem; color:#1e3a8a;">الفرض ${window.escapeHtml(item.examNumber)} (F${window.escapeHtml(item.examNumber)})</strong>
                         ${deltaHtml}
                     </div>
                     <div style="font-size:0.86rem; font-weight:900; color:${hasData ? (item.avgMark >= 10 ? '#15803d' : '#dc2626') : '#94a3b8'};">

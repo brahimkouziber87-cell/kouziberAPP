@@ -1,3 +1,7 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * pedagogical-roadmap.js
  * منظومة المسار البيداغوجي والتسلسل الزمني التفاعلي للمحطات التعليمية الكبرى
@@ -745,7 +749,7 @@
                             ${nextUpcoming ? nextUpcoming.ms.title : 'نهاية المحطات المبرمجة'}
                         </div>
                         <div style="font-size: 0.72rem; color: #93c5fd; margin-top: 4px; font-weight: 700;">
-                            ${nextUpcoming ? `${nextUpcoming.eval.statusBadge} (${nextUpcoming.ms.startDate})` : '-'}
+                            ${nextUpcoming ? `${nextUpcoming.eval.statusBadge} (${window.escapeHtml(nextUpcoming.ms.startDate)})` : '-'}
                         </div>
                     </div>
 
@@ -913,8 +917,8 @@
                                                 <input type="checkbox" onchange="toggleMilestoneCompletion('${ms.id}', event)" ${evalState.isCompleted ? 'checked' : ''} style="width: 17px; height: 17px; accent-color: #059669; cursor: pointer;" title="تبديل حالة الإنجاز">
                                             </td>
                                             <td style="padding: 10px 12px; font-weight: 700; color: #1e293b; font-family: monospace, sans-serif; font-size: 0.8rem;">
-                                                <div>📅 ${ms.startDate}</div>
-                                                ${ms.endDate && ms.endDate !== ms.startDate ? `<div style="color: #64748b; font-size: 0.74rem;">إلى ${ms.endDate}</div>` : ''}
+                                                <div>📅 ${window.escapeHtml(ms.startDate)}</div>
+                                                ${ms.endDate && ms.endDate !== ms.startDate ? `<div style="color: #64748b; font-size: 0.74rem;">إلى ${window.escapeHtml(ms.endDate)}</div>` : ''}
                                             </td>
                                             <td style="padding: 10px 12px;">
                                                 <span style="background: ${catMeta.bg}; color: ${catMeta.color}; border: 1px solid ${catMeta.border}; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; white-space: nowrap;">
@@ -955,7 +959,7 @@
                                             </td>
                                             <td style="padding: 10px 12px; text-align: center;">
                                                 <div style="display: flex; gap: 4px; justify-content: center;">
-                                                    <button type="button" onclick="window.navigateToMonthlyCalendarDate && window.navigateToMonthlyCalendarDate('${ms.startDate}')" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;" title="عرض في التقويم الشهري">
+                                                    <button type="button" onclick="window.navigateToMonthlyCalendarDate && window.navigateToMonthlyCalendarDate('${window.escapeJsAttr(ms.startDate)}')" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; cursor: pointer;" title="عرض في التقويم الشهري">
                                                         📅 الشهري
                                                     </button>
                                                     <button type="button" onclick="window.openEditAcademicMilestoneModal('${ms.id}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 4px 7px; border-radius: 6px; cursor: pointer;" title="تعديل">
@@ -1009,8 +1013,8 @@
                                                 <!-- بادج التاريخ -->
                                                 <span style="background: #0f172a; color: #ffffff; font-size: 0.78rem; font-weight: 800; font-family: monospace, sans-serif; padding: 3px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;">
                                                     <span data-lucide="calendar" data-size="13" style="color: #38bdf8;"></span>
-                                                    <span>${ms.startDate}</span>
-                                                    ${ms.endDate && ms.endDate !== ms.startDate ? `<span style="color: #94a3b8;">إلى ${ms.endDate}</span>` : ''}
+                                                    <span>${window.escapeHtml(ms.startDate)}</span>
+                                                    ${ms.endDate && ms.endDate !== ms.startDate ? `<span style="color: #94a3b8;">إلى ${window.escapeHtml(ms.endDate)}</span>` : ''}
                                                 </span>
 
                                                 <!-- بادج الصنف التربوي -->
@@ -1098,7 +1102,7 @@
                                                     </button>
                                                 ` : ''}
 
-                                                <button type="button" onclick="window.navigateToMonthlyCalendarDate && window.navigateToMonthlyCalendarDate('${ms.startDate}')" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 0.74rem; font-weight: 800; padding: 5px 9px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="فتح موقع هذه المحطة في التقويم الشهري">
+                                                <button type="button" onclick="window.navigateToMonthlyCalendarDate && window.navigateToMonthlyCalendarDate('${window.escapeJsAttr(ms.startDate)}')" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 0.74rem; font-weight: 800; padding: 5px 9px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;" title="فتح موقع هذه المحطة في التقويم الشهري">
                                                     <span>📅 التقويم الشهري</span>
                                                 </button>
 

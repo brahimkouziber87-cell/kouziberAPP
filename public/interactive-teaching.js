@@ -1,5 +1,6 @@
 /* escape-fallback */ if (typeof window !== 'undefined') {
     if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 /**
  * interactive-teaching.js
@@ -470,7 +471,7 @@
                         <span style="color: #ea580c; font-size: 1.25rem; line-height: 1;">📊</span>
                         <div style="flex: 1;">
                             <div style="font-size: 0.86rem; font-weight: 800; color: #9a3412; line-height: 1.5;">
-                                ${trends.summaryString}
+                                ${window.escapeHtml(trends.summaryString)}
                             </div>
                             <div style="display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap;">
                                 <span style="background: #ffffff; color: #c2410c; border: 1px solid #fdba74; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">
@@ -2108,7 +2109,7 @@
 
     function escapeQuotes(str) {
         if (!str) return '';
-        return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return window.escapeJsAttr(str);
     }
 
     // التهيئة التلقائية عند تحميل الصفحة (فقط إذا كانت لوحة القيادة مرئية)

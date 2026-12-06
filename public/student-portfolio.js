@@ -2125,11 +2125,11 @@
                 rowsHtml += `
                     <tr style="border-bottom: 1px solid #f1f5f9;">
                         <td style="padding: 10px 12px; font-weight: 700; color: #64748b; text-align: center;">${i + 1}</td>
-                        <td style="padding: 10px 12px; font-weight: 800; color: #0f172a;">${item.date}</td>
+                        <td style="padding: 10px 12px; font-weight: 800; color: #0f172a;">${window.escapeHtml(item.date)}</td>
                         <td style="padding: 10px 12px; font-size: 0.82rem; color: #334155;">${item.session || 'حصة عادية'}</td>
                         <td style="padding: 10px 12px; text-align: center;">
                             <span style="font-size: 0.74rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; ${badgeStyle}">
-                                ${item.status} ${item.duration > 0 ? `(${item.duration}س)` : ''}
+                                ${item.status} ${item.duration > 0 ? `(${window.escapeHtml(item.duration)}س)` : ''}
                             </span>
                         </td>
                         <td style="padding: 10px 12px; font-size: 0.8rem; color: #475569;">
@@ -2259,7 +2259,7 @@
                             الحالة السلوكية والانضباط الصفي:
                         </h4>
                         <div style="font-size: 0.84rem; color: #334155; line-height: 1.6;">
-                            الحالة الحالية: <strong style="color: #4f46e5;">${beh.status}</strong>
+                            الحالة الحالية: <strong style="color: #4f46e5;">${window.escapeHtml(beh.status)}</strong>
                             ${beh.note ? `<div style="background: #f8fafc; padding: 8px 10px; border-radius: 6px; margin-top: 6px; border: 1px solid #e2e8f0; font-size: 0.8rem; color: #1e293b;">"${escapeHtml(beh.note)}"</div>` : ''}
                         </div>
                     </div>

@@ -1,3 +1,6 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * ============================================================================
  * محرك المعادلات والصيغ الرياضية (LaTeX / KaTeX) المدمج لدفتر النصوص
@@ -685,10 +688,10 @@
                     </div>
                 </div>
                 <div style="display:flex; gap:6px; justify-content:flex-end;">
-                    <button type="button" onclick="window.loadFormulaBankLatex('${item.id}')" style="padding:4px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-size:0.71rem; font-weight:700; cursor:pointer;">
+                    <button type="button" onclick="window.loadFormulaBankLatex('${window.escapeJsAttr(item.id)}')" style="padding:4px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-size:0.71rem; font-weight:700; cursor:pointer;">
                         ✏️ تحميل المعادلة للمحرر
                     </button>
-                    <button type="button" onclick="window.insertFormulaBankSnippetIntoLessonLog('${item.id}')" style="padding:4px 10px; border-radius:6px; border:none; background:#4f46e5; color:#ffffff; font-size:0.71rem; font-weight:800; cursor:pointer;">
+                    <button type="button" onclick="window.insertFormulaBankSnippetIntoLessonLog('${window.escapeJsAttr(item.id)}')" style="padding:4px 10px; border-radius:6px; border:none; background:#4f46e5; color:#ffffff; font-size:0.71rem; font-weight:800; cursor:pointer;">
                         ➕ إدراج النص والصيغة في الدفتر
                     </button>
                 </div>

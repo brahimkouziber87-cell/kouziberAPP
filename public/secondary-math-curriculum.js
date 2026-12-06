@@ -1,3 +1,7 @@
+/* escape-fallback */ if (typeof window !== 'undefined') {
+    if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 /**
  * Moroccan Secondary Qualifying Mathematics Annual Curriculum Module
  * التوزيع السنوي الرسمي لمقرر مادة الرياضيات - السلك الثانوي التأهيلي
@@ -3305,9 +3309,9 @@
                         <td style="width: 40%; vertical-align: top; font-size: 11px;">
                             المملكة المغربية<br>
                             وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل<br>
-                            ${pAcademy}<br>
-                            ${pDirectorate}<br>
-                            <strong>${pSchool}</strong>
+                            ${window.escapeHtml(pAcademy)}<br>
+                            ${window.escapeHtml(pDirectorate)}<br>
+                            <strong>${window.escapeHtml(pSchool)}</strong>
                         </td>
                         <td style="width: 20%; text-align: center; vertical-align: middle;">
                             ${typeof window.getDualLogosHTML === 'function' ? `<div style="margin-bottom: 4px;">${window.getDualLogosHTML('print')}</div>` : ''}
@@ -4166,7 +4170,7 @@
                         <div>
                             <h3 style="margin:0; font-size:1.08rem; font-weight:800;">المقرر الوزاري الرسمي لمادة الرياضيات — التعبئة الذكية لدفتر النصوص</h3>
                             <div style="font-size:0.78rem; opacity:0.92; font-variant-numeric:tabular-nums;">
-                                المستوى: <strong>${level.name}</strong> ${cls ? `(القسم: ${cls})` : ''} · ${level.weeklyHours || '-'}س/أسبوع · المعامل: ${level.coefficient || '-'} · ${level.examsPerSemester || 3} فروض/دورة (${level.examDuration || 2}س)
+                                المستوى: <strong>${level.name}</strong> ${cls ? `(القسم: ${window.escapeHtml(cls)})` : ''} · ${level.weeklyHours || '-'}س/أسبوع · المعامل: ${level.coefficient || '-'} · ${level.examsPerSemester || 3} فروض/دورة (${level.examDuration || 2}س)
                             </div>
                         </div>
                     </div>

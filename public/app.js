@@ -3952,7 +3952,7 @@
                                 class="class-color-swatch-dot ${isSelected ? 'active' : ''}"
                                 style="background: ${preset.hex};"
                                 title="${preset.name} (${preset.hex})"
-                                onclick="onClassColorSwatchClick('${cls}', '${preset.hex}')">
+                                onclick="onClassColorSwatchClick('${window.escapeJsAttr(cls)}', '${preset.hex}')">
                         </button>
                     `;
                 });
@@ -3960,15 +3960,15 @@
                 card.innerHTML = `
                     <div class="class-color-info">
                         <div>
-                            <div class="class-color-name">${cls}</div>
+                            <div class="class-color-name">${window.escapeHtml(cls)}</div>
                             <div class="class-color-student-count">${window.arCount ? window.arCount(studentCount, 'student') : studentCount + ' تلميذ'}</div>
                         </div>
                     </div>
 
                     <div class="class-color-preview-wrapper">
-                        <span id="classColorPreview_${cls}" class="class-color-badge" style="background: ${currentTheme.bg}; color: ${window.escapeHtml(currentTheme.text)}; border: 1px solid ${currentTheme.border}; border-right: 4px solid ${currentTheme.solid};">
+                        <span id="classColorPreview_${window.escapeHtml(cls)}" class="class-color-badge" style="background: ${currentTheme.bg}; color: ${window.escapeHtml(currentTheme.text)}; border: 1px solid ${currentTheme.border}; border-right: 4px solid ${currentTheme.solid};">
                             <span class="class-color-dot" style="background: ${currentTheme.solid};"></span>
-                            ${cls}
+                            ${window.escapeHtml(cls)}
                         </span>
                     </div>
 
@@ -3979,13 +3979,13 @@
 
                         <div class="class-color-picker-input-wrap">
                             <input type="color"
-                                   id="color_class_${cls}"
+                                   id="color_class_${window.escapeHtml(cls)}"
                                    value="${currentTheme.solid}"
                                    class="class-color-picker-input"
                                    title="اختيار لون مخصص للقسم"
-                                   onchange="onClassColorInputChange('${cls}', this.value)"
-                                   oninput="onClassColorInputChange('${cls}', this.value)">
-                            <span id="classColorHex_${cls}" class="class-color-hex-label">${currentTheme.solid}</span>
+                                   onchange="onClassColorInputChange('${window.escapeJsAttr(cls)}', this.value)"
+                                   oninput="onClassColorInputChange('${window.escapeJsAttr(cls)}', this.value)">
+                            <span id="classColorHex_${window.escapeHtml(cls)}" class="class-color-hex-label">${currentTheme.solid}</span>
                         </div>
                     </div>
                 `;
@@ -4333,7 +4333,7 @@
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px;">
                                 <span style="font-weight: 800; font-size: 0.84rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                     <span style="font-size: 0.72rem; color: #64748b; margin-left: 4px;">#${std.order}</span>
-                                    ${std.name}
+                                    ${window.escapeHtml(std.name)}
                                 </span>
                                 <span style="font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 9999px; background: ${theme.solid}; color: #ffffff; white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                                     ${std.status}
@@ -4883,7 +4883,7 @@
                 </tr>
             `).join('');
 
-            const safeCls = escapeHtml(className).replace(/'/g, "\\'");
+            const safeCls = window.escapeJsAttr(className);
             modal.innerHTML = `
                 <div style="background:#fff; border-radius:14px; max-width:620px; width:100%; max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 35px rgba(0,0,0,0.25);">
                     <div style="padding:14px 18px; background:linear-gradient(135deg,#1e3a8a,#312e81); color:#fff; display:flex; justify-content:space-between; align-items:center;">
@@ -4980,7 +4980,7 @@
                 const analysis = getClassArchiveAnalysis(c);
                 const count = analysis.studentsCount;
                 const isOld = isArchived && analysis && analysis.isOlderThanOneSeason;
-                const safeCAttr = escapeHtml(c).replace(/'/g, "\\'");
+                const safeCAttr = window.escapeJsAttr(c);
 
                 html += `
                     <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid ${isArchived ? (isOld ? '#fca5a5' : 'var(--border)') : '#bfdbfe'}; border-radius: 8px; background: ${isArchived ? (isOld ? '#fff5f5' : '#f8fafc') : '#eff6ff'}; transition: all 0.2s; gap: 8px; flex-wrap: wrap;">
@@ -5124,10 +5124,10 @@
                 html += `
                     <label style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.borderColor='#cbd5e1'" onmouseout="this.style.borderColor='#e2e8f0'">
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <input type="checkbox" class="purge-class-cb" value="${cand.className}" checked onchange="onPurgeCheckboxChange()" style="width: 16px; height: 16px; cursor: pointer; accent-color: #dc2626;">
+                            <input type="checkbox" class="purge-class-cb" value="${window.escapeHtml(cand.className)}" checked onchange="onPurgeCheckboxChange()" style="width: 16px; height: 16px; cursor: pointer; accent-color: #dc2626;">
                             <div>
                                 <div style="font-weight: 700; font-size: 0.84rem; color: #0f172a; display: flex; align-items: center; gap: 6px;">
-                                    <span>${cand.className}</span>
+                                    <span>${window.escapeHtml(cand.className)}</span>
                                     <span style="font-size: 0.68rem; padding: 1px 6px; background: #fee2e2; color: #991b1b; border-radius: 4px; font-weight: 600;">${cand.season}</span>
                                 </div>
                                 <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">
@@ -5136,7 +5136,7 @@
                             </div>
                         </div>
                         <div style="font-size: 0.7rem; color: #dc2626; font-weight: 600; text-align: left;">
-                            ${cand.reason}
+                            ${window.escapeHtml(cand.reason)}
                         </div>
                     </label>
                 `;
@@ -6565,7 +6565,7 @@
                 totalScheduledHours += scheduledHours;
                 totalExamsPerSem += examsCount;
 
-                const safeCls = escapeHtml(cls).replace(/'/g, "\\'");
+                const safeCls = window.escapeJsAttr(cls);
                 const matchStatus = scheduledHours === 0
                     ? `<span style="background:#f1f5f9; color:#64748b; padding:3px 8px; border-radius:999px; font-size:0.72rem; font-weight:700;">غير مبرمج بالجدول (0/${weeklyHours}س)</span>`
                     : (scheduledHours === weeklyHours
@@ -6750,7 +6750,7 @@
             // Provide haptic feedback if available on mobile
             if (navigator.vibrate) navigator.vibrate(50);
 
-            document.getElementById('qaStudentName').innerHTML = '<span class="ui-icon">' + lucideIcon('user', {size: 14}) + '</span> ' + stdName;
+            document.getElementById('qaStudentName').innerHTML = '<span class="ui-icon">' + lucideIcon('user', {size: 14}) + '</span> ' + window.escapeHtml(stdName);
 
             const btnReport = document.getElementById('qaBtnReport');
             const btnPortfolio = document.getElementById('qaBtnPortfolio');
@@ -6974,7 +6974,7 @@
                         const exCnt = getExamsCountForClass(cls);
                         const coefVal = getSubjectCoefForClass(cls);
                         const hrsText = scheduledH > 0 ? `${scheduledH}/${officialH}س` : `${officialH}س رسمية`;
-                        chipsHtml += `<span class="tutoring-chip" onclick="openAllClassesCurriculumModal()" style="cursor:pointer; background:${col.bg}; border:1px solid ${col.border}; border-right:3px solid ${col.solid || col.border}; color:${window.escapeHtml(col.text)}; font-weight:700;" title="اضغط لمعاينة وتعديل الحصص والفروض والمعاملات"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${col.solid || col.text}; margin-left:4px;"></span>${cls} (${hrsText} • ${exCnt}ف • م${coefVal})</span>`;
+                        chipsHtml += `<span class="tutoring-chip" onclick="openAllClassesCurriculumModal()" style="cursor:pointer; background:${col.bg}; border:1px solid ${col.border}; border-right:3px solid ${col.solid || col.border}; color:${window.escapeHtml(col.text)}; font-weight:700;" title="اضغط لمعاينة وتعديل الحصص والفروض والمعاملات"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${col.solid || col.text}; margin-left:4px;"></span>${window.escapeHtml(cls)} (${hrsText} • ${exCnt}ف • م${coefVal})</span>`;
                     });
                     ttClassHoursDistribution.innerHTML = chipsHtml;
                 }
@@ -7137,15 +7137,15 @@
             }
 
             const col = useColors ? getHashColor(className) : { bg: '#ffffff', border: '#cbd5e1', text: '#0f172a', solid: '#94a3b8' };
-            const typeBadge = type ? '<span style="font-size:0.68rem; background:#f1f5f9; color:#475569; padding:1px 5px; border-radius:4px; font-weight:bold;">' + type + '</span>' : '';
-            const noteHtml = note ? '<div style="font-size:0.7rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + note + '">' + note + '</div>' : '';
+            const typeBadge = type ? '<span style="font-size:0.68rem; background:#f1f5f9; color:#475569; padding:1px 5px; border-radius:4px; font-weight:bold;">' + window.escapeHtml(type) + '</span>' : '';
+            const noteHtml = note ? '<div style="font-size:0.7rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + window.escapeHtml(note) + '">' + window.escapeHtml(note) + '</div>' : '';
 
             return '<td class="tt-matrix-cell" data-day="' + day + '" data-slot="' + slotKey + '" ondragover="window.onTimetableDragOver(event)" ondragleave="window.onTimetableDragLeave(event)" ondrop="window.onTimetableDrop(event, \'' + day + '\', \'' + slotKey + '\')">' +
-                '<div class="tt-matrix-slot-card" draggable="true" data-day="' + day + '" data-slot="' + slotKey + '" data-class="' + className + '" ondragstart="window.onTimetableDragStart(event, \'' + day + '\', \'' + slotKey + '\')" ondragend="window.onTimetableDragEnd(event)" style="background:' + col.bg + '; border:1px solid ' + col.border + '; border-right:4px solid ' + (col.solid || col.border) + '; cursor:grab;" onclick="jumpToDayEdit(\'' + day + '\')" title="اسحب هذه الحصة لإفلاتها في توقيت أو يوم آخر لتغيير الموعد وتحديث التقويم فوراً">' +
+                '<div class="tt-matrix-slot-card" draggable="true" data-day="' + day + '" data-slot="' + slotKey + '" data-class="' + window.escapeHtml(className) + '" ondragstart="window.onTimetableDragStart(event, \'' + day + '\', \'' + slotKey + '\')" ondragend="window.onTimetableDragEnd(event)" style="background:' + col.bg + '; border:1px solid ' + col.border + '; border-right:4px solid ' + (col.solid || col.border) + '; cursor:grab;" onclick="jumpToDayEdit(\'' + day + '\')" title="اسحب هذه الحصة لإفلاتها في توقيت أو يوم آخر لتغيير الموعد وتحديث التقويم فوراً">' +
                     '<div style="display:flex; justify-content:space-between; align-items:center;">' +
                         '<span style="font-weight:800; font-size:0.95rem; color:' + col.text + '; display:inline-flex; align-items:center; gap:5px;">' +
                             '<span style="width:7px; height:7px; border-radius:50%; background:' + (col.solid || col.text) + '; display:inline-block; flex-shrink:0;"></span>' +
-                            className +
+                            window.escapeHtml(className) +
                         '</span>' +
                         '<span style="font-size:0.72rem; font-weight:bold; background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:4px; color:' + col.text + ';">' + hours + ' س</span>' +
                     '</div>' +
@@ -7438,7 +7438,7 @@
             <${'html'} dir="rtl" lang="ar">
             <${'head'}>
                 <meta charset="UTF-8">
-                <title>جدول الحصص الأسبوعي الرسمي - ${pName}</title>
+                <title>جدول الحصص الأسبوعي الرسمي - ${window.escapeHtml(pName)}</title>
                 <style>
                     @page { size: A4 landscape; margin: 0 !important; }
                     body { font-family: 'Cairo', 'Tajawal', sans-serif; color: #0f172a; margin: 0 !important; padding: 10mm !important; direction: rtl; }
@@ -7471,8 +7471,8 @@
                     <div class="header-side" style="text-align: right;">
                         <strong style="font-size: 0.95rem; color: #0f172a;">المملكة المغربية</strong><br>
                         <span style="color: #1e3a8a; font-weight: 800;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</span><br>
-                        <span>${pAcademy}</span><br>
-                        <span>${pDirectorate}</span>
+                        <span>${window.escapeHtml(pAcademy)}</span><br>
+                        <span>${window.escapeHtml(pDirectorate)}</span>
                     </div>
                     <div class="header-title">
                         <h2>جدول الحصص الأسبوعي للأستاذ(ة)</h2>
@@ -7482,8 +7482,8 @@
                         <div style="margin-bottom: 5px;">
                             ${typeof getDualLogosHTML === 'function' ? getDualLogosHTML({ size: 42 }) : ''}
                         </div>
-                        <strong>المؤسسة:</strong> <span style="color: #1e3a8a;">${pSchool}</span><br>
-                        <strong>الأستاذ(ة):</strong> ${pName}<br>
+                        <strong>المؤسسة:</strong> <span style="color: #1e3a8a;">${window.escapeHtml(pSchool)}</span><br>
+                        <strong>الأستاذ(ة):</strong> ${window.escapeHtml(pName)}<br>
                         <strong>المادة:</strong> الرياضيات (Mathématiques)<br>
                         <strong>الغلاف الساعي الإجمالي:</strong> <span style="color: #15803d; font-weight: 900;">${window.arCount ? window.arCount(totalWeeklyHours, 'hour') : totalWeeklyHours + ' ساعة'}</span>
                     </div>
@@ -7593,7 +7593,7 @@
 
             Object.keys(classHoursMap).sort().forEach(cls => {
                 printHtml += `<tr>
-                    <td style="font-weight:bold;">${cls}</td>
+                    <td style="font-weight:bold;">${window.escapeHtml(cls)}</td>
                     <td>${classHoursMap[cls]} ساعة</td>
                     <td>القاعة المخصصة</td>
                 </tr>`;
@@ -7690,7 +7690,7 @@
 
             if (!className) return '<td style="color:#cbd5e1; font-size:0.75rem;">-</td>';
             return '<td style="background:#f8fafc;">' +
-                '<div class="slot-class">' + className + '</div>' +
+                '<div class="slot-class">' + window.escapeHtml(className) + '</div>' +
                 '<div class="slot-details">(' + hours + ' س' + (type ? ' - ' + type : '') + ')</div>' +
             '</td>';
         }
@@ -11421,8 +11421,8 @@
                 const doneCount = Math.max(0, totalStudents - missedCount);
 
                 const linkedRes = item.resourceId ? libList.find(r => r && String(r.id) === String(item.resourceId)) : null;
-                const safeId = String(item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                const safeRawId = String(item.rawId || item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeId = window.escapeJsAttr(String(item.id || ''));
+                const safeRawId = window.escapeJsAttr(String(item.rawId || item.id || ''));
                 const safeClass = String(className).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
                 const div = document.createElement('div');
@@ -11770,7 +11770,7 @@
                                         </div>
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 6px;">
-                                        <button type="button" class="btn-primary" onclick="switchTab('notes'); document.getElementById('notesClassSelect').value = '${className}'; onNotesClassChange();" style="background: ${alertColor}; font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; width: auto; margin: 0;">التفاصيل</button>
+                                        <button type="button" class="btn-primary" onclick="switchTab('notes'); document.getElementById('notesClassSelect').value = '${window.escapeJsAttr(className)}'; onNotesClassChange();" style="background: ${alertColor}; font-size: 0.75rem; padding: 5px 10px; border-radius: 6px; width: auto; margin: 0;">التفاصيل</button>
                                         <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('agendaHw', '${alertId}', 'global', '${escapedTitle}')" title="إخفاء هذا التنبيه">
                                             <span>${lucideIcon('eyeoff', {size: 11})}</span> إخفاء
                                         </button>
@@ -13054,8 +13054,8 @@
 
                 const effectiveFu = note.followUpStatus || (dim.sentiment === 'alert' ? 'pending' : '');
                 const fuMeta = effectiveFu ? FOLLOW_UP_STATUS_META[effectiveFu] : null;
-                const safeClass = String(className).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                const safeNoteId = String(note.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeClass = window.escapeJsAttr(String(className));
+                const safeNoteId = window.escapeJsAttr(String(note.id));
                 const fuBadge = fuMeta
                     ? `<button type="button" onclick="cycleNoteFollowUpStatus('${safeClass}', '${safeNoteId}')" style="background:${fuMeta.bg}; color:${fuMeta.color}; border:1px solid ${fuMeta.border}; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800; cursor:pointer;" title="انقر لتغيير حالة المتابعة (قيد المتابعة / تم إشعار الولي / تمت المعالجة)">${window.escapeHtml(fuMeta.label)}</button>`
                     : '';
@@ -13246,7 +13246,7 @@
                 const item = document.createElement('div');
                 item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; background: white; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;';
                 item.innerHTML = `
-                    <span style="font-weight: 600; font-size: 0.9rem; color: #1e293b;">${cls}</span>
+                    <span style="font-weight: 600; font-size: 0.9rem; color: #1e293b;">${window.escapeHtml(cls)}</span>
                     <div style="display: flex; gap: 4px;">
                         <button type="button" onclick="moveClassManualOrder(${index}, -1)" ${index === 0 ? 'disabled style="opacity: 0.5"' : ''} style="background: none; border: none; cursor: pointer; color: #64748b; padding: 4px;">${lucideIcon('arrow-up', {size: 14})}</button>
                         <button type="button" onclick="moveClassManualOrder(${index}, 1)" ${index === classes.length - 1 ? 'disabled style="opacity: 0.5"' : ''} style="background: none; border: none; cursor: pointer; color: #64748b; padding: 4px;">${lucideIcon('arrow-down', {size: 14})}</button>
@@ -13578,7 +13578,7 @@
                 const accentColor = isSelected ? '#059669' : (s.isMorning ? '#0284c7' : '#4f46e5');
                 const badgeBg = isSelected ? '#dcfce7' : (s.isMorning ? '#e0f2fe' : '#eef2ff');
                 const badgeColor = isSelected ? '#166534' : (s.isMorning ? '#0369a1' : '#4338ca');
-                const roomBadge = s.room ? `<span style="font-size:0.7rem; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:700; white-space:nowrap;">قاعة ${s.room}</span>` : '';
+                const roomBadge = s.room ? `<span style="font-size:0.7rem; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:1px 6px; border-radius:5px; font-weight:700; white-space:nowrap;">قاعة ${window.escapeHtml(s.room)}</span>` : '';
                 const noteBadge = s.note ? `<span title="${s.note.replace(/"/g, '&quot;')}" style="font-size:0.7rem; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:1px 6px; border-radius:5px; font-weight:700; white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis;">${lucideIcon('filetext', {size: 10})} ${window.escapeHtml(s.note)}</span>` : '';
 
                 const box = document.createElement('div');
@@ -13602,17 +13602,17 @@
                 box.innerHTML = `
                     <div class="session-info" style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; overflow: hidden;">
                         <span style="font-size: 0.72rem; font-weight: 800; background: ${badgeBg}; color: ${badgeColor}; padding: 3px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;" dir="ltr">${s.time} - ${s.endTime}</span>
-                        <b style="font-size: 0.88rem; font-weight: 900; color: #0f172a; white-space: nowrap; flex-shrink: 0;">${s.className}</b>
+                        <b style="font-size: 0.88rem; font-weight: 900; color: #0f172a; white-space: nowrap; flex-shrink: 0;">${window.escapeHtml(s.className)}</b>
                         <span style="font-size: 0.72rem; font-weight: 800; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 1px 6px; border-radius: 5px; white-space: nowrap; flex-shrink: 0;">${s.hours} س</span>
                         ${roomBadge}
                         ${noteBadge}
                     </div>
                     <div style="display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;">
-                        <button type="button" class="btn-quick-sound" onclick="if (typeof triggerClassReminderSound === 'function') triggerClassReminderSound('${s.className}', '${s.time}', true);" title="تجربة رنين التنبيه الصوتي لهذه الحصة" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 7px; height: 30px; padding: 0 8px; margin: 0; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-weight: 800; white-space: nowrap; box-sizing: border-box;">
+                        <button type="button" class="btn-quick-sound" onclick="if (typeof triggerClassReminderSound === 'function') triggerClassReminderSound('${window.escapeJsAttr(s.className)}', '${s.time}', true);" title="تجربة رنين التنبيه الصوتي لهذه الحصة" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 7px; height: 30px; padding: 0 8px; margin: 0; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-weight: 800; white-space: nowrap; box-sizing: border-box;">
                             <span>${lucideIcon('bell', {size: 11})}</span>
                             <span>رنين</span>
                         </button>
-                        <button type="button" class="btn-quick-open" onclick="quickOpenSession('${s.className}', '${s.period}', ${s.hours})" style="background: ${isSelected ? '#059669' : 'linear-gradient(135deg, #0284c7, #0369a1)'}; color: #ffffff; border: none; border-radius: 7px; height: 30px; padding: 0 10px; margin: 0; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; box-sizing: border-box; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2);">
+                        <button type="button" class="btn-quick-open" onclick="quickOpenSession('${window.escapeJsAttr(s.className)}', '${s.period}', ${s.hours})" style="background: ${isSelected ? '#059669' : 'linear-gradient(135deg, #0284c7, #0369a1)'}; color: #ffffff; border: none; border-radius: 7px; height: 30px; padding: 0 10px; margin: 0; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; box-sizing: border-box; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2);">
                             <span>${isSelected ? '✓ مفتوحة' : 'فتح الحصة'}</span>
                             <span>${lucideIcon('arrowleft', {size: 11})}</span>
                         </button>
@@ -13765,14 +13765,14 @@
                 let summaryHtml = '';
                 [{c: m1_c, type: m1_type}, {c: m2_c, type: m2_type}, {c: m3_c, type: m3_type}].forEach((item, idx) => {
                     if(item.c) {
-                        let badge = item.type ? `<span style="background:#bfdbfe; color:#1d4ed8; padding:1px 4px; border-radius:3px; font-size:0.6rem; margin-right:4px;">${item.type}</span>` : '';
-                        summaryHtml += `<span style="background:#dbeafe; color:#1e40af; padding:3px 6px; border-radius:4px; font-size:0.7rem; margin-left:4px; display:inline-flex; align-items:center; margin-bottom:4px;">ص${idx+1}: ${item.c}${badge}</span>`;
+                        let badge = item.type ? `<span style="background:#bfdbfe; color:#1d4ed8; padding:1px 4px; border-radius:3px; font-size:0.6rem; margin-right:4px;">${window.escapeHtml(item.type)}</span>` : '';
+                        summaryHtml += `<span style="background:#dbeafe; color:#1e40af; padding:3px 6px; border-radius:4px; font-size:0.7rem; margin-left:4px; display:inline-flex; align-items:center; margin-bottom:4px;">ص${idx+1}: ${window.escapeHtml(item.c)}${badge}</span>`;
                     }
                 });
                 [{c: e1_c, type: e1_type}, {c: e2_c, type: e2_type}, {c: e3_c, type: e3_type}].forEach((item, idx) => {
                     if(item.c) {
-                        let badge = item.type ? `<span style="background:#fed7aa; color:#9a3412; padding:1px 4px; border-radius:3px; font-size:0.6rem; margin-right:4px;">${item.type}</span>` : '';
-                        summaryHtml += `<span style="background:#ffedd5; color:#c2410c; padding:3px 6px; border-radius:4px; font-size:0.7rem; margin-left:4px; display:inline-flex; align-items:center; margin-bottom:4px;">م${idx+1}: ${item.c}${badge}</span>`;
+                        let badge = item.type ? `<span style="background:#fed7aa; color:#9a3412; padding:1px 4px; border-radius:3px; font-size:0.6rem; margin-right:4px;">${window.escapeHtml(item.type)}</span>` : '';
+                        summaryHtml += `<span style="background:#ffedd5; color:#c2410c; padding:3px 6px; border-radius:4px; font-size:0.7rem; margin-left:4px; display:inline-flex; align-items:center; margin-bottom:4px;">م${idx+1}: ${window.escapeHtml(item.c)}${badge}</span>`;
                     }
                 });
                 if(!summaryHtml) summaryHtml = '<span style="color:#888; font-size:0.75rem;">لا توجد حصص مسجلة</span>';
@@ -15909,12 +15909,12 @@
                     <div style="background: #ffffff; border: 1.5px solid ${item.selected ? '#7dd3fc' : '#e2e8f0'}; border-radius: 12px; padding: 12px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); transition: all 0.2s;">
                         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                             <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px;">
-                                <input type="checkbox" onchange="toggleBatchClassSelection('${item.id}', this.checked)" ${isChecked} style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284c7;">
+                                <input type="checkbox" onchange="toggleBatchClassSelection('${window.escapeJsAttr(item.id)}', this.checked)" ${isChecked} style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284c7;">
 
                                 <div style="display: flex; flex-direction: column; gap: 2px;">
                                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                         <label style="font-size: 0.75rem; color: #64748b; font-weight: 700;">اسم القسم:</label>
-                                        <input type="text" value="${escapeHtml(item.className)}" onchange="updateBatchClassName('${item.id}', this.value)" style="padding: 4px 8px; border-radius: 6px; border: 1.5px solid #cbd5e1; font-weight: 800; font-size: 0.88rem; color: #0f172a; width: 150px;" title="يمكنك تعديل اسم القسم هنا">
+                                        <input type="text" value="${escapeHtml(item.className)}" onchange="updateBatchClassName('${window.escapeJsAttr(item.id)}', this.value)" style="padding: 4px 8px; border-radius: 6px; border: 1.5px solid #cbd5e1; font-weight: 800; font-size: 0.88rem; color: #0f172a; width: 150px;" title="يمكنك تعديل اسم القسم هنا">
                                         ${statusBadge}
                                     </div>
                                     <div style="font-size: 0.72rem; color: #64748b; display: flex; align-items: center; gap: 8px;">
@@ -15937,17 +15937,17 @@
                                     ⚖️ المعامل: ${item.coef || getSubjectCoefForClass(item.className)}
                                 </span>
 
-                                <select onchange="updateBatchClassExamCount('${item.id}', this.value)" style="padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 700; color: #334155; background: #ffffff;" title="نظام الفروض لهذا القسم">
+                                <select onchange="updateBatchClassExamCount('${window.escapeJsAttr(item.id)}', this.value)" style="padding: 4px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 700; color: #334155; background: #ffffff;" title="نظام الفروض لهذا القسم">
                                     <option value="2" ${item.examCount === 2 ? 'selected' : ''}>فرضان (2)</option>
                                     <option value="3" ${item.examCount === 3 ? 'selected' : ''}>3 فروض</option>
                                     <option value="4" ${item.examCount === 4 ? 'selected' : ''}>4 فروض (ع.رياضية)</option>
                                 </select>
 
-                                <button type="button" onclick="toggleBatchClassAccordion('${item.id}')" style="padding: 5px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: #1e293b; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                                <button type="button" onclick="toggleBatchClassAccordion('${window.escapeJsAttr(item.id)}')" style="padding: 5px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: #1e293b; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                                     <span>${item.isExpanded ? 'إخفاء اللائحة ▲' : 'معاينة التلاميذ (' + total + ') ▼'}</span>
                                 </button>
 
-                                <button type="button" onclick="removeBatchClass('${item.id}')" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px; display: flex; align-items: center;" title="حذف هذا القسم من قائمة الاستيراد">
+                                <button type="button" onclick="removeBatchClass('${window.escapeJsAttr(item.id)}')" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px; display: flex; align-items: center;" title="حذف هذا القسم من قائمة الاستيراد">
                                     <span data-lucide="trash-2" data-size="16"></span>
                                 </button>
                             </div>
@@ -16332,7 +16332,7 @@
                 let opts = `<option value="all">جميع الأقسام (${allCount})</option>`;
                 classes.forEach(c => {
                     const count = (db.classes[c] || []).length;
-                    opts += `<option value="${c}">${c} (${count})</option>`;
+                    opts += `<option value="${window.escapeHtml(c)}">${window.escapeHtml(c)} (${count})</option>`;
                 });
                 quickClassFilter.innerHTML = opts;
             }
@@ -18321,13 +18321,13 @@
                                 <div class="student-meta">
                                     <span>مسار: ${displayMassar}</span>
                                     ${birthDisplay ? `<span>• ${birthDisplay}</span>` : ''}
-                                    <button class="btn-primary" title="عرض التقرير السريع (نمط الشاشات الكبيرة)" onclick="showTabletReport('${className}', '${std.id}')" style="padding: 2px 6px; font-size: 0.65rem; background: var(--info); display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; margin-right: 6px;">
+                                    <button class="btn-primary" title="عرض التقرير السريع (نمط الشاشات الكبيرة)" onclick="showTabletReport('${window.escapeJsAttr(className)}', '${std.id}')" style="padding: 2px 6px; font-size: 0.65rem; background: var(--info); display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; margin-right: 6px;">
                                         <span class="ui-icon" style="margin:0;"><span data-lucide="layout-panel-left" data-size="10"></span></span> تقرير
                                     </button>
-                                    <button type="button" class="btn-portfolio-quick" title="فتح ملف الإنجاز الرقمي للتلميذ (تطور النتائج، سجل الغياب، والملاحظات السلوكية)" onclick="openStudentDigitalPortfolio('${className}', '${std.id}')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);">
+                                    <button type="button" class="btn-portfolio-quick" title="فتح ملف الإنجاز الرقمي للتلميذ (تطور النتائج، سجل الغياب، والملاحظات السلوكية)" onclick="openStudentDigitalPortfolio('${window.escapeJsAttr(className)}', '${std.id}')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);">
                                         <span class="ui-icon" style="margin:0;"><span data-lucide="folder-kanban" data-size="11"></span></span> ملف الإنجاز
                                     </button>
-                                    <button type="button" class="btn-student-wa-reminder" title="إرسال تذكير أو ملخص بيداغوجي ذكي بالذكاء الاصطناعي لولي الأمر عبر WhatsApp" onclick="openStudentWhatsAppReminderModal('${className}', '${std.id}', 'ai_absence')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: linear-gradient(135deg, #25d366, #059669); color: #ffffff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(37, 211, 102, 0.35);">
+                                    <button type="button" class="btn-student-wa-reminder" title="إرسال تذكير أو ملخص بيداغوجي ذكي بالذكاء الاصطناعي لولي الأمر عبر WhatsApp" onclick="openStudentWhatsAppReminderModal('${window.escapeJsAttr(className)}', '${std.id}', 'ai_absence')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: linear-gradient(135deg, #25d366, #059669); color: #ffffff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(37, 211, 102, 0.35);">
                                         <span class="ui-icon" style="margin:0;"><span data-lucide="message-circle" data-size="11"></span></span> ملخص واتساب (AI)
                                     </button>
                                 </div>
@@ -18335,7 +18335,7 @@
                             <div class="student-badges">
                                 ${totalHours > 0 ? `<span class="badge-hours">الغياب: ${totalHours} س</span>` : ''}
                                 ${totalMissedHw > 0 ? `<span class="badge-hw">إخلال بالواجب: ${totalMissedHw}</span>` : ''}
-                                <span class="badge-ai" onclick="openStudentWhatsAppReminderModal('${className}', '${std.id}', 'ai_absence')" style="background:${aiSummary.bg}; color:${aiSummary.color}; border:1px solid ${aiSummary.color}; cursor:pointer; font-size:0.75rem; padding:2px 6px; border-radius:12px; display:inline-flex; align-items:center; gap:3px;" title="انقر لتوليد ملخص بيداغوجي ذكي بالذكاء الاصطناعي لغياب التلميذ ومراسلة ولي الأمر عبر واتساب">
+                                <span class="badge-ai" onclick="openStudentWhatsAppReminderModal('${window.escapeJsAttr(className)}', '${std.id}', 'ai_absence')" style="background:${aiSummary.bg}; color:${aiSummary.color}; border:1px solid ${aiSummary.color}; cursor:pointer; font-size:0.75rem; padding:2px 6px; border-radius:12px; display:inline-flex; align-items:center; gap:3px;" title="انقر لتوليد ملخص بيداغوجي ذكي بالذكاء الاصطناعي لغياب التلميذ ومراسلة ولي الأمر عبر واتساب">
                                     ${lucideIcon(aiSummary.icon, {size: 11})} ${aiSummary.text}
                                 </span>
                             </div>
@@ -18355,11 +18355,11 @@
                             <span class="row-label">تقييم السلوك:</span>
                             <div class="behavior-btn-group">
                                 <button class="btn-behavior behavior-good ${behaviorData.status === 'منضبط' ? 'active' + (isBehaviorToggled ? ' just-toggled-btn' : '') : ''}"
-                                    ${isPresentationMode() ? 'disabled' : ''} onclick="setBehaviorStatus('${className}', '${std.id}', 'منضبط')"><span class="behavior-ico">${lucideIcon('smile', {size: 11})}</span> منضبط</button>
+                                    ${isPresentationMode() ? 'disabled' : ''} onclick="setBehaviorStatus('${window.escapeJsAttr(className)}', '${std.id}', 'منضبط')"><span class="behavior-ico">${lucideIcon('smile', {size: 11})}</span> منضبط</button>
                                 <button class="btn-behavior behavior-warn ${behaviorData.status === 'تنبيه' ? 'active' + (isBehaviorToggled ? ' just-toggled-btn' : '') : ''}"
-                                    ${isPresentationMode() ? 'disabled' : ''} onclick="setBehaviorStatus('${className}', '${std.id}', 'تنبيه')"><span class="behavior-ico">${lucideIcon('meh', {size: 11})}</span> تنبيه</button>
+                                    ${isPresentationMode() ? 'disabled' : ''} onclick="setBehaviorStatus('${window.escapeJsAttr(className)}', '${std.id}', 'تنبيه')"><span class="behavior-ico">${lucideIcon('meh', {size: 11})}</span> تنبيه</button>
                                 <button class="btn-behavior behavior-bad ${behaviorData.status === 'مشوش' ? 'active' + (isBehaviorToggled ? ' just-toggled-btn' : '') : ''}"
-                                    ${isPresentationMode() ? 'disabled' : ''} onclick="setBehaviorStatus('${className}', '${std.id}', 'مشوش')"><span class="behavior-ico">${lucideIcon('frown', {size: 11})}</span> مشوش</button>
+                                    ${isPresentationMode() ? 'disabled' : ''} onclick="setBehaviorStatus('${window.escapeJsAttr(className)}', '${std.id}', 'مشوش')"><span class="behavior-ico">${lucideIcon('frown', {size: 11})}</span> مشوش</button>
                             </div>
                         </div>
                         <input type="text" class="behavior-note-input" ${isPresentationMode() ? 'disabled' : ''} placeholder="ملاحظة حول السلوك (اختياري)..."
@@ -18393,7 +18393,7 @@
                                 value="${grades.f1 !== undefined ? grades.f1 : ''}"
                                 ${f1Style}
                                 onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)"
-                                onchange="updateGrade('${className}', '${std.id}', 'f1', this.value, '${activeSem}')">
+                                onchange="updateGrade('${window.escapeJsAttr(className)}', '${std.id}', 'f1', this.value, '${activeSem}')">
                         </div>
                         <div class="grade-box">
                             <label>فرض 2 (${activeSem === 's2' ? 'د2' : 'د1'})</label>
@@ -18402,7 +18402,7 @@
                                 value="${grades.f2 !== undefined ? grades.f2 : ''}"
                                 ${f2Style}
                                 onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)"
-                                onchange="updateGrade('${className}', '${std.id}', 'f2', this.value, '${activeSem}')">
+                                onchange="updateGrade('${window.escapeJsAttr(className)}', '${std.id}', 'f2', this.value, '${activeSem}')">
                         </div>
                     `;
 
@@ -18415,7 +18415,7 @@
                                     value="${grades.f3 !== undefined ? grades.f3 : ''}"
                                     ${f3Style}
                                     onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)"
-                                    onchange="updateGrade('${className}', '${std.id}', 'f3', this.value, '${activeSem}')">
+                                    onchange="updateGrade('${window.escapeJsAttr(className)}', '${std.id}', 'f3', this.value, '${activeSem}')">
                             </div>
                         `;
                     }
@@ -18431,7 +18431,7 @@
                                     value="${grades.f4 !== undefined ? grades.f4 : ''}"
                                     ${f4Style}
                                     onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)"
-                                    onchange="updateGrade('${className}', '${std.id}', 'f4', this.value, '${activeSem}')">
+                                    onchange="updateGrade('${window.escapeJsAttr(className)}', '${std.id}', 'f4', this.value, '${activeSem}')">
                             </div>
                         `;
                     }
@@ -18476,10 +18476,10 @@
                                 <div class="student-meta">
                                     <span>مسار: ${displayMassar}</span>
                                     ${birthDisplay ? `<span>• ${birthDisplay}</span>` : ''}
-                                    <button type="button" class="btn-portfolio-quick" title="فتح ملف الإنجاز الرقمي للتلميذ (تطور النتائج، سجل الغياب، والملاحظات السلوكية)" onclick="openStudentDigitalPortfolio('${className}', '${std.id}')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);">
+                                    <button type="button" class="btn-portfolio-quick" title="فتح ملف الإنجاز الرقمي للتلميذ (تطور النتائج، سجل الغياب، والملاحظات السلوكية)" onclick="openStudentDigitalPortfolio('${window.escapeJsAttr(className)}', '${std.id}')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);">
                                         <span class="ui-icon" style="margin:0;"><span data-lucide="folder-kanban" data-size="11"></span></span> ملف الإنجاز
                                     </button>
-                                    <button type="button" class="btn-student-wa-reminder" title="إرسال تذكير سريع لولي الأمر عبر WhatsApp (غياب أو واجبات أو مراقبة مستمرة)" onclick="openStudentWhatsAppReminderModal('${className}', '${std.id}', 'grades')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: #25d366; color: #ffffff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(37, 211, 102, 0.35);">
+                                    <button type="button" class="btn-student-wa-reminder" title="إرسال تذكير سريع لولي الأمر عبر WhatsApp (غياب أو واجبات أو مراقبة مستمرة)" onclick="openStudentWhatsAppReminderModal('${window.escapeJsAttr(className)}', '${std.id}', 'grades')" style="padding: 2px 8px; font-size: 0.68rem; font-weight: 700; background: #25d366; color: #ffffff; border: none; display: inline-flex; align-items: center; gap: 4px; border-radius: 5px; margin-right: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(37, 211, 102, 0.35);">
                                         <span class="ui-icon" style="margin:0;"><span data-lucide="message-circle" data-size="11"></span></span> تذكير واتساب
                                     </button>
                                 </div>
@@ -18782,7 +18782,7 @@
                 listEl.innerHTML = `
                     <div style="text-align: center; padding: 12px; color: #15803d; font-size: 0.85rem; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
                         <span>${lucideIcon('checkcircle2', {size: 13})} تم إخفاء جميع تنبيهات الغياب لهذا القسم (${window.arCount ? window.arCount(hiddenCount, ['تنبيه مخفي', 'تنبيهان مخفيان', 'تنبيهات مخفية']) : hiddenCount + ' تنبيهات مخفية'}).</span>
-                        <button type="button" onclick="restoreHiddenAlerts('absence', '${className}')" style="background: none; border: none; color: #166534; font-weight: bold; text-decoration: underline; cursor: pointer;">
+                        <button type="button" onclick="restoreHiddenAlerts('absence', '${window.escapeJsAttr(className)}')" style="background: none; border: none; color: #166534; font-weight: bold; text-decoration: underline; cursor: pointer;">
                             إعادة إظهار الكل ${lucideIcon('refreshcw', {size: 11})}
                         </button>
                     </div>
@@ -26068,19 +26068,19 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
                             <!-- الدورة الأولى -->
                             <td style="padding: 4px; background: #f0f9ff22;">
-                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f1" value="${s1_f1}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f1', this.value, 's1')">
+                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f1" value="${s1_f1}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f1', this.value, 's1')">
                             </td>
                             <td style="padding: 4px; background: #f0f9ff22;">
-                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f2" value="${s1_f2}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f2', this.value, 's1')">
+                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f2" value="${s1_f2}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f2', this.value, 's1')">
                             </td>
                             ${examCount >= 3 ? `
                                 <td style="padding: 4px; background: #f0f9ff22;">
-                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f3" value="${s1_f3}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f3', this.value, 's1')">
+                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f3" value="${s1_f3}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f3', this.value, 's1')">
                                 </td>
                             ` : ''}
                             ${examCount === 4 ? `
                                 <td style="padding: 4px; background: #f0f9ff22;">
-                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f4" value="${s1_f4}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f4', this.value, 's1')">
+                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s1_f4" value="${s1_f4}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f4', this.value, 's1')">
                                 </td>
                             ` : ''}
                             <td style="padding: 8px 6px; background: #e0f2fe; color: #0369a1; font-weight: 800; border-left: 2px solid #cbd5e1;">
@@ -26089,19 +26089,19 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
                             <!-- الدورة الثانية -->
                             <td style="padding: 4px; background: #f0fdf422;">
-                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f1" value="${s2_f1}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f1', this.value, 's2')">
+                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f1" value="${s2_f1}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f1', this.value, 's2')">
                             </td>
                             <td style="padding: 4px; background: #f0fdf422;">
-                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f2" value="${s2_f2}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f2', this.value, 's2')">
+                                <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f2" value="${s2_f2}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f2', this.value, 's2')">
                             </td>
                             ${examCount >= 3 ? `
                                 <td style="padding: 4px; background: #f0fdf422;">
-                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f3" value="${s2_f3}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f3', this.value, 's2')">
+                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f3" value="${s2_f3}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f3', this.value, 's2')">
                                 </td>
                             ` : ''}
                             ${examCount === 4 ? `
                                 <td style="padding: 4px; background: #f0fdf422;">
-                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f4" value="${s2_f4}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${className}', '${row.std.id}', 'f4', this.value, 's2')">
+                                    <input type="number" step="0.25" min="0" max="20" data-exam-col="annual_s2_f4" value="${s2_f4}" placeholder="-" style="width: 48px; text-align: center; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.82rem;" onkeydown="window.handleGradeTableKeydown && window.handleGradeTableKeydown(event, this)" onchange="updateGrade('${window.escapeJsAttr(className)}', '${row.std.id}', 'f4', this.value, 's2')">
                                 </td>
                             ` : ''}
                             <td style="padding: 8px 6px; background: #dcfce7; color: #166534; font-weight: 800; border-left: 2px solid #cbd5e1;">
@@ -26321,14 +26321,14 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
             // شريط أزرار التصفية السريعة بين الفروض والدروس
             let pillsHtml = `
-                <button type="button" onclick="renderAnnualPerExamLessonAnalysis('${currentClass}', 'all')" style="padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid ${_annualPerExamFilterKey === 'all' ? '#0284c7' : '#cbd5e1'}; background: ${_annualPerExamFilterKey === 'all' ? '#0284c7' : '#ffffff'}; color: ${_annualPerExamFilterKey === 'all' ? '#ffffff' : '#475569'}; cursor: pointer; transition: all 0.15s;">
+                <button type="button" onclick="renderAnnualPerExamLessonAnalysis('${window.escapeJsAttr(currentClass)}', 'all')" style="padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid ${_annualPerExamFilterKey === 'all' ? '#0284c7' : '#cbd5e1'}; background: ${_annualPerExamFilterKey === 'all' ? '#0284c7' : '#ffffff'}; color: ${_annualPerExamFilterKey === 'all' ? '#ffffff' : '#475569'}; cursor: pointer; transition: all 0.15s;">
                     الكل (جميع الفروض والدروس)
                 </button>
             `;
             allExamItems.forEach(item => {
                 const isActive = (_annualPerExamFilterKey === item.id);
                 pillsHtml += `
-                    <button type="button" onclick="renderAnnualPerExamLessonAnalysis('${currentClass}', '${item.id}')" style="padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid ${isActive ? '#0284c7' : '#cbd5e1'}; background: ${isActive ? '#0284c7' : '#ffffff'}; color: ${isActive ? '#ffffff' : '#475569'}; cursor: pointer; transition: all 0.15s;">
+                    <button type="button" onclick="renderAnnualPerExamLessonAnalysis('${window.escapeJsAttr(currentClass)}', '${window.escapeJsAttr(item.id)}')" style="padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid ${isActive ? '#0284c7' : '#cbd5e1'}; background: ${isActive ? '#0284c7' : '#ffffff'}; color: ${isActive ? '#ffffff' : '#475569'}; cursor: pointer; transition: all 0.15s;">
                         ${escapeHtml(item.shortLabel)}
                     </button>
                 `;
@@ -26920,7 +26920,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 <html lang="ar" dir="rtl">
                 <head>
                     <meta charset="UTF-8">
-                    <title>خطة المعالجة البيداغوجية - ${className}</title>
+                    <title>خطة المعالجة البيداغوجية - ${window.escapeHtml(className)}</title>
                     <style>
                         body { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; padding: 20px; color: #0f172a; direction: rtl; }
                         table { width: 100%; border-collapse: collapse; margin-top: 14px; }
@@ -26932,14 +26932,14 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         <div style="font-size: 12px; font-weight: 700;">
                             <div>المملكة المغربية</div>
                             <div>وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                            <div>المؤسسة: ${schoolName}</div>
+                            <div>المؤسسة: ${window.escapeHtml(schoolName)}</div>
                         </div>
                         <div style="text-align: center;">
                             <h2 style="margin: 0; font-size: 18px; font-weight: 900;">خطة المعالجة والدعم البيداغوجي المستخرجة من الفروض الممسوحة</h2>
-                            <div style="font-size: 12px; color: #334155; margin-top: 4px;">وفق المذكرة الوزارية 142-08 • القسم: <strong>${className}</strong> • عدد التلاميذ: <strong>${totalStudents}</strong></div>
+                            <div style="font-size: 12px; color: #334155; margin-top: 4px;">وفق المذكرة الوزارية 142-08 • القسم: <strong>${window.escapeHtml(className)}</strong> • عدد التلاميذ: <strong>${totalStudents}</strong></div>
                         </div>
                         <div style="font-size: 12px; font-weight: 700; text-align: left;">
-                            <div>الأستاذ: ${teacherName}</div>
+                            <div>الأستاذ: ${window.escapeHtml(teacherName)}</div>
                             <div>المادة: الرياضيات</div>
                             <div>الموسم الدراسي: ${schoolYear}</div>
                         </div>
@@ -26962,7 +26962,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     </table>
 
                     <div style="display: flex; justify-content: space-between; margin-top: 28px; font-size: 12px; font-weight: 800;">
-                        <div>توقيع الأستاذ (${teacherName}): ...........................</div>
+                        <div>توقيع الأستاذ (${window.escapeHtml(teacherName)}): ...........................</div>
                         <div>توقيع السيد(ة) الناظر(ة) / المدير(ة): ...........................</div>
                         <div>توقيع السيد(ة) المفتش(ة) التربوي(ة): ...........................</div>
                     </div>
@@ -27998,7 +27998,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 <html lang="ar" dir="rtl">
                 <head>
                     <meta charset="UTF-8">
-                    <title>معاينة التقرير السنوي الموحد - ${className}</title>
+                    <title>معاينة التقرير السنوي الموحد - ${window.escapeHtml(className)}</title>
                     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
                     <style>
                         body { margin: 0; padding: 20px; background: #ffffff; font-family: 'Cairo', sans-serif; direction: rtl; }
@@ -30443,7 +30443,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             const classes = (db && db.classes) ? Object.keys(db.classes) : [];
             let html = '<option value="جميع الأقسام">🌐 جميع الأقسام المسندة</option>';
             classes.forEach(cls => {
-                html += `<option value="${cls}">🏫 ${cls}</option>`;
+                html += `<option value="${window.escapeHtml(cls)}">🏫 ${window.escapeHtml(cls)}</option>`;
             });
             sel.innerHTML = html;
             if (prev && (prev === 'جميع الأقسام' || classes.includes(prev))) {
@@ -30793,24 +30793,24 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                 <span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:800; color:#fff; background-color:${styleMeta.bg};">
                                     <span>${styleMeta.icon}</span>
-                                    <span>${item.type || 'محطة بيداغوجية'}</span>
+                                    <span>${window.escapeHtml(item.type || 'محطة بيداغوجية')}</span>
                                 </span>
                                 <span style="font-size:0.76rem; font-weight:900; color:#0f172a;">${escapeHtml(item.text)}</span>
-                                ${item.className ? `<span style="background:#ffffff; color:#4338ca; border:1px solid #c7d2fe; padding:1px 7px; border-radius:6px; font-size:0.7rem; font-weight:800;">🏫 ${item.className}</span>` : ''}
+                                ${item.className ? `<span style="background:#ffffff; color:#4338ca; border:1px solid #c7d2fe; padding:1px 7px; border-radius:6px; font-size:0.7rem; font-weight:800;">🏫 ${window.escapeHtml(item.className)}</span>` : ''}
                                 ${isHomework ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:1px 7px; border-radius:999px; font-size:0.68rem; font-weight:900;">🚫 تقويم تكويني — لا يُمسك في مسار</span>` : ''}
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.73rem; color: #475569; font-weight: 700;">
-                                <span>📅 ${isHomework ? 'التسليم للتلاميذ:' : 'التاريخ:'} <strong style="color:#1e293b;">${item.date}</strong></span>
+                                <span>📅 ${isHomework ? 'التسليم للتلاميذ:' : 'التاريخ:'} <strong style="color:#1e293b;">${window.escapeHtml(item.date)}</strong></span>
                                 ${hasEndDate ? `<span>↪️ ${isHomework ? 'جمع الأوراق والتصحيح بالقسم:' : 'إلى / التصحيح:'} <strong style="color:#6d28d9;">${item.endDate}</strong></span>` : ''}
-                                ${item.timeSlot ? `<span>⏰ الحصة: <strong style="color:#0369a1;">${item.timeSlot}</strong></span>` : ''}
+                                ${item.timeSlot ? `<span>⏰ الحصة: <strong style="color:#0369a1;">${window.escapeHtml(item.timeSlot)}</strong></span>` : ''}
                                 <span style="color:#059669; font-size:0.68rem;">🔄 متزامن مع التقويم</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <button type="button" onclick="openCalendarOnAgendaDate('${item.date}')" style="background:#ffffff; color:#4f46e5; border:1px solid #c7d2fe; border-radius:6px; padding:4px 8px; font-size:0.71rem; font-weight:800; cursor:pointer;" title="عرض في التقويم السنوي والشهري">
+                            <button type="button" onclick="openCalendarOnAgendaDate('${window.escapeJsAttr(item.date)}')" style="background:#ffffff; color:#4f46e5; border:1px solid #c7d2fe; border-radius:6px; padding:4px 8px; font-size:0.71rem; font-weight:800; cursor:pointer;" title="عرض في التقويم السنوي والشهري">
                                 🗓️ التقويم
                             </button>
-                            <button type="button" class="btn-delete-student" onclick="deleteAgendaItem('${item.id}')" style="background:#ffffff; color:#dc2626; border:1px solid #fecaca; border-radius:6px; padding:4px 8px; font-size:0.75rem; cursor:pointer;" title="حذف المحطة من الجدول والتقويم">
+                            <button type="button" class="btn-delete-student" onclick="deleteAgendaItem('${window.escapeJsAttr(item.id)}')" style="background:#ffffff; color:#dc2626; border:1px solid #fecaca; border-radius:6px; padding:4px 8px; font-size:0.75rem; cursor:pointer;" title="حذف المحطة من الجدول والتقويم">
                                 🗑️
                             </button>
                         </div>
@@ -30945,7 +30945,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                         <div class="alert-item-info">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span class="alert-item-badge" style="background: ${typeBadgeBg}; color: ${typeBadgeColor}; border: 1px solid ${typeBadgeBorder};">
-                                    ${item.type}
+                                    ${window.escapeHtml(item.type)}
                                 </span>
                                 <span style="font-weight: 700; color: ${textColor}; font-size: 0.92rem;">${window.escapeHtml(item.text)}</span>
                             </div>
@@ -30954,7 +30954,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('agenda', '${item.id}', 'global', '${escapedText}')" title="إخفاء هذا التنبيه">
+                    <button type="button" class="btn-hide-single-alert" onclick="hideSingleAlert('agenda', '${window.escapeJsAttr(item.id)}', 'global', '${escapedText}')" title="إخفاء هذا التنبيه">
                         <span>${lucideIcon('eyeoff', {size: 11})}</span> إخفاء
                     </button>
                 `;
@@ -32148,7 +32148,7 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                             ${monthMilestones.map(ms => `
                                 <div onclick="window.openEditAcademicMilestoneModal('${window.escapeJsAttr(ms.id)}')" style="background: #ffffff; border: 1px solid #cbd5e1; border-right: 4px solid ${window.escapeHtml(ms.color || '#2563eb')}; border-radius: 8px; padding: 5px 10px; font-size: 0.76rem; font-weight: 700; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);" title="انقر لتعديل المحطة أو الموعد">
                                     <span>${window.escapeHtml(ms.title)}</span>
-                                    <span style="font-size: 0.68rem; color: #64748b; background: #f1f5f9; padding: 1px 6px; border-radius: 4px; font-family: monospace;">${ms.startDate}${ms.endDate && ms.endDate !== ms.startDate ? ' ⬅ ' + ms.endDate.slice(5) : ''}</span>
+                                    <span style="font-size: 0.68rem; color: #64748b; background: #f1f5f9; padding: 1px 6px; border-radius: 4px; font-family: monospace;">${window.escapeHtml(ms.startDate)}${ms.endDate && ms.endDate !== ms.startDate ? ' ⬅ ' + ms.endDate.slice(5) : ''}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -32625,7 +32625,7 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                         sessionsHtml = `<div style="display:flex; flex-wrap:wrap; gap:5px;">` +
                             r.sessions.map(s => `
                                 <span onclick="openDayDetailsModal('${r.dateStr}')" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd; padding:2px 7px; border-radius:6px; font-size:0.73rem; font-weight:800;" title="انقر لعرض تفاصيل الحصة أو تسجيل الحضور">
-                                    🏫 ${s.startTime} | ${s.className}${s.room ? ` (${s.room})` : ''}${s.hasHomework ? ' 📚' : ''}
+                                    🏫 ${s.startTime} | ${window.escapeHtml(s.className)}${s.room ? ` (${window.escapeHtml(s.room)})` : ''}${s.hasHomework ? ' 📚' : ''}
                                 </span>
                             `).join('') +
                             `</div>`;
@@ -32871,15 +32871,15 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                                             ${sess.startTime} - ${sess.endTime}
                                         </span>
                                         <span style="font-weight: 800; font-size: 0.92rem; color: #0f172a;">
-                                            قسم: ${sess.className}
+                                            قسم: ${window.escapeHtml(sess.className)}
                                         </span>
-                                        ${sess.room ? `<span style="font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-weight: 600;">القاعة: ${sess.room}</span>` : ''}
+                                        ${sess.room ? `<span style="font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-weight: 600;">القاعة: ${window.escapeHtml(sess.room)}</span>` : ''}
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 6px;">
-                                        <button type="button" class="btn-primary" onclick="openFastAttendanceForClass('${sess.className}', '${dateStr}')" style="font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #0284c7; cursor: pointer;">
+                                        <button type="button" class="btn-primary" onclick="openFastAttendanceForClass('${window.escapeJsAttr(sess.className)}', '${dateStr}')" style="font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #0284c7; cursor: pointer;">
                                             تسجيل الحضور
                                         </button>
-                                        <button type="button" class="btn-action" onclick="openQuickAddSessionHomeworkModal('${sess.className}', '${dateStr}')" style="font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; font-weight: 700; cursor: pointer;">
+                                        <button type="button" class="btn-action" onclick="openQuickAddSessionHomeworkModal('${window.escapeJsAttr(sess.className)}', '${dateStr}')" style="font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; font-weight: 700; cursor: pointer;">
                                             + ربط واجب
                                         </button>
                                     </div>
@@ -32891,7 +32891,7 @@ window.printFullUnifiedReport = printFullUnifiedReport;
                                         </div>
                                         ${sess.homeworkItems.map(h => `<div style="font-weight: 700; color: #1e1b4b; padding: 1px 0;">• ${window.escapeHtml(h.title)}</div>`).join('')}
                                         <div style="margin-top: 4px;">
-                                            <button type="button" onclick="focusHomeworkTrackingForClass('${sess.className}')" style="font-size: 0.72rem; padding: 2px 7px; background: #7c3aed; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 700;">
+                                            <button type="button" onclick="focusHomeworkTrackingForClass('${window.escapeJsAttr(sess.className)}')" style="font-size: 0.72rem; padding: 2px 7px; background: #7c3aed; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 700;">
                                                 مراقبة إنجاز الواجب في سجل المراقبة ✍️
                                             </button>
                                         </div>
@@ -34516,7 +34516,7 @@ window.isPresentationMode = isPresentationMode;
                             <span style="font-size: 1.15rem;">🔗</span>
                             <span style="font-weight: 800; color: #9f1239;">تم ربط هذه الحصة بالموعد:</span>
                             <span style="background: #ffe4e6; color: #9f1239; border: 1.5px solid #f43f5e; padding: 2px 10px; border-radius: 6px; font-weight: 800; font-size: 0.86rem;">
-                                ${window._currentLinkedCalendarEvent.title}
+                                ${window.escapeHtml(window._currentLinkedCalendarEvent.title)}
                             </span>
                             <span style="background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
                                 📅 ${window._currentLinkedCalendarEvent.date}
@@ -34569,7 +34569,7 @@ window.isPresentationMode = isPresentationMode;
                                 </span>
                                 <span style="font-weight: 800;">${window.escapeHtml(ev.title)}</span>
                                 <span style="font-size: 0.73rem; padding: 2px 6px; border-radius: 4px; background: ${isLinked ? '#fda4af' : '#fff1f2'}; color: #9f1239; border: 1px solid #fecdd3; font-weight: 700;">
-                                    ${dayName ? dayName + ' ' : ''}${ev.date}
+                                    ${dayName ? dayName + ' ' : ''}${window.escapeHtml(ev.date)}
                                 </span>
                                 ${isDateMatch ? `
                                     <span style="font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; background: #dcfce7; color: #15803d; border: 1px solid #86efac; font-weight: 800;">
@@ -38992,7 +38992,7 @@ window.isPresentationMode = isPresentationMode;
                             <span style="font-size: 1rem;">💡</span>
                             <span>هذا الدرس مسجل سابقاً في <strong>(${prevSessionsCount})</strong> حصص ويضم <strong>(${offset})</strong> محاور سابقة. الترقيم التسلسلي لمحاور هذه الحصة سيبدأ تلقائياً من <strong>المحور ${offset + 1}</strong>.</span>
                         </div>
-                        <button type="button" onclick="openReorderLessonAxesModal('${className}', '${encodeURIComponent(existingLesson.title)}')" style="background: #ffffff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 2px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                        <button type="button" onclick="openReorderLessonAxesModal('${window.escapeJsAttr(className)}', '${encodeURIComponent(existingLesson.title)}')" style="background: #ffffff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 2px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                             <span>🔄 ترتيب محاور هذا الدرس</span>
                         </button>
                     `;
@@ -42774,11 +42774,11 @@ window.isPresentationMode = isPresentationMode;
                             <select id="axisContinuityActiveSelect" onchange="onAxisContinuitySelectChanged(this.value)" style="padding: 6px 12px; border-radius: 8px; border: 1.5px solid #c4b5fd; font-weight: 800; font-size: 0.82rem; color: #5b21b6; background: #ffffff;" title="اختر المحور لعرض شريط استمراريته وتسلسله الزمني">
                                 ${axesOptionsHtml}
                             </select>
-                            <button type="button" onclick="openLinkSessionsToAxisModal('${className}', '${escapeQuotes(currentAxis.title)}')" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #ffffff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(124,58,237,0.2);" title="ربط حصص مسجلة أخرى بهذا المحور">
+                            <button type="button" onclick="openLinkSessionsToAxisModal('${window.escapeJsAttr(className)}', '${escapeQuotes(currentAxis.title)}')" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #ffffff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(124,58,237,0.2);" title="ربط حصص مسجلة أخرى بهذا المحور">
                                 <span data-lucide="link-2" data-size="13"></span>
                                 <span>🔗 ربط حصص إضافية</span>
                             </button>
-                            <button type="button" onclick="startNewSessionForExistingAxis('${className}', '${escapeQuotes(currentLessonTitle)}', '${escapeQuotes(currentAxis.title)}', ${currentAxis.globalAxisNum})" style="background: #ffffff; border: 1.5px solid #d8b4fe; color: #6b21a8; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تدوين وتوثيق حصة تالية جديدة في هذا المحور">
+                            <button type="button" onclick="startNewSessionForExistingAxis('${window.escapeJsAttr(className)}', '${escapeQuotes(currentLessonTitle)}', '${escapeQuotes(currentAxis.title)}', ${currentAxis.globalAxisNum})" style="background: #ffffff; border: 1.5px solid #d8b4fe; color: #6b21a8; padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تدوين وتوثيق حصة تالية جديدة في هذا المحور">
                                 <span data-lucide="plus" data-size="13"></span>
                                 <span>➕ حصة تالية</span>
                             </button>
@@ -42840,7 +42840,7 @@ window.isPresentationMode = isPresentationMode;
                         <!-- Next Recommended Session Placeholder Node -->
                         <div class="axis-step-item">
                             <div class="axis-step-connector">➔</div>
-                            <div onclick="startNewSessionForExistingAxis('${className}', '${escapeQuotes(currentLessonTitle)}', '${escapeQuotes(currentAxis.title)}', ${currentAxis.globalAxisNum})" style="border: 2px dashed #c4b5fd; border-radius: 10px; padding: 10px 14px; min-width: 160px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #faf5ff; transition: all 0.2s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.background='#f3e8ff';" onmouseout="this.style.borderColor='#c4b5fd'; this.style.background='#faf5ff';" title="تدوين وتوثيق الحصة القادمة مباشرة في هذا المحور">
+                            <div onclick="startNewSessionForExistingAxis('${window.escapeJsAttr(className)}', '${escapeQuotes(currentLessonTitle)}', '${escapeQuotes(currentAxis.title)}', ${currentAxis.globalAxisNum})" style="border: 2px dashed #c4b5fd; border-radius: 10px; padding: 10px 14px; min-width: 160px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #faf5ff; transition: all 0.2s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.background='#f3e8ff';" onmouseout="this.style.borderColor='#c4b5fd'; this.style.background='#faf5ff';" title="تدوين وتوثيق الحصة القادمة مباشرة في هذا المحور">
                                 <span style="font-size: 1.1rem;">➕</span>
                                 <span style="font-weight: 800; font-size: 0.78rem; color: #6d28d9;">حصة ${sessionsOfAxis.length + 1} جديدة</span>
                                 <span style="font-size: 0.68rem; color: #8b5cf6;">استكمال المحور</span>
@@ -43384,7 +43384,7 @@ window.isPresentationMode = isPresentationMode;
                         <div style="display: flex; align-items: center; justify-content: space-between; background: white; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; flex-wrap: wrap; gap: 8px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <span style="background: #eff6ff; color: #1d4ed8; font-weight: bold; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; border: 1px solid #bfdbfe;">
-                                    ${item.className}
+                                    ${window.escapeHtml(item.className)}
                                 </span>
                                 <span style="color: #475569; font-size: 0.84rem; display: flex; align-items: center; gap: 4px;">
                                     <span class="ui-icon" style="margin:0;"><span data-lucide="calendar" data-size="13"></span></span>
@@ -43406,7 +43406,7 @@ window.isPresentationMode = isPresentationMode;
                                     `}
                                 </div>
                             </div>
-                            <button type="button" onclick="fillLessonLogFor('${item.className}', '${item.date}')" style="background: #f59e0b; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.25); transition: background 0.2s;" onmouseover="this.style.background='#d97706'" onmouseout="this.style.background='#f59e0b'">
+                            <button type="button" onclick="fillLessonLogFor('${window.escapeJsAttr(item.className)}', '${window.escapeJsAttr(item.date)}')" style="background: #f59e0b; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.25); transition: background 0.2s;" onmouseover="this.style.background='#d97706'" onmouseout="this.style.background='#f59e0b'">
                                 <span class="ui-icon" style="margin:0;"><span data-lucide="edit-3" data-size="13"></span></span>
                                 <span>تدوين ملخص هذه الحصة الآن</span>
                             </button>
@@ -43797,10 +43797,10 @@ window.isPresentationMode = isPresentationMode;
                 sameClassCard.style = "background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; transition: border-color 0.2s, background 0.2s; margin-bottom: 8px;";
                 sameClassCard.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px;">
-                        <input type="checkbox" class="multi-copy-class-check" id="mcheck_same_class" data-class="${sourceClass}" data-is-same-class="1" onchange="onTargetClassCheckboxToggled('${sourceClass}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284c7;">
+                        <input type="checkbox" class="multi-copy-class-check" id="mcheck_same_class" data-class="${window.escapeHtml(sourceClass)}" data-is-same-class="1" onchange="onTargetClassCheckboxToggled('${window.escapeJsAttr(sourceClass)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284c7;">
                         <div>
                             <label for="mcheck_same_class" style="font-weight: 800; font-size: 0.95rem; color: #0369a1; cursor: pointer; display: flex; align-items: center; gap: 6px; margin: 0;">
-                                <span>🔁 نفس القسم: ${sourceClass}</span>
+                                <span>🔁 نفس القسم: ${window.escapeHtml(sourceClass)}</span>
                                 <span style="background: #e0f2fe; color: #0284c7; font-size: 0.72rem; font-weight: 800; padding: 1px 7px; border-radius: 4px; border: 1px solid #bae6fd;">تكرار في موعد لاحق / حصة جديدة</span>
                             </label>
                             <div style="font-size: 0.78rem; color: #64748b; margin-top: 3px;">
@@ -43812,11 +43812,11 @@ window.isPresentationMode = isPresentationMode;
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <label style="font-size: 0.76rem; color: #475569; margin: 0; font-weight: bold;">عنوان الحصة:</label>
-                            <input type="text" class="multi-copy-number-input" data-class="${sourceClass}" value="${sameClassNextNum}" placeholder="عنوان الحصة" style="width: 120px; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: bold; text-align: center;">
+                            <input type="text" class="multi-copy-number-input" data-class="${window.escapeHtml(sourceClass)}" value="${sameClassNextNum}" placeholder="عنوان الحصة" style="width: 120px; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: bold; text-align: center;">
                         </div>
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <label style="font-size: 0.76rem; color: #475569; margin: 0; font-weight: bold;">الموعد الجديد:</label>
-                            <input type="date" class="multi-copy-date-input" data-class="${sourceClass}" value="${sameClassNextDate}" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: bold;">
+                            <input type="date" class="multi-copy-date-input" data-class="${window.escapeHtml(sourceClass)}" value="${sameClassNextDate}" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: bold;">
                         </div>
                     </div>
                 `;
@@ -43865,10 +43865,10 @@ window.isPresentationMode = isPresentationMode;
 
                 card.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px;">
-                        <input type="checkbox" class="multi-copy-class-check" id="mcheck_${tClass.replace(/\s+/g, '_')}" data-class="${tClass}" onchange="onTargetClassCheckboxToggled('${tClass}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284c7;">
+                        <input type="checkbox" class="multi-copy-class-check" id="mcheck_${window.escapeHtml(tClass.replace(/\s+/g, '_'))}" data-class="${window.escapeHtml(tClass)}" onchange="onTargetClassCheckboxToggled('${window.escapeJsAttr(tClass)}')" style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284c7;">
                         <div>
                             <label for="mcheck_${tClass.replace(/\s+/g, '_')}" style="font-weight: 800; font-size: 0.95rem; color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 6px; margin: 0;">
-                                <span>${tClass}</span>
+                                <span>${window.escapeHtml(tClass)}</span>
                                 ${isLevelMatch ? '<span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 1px 7px; border-radius: 4px; border: 1px solid #bbf7d0;">نفس المستوى والمادة</span>' : ''}
                                 ${isTimingMatch ? '<span style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; font-weight: 800; padding: 1px 7px; border-radius: 4px; border: 1px solid #bae6fd;">نفس التوقيت الزمني</span>' : ''}
                             </label>
@@ -43884,11 +43884,11 @@ window.isPresentationMode = isPresentationMode;
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <label style="font-size: 0.76rem; color: #475569; margin: 0; font-weight: bold;">عنوان الحصة:</label>
-                            <input type="text" class="multi-copy-number-input" data-class="${tClass}" value="${targetLessonTitle || ''}" placeholder="عنوان الدرس" style="width: 110px; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: bold; text-align: center;">
+                            <input type="text" class="multi-copy-number-input" data-class="${window.escapeHtml(tClass)}" value="${targetLessonTitle || ''}" placeholder="عنوان الدرس" style="width: 110px; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: bold; text-align: center;">
                         </div>
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <label style="font-size: 0.76rem; color: #475569; margin: 0; font-weight: bold;">التاريخ:</label>
-                            <input type="date" class="multi-copy-date-input" data-class="${tClass}" value="${classDate}" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
+                            <input type="date" class="multi-copy-date-input" data-class="${window.escapeHtml(tClass)}" value="${classDate}" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
                         </div>
                     </div>
                 `;
@@ -44213,11 +44213,11 @@ window.isPresentationMode = isPresentationMode;
 
             const titleElem = document.getElementById('lessonLogDetailModalTitle');
             if (titleElem) {
-                titleElem.innerHTML = `<span>معاينة محتوى الحصة: ${log.number || 'حصة بدون عنوان'}</span>`;
+                titleElem.innerHTML = `<span>معاينة محتوى الحصة: ${window.escapeHtml(log.number || 'حصة بدون عنوان')}</span>`;
             }
             const subtitleElem = document.getElementById('lessonLogDetailModalSubtitle');
             if (subtitleElem) {
-                subtitleElem.innerHTML = `القسم: <strong>${className}</strong> | التاريخ: <strong>${dayName ? dayName + ' ' : ''}${log.date || '-'}</strong> | التوقيت: <strong>${log.timeSlot || '-'}</strong> (${log.duration || '2'} ساعات)`;
+                subtitleElem.innerHTML = `القسم: <strong>${window.escapeHtml(className)}</strong> | التاريخ: <strong>${dayName ? dayName + ' ' : ''}${window.escapeHtml(log.date || '-')}</strong> | التوقيت: <strong>${window.escapeHtml(log.timeSlot || '-')}</strong> (${window.escapeHtml(log.duration || '2')} ساعات)`;
             }
 
             const body = document.getElementById('lessonLogDetailModalBody');
@@ -44227,20 +44227,20 @@ window.isPresentationMode = isPresentationMode;
                     <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                             <span style="background: #2563eb; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.84rem; font-weight: 800;">
-                                ${className}
+                                ${window.escapeHtml(className)}
                             </span>
                             <span style="background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 800; border: 1px solid #bfdbfe;">
                                 ${typeLabel}
                             </span>
                             ${log.sessionNum ? `
                                 <span style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 800;">
-                                    رقم الحصة: #${log.sessionNum}
+                                    رقم الحصة: #${window.escapeHtml(log.sessionNum)}
                                 </span>
                             ` : ''}
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px; color: #334155; font-size: 0.84rem; font-weight: 700;">
                             <span data-lucide="clock" data-size="15"></span>
-                            <span>${log.timeSlot || 'الفترة غير محددة'} (${log.duration || '2'} س)</span>
+                            <span>${window.escapeHtml(log.timeSlot || 'الفترة غير محددة')} (${window.escapeHtml(log.duration || '2')} س)</span>
                         </div>
                     </div>
 
@@ -44258,7 +44258,7 @@ window.isPresentationMode = isPresentationMode;
                     <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #ffffff;">
                         <div style="font-size: 0.78rem; font-weight: 800; color: #64748b; margin-bottom: 4px;">عنوان الدرس:</div>
                         <div style="font-size: 1.05rem; font-weight: 900; color: #0f172a;">
-                            ${log.number || 'غير محدد'}
+                            ${window.escapeHtml(log.number || 'غير محدد')}
                         </div>
                     </div>
 
@@ -44383,7 +44383,7 @@ window.isPresentationMode = isPresentationMode;
             }
             const subtitleElem = document.getElementById('lessonLogDetailModalSubtitle');
             if (subtitleElem) {
-                subtitleElem.innerHTML = `القسم: <strong>${className || 'القسم الحالي'}</strong> | التاريخ: <strong>${dayName ? dayName + ' ' : ''}${date || 'اليوم'}</strong> | التوقيت: <strong>${timeSlot || '-'}</strong> (${window.arCount ? window.arCount(duration, 'hour') : duration + ' ساعات'})`;
+                subtitleElem.innerHTML = `القسم: <strong>${window.escapeHtml(className || 'القسم الحالي')}</strong> | التاريخ: <strong>${dayName ? dayName + ' ' : ''}${date || 'اليوم'}</strong> | التوقيت: <strong>${timeSlot || '-'}</strong> (${window.arCount ? window.arCount(duration, 'hour') : duration + ' ساعات'})`;
             }
 
             const body = document.getElementById('lessonLogDetailModalBody');
@@ -44392,7 +44392,7 @@ window.isPresentationMode = isPresentationMode;
                     <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span style="background: #1d4ed8; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 800;">
-                                ${className || 'قسم غير محدد'}
+                                ${window.escapeHtml(className || 'قسم غير محدد')}
                             </span>
                             <span style="background: #ffffff; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; border: 1px solid #cbd5e1;">
                                 ${typeLabel}
@@ -45982,9 +45982,9 @@ ${log.notes || 'سير الحصة عادي'}
             if (opts && opts.optHeader === false) {
                 return `
                 <div style="text-align: center; margin-bottom: 16px; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 8px; font-family: 'Cairo', system-ui, sans-serif; direction: rtl;">
-                    <h2 style="font-size: 1.2rem; font-weight: 900; color: #1e3a8a; margin: 0 0 4px 0; display: inline-flex; align-items: center; gap: 8px;">${customTitleIconHtml}<span>${title}</span></h2>
+                    <h2 style="font-size: 1.2rem; font-weight: 900; color: #1e3a8a; margin: 0 0 4px 0; display: inline-flex; align-items: center; gap: 8px;">${customTitleIconHtml}<span>${window.escapeHtml(title)}</span></h2>
                     <div style="font-size: 0.82rem; color: #475569; font-weight: 700;">
-                        ${className ? `القسم: <strong>${className}</strong> | ` : ''} مادة الرياضيات · السلك الثانوي التأهيلي | المذكرة 142-08 | تاريخ الإصدار: ${docDate || formatLocalDate()}
+                        ${className ? `القسم: <strong>${window.escapeHtml(className)}</strong> | ` : ''} مادة الرياضيات · السلك الثانوي التأهيلي | المذكرة 142-08 | تاريخ الإصدار: ${docDate || formatLocalDate()}
                     </div>
                 </div>`;
             }
@@ -46010,19 +46010,19 @@ ${log.notes || 'سير الحصة عادي'}
                     <div style="text-align: right; font-size: 0.78rem; line-height: 1.45; color: #334155; font-weight: 700; width: 30%;">
                         <div style="font-weight: 900; color: #0f172a; font-size: 0.94rem;">المملكة المغربية</div>
                         <div style="color: #1e3a8a; font-weight: 800; font-size: 0.8rem;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                        <div style="color: #475569; font-size: 0.75rem;">${pAcademy}</div>
-                        <div style="color: #475569; font-size: 0.75rem;">${pDirectorate}</div>
-                        <div style="color: #0f172a; font-weight: 800; margin-top: 2px;">المؤسسة: <strong style="color: #1e3a8a;">${rawSchool}</strong></div>
+                        <div style="color: #475569; font-size: 0.75rem;">${window.escapeHtml(pAcademy)}</div>
+                        <div style="color: #475569; font-size: 0.75rem;">${window.escapeHtml(pDirectorate)}</div>
+                        <div style="color: #0f172a; font-weight: 800; margin-top: 2px;">المؤسسة: <strong style="color: #1e3a8a;">${window.escapeHtml(rawSchool)}</strong></div>
                     </div>
 
                     <!-- Center: Title Plate / Reference -->
                     <div style="text-align: center; width: 38%; display: flex; flex-direction: column; align-items: center;">
                         <div style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #ffffff; padding: 5px 14px; border-radius: 6px; box-shadow: 0 2px 4px rgba(30,58,138,0.18); width: 100%; box-sizing: border-box; border: 1px solid #1e40af; display: flex; align-items: center; justify-content: center; gap: 8px;">
                             ${customTitleIconHtml}
-                            <h2 style="margin: 0; font-size: 1.02rem; font-weight: 900; letter-spacing: -0.2px; color: #ffffff;">${title}</h2>
+                            <h2 style="margin: 0; font-size: 1.02rem; font-weight: 900; letter-spacing: -0.2px; color: #ffffff;">${window.escapeHtml(title)}</h2>
                         </div>
                         <div style="display: flex; gap: 6px; justify-content: center; align-items: center; margin-top: 4px; font-size: 0.71rem; font-weight: 800; color: #475569; flex-wrap: wrap;">
-                            <span>الموسم الدراسي: <strong style="color: #1e3a8a;">${pYear}</strong></span>
+                            <span>الموسم الدراسي: <strong style="color: #1e3a8a;">${window.escapeHtml(pYear)}</strong></span>
                             <span style="color: #cbd5e1;">•</span>
                             <span>السلك الثانوي التأهيلي</span>
                             <span style="color: #cbd5e1;">•</span>
@@ -46035,9 +46035,9 @@ ${log.notes || 'سير الحصة عادي'}
                         <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 5px;">
                             ${getDualLogosHTML({ size: 44, title: title, lessonTitle: opts.lessonTitle || '', exerciseTitle: opts.exerciseTitle || '', sessionType: opts.sessionType || '' })}
                         </div>
-                        <div>المادة المدرسة: <strong style="color: #1e3a8a;">${pSubject} (Mathématiques)</strong></div>
-                        <div>الأستاذ(ة): <strong style="color: #0f172a;">${pName}</strong></div>
-                        ${className ? `<div>القسم: <strong style="color: #1e3a8a; font-size: 0.92rem;">${className}</strong> ${classCoef ? `<span style="font-size: 0.72rem; color: #475569;">(المعامل: ${classCoef} · ${window.arCount ? window.arCount(classExams, 'exam') : classExams + ' فروض'})</span>` : ''}</div>` : ''}
+                        <div>المادة المدرسة: <strong style="color: #1e3a8a;">${window.escapeHtml(pSubject)} (Mathématiques)</strong></div>
+                        <div>الأستاذ(ة): <strong style="color: #0f172a;">${window.escapeHtml(pName)}</strong></div>
+                        ${className ? `<div>القسم: <strong style="color: #1e3a8a; font-size: 0.92rem;">${window.escapeHtml(className)}</strong> ${classCoef ? `<span style="font-size: 0.72rem; color: #475569;">(المعامل: ${classCoef} · ${window.arCount ? window.arCount(classExams, 'exam') : classExams + ' فروض'})</span>` : ''}</div>` : ''}
                         <div style="color: #64748b; font-size: 0.72rem; margin-top: 2px;">تاريخ الإصدار والتوثيق: <strong style="color: #0f172a;">${docDate || formatLocalDate()}</strong></div>
                     </div>
                 </div>
@@ -46482,7 +46482,7 @@ ${log.notes || 'سير الحصة عادي'}
             const pName = (db && db.teacherProfile && db.teacherProfile.name) || 'أستاذ المادة';
             const footerBarHtml = `
             <div class="official-universal-bottom-bar" style="margin-top: 14px; padding-top: 6px; border-top: 1.5px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: #1e3a8a; font-weight: 800; page-break-inside: avoid; break-inside: avoid; font-family: 'Cairo', sans-serif;">
-                <div>منظومة التدبير التربوي - مادة الرياضيات - ${pName}</div>
+                <div>منظومة التدبير التربوي - مادة الرياضيات - ${window.escapeHtml(pName)}</div>
                 <div style="color: #64748b; font-size: 0.68rem; font-weight: 700;">المملكة المغربية · وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
             </div>`;
 
@@ -46494,7 +46494,7 @@ ${log.notes || 'سير الحصة عادي'}
                 <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px; background: #fafafa; min-height: 78px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="font-weight: 800; font-size: 0.8rem; color: #1e293b; margin-bottom: 2px;">توقيع وخاتم أستاذ(ة) المادة</div>
-                        <div class="signature-handwritten" style="font-size: 0.88rem; color: #1e3a8a; font-weight: 700; font-family: ${hwFont};">${pName}</div>
+                        <div class="signature-handwritten" style="font-size: 0.88rem; color: #1e3a8a; font-weight: 700; font-family: ${hwFont};">${window.escapeHtml(pName)}</div>
                     </div>
                     <div style="font-size: 0.68rem; color: #94a3b8; border-top: 1px dotted #cbd5e1; padding-top: 4px;">الإمضاء: ...........................</div>
                 </div>
@@ -46799,8 +46799,8 @@ ${log.notes || 'سير الحصة عادي'}
                     <div style="text-align: right; font-size: 0.72rem; line-height: 1.35; color: #334155; font-weight: 700; width: 30%;">
                         <div style="font-weight: 900; color: #0f172a; font-size: 0.82rem;">المملكة المغربية</div>
                         <div style="color: #0f766e; font-weight: 800; font-size: 0.74rem;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</div>
-                        <div style="color: #475569; font-size: 0.70rem;">${pAcademy}</div>
-                        <div style="color: #475569; font-size: 0.70rem;">${pDirectorate} | ${pSchool}</div>
+                        <div style="color: #475569; font-size: 0.70rem;">${window.escapeHtml(pAcademy)}</div>
+                        <div style="color: #475569; font-size: 0.70rem;">${window.escapeHtml(pDirectorate)} | ${window.escapeHtml(pSchool)}</div>
                     </div>
 
                     <!-- الوسط: العنوان والاعتماد الرسمي -->
@@ -46824,8 +46824,8 @@ ${log.notes || 'سير الحصة عادي'}
                         <div style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin-bottom: 2px;">
                             ${typeof getDualLogosHTML === 'function' ? getDualLogosHTML({ size: 30 }) : ''}
                         </div>
-                        <div>المادة: <strong style="color: #0f766e;">${pSubject}</strong> | الأستاذ(ة): <strong style="color: #0f172a;">${pName}</strong></div>
-                        <div>القسم: <strong style="color: #1e3a8a; font-size: 0.86rem; background: #e0f2fe; padding: 1px 6px; border-radius: 4px;">${targetClass}</strong> (عدد التلاميذ: <strong style="color: #0f766e;">${stdCount}</strong>)</div>
+                        <div>المادة: <strong style="color: #0f766e;">${pSubject}</strong> | الأستاذ(ة): <strong style="color: #0f172a;">${window.escapeHtml(pName)}</strong></div>
+                        <div>القسم: <strong style="color: #1e3a8a; font-size: 0.86rem; background: #e0f2fe; padding: 1px 6px; border-radius: 4px;">${window.escapeHtml(targetClass)}</strong> (عدد التلاميذ: <strong style="color: #0f766e;">${stdCount}</strong>)</div>
                         <div style="color: #64748b; font-size: 0.68rem; margin-top: 1px;">تاريخ التصدير: <strong style="color: #0f172a;">${typeof formatLocalDate === 'function' ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))}</strong></div>
                     </div>
                 </div>
@@ -46835,7 +46835,7 @@ ${log.notes || 'سير الحصة عادي'}
                 return `
                 <div class="monthly-absence-single-page" style="page-break-after: ${isLastClass ? 'auto' : 'always'}; break-after: ${isLastClass ? 'auto' : 'page'}; page-break-inside: avoid; break-inside: avoid; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 5mm 7mm; background: #ffffff;">
                     ${officialHeaderHtml}
-                    <div style="text-align: center; padding: 40px; color: #64748b; font-weight: 800;">لا توجد لائحة تلاميذ مسجلة لهذا القسم (${targetClass}).</div>
+                    <div style="text-align: center; padding: 40px; color: #64748b; font-weight: 800;">لا توجد لائحة تلاميذ مسجلة لهذا القسم (${window.escapeHtml(targetClass)}).</div>
                     ${buildMonthlyAbsenceAdministrativeVisasSection(options, visaMinH, visaPad, visaFontSize)}
                 </div>`;
             }
@@ -46989,7 +46989,7 @@ ${log.notes || 'سير الحصة عادي'}
             const header = buildOfficialMoroccanHeader('كشف تتبع المواظبة والغياب والسلوك اليومي', className, null, options);
 
             if (!students || students.length === 0) {
-                return `<div style="page-break-after: ${isLast ? 'auto' : 'always'}; break-after: ${isLast ? 'auto' : 'page'}; page-break-inside: avoid; break-inside: avoid; padding: 4mm 6mm; background: #ffffff;">` + header + `<div style="text-align: center; padding: 40px; color: #64748b;">لا توجد لائحة تلاميذ مسجلة لهذا القسم (${className}).</div>` + buildOfficialVisasSection(options) + `</div>`;
+                return `<div style="page-break-after: ${isLast ? 'auto' : 'always'}; break-after: ${isLast ? 'auto' : 'page'}; page-break-inside: avoid; break-inside: avoid; padding: 4mm 6mm; background: #ffffff;">` + header + `<div style="text-align: center; padding: 40px; color: #64748b;">لا توجد لائحة تلاميذ مسجلة لهذا القسم (${window.escapeHtml(className)}).</div>` + buildOfficialVisasSection(options) + `</div>`;
             }
 
             const activeDate = document.getElementById('datePicker')?.value || formatLocalDate();
@@ -47135,7 +47135,7 @@ ${log.notes || 'سير الحصة عادي'}
             const header = buildOfficialMoroccanHeader('بيان نقط المراقبة المستمرة لمادة الرياضيات', className, null, options);
 
             if (!students || students.length === 0) {
-                return `<div style="page-break-after: ${isLast ? 'auto' : 'always'}; break-after: ${isLast ? 'auto' : 'page'}; page-break-inside: avoid; break-inside: avoid; padding: 4mm 6mm; background: #ffffff;">` + header + `<div style="text-align: center; padding: 40px; color: #64748b;">لا توجد لائحة تلاميذ مسجلة لهذا القسم (${className}).</div>` + buildOfficialVisasSection(options) + `</div>`;
+                return `<div style="page-break-after: ${isLast ? 'auto' : 'always'}; break-after: ${isLast ? 'auto' : 'page'}; page-break-inside: avoid; break-inside: avoid; padding: 4mm 6mm; background: #ffffff;">` + header + `<div style="text-align: center; padding: 40px; color: #64748b;">لا توجد لائحة تلاميذ مسجلة لهذا القسم (${window.escapeHtml(className)}).</div>` + buildOfficialVisasSection(options) + `</div>`;
             }
 
             const examCount = (typeof getExamsCountForClass === 'function') ? getExamsCountForClass(className) : 3;
@@ -48646,7 +48646,7 @@ ${log.notes || 'سير الحصة عادي'}
                     </div>
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
                         <tr>
-                            <td style="padding: 4px; font-weight: 800; color: #1e3a8a;">• الاستحقاق التقويمي: <span style="color: #0f172a; font-weight: 700;">${examTitle}${weekInfo}</span></td>
+                            <td style="padding: 4px; font-weight: 800; color: #1e3a8a;">• الاستحقاق التقويمي: <span style="color: #0f172a; font-weight: 700;">${window.escapeHtml(examTitle)}${weekInfo}</span></td>
                             <td style="padding: 4px; font-weight: 800; color: #1e3a8a;">• الشعبة والمسلك: <span style="color: #0f172a; font-weight: 700;">${trackLabel}</span></td>
                             <td style="padding: 4px; font-weight: 800; color: #1e3a8a;">• المعامل الرسمي لمسار: <span style="color: #0284c7; font-weight: 900;">${mathCoef}</span></td>
                             <td style="padding: 4px; font-weight: 800; color: #1e3a8a;">• الغلاف الزمني للإنجاز: <span style="color: #b91c1c; font-weight: 800;">${examDuration}</span></td>
@@ -48702,7 +48702,7 @@ ${log.notes || 'سير الحصة عادي'}
                 <!-- جدول توزيع تمارين الفرض وسلم التنقيط المعتمد للثانوي التأهيلي -->
                 <div style="margin-bottom: 12px; page-break-inside: avoid;">
                     <div style="font-weight: 800; color: #1e3a8a; font-size: 0.92rem; margin-bottom: 6px;">
-                        📝 جدول تفصيل تمارين الفرض والأوزان النسبية الرسمية (${trackLabel} — ${examTitle}):
+                        📝 جدول تفصيل تمارين الفرض والأوزان النسبية الرسمية (${trackLabel} — ${window.escapeHtml(examTitle)}):
                     </div>
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: center;">
                         <thead>
@@ -50657,7 +50657,7 @@ ${log.notes || 'سير الحصة عادي'}
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>بطاقة التتبع الفردي المركز - ${window.escapeHtml(std.name)} (${className})</title>
+    <title>بطاقة التتبع الفردي المركز - ${window.escapeHtml(std.name)} (${window.escapeHtml(className)})</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         @page { size: A4 portrait; margin: 0 !important; }
@@ -50686,9 +50686,9 @@ ${log.notes || 'سير الحصة عادي'}
         <div class="side" style="text-align: right;">
             <strong style="color: #0f172a; font-size: 9.5pt;">المملكة المغربية</strong><br>
             <span style="color: #1e3a8a; font-weight: 800;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</span><br>
-            <span>${pAcademy}</span><br>
-            <span>${pDirectorate}</span><br>
-            <strong>المؤسسة:</strong> <span style="color: #1e3a8a;">${schoolName}</span>
+            <span>${window.escapeHtml(pAcademy)}</span><br>
+            <span>${window.escapeHtml(pDirectorate)}</span><br>
+            <strong>المؤسسة:</strong> <span style="color: #1e3a8a;">${window.escapeHtml(schoolName)}</span>
         </div>
         <div class="center">
             <h2 class="title">بطاقة التتبع البيداغوجي الفردي المركّز</h2>
@@ -50699,8 +50699,8 @@ ${log.notes || 'سير الحصة عادي'}
                 ${typeof getDualLogosHTML === 'function' ? getDualLogosHTML({ size: 40 }) : ''}
             </div>
             الموسم الدراسي: <strong>${academicYear}</strong><br>
-            الأستاذ(ة): <strong>${teacherName}</strong><br>
-            القسم: <strong style="color: #1e3a8a;">${className}</strong><br>
+            الأستاذ(ة): <strong>${window.escapeHtml(teacherName)}</strong><br>
+            القسم: <strong style="color: #1e3a8a;">${window.escapeHtml(className)}</strong><br>
             تاريخ الطباعة: <strong>${new Date().toLocaleDateString("ar-MA")}</strong>
         </div>
     </div>
@@ -50708,11 +50708,11 @@ ${log.notes || 'سير الحصة عادي'}
     <div class="student-hero">
         <div>
             <div class="hero-name">${window.escapeHtml(std.name)}</div>
-            <div class="hero-meta">القسم: <b>${className}</b> • رقم الترتيب: <b>${std.orderNum || "-"}</b> • رمز مسار: <b>${window.escapeHtml(std.massar || std.id || "-")}</b></div>
+            <div class="hero-meta">القسم: <b>${window.escapeHtml(className)}</b> • رقم الترتيب: <b>${std.orderNum || "-"}</b> • رمز مسار: <b>${window.escapeHtml(std.massar || std.id || "-")}</b></div>
         </div>
         <div style="text-align: left;">
             <div style="font-size: 9pt; color: #64748b; font-weight: 700;">الوضعية السلوكية العامة:</div>
-            <div style="font-size: 11pt; font-weight: 900; color: #1e3a8a;">${beh.status || "منضبط"}</div>
+            <div style="font-size: 11pt; font-weight: 900; color: #1e3a8a;">${window.escapeHtml(beh.status || "منضبط")}</div>
         </div>
     </div>
 
@@ -50803,14 +50803,14 @@ ${log.notes || 'سير الحصة عادي'}
             <span>📝 3. الملاحظات والتوجيهات البيداغوجية للأستاذ وخطة المواكبة</span>
         </div>
         <div class="pillar-body" style="font-size: 10pt; line-height: 1.6; min-height: 50px;">
-            ${noteText}
+            ${window.escapeHtml(noteText)}
         </div>
     </div>
 
     <div class="sign-grid">
         <div class="sign-box">
             توقيع وختم أستاذ مادة الرياضيات:<br><br>
-            ${teacherName}
+            ${window.escapeHtml(teacherName)}
         </div>
         <div class="sign-box">
             تأشيرة الحراسة العامة / إدارة المؤسسة:<br><br>
@@ -50887,9 +50887,9 @@ ${log.notes || 'سير الحصة عادي'}
                 const clsT = (typeof getClassColorTheme === 'function') ? getClassColorTheme(c) : null;
                 const dotColor = clsT ? clsT.solid : '#818cf8';
                 classButtonsHtml += `
-                    <button type="button" class="focus-class-btn ${isActive ? 'active' : ''}" onclick="switchFocusModeClass('${c}')" title="توجيه التركيز إلى قسم ${c}">
+                    <button type="button" class="focus-class-btn ${isActive ? 'active' : ''}" onclick="switchFocusModeClass('${window.escapeJsAttr(c)}')" title="توجيه التركيز إلى قسم ${window.escapeHtml(c)}">
                         <span style="width: 8px; height: 8px; border-radius: 50%; background: ${dotColor}; display: inline-block;"></span>
-                        <span>${c}</span>
+                        <span>${window.escapeHtml(c)}</span>
                         ${isActive ? '<span style="font-size: 0.72rem; background: rgba(255,255,255,0.25); padding: 1px 6px; border-radius: 999px;">النشط</span>' : ''}
                     </button>
                 `;
@@ -51080,7 +51080,7 @@ ${log.notes || 'سير الحصة عادي'}
                                         </span>
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 0.8rem; color: #94a3b8;">
-                                        <span>القسم: <b style="color: #f1f5f9;">${focusClass}</b></span>
+                                        <span>القسم: <b style="color: #f1f5f9;">${window.escapeHtml(focusClass)}</b></span>
                                         <span>·</span>
                                         <span>رقم الترتيب: <b style="color: #f1f5f9;">${s.orderNum}</b></span>
                                         <span>·</span>
@@ -51101,11 +51101,11 @@ ${log.notes || 'سير الحصة عادي'}
                                         التالي ▶️
                                     </button>
                                 ` : ''}
-                                <button type="button" onclick="printStudentFocusCard('${escapeQuotes(s.id)}', '${focusClass}')" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="طباعة بطاقة التلميذ المركزة بصيغة A4 الرسمية">
+                                <button type="button" onclick="printStudentFocusCard('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}')" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="طباعة بطاقة التلميذ المركزة بصيغة A4 الرسمية">
                                     <span data-lucide="printer" data-size="14"></span>
                                     <span>طباعة بطاقة التلميذ 🖨️</span>
                                 </button>
-                                <button type="button" onclick="window.openAutoRemediationWithTimetableSync ? window.openAutoRemediationWithTimetableSync('${focusClass}', '${escapeQuotes(s.id)}') : (window.openMathRemediationModal && window.openMathRemediationModal('${focusClass}'))" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="اقتراح نشاط دعم تربوي خاص بهذا التلميذ وربطه بجدول الحصص المبرمج">
+                                <button type="button" onclick="window.openAutoRemediationWithTimetableSync ? window.openAutoRemediationWithTimetableSync('${window.escapeJsAttr(focusClass)}', '${escapeQuotes(s.id)}') : (window.openMathRemediationModal && window.openMathRemediationModal('${window.escapeJsAttr(focusClass)}'))" style="background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; color: #fff; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="اقتراح نشاط دعم تربوي خاص بهذا التلميذ وربطه بجدول الحصص المبرمج">
                                     <span data-lucide="sparkles" data-size="14"></span>
                                     <span>اقتراح نشاط دعم وربطه بالجدول 🎯</span>
                                 </button>
@@ -51160,11 +51160,11 @@ ${log.notes || 'سير الحصة عادي'}
                                 </div>
 
                                 <div style="margin-top: 10px; display: flex; gap: 6px;">
-                                    <button type="button" onclick="openDashboardDecisionModal('${escapeQuotes(s.id)}', '${focusClass}', 'wa')" style="flex: 1; background: rgba(37, 211, 102, 0.2); border: 1px solid #25d366; color: #86efac; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                    <button type="button" onclick="openDashboardDecisionModal('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}', 'wa')" style="flex: 1; background: rgba(37, 211, 102, 0.2); border: 1px solid #25d366; color: #86efac; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
                                         <span data-lucide="message-circle" data-size="12"></span>
                                         <span>إشعار غياب للولي</span>
                                     </button>
-                                    <button type="button" onclick="goToStudentInClass('${focusClass}', '${escapeQuotes(s.id)}')" style="flex: 1; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #bae6fd; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                                    <button type="button" onclick="goToStudentInClass('${window.escapeJsAttr(focusClass)}', '${escapeQuotes(s.id)}')" style="flex: 1; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #bae6fd; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;">
                                         <span data-lucide="calendar-check" data-size="12"></span>
                                         <span>دفتر المواظبة</span>
                                     </button>
@@ -51253,7 +51253,7 @@ ${log.notes || 'سير الحصة عادي'}
                                 <textarea id="focusStudentRemarkInput" rows="3" placeholder="أدخل الملاحظة البيداغوجية أو توصيات المواكبة هنا..." style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.6); color: #ffffff; font-size: 0.8rem; box-sizing: border-box; resize: vertical; margin-bottom: 8px;">${escapeHtml(s.studentNote)}</textarea>
 
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
-                                    <button type="button" onclick="saveStudentFocusRemark('${escapeQuotes(s.id)}', '${focusClass}')" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 6px 14px; border-radius: 7px; font-weight: 800; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                    <button type="button" onclick="saveStudentFocusRemark('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}')" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 6px 14px; border-radius: 7px; font-weight: 800; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                                         <span data-lucide="check" data-size="13"></span>
                                         <span>حفظ الملاحظة التربوية 💾</span>
                                     </button>
@@ -51278,21 +51278,21 @@ ${log.notes || 'سير الحصة عادي'}
                                 </div>
 
                                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;">
-                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${focusClass}', 'منضبط')" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}', 'منضبط')" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
                                         🟢 منضبط ومواظب
                                     </button>
-                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${focusClass}', 'متميز')" style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #7dd3fc; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}', 'متميز')" style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #7dd3fc; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
                                         ⭐ متميز ومشارك
                                     </button>
-                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${focusClass}', 'تنبيه')" style="background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fde68a; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}', 'تنبيه')" style="background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fde68a; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
                                         ⚠️ تنبيه شفوي
                                     </button>
-                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${focusClass}', 'مشوش')" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                    <button type="button" onclick="quickUpdateStudentFocusBehavior('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}', 'مشوش')" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 5px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
                                         🚨 تشويش متكرر
                                     </button>
                                 </div>
 
-                                <button type="button" onclick="openDashboardDecisionModal('${escapeQuotes(s.id)}', '${focusClass}', 'summons')" style="margin-top: auto; background: rgba(239, 68, 68, 0.2); border: 1px solid #f87171; color: #fecaca; padding: 6px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <button type="button" onclick="openDashboardDecisionModal('${escapeQuotes(s.id)}', '${window.escapeJsAttr(focusClass)}', 'summons')" style="margin-top: auto; background: rgba(239, 68, 68, 0.2); border: 1px solid #f87171; color: #fecaca; padding: 6px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                                     <span data-lucide="file-text" data-size="13"></span>
                                     <span>إصدار استدعاء ولي الأمر / تقرير انضباطي</span>
                                 </button>
@@ -51316,7 +51316,7 @@ ${log.notes || 'سير الحصة عادي'}
                                     <span>وضع التركيز البيداغوجي (Focus Mode) 🎯</span>
                                     <span class="focus-cockpit-badge">
                                         <span data-lucide="check" data-size="12"></span>
-                                        <span>نشط لقسم: ${focusClass}</span>
+                                        <span>نشط لقسم: ${window.escapeHtml(focusClass)}</span>
                                     </span>
                                 </h3>
                                 <p class="focus-cockpit-subtitle">
@@ -51326,9 +51326,9 @@ ${log.notes || 'سير الحصة عادي'}
                         </div>
 
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            <button type="button" class="focus-action-btn primary" onclick="goToStudentInClass('${focusClass}', '${focusedStudent ? focusedStudent.id : ''}')" title="الانتقال المباشر لدفتر مواظبة هذا القسم">
+                            <button type="button" class="focus-action-btn primary" onclick="goToStudentInClass('${window.escapeJsAttr(focusClass)}', '${focusedStudent ? focusedStudent.id : ''}')" title="الانتقال المباشر لدفتر مواظبة هذا القسم">
                                 <span data-lucide="calendar-check" data-size="15"></span>
-                                <span>دفتر مواظبة ${focusClass}</span>
+                                <span>دفتر مواظبة ${window.escapeHtml(focusClass)}</span>
                             </button>
                             <button type="button" class="focus-action-btn secondary" onclick="printDashboardActionReport()" title="طباعة كشف الحالات المستعجلة لهذا القسم">
                                 <span data-lucide="printer" data-size="15"></span>
@@ -53339,7 +53339,7 @@ ${log.notes || 'سير الحصة عادي'}
                     classes.forEach(c => {
                         const count = stats.classStatsMap[c]?.total || 0;
                         const isSel = (c === currentVal) ? 'selected' : '';
-                        optsHtml += `<option value="${c}" ${isSel}>${c} (${window.arCount ? window.arCount(count, 'case') : count + ' حالة'})</option>`;
+                        optsHtml += `<option value="${window.escapeHtml(c)}" ${isSel}>${window.escapeHtml(c)} (${window.arCount ? window.arCount(count, 'case') : count + ' حالة'})</option>`;
                     });
                     classSelect.innerHTML = optsHtml;
                     if (currentVal && (classes.includes(currentVal) || currentVal === 'all')) {
@@ -53385,10 +53385,10 @@ ${log.notes || 'سير الحصة عادي'}
                             const cDot = cTheme ? `<span style="width: 8px; height: 8px; border-radius: 50%; background: ${cTheme.solid}; display: inline-block; flex-shrink: 0;"></span>` : '';
 
                             barsHtml += `
-                                <div onclick="setDashboardFilter('class', '${c}')" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 8px; border-radius: 8px; transition: background 0.15s; background: ${isCurrentSelected ? '#e0f2fe' : 'transparent'}; border: 1px solid ${isCurrentSelected ? '#bae6fd' : 'transparent'};" title="انقر لتصفية قسم ${c}">
+                                <div onclick="setDashboardFilter('class', '${window.escapeJsAttr(c)}')" style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 8px; border-radius: 8px; transition: background 0.15s; background: ${isCurrentSelected ? '#e0f2fe' : 'transparent'}; border: 1px solid ${isCurrentSelected ? '#bae6fd' : 'transparent'};" title="انقر لتصفية قسم ${window.escapeHtml(c)}">
                                     <div style="width: 85px; font-size: 0.78rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px;">
                                         ${cDot}
-                                        <span>${c}</span>
+                                        <span>${window.escapeHtml(c)}</span>
                                     </div>
                                     <div style="flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex;">
                                         <div style="width: ${cStat.total > 0 ? (cStat.dual / cStat.total) * percent : 0}%; background: #ef4444;" title="حالات حرجة"></div>
@@ -53468,8 +53468,8 @@ ${log.notes || 'سير الحصة عادي'}
                                         </div>
                                         <div class="dash-metric-box ${s.isBadBehavior ? 'highlight-danger' : ''}">
                                             <span class="dash-metric-label">الحالة السلوكية</span>
-                                            <span class="dash-metric-val ${s.behaviorStatus === 'مشوش' ? 'danger' : (s.behaviorStatus === 'تنبيه' ? 'warning' : 'ok')}">${s.behaviorStatus}</span>
-                                            <span class="dash-metric-sub" title="${s.behaviorNote || 'لا توجد ملاحظة'}">${s.behaviorNote ? s.behaviorNote.substring(0, 26) + (s.behaviorNote.length > 26 ? '...' : '') : 'لا توجد ملاحظة إضافية'}</span>
+                                            <span class="dash-metric-val ${s.behaviorStatus === 'مشوش' ? 'danger' : (s.behaviorStatus === 'تنبيه' ? 'warning' : 'ok')}">${window.escapeHtml(s.behaviorStatus)}</span>
+                                            <span class="dash-metric-sub" title="${window.escapeHtml(s.behaviorNote || 'لا توجد ملاحظة')}">${window.escapeHtml(s.behaviorNote ? s.behaviorNote.substring(0, 26) + (s.behaviorNote.length > 26 ? '...' : '') : 'لا توجد ملاحظة إضافية')}</span>
                                         </div>
                                         <div class="dash-metric-box ${s.isHwLate ? 'highlight-warning' : ''}">
                                             <span class="dash-metric-label">الواجبات والتأخر</span>
@@ -53493,19 +53493,19 @@ ${log.notes || 'سير الحصة عادي'}
                                             <span data-lucide="user" data-size="14"></span>
                                             <span>بطاقة</span>
                                         </button>
-                                        <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'wa')" title="مراسلة ولي الأمر عبر واتساب">
+                                        <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${s.id}', '${window.escapeJsAttr(s.className)}', 'wa')" title="مراسلة ولي الأمر عبر واتساب">
                                             <span data-lucide="message-circle" data-size="14"></span>
                                             <span>واتساب</span>
                                         </button>
-                                        <button type="button" class="dash-btn-action behavior" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'behavior')" title="تعديل السلوك والملاحظات">
+                                        <button type="button" class="dash-btn-action behavior" onclick="openDashboardDecisionModal('${s.id}', '${window.escapeJsAttr(s.className)}', 'behavior')" title="تعديل السلوك والملاحظات">
                                             <span data-lucide="scale" data-size="14"></span>
                                             <span>تعديل السلوك</span>
                                         </button>
-                                        <button type="button" class="dash-btn-action summons" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'summons')" title="إصدار وثيقة استدعاء ولي الأمر">
+                                        <button type="button" class="dash-btn-action summons" onclick="openDashboardDecisionModal('${s.id}', '${window.escapeJsAttr(s.className)}', 'summons')" title="إصدار وثيقة استدعاء ولي الأمر">
                                             <span data-lucide="file-text" data-size="14"></span>
                                             <span>استدعاء إداري</span>
                                         </button>
-                                        <button type="button" class="dash-btn-action view" onclick="goToStudentInClass('${s.className}', '${s.id}')" title="الانتقال إلى القسم في دفتر المواظبة">
+                                        <button type="button" class="dash-btn-action view" onclick="goToStudentInClass('${window.escapeJsAttr(s.className)}', '${s.id}')" title="الانتقال إلى القسم في دفتر المواظبة">
                                             <span data-lucide="external-link" data-size="14"></span>
                                             <span>القسم</span>
                                         </button>
@@ -53581,16 +53581,16 @@ ${log.notes || 'سير الحصة عادي'}
                                             <button type="button" class="dash-btn-action profile" onclick="openStudentQuickModal('${window.escapeJsAttr(s.className)}', '${window.escapeJsAttr(s.id)}')" title="بطاقة التلميذ السريعة" style="padding: 5px 8px;">
                                                 <span data-lucide="user" data-size="13"></span>
                                             </button>
-                                            <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'wa')" title="واتساب ولي الأمر" style="padding: 5px 8px;">
+                                            <button type="button" class="dash-btn-action wa" onclick="openDashboardDecisionModal('${s.id}', '${window.escapeJsAttr(s.className)}', 'wa')" title="واتساب ولي الأمر" style="padding: 5px 8px;">
                                                 <span data-lucide="message-circle" data-size="13"></span>
                                             </button>
-                                            <button type="button" class="dash-btn-action behavior" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'behavior')" title="تعديل السلوك" style="padding: 5px 8px;">
+                                            <button type="button" class="dash-btn-action behavior" onclick="openDashboardDecisionModal('${s.id}', '${window.escapeJsAttr(s.className)}', 'behavior')" title="تعديل السلوك" style="padding: 5px 8px;">
                                                 <span data-lucide="scale" data-size="13"></span>
                                             </button>
-                                            <button type="button" class="dash-btn-action summons" onclick="openDashboardDecisionModal('${s.id}', '${s.className}', 'summons')" title="استدعاء إداري" style="padding: 5px 8px;">
+                                            <button type="button" class="dash-btn-action summons" onclick="openDashboardDecisionModal('${s.id}', '${window.escapeJsAttr(s.className)}', 'summons')" title="استدعاء إداري" style="padding: 5px 8px;">
                                                 <span data-lucide="file-text" data-size="13"></span>
                                             </button>
-                                            <button type="button" class="dash-btn-action view" onclick="goToStudentInClass('${s.className}', '${s.id}')" title="الانتقال للقسم" style="padding: 5px 8px;">
+                                            <button type="button" class="dash-btn-action view" onclick="goToStudentInClass('${window.escapeJsAttr(s.className)}', '${s.id}')" title="الانتقال للقسم" style="padding: 5px 8px;">
                                                 <span data-lucide="external-link" data-size="13"></span>
                                             </button>
                                         </div>
@@ -54572,11 +54572,11 @@ ${log.notes || 'سير الحصة عادي'}
                     const dueDateAr = formatHwDateArabic(hw.dueDate);
                     const isLessonLog = (hw.source === 'lessonLog');
 
-                    const safeId = String(hw.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const safeRawId = String(hw.rawId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const safeClass = String(hw.className || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const safeSessionNum = String(hw.sessionNum || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const safeAssignedDate = String(hw.assignedDate || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const safeId = window.escapeJsAttr(String(hw.id || ''));
+                    const safeRawId = window.escapeJsAttr(String(hw.rawId || ''));
+                    const safeClass = window.escapeJsAttr(String(hw.className || ''));
+                    const safeSessionNum = window.escapeJsAttr(String(hw.sessionNum || ''));
+                    const safeAssignedDate = window.escapeJsAttr(String(hw.assignedDate || ''));
 
                     html += `
                         <div class="dash-hw-card" style="background: ${isCompleted ? '#fafdfb' : '#ffffff'}; border: 1.5px solid ${isCompleted ? '#bbf7d0' : (urgency.isUrgent ? urgency.badgeBorder : '#e2e8f0')}; border-right: 5px solid ${isCompleted ? '#10b981' : urgency.dotColor}; border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: all 0.2s; position: relative;">
@@ -54597,7 +54597,7 @@ ${log.notes || 'سير الحصة عادي'}
 
                                     <!-- Source origin badge -->
                                     <span style="font-size: 0.68rem; color: #64748b; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; border: 1px solid #e2e8f0;">
-                                        ${isLessonLog ? `📖 دفتر النصوص (حصة ${hw.sessionNum || '—'})` : '📌 مفكرة الواجبات'}
+                                        ${isLessonLog ? `📖 دفتر النصوص (حصة ${window.escapeHtml(hw.sessionNum || '—')})` : '📌 مفكرة الواجبات'}
                                     </span>
                                 </div>
 
@@ -55289,7 +55289,7 @@ ${log.notes || 'سير الحصة عادي'}
                 let opts = `<option value="all">جميع الأقسام (${allStudents.length})</option>`;
                 classes.forEach(c => {
                     const count = (db.classes[c] || []).length;
-                    opts += `<option value="${c}">${c} (${count})</option>`;
+                    opts += `<option value="${window.escapeHtml(c)}">${window.escapeHtml(c)} (${count})</option>`;
                 });
                 classFilterSelect.innerHTML = opts;
                 if (_dashQuickClassFilter) classFilterSelect.value = _dashQuickClassFilter;
@@ -56642,9 +56642,9 @@ ${log.notes || 'سير الحصة عادي'}
                         <div style="font-size: 0.76rem; font-weight: 700; line-height: 1.45; width: 33%;">
                             <strong style="color: #0f172a; font-size: 0.85rem;">المملكة المغربية</strong><br>
                             <span style="color: #1e3a8a; font-weight: 800;">وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</span><br>
-                            ${academyName}<br>
-                            ${directorateName}<br>
-                            المؤسسة: <strong style="color: #1e3a8a;">${schoolName}</strong>
+                            ${window.escapeHtml(academyName)}<br>
+                            ${window.escapeHtml(directorateName)}<br>
+                            المؤسسة: <strong style="color: #1e3a8a;">${window.escapeHtml(schoolName)}</strong>
                         </div>
                         <div style="text-align: center; width: 34%; display: flex; flex-direction: column; align-items: center;">
                             <div style="font-size: 1.05rem; font-weight: 900; color: #991b1b; text-decoration: underline;">استدعاء رسمي لولي أمر تلميذ</div>
@@ -60232,8 +60232,8 @@ ${log.notes || 'سير الحصة عادي'}
             const remarkRec = generatePedagogicalRemarks(profile, 'balanced');
             const avgTxt = profile.avg !== null ? `${profile.avg.toFixed(2)} / 20` : 'غير مسجل';
             const prog = profile.progression || { badge: '-', label: 'غير متوفر' };
-            const safeClass = String(className).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            const safeStdId = String(studentId).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const safeClass = window.escapeJsAttr(String(className));
+            const safeStdId = window.escapeJsAttr(String(studentId));
 
             spotEl.style.display = 'block';
             spotEl.innerHTML = `
@@ -61281,14 +61281,14 @@ ${log.notes || 'سير الحصة عادي'}
                 if (matchedStudents.length > 0) {
                     html += `<div style="font-size:0.75rem; font-weight:900; color:#1d4ed8; margin-bottom:6px;">👨‍🎓 التلاميذ المطابقون (${matchedStudents.length}):</div>`;
                     matchedStudents.slice(0, 8).forEach(item => {
-                        const safeCls = String(item.className).replace(/'/g, "\\'");
+                        const safeCls = window.escapeJsAttr(String(item.className));
                         html += `
                             <div onclick="document.getElementById('globalCommandPaletteModal').style.display='none'; if(typeof switchTab==='function') switchTab('absence'); const cs=document.getElementById('classSelect'); if(cs){cs.value='${safeCls}'; cs.dispatchEvent(new Event('change'));}" style="padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:5px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; background:#f8fafc;">
                                 <div>
                                     <strong style="font-size:0.84rem; color:#0f172a;">${window.escapeHtml(item.student.name)}</strong>
                                     <span style="font-size:0.72rem; color:#475569; margin-right:6px;">(${window.escapeHtml(item.student.massar || 'بدون رمز')})</span>
                                 </div>
-                                <span style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:5px; font-size:0.72rem; font-weight:800;">القسم: ${item.className}</span>
+                                <span style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:5px; font-size:0.72rem; font-weight:800;">القسم: ${window.escapeHtml(item.className)}</span>
                             </div>
                         `;
                     });

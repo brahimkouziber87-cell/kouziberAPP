@@ -1,5 +1,6 @@
 /* escape-fallback */ if (typeof window !== 'undefined') {
     if (!window.escapeHtml) window.escapeHtml = (v) => (v === null || v === undefined) ? '' : String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (!window.escapeJsAttr) window.escapeJsAttr = (v) => (v === null || v === undefined) ? '' : String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 /**
  * ============================================================================
@@ -4551,7 +4552,7 @@
                                     { id: 'in_progress', label: 'قيد الإنجاز ⏳' },
                                     { id: 'planned', label: 'مبرمج ○' }
                                 ].map(f => `
-                                    <button type="button" class="${statusFilter === f.id ? 'is-active' : ''}" onclick="window.StructuredCahier.setProgressCardStatus('${f.id}')" style="padding: 3px 8px; border-radius: 5px; border: none; font-family: 'Cairo', sans-serif; font-size: 0.72rem; font-weight: 800; cursor: pointer; background: ${statusFilter === f.id ? '#0f172a' : 'transparent'}; color: ${statusFilter === f.id ? '#ffffff' : '#475569'};">
+                                    <button type="button" class="${statusFilter === f.id ? 'is-active' : ''}" onclick="window.StructuredCahier.setProgressCardStatus('${window.escapeJsAttr(f.id)}')" style="padding: 3px 8px; border-radius: 5px; border: none; font-family: 'Cairo', sans-serif; font-size: 0.72rem; font-weight: 800; cursor: pointer; background: ${statusFilter === f.id ? '#0f172a' : 'transparent'}; color: ${statusFilter === f.id ? '#ffffff' : '#475569'};">
                                         ${f.label}
                                     </button>
                                 `).join('')}
@@ -7362,7 +7363,7 @@
                             { id: 'in_progress', label: 'قيد الإنجاز ⏳' },
                             { id: 'planned', label: 'المبرمجة ○' }
                         ].map(f => `
-                            <button type="button" class="${state.timelineFilter === f.id ? 'is-active' : ''}" onclick="window.StructuredCahier.setTimelineFilter('${f.id}')" style="padding:4px 10px; border-radius:6px; border:none; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; background:${state.timelineFilter === f.id ? '#1e3a8a' : 'transparent'}; color:${state.timelineFilter === f.id ? '#ffffff' : '#475569'};">
+                            <button type="button" class="${state.timelineFilter === f.id ? 'is-active' : ''}" onclick="window.StructuredCahier.setTimelineFilter('${window.escapeJsAttr(f.id)}')" style="padding:4px 10px; border-radius:6px; border:none; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; background:${state.timelineFilter === f.id ? '#1e3a8a' : 'transparent'}; color:${state.timelineFilter === f.id ? '#ffffff' : '#475569'};">
                                 ${f.label}
                             </button>
                         `).join('')}

@@ -969,7 +969,7 @@
                 if (std.absentHours >= 10 && std.periodAverage !== null && std.periodAverage < 10) diagnosis = 'تعثر مركب: غياب حاد وتراجع حاد في الكفايات';
                 else if (std.delta !== null && std.delta <= -3) diagnosis = 'هبوط سريع في النقط بعد انقطاع عن الدروس';
 
-                const jsSafeId = String(std.id ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const jsSafeId = String(std.id ?? '');
 
                 html += `
                     <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
