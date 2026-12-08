@@ -6633,76 +6633,76 @@
                     </div>
                 </div>
 
-                <!-- Structured Semantic Toolbars: Sessions | Finance | Reports -->
-                <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 14px;">
+                <!-- Structured Semantic Toolbars: Sessions | Finance | Reports (Single-Line Layout) -->
+                <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; align-items: center; justify-content: space-between; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; white-space: nowrap;">
                     <!-- Group 1: Sessions & Groups -->
-                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <span style="font-size: 0.74rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: 4px 8px; border-radius: 6px; margin-left: 2px;">
+                    <div style="display: inline-flex; gap: 5px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                        <span style="font-size: 0.72rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: 3px 7px; border-radius: 6px;">
                             الحصص:
                         </span>
-                        <button type="button" onclick="openAddIndividualTutoringSessionModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #b45309; border: 1.5px solid #fde68a; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background='#fff'">
-                            <span data-lucide="calendar-plus" data-size="14" style="color: #d97706;"></span>
+                        <button type="button" onclick="openAddIndividualTutoringSessionModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #b45309; border: 1.5px solid #fde68a; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background='#fff'" title="تسجيل حصة دعم فردية جديدة">
+                            <span data-lucide="calendar-plus" data-size="13" style="color: #d97706;"></span>
                             <span>حصة فردية</span>
                         </button>
-                        <button type="button" onclick="openTutoringGroupSessionModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #1d4ed8; border: 1.5px solid #bfdbfe; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'">
-                            <span data-lucide="users" data-size="14" style="color: #2563eb;"></span>
+                        <button type="button" onclick="openTutoringGroupSessionModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #1d4ed8; border: 1.5px solid #bfdbfe; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'" title="تسجيل حصة جماعية ورصد حضور المجموعة">
+                            <span data-lucide="users" data-size="13" style="color: #2563eb;"></span>
                             <span>حصة جماعية</span>
                         </button>
-                        <button type="button" onclick="openAddTutoringGroupModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #0369a1; border: 1.5px solid #bae6fd; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#fff'" title="إنشاء مجموعة دعم مستقلة تماماً وتحديد تلاميذها">
-                            <span data-lucide="folder-plus" data-size="14" style="color: #0284c7;"></span>
+                        <button type="button" onclick="openAddTutoringGroupModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #0369a1; border: 1.5px solid #bae6fd; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#fff'" title="إنشاء مجموعة دعم مستقلة تماماً وتحديد تلاميذها">
+                            <span data-lucide="folder-plus" data-size="13" style="color: #0284c7;"></span>
                             <span>مجموعة مستقلة</span>
                         </button>
-                        <button type="button" onclick="openTutoringAllSessionsModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #4338ca; border: 1.5px solid #c7d2fe; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='#fff'">
-                            <span data-lucide="calendar" data-size="14" style="color: #6366f1;"></span>
+                        <button type="button" onclick="openTutoringAllSessionsModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #4338ca; border: 1.5px solid #c7d2fe; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='#fff'" title="استعراض سجل كافة الحصص المنجزة">
+                            <span data-lucide="calendar" data-size="13" style="color: #6366f1;"></span>
                             <span>سجل الحصص</span>
                         </button>
-                        <button type="button" onclick="if(window.openTutoringQrAttendanceScannerModal) window.openTutoringQrAttendanceScannerModal('quick');" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #7e22ce; border: 1.5px solid #e9d5ff; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#faf5ff'" onmouseout="this.style.background='#fff'" title="تسجيل حضور تلميذ بسرعة عبر مسح بطاقة الانخراط QR أو قارئ الباركود">
-                            <span data-lucide="qr-code" data-size="14" style="color: #9333ea;"></span>
-                            <span>مسح QR للحضور</span>
+                        <button type="button" onclick="if(window.openTutoringQrAttendanceScannerModal) window.openTutoringQrAttendanceScannerModal('quick');" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #7e22ce; border: 1.5px solid #e9d5ff; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#faf5ff'" onmouseout="this.style.background='#fff'" title="تسجيل حضور تلميذ بسرعة عبر مسح بطاقة الانخراط QR أو قارئ الباركود">
+                            <span data-lucide="qr-code" data-size="13" style="color: #9333ea;"></span>
+                            <span>مسح QR</span>
                         </button>
                     </div>
 
-                    <div style="width: 1px; height: 24px; background: #cbd5e1;" class="hide-in-mobile"></div>
+                    <div style="width: 1px; height: 22px; background: #cbd5e1; flex-shrink: 0;"></div>
 
                     <!-- Group 2: Finance & WhatsApp -->
-                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <span style="font-size: 0.74rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: 4px 8px; border-radius: 6px; margin-left: 2px;">
+                    <div style="display: inline-flex; gap: 5px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                        <span style="font-size: 0.72rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: 3px 7px; border-radius: 6px;">
                             المالية:
                         </span>
-                        <button type="button" onclick="openTutoringExpensesModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #0f766e; border: 1.5px solid #99f6e4; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#f0fdfa'" onmouseout="this.style.background='#fff'" title="إدارة مصاريف الدعم وحساب الربح الصافي">
-                            <span data-lucide="calculator" data-size="14" style="color: #0f766e;"></span>
+                        <button type="button" onclick="openTutoringExpensesModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #0f766e; border: 1.5px solid #99f6e4; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#f0fdfa'" onmouseout="this.style.background='#fff'" title="إدارة مصاريف الدعم وحساب الربح الصافي">
+                            <span data-lucide="calculator" data-size="13" style="color: #0f766e;"></span>
                             <span>المصاريف والربح</span>
                         </button>
-                        <button type="button" onclick="openTutoringAllTimeRevenueModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #047857; border: 1.5px solid #a7f3d0; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='#fff'" title="عرض السجل المالي والمجموع الكلي لكافة المداخيل">
-                            <span data-lucide="badge-dollar-sign" data-size="14" style="color: #059669;"></span>
+                        <button type="button" onclick="openTutoringAllTimeRevenueModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #047857; border: 1.5px solid #a7f3d0; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='#fff'" title="عرض السجل المالي والمجموع الكلي لكافة المداخيل">
+                            <span data-lucide="badge-dollar-sign" data-size="13" style="color: #059669;"></span>
                             <span>المجموع الكلي</span>
                         </button>
-                        <button type="button" id="btnTutoringBulkReminder" onclick="openTutoringWhatsAppBulkModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #15803d; border: 1.5px solid #bbf7d0; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='#fff'" title="تذكير جميع المتأخرين عبر واتساب">
-                            <span data-lucide="message-circle" data-size="14" style="color: #25D366;"></span>
+                        <button type="button" id="btnTutoringBulkReminder" onclick="openTutoringWhatsAppBulkModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #15803d; border: 1.5px solid #bbf7d0; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='#fff'" title="تذكير جميع المتأخرين عبر واتساب">
+                            <span data-lucide="message-circle" data-size="13" style="color: #25D366;"></span>
                             <span>تذكير واتساب</span>
                         </button>
                     </div>
 
-                    <div style="width: 1px; height: 24px; background: #cbd5e1;" class="hide-in-mobile"></div>
+                    <div style="width: 1px; height: 22px; background: #cbd5e1; flex-shrink: 0;"></div>
 
                     <!-- Group 3: Reports & Export -->
-                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-right: auto;">
-                        <span style="font-size: 0.74rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: 4px 8px; border-radius: 6px; margin-left: 2px;">
+                    <div style="display: inline-flex; gap: 5px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                        <span style="font-size: 0.72rem; font-weight: 800; color: #475569; background: #e2e8f0; padding: 3px 7px; border-radius: 6px;">
                             التقارير:
                         </span>
-                        <button type="button" onclick="openTutoringGroupBatchPerformanceReportModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #4338ca; border: 1.5px solid #c7d2fe; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='#fff'" title="تصدير كشف أداء شهري مجمع لمجموعة معينة في ملف PDF واحد">
-                            <span data-lucide="file-check-2" data-size="14" style="color: #4f46e5;"></span>
+                        <button type="button" onclick="openTutoringGroupBatchPerformanceReportModal()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #4338ca; border: 1.5px solid #c7d2fe; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='#fff'" title="تصدير كشف أداء شهري مجمع لمجموعة معينة في ملف PDF واحد">
+                            <span data-lucide="file-check-2" data-size="13" style="color: #4f46e5;"></span>
                             <span>كشف المجموعة (PDF)</span>
                         </button>
-                        <button type="button" onclick="printTutoringReport()" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #334155; border: 1.5px solid #cbd5e1; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">
-                            <span data-lucide="printer" data-size="14" style="color: #475569;"></span>
+                        <button type="button" onclick="printTutoringReport()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #334155; border: 1.5px solid #cbd5e1; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'" title="طباعة اللائحة الحالية">
+                            <span data-lucide="printer" data-size="13" style="color: #475569;"></span>
                             <span>طباعة</span>
                         </button>
-                        <button type="button" onclick="if(window.exportTutoringExcel) window.exportTutoringExcel(); else exportTutoringCSV();" style="display: inline-flex; align-items: center; gap: 5px; background: #fff; color: #166534; border: 1.5px solid #bbf7d0; font-weight: 700; padding: 6px 12px; border-radius: 7px; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='#fff'" title="تصدير ملف Excel منسق (.xlsx) للنتائج والفواتير">
-                            <span data-lucide="file-spreadsheet" data-size="14" style="color: #16a34a;"></span>
-                            <span>Excel (.xlsx)</span>
+                        <button type="button" onclick="if(window.exportTutoringExcel) window.exportTutoringExcel(); else exportTutoringCSV();" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #166534; border: 1.5px solid #bbf7d0; font-weight: 800; padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='#fff'" title="تصدير ملف Excel منسق (.xlsx) للنتائج والفواتير">
+                            <span data-lucide="file-spreadsheet" data-size="13" style="color: #16a34a;"></span>
+                            <span>Excel</span>
                         </button>
-                        <button type="button" onclick="exportTutoringCSV()" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #475569; border: 1.5px solid #cbd5e1; font-weight: 700; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'" title="تصدير لائحة CSV خفيفة">
+                        <button type="button" onclick="exportTutoringCSV()" style="display: inline-flex; align-items: center; gap: 3px; background: #fff; color: #475569; border: 1.5px solid #cbd5e1; font-weight: 800; padding: 5px 8px; border-radius: 7px; font-size: 0.74rem; cursor: pointer; white-space: nowrap; transition: all 0.15s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'" title="تصدير لائحة CSV خفيفة">
                             <span>CSV</span>
                         </button>
                     </div>
@@ -6719,32 +6719,32 @@
                     </button>
                 </div>
 
-                <!-- Tutoring Modern Sub-Tabs Navigation -->
-                <div style="display: flex; gap: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 22px; flex-wrap: wrap; background: #f8fafc; padding: 6px 10px 0 10px; border-radius: 12px 12px 0 0;">
-                    <button type="button" id="subTabTutoringStudents" onclick="showTutoringSubTab('students')" class="tutoring-sub-tab active" style="padding: 10px 16px; border: none; background: none; font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 800; color: var(--primary); border-bottom: 3px solid var(--primary); margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-                        <span class="ui-icon" style="margin:0;"><span data-lucide="users" data-size="16"></span></span>
+                <!-- Tutoring Modern Single-Line Sub-Tabs Navigation Bar -->
+                <div id="tutoringSubTabsBar" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; border: 1.5px solid #e2e8f0; border-bottom: 2px solid #cbd5e1; margin-bottom: 20px; background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); padding: 6px 8px 0 8px; border-radius: 12px 12px 0 0; white-space: nowrap;">
+                    <button type="button" id="subTabTutoringStudents" onclick="showTutoringSubTab('students')" class="tutoring-sub-tab active" style="flex: 1 1 0; min-width: max-content; justify-content: center; padding: 9px 12px; border: none; background: #ffffff; border-radius: 9px 9px 0 0; box-shadow: 0 -1px 4px rgba(15,23,42,0.05); font-family: 'Cairo', sans-serif; font-size: 0.84rem; font-weight: 800; color: var(--primary); border-bottom: 3px solid var(--primary); margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;" title="إدارة قوائم التلاميذ، الحصص الشهرية، واستخلاص المستحقات">
+                        <span class="ui-icon" style="margin:0;"><span data-lucide="users" data-size="15"></span></span>
                         <span>لائحة التلاميذ والمستحقات</span>
-                        <span id="tutTabBadgeStudents" style="background: #dbeafe; color: #1d4ed8; font-size: 0.72rem; font-weight: 900; padding: 1px 7px; border-radius: 999px;">0</span>
+                        <span id="tutTabBadgeStudents" style="background: #dbeafe; color: #1d4ed8; font-size: 0.7rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; border: 1px solid #bfdbfe;">0</span>
                     </button>
-                    <button type="button" id="subTabTutoringSchedule" onclick="showTutoringSubTab('schedule')" class="tutoring-sub-tab" style="padding: 10px 16px; border: none; background: none; font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-                        <span class="ui-icon" style="margin:0;"><span data-lucide="calendar-days" data-size="16"></span></span>
+                    <button type="button" id="subTabTutoringSchedule" onclick="showTutoringSubTab('schedule')" class="tutoring-sub-tab" style="flex: 1 1 0; min-width: max-content; justify-content: center; padding: 9px 12px; border: none; background: transparent; border-radius: 9px 9px 0 0; font-family: 'Cairo', sans-serif; font-size: 0.84rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;" title="برمجة واستعراض استعمال الزمن الأسبوعي وكشف التعارضات">
+                        <span class="ui-icon" style="margin:0;"><span data-lucide="calendar-days" data-size="15"></span></span>
                         <span>جدول الحصص الأسبوعي</span>
-                        <span id="tutTabBadgeSchedule" style="background: #e0e7ff; color: #4338ca; font-size: 0.72rem; font-weight: 900; padding: 1px 7px; border-radius: 999px;">0</span>
+                        <span id="tutTabBadgeSchedule" style="background: #e0e7ff; color: #4338ca; font-size: 0.7rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; border: 1px solid #c7d2fe;">0</span>
                     </button>
-                    <button type="button" id="subTabTutoringGroups" onclick="showTutoringSubTab('groups')" class="tutoring-sub-tab" style="padding: 10px 16px; border: none; background: none; font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-                        <span class="ui-icon" style="margin:0;"><span data-lucide="school" data-size="16"></span></span>
+                    <button type="button" id="subTabTutoringGroups" onclick="showTutoringSubTab('groups')" class="tutoring-sub-tab" style="flex: 1 1 0; min-width: max-content; justify-content: center; padding: 9px 12px; border: none; background: transparent; border-radius: 9px 9px 0 0; font-family: 'Cairo', sans-serif; font-size: 0.84rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;" title="هيكلة مجموعات الدعم، التسعيرات، السلاسل البيداغوجية، وصافي الأرباح">
+                        <span class="ui-icon" style="margin:0;"><span data-lucide="school" data-size="15"></span></span>
                         <span>إدارة مجموعات الدعم</span>
-                        <span id="tutTabBadgeGroups" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; font-weight: 900; padding: 1px 7px; border-radius: 999px;">0</span>
+                        <span id="tutTabBadgeGroups" style="background: #e0f2fe; color: #0369a1; font-size: 0.7rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; border: 1px solid #bae6fd;">0</span>
                     </button>
-                    <button type="button" id="subTabTutoringAttendance" onclick="showTutoringSubTab('attendance')" class="tutoring-sub-tab" style="padding: 10px 16px; border: none; background: none; font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-                        <span class="ui-icon" style="margin:0;"><span data-lucide="clipboard-check" data-size="16"></span></span>
+                    <button type="button" id="subTabTutoringAttendance" onclick="showTutoringSubTab('attendance')" class="tutoring-sub-tab" style="flex: 1 1 0; min-width: max-content; justify-content: center; padding: 9px 12px; border: none; background: transparent; border-radius: 9px 9px 0 0; font-family: 'Cairo', sans-serif; font-size: 0.84rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;" title="تتبع الحضور والغياب والتقييم الفردي والجماعي وإشعارات الأولياء">
+                        <span class="ui-icon" style="margin:0;"><span data-lucide="clipboard-check" data-size="15"></span></span>
                         <span>سجل المواظبة والغياب</span>
-                        <span id="tutTabBadgeAttendance" style="background: #f3e8ff; color: #6d28d9; font-size: 0.72rem; font-weight: 900; padding: 1px 7px; border-radius: 999px;">0</span>
+                        <span id="tutTabBadgeAttendance" style="background: #f3e8ff; color: #6d28d9; font-size: 0.7rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; border: 1px solid #e9d5ff;">0</span>
                     </button>
-                    <button type="button" id="subTabTutoringAnalytics" onclick="showTutoringSubTab('analytics')" class="tutoring-sub-tab" style="padding: 10px 16px; border: none; background: none; font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-                        <span class="ui-icon" style="margin:0;"><span data-lucide="trending-up" data-size="16"></span></span>
+                    <button type="button" id="subTabTutoringAnalytics" onclick="showTutoringSubTab('analytics')" class="tutoring-sub-tab" style="flex: 1 1 0; min-width: max-content; justify-content: center; padding: 9px 12px; border: none; background: transparent; border-radius: 9px 9px 0 0; font-family: 'Cairo', sans-serif; font-size: 0.84rem; font-weight: 700; color: #64748b; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.2s;" title="لوحة التحليلات المالية التراكمية والشهرية ومؤشرات المردودية">
+                        <span class="ui-icon" style="margin:0;"><span data-lucide="trending-up" data-size="15"></span></span>
                         <span>التحليلات والمداخيل</span>
-                        <span id="tutTabBadgeAnalytics" style="background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 900; padding: 1px 7px; border-radius: 999px;">100%</span>
+                        <span id="tutTabBadgeAnalytics" style="background: #dcfce7; color: #15803d; font-size: 0.7rem; font-weight: 900; padding: 1px 7px; border-radius: 999px; border: 1px solid #bbf7d0;">100%</span>
                     </button>
                 </div>
 

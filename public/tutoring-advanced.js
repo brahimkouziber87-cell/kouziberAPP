@@ -125,11 +125,15 @@
                     buttons[t].classList.add('active');
                     buttons[t].style.color = 'var(--primary, #0284c7)';
                     buttons[t].style.borderBottom = '3px solid var(--primary, #0284c7)';
+                    buttons[t].style.background = '#ffffff';
+                    buttons[t].style.boxShadow = '0 -1px 4px rgba(15,23,42,0.05)';
                     buttons[t].style.fontWeight = '800';
                 } else {
                     buttons[t].classList.remove('active');
                     buttons[t].style.color = '#64748b';
                     buttons[t].style.borderBottom = '3px solid transparent';
+                    buttons[t].style.background = 'transparent';
+                    buttons[t].style.boxShadow = 'none';
                     buttons[t].style.fontWeight = '700';
                 }
             }
