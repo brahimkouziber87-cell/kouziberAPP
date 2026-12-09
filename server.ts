@@ -83,6 +83,15 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
 };
 
+function escapeHtmlServer(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function applySecurityHeaders(req: express.Request, res: express.Response, next: express.NextFunction) {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     res.setHeader(name, value);
@@ -2263,12 +2272,13 @@ function heuristicExtractDecree(rawText: string, academicYearStr: string) {
 }
 
 function generatePedagogicalFallback(classData: any): string {
-  const className = classData?.className || 'القسم';
-  const totalStudents = classData?.totalStudents || 0;
-  const classAvg = classData?.classAverage !== undefined ? classData.classAverage : null;
-  const attendanceRate = classData?.attendanceRate || null;
-  const students: any[] = classData?.strugglingStudents || [];
-  const topStudents: any[] = classData?.topStudents || [];
+  const esc = escapeHtmlServer;
+  const className = esc(classData?.className || 'القسم');
+  const totalStudents = Number(classData?.totalStudents) || 0;
+  const classAvg = classData?.classAverage !== undefined && classData?.classAverage !== null ? esc(classData.classAverage) : null;
+  const attendanceRate = classData?.attendanceRate ? esc(classData.attendanceRate) : null;
+  const students: any[] = Array.isArray(classData?.strugglingStudents) ? classData.strugglingStudents : [];
+  const topStudents: any[] = Array.isArray(classData?.topStudents) ? classData.topStudents : [];
   
   return `
   <div style="font-family: 'Cairo', sans-serif; line-height: 1.7; color: #1e293b;">
@@ -2305,15 +2315,15 @@ function generatePedagogicalFallback(classData: any): string {
           <tbody>
             ${students.map((s, idx) => `
               <tr style="border-bottom: 1px solid #f1f5f9; background: ${idx % 2 === 0 ? '#fff' : '#fafafa'};">
-                <td style="padding: 6px 10px; font-weight: bold; color: #1e293b;">${s.name}</td>
-                <td style="padding: 6px 10px; color: ${s.average !== 'غير متوفر' && parseFloat(s.average) < 10 ? '#dc2626' : '#166534'}; font-weight: 600;">${s.average}</td>
-                <td style="padding: 6px 10px; color: ${s.absentHours > 3 ? '#ea580c' : '#475569'};">${s.absentHours} س</td>
-                <td style="padding: 6px 10px;">${s.missedHomeworks > 0 ? `<span style="color:#d97706; font-weight: 500;">${s.missedHomeworks} إخلال</span>` : '<span style="color:#16a34a">منضبط</span>'}</td>
-                <td style="padding: 6px 10px;">${s.behavior || 'منضبط'}</td>
+                <td style="padding: 6px 10px; font-weight: bold; color: #1e293b;">${esc(s?.name)}</td>
+                <td style="padding: 6px 10px; color: ${s?.average !== 'غير متوفر' && parseFloat(s?.average) < 10 ? '#dc2626' : '#166534'}; font-weight: 600;">${esc(s?.average)}</td>
+                <td style="padding: 6px 10px; color: ${Number(s?.absentHours) > 3 ? '#ea580c' : '#475569'};">${Number(s?.absentHours) || 0} س</td>
+                <td style="padding: 6px 10px;">${Number(s?.missedHomeworks) > 0 ? `<span style="color:#d97706; font-weight: 500;">${Number(s.missedHomeworks)} إخلال</span>` : '<span style="color:#16a34a">منضبط</span>'}</td>
+                <td style="padding: 6px 10px;">${esc(s?.behavior || 'منضبط')}</td>
                 <td style="padding: 6px 10px; font-size: 0.8rem; color: #64748b;">
-                  ${s.average !== 'غير متوفر' && parseFloat(s.average) < 10 ? 'تعثر تحصيلي معرفي • ' : ''}
-                  ${s.absentHours > 3 ? 'تأثر بتراكم الغياب • ' : ''}
-                  ${s.missedHomeworks >= 2 ? 'إهمال الواجبات المدرسية' : 'يحتاج مواكبة تشجيعية'}
+                  ${s?.average !== 'غير متوفر' && parseFloat(s?.average) < 10 ? 'تعثر تحصيلي معرفي • ' : ''}
+                  ${Number(s?.absentHours) > 3 ? 'تأثر بتراكم الغياب • ' : ''}
+                  ${Number(s?.missedHomeworks) >= 2 ? 'إهمال الواجبات المدرسية' : 'يحتاج مواكبة تشجيعية'}
                 </td>
               </tr>
             `).join('')}
@@ -2336,7 +2346,7 @@ function generatePedagogicalFallback(classData: any): string {
         <div style="background: white; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; border-top: 3px solid #10b981;">
           <strong style="color: #047857; display: block; margin-bottom: 6px;">ب. بيداغوجيا الأقران والتعلم التعاوني:</strong>
           <p style="margin: 0; color: #475569;">
-            تفعيل مجموعات العمل الثنائية لمرافقة المتعثرين من طرف المتفوقين ${topStudents.length ? `(مثل: ${topStudents.slice(0, 3).map(t => t.name).join('، ')})` : ''} خلال الأنشطة التطبيقية.
+            تفعيل مجموعات العمل الثنائية لمرافقة المتعثرين من طرف المتفوقين ${topStudents.length ? `(مثل: ${topStudents.slice(0, 3).map(t => esc(t?.name)).join('، ')})` : ''} خلال الأنشطة التطبيقية.
           </p>
         </div>
         <div style="background: white; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; border-top: 3px solid #f59e0b;">
@@ -2604,22 +2614,24 @@ function generateStudentComparativeFallback(body: any): any {
 }
 
 function generateMathRemediationFallback(payload: any): string {
-  const className = payload?.className || 'القسم';
-  const level = payload?.level || 'المستوى الدراسي';
-  const examLabel = payload?.examLabel || 'الفرض المحروس';
+  const esc = escapeHtmlServer;
+  const className = esc(payload?.className || 'القسم');
+  const level = esc(payload?.level || 'المستوى الدراسي');
+  const examLabel = esc(payload?.examLabel || 'الفرض المحروس');
   const stats = payload?.stats || {};
-  const classAvg = stats.classAverage !== undefined ? stats.classAverage : 10;
-  const successRate = stats.successRate || '-';
-  const failureRate = stats.failureRate || '-';
-  const strugglingStudents: any[] = payload?.strugglingStudents || [];
-  const topStudents: any[] = payload?.topStudents || [];
+  const classAvgNum = Number(stats.classAverage);
+  const classAvg = stats.classAverage !== undefined && stats.classAverage !== null ? esc(stats.classAverage) : '10';
+  const successRate = esc(stats.successRate || '-');
+  const failureRate = esc(stats.failureRate || '-');
+  const strugglingStudents: any[] = Array.isArray(payload?.strugglingStudents) ? payload.strugglingStudents : [];
+  const topStudents: any[] = Array.isArray(payload?.topStudents) ? payload.topStudents : [];
   const mathTopics: string[] = Array.isArray(payload?.mathTopics) && payload.mathTopics.length > 0 
     ? payload.mathTopics 
     : ['مبرهنة طاليس والحساب المثلثي', 'الحساب العددي والقوى والجذور', 'المعادلات والمتراجحات'];
 
   // Categorize struggling students
-  const severe = strugglingStudents.filter(s => parseFloat(s.grade || s.average || '0') < 8);
-  const moderate = strugglingStudents.filter(s => parseFloat(s.grade || s.average || '0') >= 8 && parseFloat(s.grade || s.average || '0') < 10);
+  const severe = strugglingStudents.filter(s => parseFloat(s?.grade || s?.average || '0') < 8);
+  const moderate = strugglingStudents.filter(s => parseFloat(s?.grade || s?.average || '0') >= 8 && parseFloat(s?.grade || s?.average || '0') < 10);
 
   return `
   <div style="font-family: 'Cairo', system-ui, sans-serif; line-height: 1.7; color: #0f172a;">
@@ -2645,7 +2657,7 @@ function generateMathRemediationFallback(payload: any): string {
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px;">
       <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center;">
         <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">المعدل العام للقسم</div>
-        <div style="font-size: 1.3rem; font-weight: 900; color: ${classAvg >= 10 ? '#166534' : '#dc2626'};">${classAvg}/20</div>
+        <div style="font-size: 1.3rem; font-weight: 900; color: ${(!isNaN(classAvgNum) ? classAvgNum : 10) >= 10 ? '#166534' : '#dc2626'};">${classAvg}/20</div>
       </div>
       <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 10px; text-align: center;">
         <div style="font-size: 0.75rem; color: #15803d; font-weight: 700;">نسبة التحكم والنجاح</div>
@@ -2669,7 +2681,7 @@ function generateMathRemediationFallback(payload: any): string {
       <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem;">
         ${mathTopics.map((topic, idx) => `
           <div style="background: #f8fafc; border-right: 4px solid #2563eb; border-radius: 6px; padding: 10px 14px;">
-            <strong style="color: #1e40af; font-size: 0.9rem; display: block; margin-bottom: 4px;">• الموضوع الرياضي (${idx + 1}): ${topic}</strong>
+            <strong style="color: #1e40af; font-size: 0.9rem; display: block; margin-bottom: 4px;">• الموضوع الرياضي (${idx + 1}): ${esc(topic)}</strong>
             <div style="color: #334155; line-height: 1.6;">
               <span style="font-weight: 700; color: #b91c1c;">مواطن التعثر:</span> خلط في الشروط الهندسية/الجبرية، صعوبة الانتقال من معطيات المسألة إلى الصياغة الرياضية (الترييض)، وأخطاء متكررة في إشارات الحساب وتوحيد المقامات.
               <br><span style="font-weight: 700; color: #047857;">التفسير الديداكتيكي:</span> ضعف في التمثل البصري للشكل الهندسي، أو عدم التمييز بين النتيجة والفرضية في المبرهنات الأساسية (المباشرة والعكسية).
@@ -2690,7 +2702,7 @@ function generateMathRemediationFallback(payload: any): string {
           <div style="color: #7f1d1d; margin-bottom: 6px;">يحتاجون إلى إعادة بناء المفاهيم الأولية، بطاقات القواعد المبسطة، وتدريب تدريجي على الحساب الأساسي.</div>
           ${severe.length > 0 ? `
             <div style="background: #fff; border: 1px dashed #fca5a5; padding: 6px; border-radius: 6px; font-weight: 700; color: #b91c1c;">
-              ${severe.map(s => `${s.name} (${s.grade || s.average || '-'})`).join(' • ')}
+              ${severe.map(s => `${esc(s?.name)} (${esc(s?.grade || s?.average || '-')})`).join(' • ')}
             </div>
           ` : '<span style="color: #16a34a;">لا يوجد تلاميذ في هذه الفئة.</span>'}
         </div>
@@ -2700,7 +2712,7 @@ function generateMathRemediationFallback(payload: any): string {
           <div style="color: #78350f; margin-bottom: 6px;">يحتاجون إلى تمارين تطبيقية مكثفة لتثبيت التقنيات ومعالجة أخطاء الصياغة والبرهان الرياضي.</div>
           ${moderate.length > 0 ? `
             <div style="background: #fff; border: 1px dashed #fcd34d; padding: 6px; border-radius: 6px; font-weight: 700; color: #b45309;">
-              ${moderate.map(s => `${s.name} (${s.grade || s.average || '-'})`).join(' • ')}
+              ${moderate.map(s => `${esc(s?.name)} (${esc(s?.grade || s?.average || '-')})`).join(' • ')}
             </div>
           ` : '<span style="color: #16a34a;">لا يوجد تلاميذ في هذه الفئة.</span>'}
         </div>
@@ -2723,7 +2735,7 @@ function generateMathRemediationFallback(payload: any): string {
         <div style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 3.5px solid #10b981; border-radius: 8px; padding: 12px;">
           <strong style="color: #047857; display: block; margin-bottom: 6px;">ب. بيداغوجيا الأقران والعمل الثنائي:</strong>
           <p style="margin: 0; color: #475569; line-height: 1.55;">
-            تشكيل أزواج عمل صفية يرافق فيها التلاميذ المتفوقون ${topStudents.length > 0 ? `(مثل: ${topStudents.slice(0, 3).map(t => t.name).join('، ')})` : ''} زملاءهم لشرح خطوات الحل ومناقشة التعليلات.
+            تشكيل أزواج عمل صفية يرافق فيها التلاميذ المتفوقون ${topStudents.length > 0 ? `(مثل: ${topStudents.slice(0, 3).map(t => esc(t?.name)).join('، ')})` : ''} زملاءهم لشرح خطوات الحل ومناقشة التعليلات.
           </p>
         </div>
 

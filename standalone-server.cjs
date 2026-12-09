@@ -41,19 +41,33 @@ function safeResolveStaticPath(rootDir, reqPath) {
     return resolved;
 }
 
+const crypto = require('crypto');
+
+const STANDALONE_DATA_DIR = path.join(BASE_DIR, 'data');
+const STANDALONE_VAULT_DIR = path.join(STANDALONE_DATA_DIR, 'gmail-sync-vault');
+const STANDALONE_HMAC_SECRET = (() => {
+    let secret = process.env.CLOUD_SYNC_SECRET || process.env.SHARE_SECRET || '';
+    if (!secret || secret.length < 16) {
+        const secretPath = path.join(STANDALONE_DATA_DIR, '.share-secret');
+        try {
+            fs.mkdirSync(STANDALONE_DATA_DIR, { recursive: true });
+            if (fs.existsSync(secretPath)) {
+                secret = fs.readFileSync(secretPath, 'utf8').trim();
+            } else {
+                secret = crypto.randomBytes(32).toString('hex');
+                fs.writeFileSync(secretPath, secret, { mode: 0o600 });
+            }
+        } catch (_) {
+            secret = crypto.randomBytes(32).toString('hex');
+        }
+    }
+    return crypto.createHmac('sha256', secret).update('gmail-cloud-sync-vault-v1').digest('hex');
+})();
+
 const server = http.createServer((req, res) => {
-    // Security & CORS headers
+    // Security headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') {
-        res.writeHead(200);
-        res.end();
-        return;
-    }
 
     const parsedUrl = url.parse(req.url || '/', true);
     let pathname = '/';
@@ -62,6 +76,19 @@ const server = http.createServer((req, res) => {
     } catch {
         res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('400 Bad Request');
+        return;
+    }
+
+    // Only apply permissive CORS on non-authenticated routes (never wildcard on /api/cloud-sync/*)
+    if (!pathname.startsWith('/api/cloud-sync/')) {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    }
+
+    if (req.method === 'OPTIONS') {
+        res.writeHead(200);
+        res.end();
         return;
     }
 
@@ -93,25 +120,8 @@ const server = http.createServer((req, res) => {
     // AUTHENTICATED & ENCRYPTED GMAIL CLOUD SYNC VAULT (/api/cloud-sync/*)
     // ====================================================================
     if (pathname.startsWith('/api/cloud-sync/')) {
-        const crypto = require('crypto');
-        const DATA_DIR = path.join(BASE_DIR, 'data');
-        const VAULT_DIR = path.join(DATA_DIR, 'gmail-sync-vault');
-        const secretPath = path.join(DATA_DIR, '.share-secret');
-        let shareSecret = process.env.SHARE_SECRET || '';
-        if (!shareSecret || shareSecret.length < 16) {
-            try {
-                fs.mkdirSync(DATA_DIR, { recursive: true });
-                if (fs.existsSync(secretPath)) {
-                    shareSecret = fs.readFileSync(secretPath, 'utf8').trim();
-                } else {
-                    shareSecret = crypto.randomBytes(32).toString('hex');
-                    fs.writeFileSync(secretPath, shareSecret, { mode: 0o600 });
-                }
-            } catch (_) {
-                shareSecret = 'fallback-local-gmail-vault-secret-2026';
-            }
-        }
-        const HMAC_SECRET = crypto.createHmac('sha256', process.env.CLOUD_SYNC_SECRET || shareSecret).update('gmail-cloud-sync-vault-v1').digest('hex');
+        const VAULT_DIR = STANDALONE_VAULT_DIR;
+        const HMAC_SECRET = STANDALONE_HMAC_SECRET;
         const PBKDF2_ITERS = 120000;
         const COOKIE_NAME = 'prof_gmail_vault_session';
 
@@ -119,6 +129,18 @@ const server = http.createServer((req, res) => {
             res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store' });
             res.end(JSON.stringify(obj));
         };
+
+        // Same-origin verification for state-changing cloud-sync requests
+        if (req.method !== 'GET' && req.headers.origin) {
+            try {
+                const originHost = new URL(req.headers.origin).host;
+                if (req.headers.host && originHost !== req.headers.host) {
+                    return sendJson(403, { error: 'طلب غير مصرح به من مصدر خارجي.' });
+                }
+            } catch (_) {
+                return sendJson(403, { error: 'مصدر الطلب غير صالح.' });
+            }
+        }
 
         const normEmail = (raw) => {
             let c = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -146,7 +168,7 @@ const server = http.createServer((req, res) => {
             ch.split(';').forEach(p => {
                 const idx = p.indexOf('=');
                 if (idx !== -1 && p.slice(0, idx).trim() === COOKIE_NAME) {
-                    cookieTok = decodeURIComponent(p.slice(idx + 1).trim());
+                    try { cookieTok = decodeURIComponent(p.slice(idx + 1).trim()); } catch (_) {}
                 }
             });
             const tok = bearer || cookieTok;
@@ -154,7 +176,9 @@ const server = http.createServer((req, res) => {
             const parts = tok.split('.');
             if (parts.length !== 3) return null;
             const expected = crypto.createHmac('sha256', HMAC_SECRET).update(parts[1]).digest('base64url');
-            if (parts[2] !== expected) return null;
+            const gotBuf = Buffer.from(parts[2], 'utf8');
+            const expBuf = Buffer.from(expected, 'utf8');
+            if (gotBuf.length !== expBuf.length || !crypto.timingSafeEqual(gotBuf, expBuf)) return null;
             try {
                 const dec = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
                 if (!dec || !dec.email || !dec.slotId || dec.exp <= Date.now()) return null;
@@ -278,7 +302,12 @@ const server = http.createServer((req, res) => {
             if (pathname === '/api/cloud-sync/push' && req.method === 'POST') {
                 const v = verifyReq();
                 if (!v) return sendJson(401, { error: 'يلزم توثيق حساب Gmail أولاً.' });
-                const parsedData = typeof body.appData === 'string' ? JSON.parse(body.appData) : body.appData;
+                let parsedData = null;
+                try {
+                    parsedData = typeof body.appData === 'string' ? JSON.parse(body.appData) : body.appData;
+                } catch (_) {
+                    return sendJson(400, { error: 'تنسيق البيانات المرسلة غير صالح.' });
+                }
                 if (!parsedData || typeof parsedData !== 'object') return sendJson(400, { error: 'بيانات غير صالحة.' });
                 fs.mkdirSync(VAULT_DIR, { recursive: true });
                 const nowIso = new Date().toISOString();
@@ -344,7 +373,7 @@ const server = http.createServer((req, res) => {
     fs.readFile(filePath, (err, data) => {
         if (err) {
             res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-            res.end('500 Internal Server Error: ' + err.message);
+            res.end('500 Internal Server Error');
             return;
         }
 

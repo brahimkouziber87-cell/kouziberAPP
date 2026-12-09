@@ -102,18 +102,18 @@
     window.showTutoringSubTab = function (tabName) {
         const tabs = ['students', 'schedule', 'groups', 'attendance', 'analytics'];
         const panes = {
-            students: document.getElementById('tutPaneStudents') || document.getElementById('tutoringStudentsPane'),
-            schedule: document.getElementById('tutPaneSchedule') || document.getElementById('tutoringWeeklySchedulePane'),
-            groups: document.getElementById('tutPaneGroups') || document.getElementById('tutoringGroupsPane'),
+            students: document.getElementById('tutoringStudentsPane'),
+            schedule: document.getElementById('tutoringWeeklySchedulePane'),
+            groups: document.getElementById('tutoringGroupsPane'),
             attendance: document.getElementById('tutoringAttendancePane'),
-            analytics: document.getElementById('tutPaneAnalytics') || document.getElementById('tutoringAnalyticsPane')
+            analytics: document.getElementById('tutoringAnalyticsPane')
         };
         const buttons = {
-            students: document.getElementById('tutBtnStudents') || document.getElementById('subTabTutoringStudents'),
-            schedule: document.getElementById('tutBtnSchedule') || document.getElementById('subTabTutoringSchedule'),
-            groups: document.getElementById('tutBtnGroups') || document.getElementById('subTabTutoringGroups'),
+            students: document.getElementById('subTabTutoringStudents'),
+            schedule: document.getElementById('subTabTutoringSchedule'),
+            groups: document.getElementById('subTabTutoringGroups'),
             attendance: document.getElementById('subTabTutoringAttendance'),
-            analytics: document.getElementById('tutBtnAnalytics') || document.getElementById('subTabTutoringAnalytics')
+            analytics: document.getElementById('subTabTutoringAnalytics')
         };
 
         tabs.forEach(t => {
@@ -3567,7 +3567,7 @@
     };
 
     window.renderTutoringAnalytics = function () {
-        const container = document.getElementById('tutPaneAnalytics') || document.getElementById('tutoringAnalyticsContent') || document.getElementById('tutoringAnalyticsPane');
+        const container = document.getElementById('tutoringAnalyticsContent') || document.getElementById('tutoringAnalyticsPane');
         if (!container) return;
 
         const monthInput = document.getElementById('tutoringMonth');

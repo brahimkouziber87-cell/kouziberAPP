@@ -7371,8 +7371,6 @@
                 window.showAppToast(msg, type);
             } else if (typeof window.showNotification === 'function') {
                 window.showNotification(msg, type);
-            } else {
-                console.log(msg);
             }
         }
 
@@ -11423,7 +11421,7 @@
                 const linkedRes = item.resourceId ? libList.find(r => r && String(r.id) === String(item.resourceId)) : null;
                 const safeId = window.escapeJsAttr(String(item.id || ''));
                 const safeRawId = window.escapeJsAttr(String(item.rawId || item.id || ''));
-                const safeClass = String(className).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeClass = window.escapeJsAttr(String(className || ''));
 
                 const div = document.createElement('div');
                 div.style.cssText = `background: ${item.completed ? '#f8fafc' : '#ffffff'}; border: 1.5px solid ${item.completed ? '#bbf7d0' : '#e9d5ff'}; border-right: 5px solid ${item.completed ? '#10b981' : urgency.dotColor}; border-radius: 11px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.03);`;
@@ -20560,16 +20558,10 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             const btnAiAbsenceWa = document.getElementById('btnAiAbsenceWaReport');
             if (btnAiAbsenceWa) btnAiAbsenceWa.style.display = 'none';
             if (btnExportPDF) btnExportPDF.style.display = 'none';
-            const pngExportGrp = document.getElementById('studentPngExportGroup');
-            if (pngExportGrp) pngExportGrp.style.display = 'none';
             const btnExportAbsence = document.getElementById('btnExportStudentAbsencePDF');
             if (btnExportAbsence) btnExportAbsence.style.display = 'none';
             const btnShareQR = document.getElementById('btnShareStudentRecordQR');
             if (btnShareQR) btnShareQR.style.display = 'none';
-            const btnShareTop = document.getElementById('btnShareStudentReportTop');
-            if (btnShareTop) btnShareTop.style.display = 'none';
-            const btnExportPDFTop = document.getElementById('btnExportStudentPDFTop');
-            if (btnExportPDFTop) btnExportPDFTop.style.display = 'none';
 
             const resolved = resolveReportTargetClasses(className);
             if (!resolved.classes || resolved.classes.length === 0) {
@@ -22221,16 +22213,10 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 const btnAiAbsenceWa = document.getElementById('btnAiAbsenceWaReport');
                 if (btnAiAbsenceWa) btnAiAbsenceWa.style.display = 'none';
                 if (btnExportPDF) btnExportPDF.style.display = 'none';
-                const pngExportGrp = document.getElementById('studentPngExportGroup');
-                if (pngExportGrp) pngExportGrp.style.display = 'none';
                 const btnExportAbsence = document.getElementById('btnExportStudentAbsencePDF');
                 if (btnExportAbsence) btnExportAbsence.style.display = 'none';
                 const btnShareQR = document.getElementById('btnShareStudentRecordQR');
                 if (btnShareQR) btnShareQR.style.display = 'none';
-                const btnShareTop = document.getElementById('btnShareStudentReportTop');
-                if (btnShareTop) btnShareTop.style.display = 'none';
-                const btnExportPDFTop = document.getElementById('btnExportStudentPDFTop');
-                if (btnExportPDFTop) btnExportPDFTop.style.display = 'none';
                 return;
             }
 
@@ -23112,8 +23098,6 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             `;
             details.style.display = 'block';
             if (btnExportPDF) btnExportPDF.style.display = 'inline-flex';
-            const pngExportGrp = document.getElementById('studentPngExportGroup');
-            if (pngExportGrp) pngExportGrp.style.display = 'inline-flex';
             const btnExportAbsence = document.getElementById('btnExportStudentAbsencePDF');
             if (btnExportAbsence) btnExportAbsence.style.display = 'inline-flex';
             if (btnPrint) btnPrint.style.display = 'inline-flex';
@@ -23122,10 +23106,6 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             if (btnAiAbsenceWa) btnAiAbsenceWa.style.display = 'inline-flex';
             const btnShareQR = document.getElementById('btnShareStudentRecordQR');
             if (btnShareQR) btnShareQR.style.display = 'inline-flex';
-            const btnShareTop = document.getElementById('btnShareStudentReportTop');
-            if (btnShareTop) btnShareTop.style.display = 'inline-flex';
-            const btnExportPDFTop = document.getElementById('btnExportStudentPDFTop');
-            if (btnExportPDFTop) btnExportPDFTop.style.display = 'inline-flex';
             if (typeof syncPrintModeControlBarSelectors === 'function' && isPrintMode) {
                 syncPrintModeControlBarSelectors();
             }
