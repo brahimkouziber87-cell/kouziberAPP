@@ -98,7 +98,6 @@
 
         if (isElectronApp()) {
             document.body.classList.add('is-desktop-app');
-            console.log('Running inside Native Desktop Electron App v' + (window.desktopBridge.electronVersion || ''));
 
             // Connect Electron native menus to app actions
             if (typeof window.desktopBridge.onMenuCommand === 'function') {

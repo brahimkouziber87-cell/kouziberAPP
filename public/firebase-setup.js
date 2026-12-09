@@ -925,7 +925,6 @@ window.getGoogleDriveToken = async (interactive = false) => {
   return null;
 };
 
-window.getGoogleCurrentUser = () => getEffectiveUser();
 window.getGoogleCalendarAccessToken = window.getGoogleDriveToken;
 window.hasActiveDriveToken = () => !!(cachedAccessToken && isRealOAuthToken(cachedAccessToken) && (Date.now() - cachedAccessTokenIssuedAt < OAUTH_TOKEN_MEMORY_TTL_MS));
 window.isGoogleCalendarLinked = window.hasActiveDriveToken;
