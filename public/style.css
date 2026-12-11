@@ -422,6 +422,17 @@
             display: none !important;
         }
 
+        /* Below 1280px the 10 shortcuts no longer fit: let the bar scroll sideways
+           (swipe / trackpad / Shift+wheel) instead of pushing buttons off-screen. */
+        @media (max-width: 1279px) {
+            #headerShortcutsBar {
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+            }
+        }
+
         #headerShortcutsBar .header-dashboard-btn {
             padding: 1px 5.5px !important;
             font-size: 0.625rem !important;
