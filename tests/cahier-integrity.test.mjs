@@ -106,6 +106,14 @@ test('an empty time list is filled with a blank first choice and saving without 
     assert.equal(win.readLessonLogFormTimeSlot(), '09:15 - 11:15');
 });
 
+test('official headers never assume a region or school when the teacher profile is empty', () => {
+    const appSrc = read('public/app.js');
+    assert.ok(!/\|\|\s*'[^']*جهة الرباط[^']*'/.test(appSrc), 'no Rabat-Salé-Kénitra default academy');
+    assert.ok(appSrc.includes("const academy = teacher.academy || blankLine;"), 'inspection cover leaves the academy blank');
+    assert.ok(appSrc.includes("(db.teacherProfile && db.teacherProfile.school) || '..............................';"), 'official header leaves the school blank');
+    assert.ok(appSrc.includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'), 'ministry name confirmed by the teacher is kept');
+});
+
 test('a session is never saved with an assumed time slot', () => {
     const appSrc = read('public/app.js');
     const scSrc = read('public/structured-cahier-selector.js');

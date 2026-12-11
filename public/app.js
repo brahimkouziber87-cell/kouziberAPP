@@ -41345,9 +41345,11 @@ window.isPresentationMode = isPresentationMode;
             });
 
             const teacher = db.teacherProfile || {};
-            const academy = teacher.academy || 'جهة الرباط - سلا - القنيطرة';
-            const directorate = teacher.directorate || 'المديرية الإقليمية';
-            const school = teacher.school || 'المؤسسة التعليمية';
+            // ملف مهني ناقص: سطر منقط يُملأ يدوياً بدل جهة أو مؤسسة مفترضة
+            const blankLine = '..............................';
+            const academy = teacher.academy || blankLine;
+            const directorate = teacher.directorate || blankLine;
+            const school = teacher.school || blankLine;
             const teacherName = teacher.name || 'الأستاذ(ة)';
             const subject = teacher.subject || 'الرياضيات';
             const _nowPdf = new Date();
@@ -46013,9 +46015,10 @@ ${log.notes || 'سير الحصة عادي'}
                     </div>
                 </div>`;
             }
-            const rawAcademy = (db.teacherProfile && db.teacherProfile.academy) || 'الأكاديمية الجهوية للتربية والتكوين - جهة الرباط سلا القنيطرة';
-            const rawDirectorate = (db.teacherProfile && db.teacherProfile.directorate) || 'المديرية الإقليمية';
-            const rawSchool = (db.teacherProfile && db.teacherProfile.school) || 'الثانوية التأهيلية';
+            // ملف مهني ناقص: سطر منقط يُملأ يدوياً بدل جهة أو مؤسسة مفترضة
+            const rawAcademy = (db.teacherProfile && db.teacherProfile.academy) || 'الأكاديمية الجهوية للتربية والتكوين: ..............................';
+            const rawDirectorate = (db.teacherProfile && db.teacherProfile.directorate) || 'المديرية الإقليمية: ..............................';
+            const rawSchool = (db.teacherProfile && db.teacherProfile.school) || '..............................';
             const pName = (db.teacherProfile && db.teacherProfile.name) || 'إبراهيم قزيبر (Brahim KOUZIBER)';
             const pSubject = (db.teacherProfile && db.teacherProfile.subject) || 'الرياضيات';
             const pYear = (db.teacherProfile && db.teacherProfile.academicYear) || '2026/2027';
