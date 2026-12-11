@@ -123,3 +123,70 @@ test('a session is never saved with an assumed time slot', () => {
     assert.ok(appSrc.includes("placeholderOpt.textContent = '— حدد توقيت الحصة —';"), 'time list starts with an empty choice');
     assert.ok(!/log\.timeSlot \|\| '08:00 - 10:00'/.test(appSrc), 'old sessions without a time show "unspecified", not 08:00 - 10:00');
 });
+
+// ---- واجهة دفتر النصوص المبسطة: أزرار أقل في الواجهة، دون حذف أي وظيفة ----
+function loadIndexDom() {
+    return new JSDOM(read('index.html')).window.document;
+}
+
+test('cahier header shows only "new session" and print; the other session tools sit in the drawer', () => {
+    const doc = loadIndexDom();
+    const primary = doc.querySelector('#lessonLogView .ll-primary-actions') || doc.querySelector('.ll-primary-actions');
+    assert.ok(primary, 'primary actions row exists');
+    const ids = [...primary.querySelectorAll('button')].map(b => b.id);
+    assert.deepEqual(ids, ['btnStartNewLessonLogSession', 'btnOpenCahierPdfModal']);
+    const drawer = doc.querySelector('.ll-tools-drawer-body');
+    const handlers = [...drawer.querySelectorAll('button')].map(b => b.getAttribute('onclick') || '');
+    assert.ok(handlers.some(h => h.startsWith('addQuickSession(')), 'quick session kept in the drawer');
+    assert.ok(handlers.some(h => h.startsWith('openDuplicateSessionModal(')), 'duplicate session kept in the drawer');
+    assert.ok(drawer.querySelector('#btnExtraSupportSession'), 'existing drawer tools kept');
+    assert.ok(!doc.getElementById('btnPrepareSmartNextSession'), 'separate "smart next session" button merged into "new session"');
+    const appSrc = read('public/app.js');
+    assert.ok(/function startNewLessonLogSession\(\) \{\s*focusNewLessonLogForm\(\);[\s\S]{0,160}prepareSmartNextSession\(\);/.test(appSrc), '"new session" resets the form then prepares the next session');
+});
+
+test('cahier archive: no duplicate print button, other tools folded into one drawer', () => {
+    const doc = loadIndexDom();
+    const archiveDrawer = doc.querySelector('details.ll-archive-tools-drawer');
+    assert.ok(archiveDrawer, 'archive tools drawer exists');
+    const handlers = [...archiveDrawer.querySelectorAll('button')].map(b => (b.getAttribute('onclick') || '').replace(/\(.*$/, ''));
+    assert.deepEqual(handlers, ['openReorderLessonAxesModal', 'openLinkSessionsToAxisModal', 'toggleAxisContinuitySection', 'openUniversalPdfPreviewModal', 'copyCahierDeTextesSummaryText', 'cleanLessonLogDuplicates']);
+    const printButtons = [...doc.querySelectorAll('#lessonLogView button[onclick^="openCahierDeTextesPdfModal"]')];
+    assert.equal(printButtons.length, 1, 'one print entry point in the cahier view');
+    assert.equal([...doc.querySelectorAll('button[onclick*="exportToAdminComprehensiveReport"]')].length, 0, 'admin export lives only in the structured export drawer');
+});
+
+test('structured cahier: modes grouped into entry vs tracking, exports folded into a remembered drawer', () => {
+    const src = read('public/structured-cahier-selector.js');
+    const ent = src.indexOf('>التدوين:</span>'), trk = src.indexOf('>التتبع والتفتيش:</span>');
+    const sel = src.indexOf('id="btnModeSelectorView"'), man = src.indexOf('id="btnModeManualView"'), mat = src.indexOf('id="btnModeMatrixView"');
+    assert.ok(ent > 0 && ent < sel && man < trk && trk < mat, 'labels: entry before quick/manual, tracking before grid/timeline/readiness');
+    assert.ok(src.includes('<details class="sc-export-drawer" ${state.exportDrawerOpen ? \'open\' : \'\'} ontoggle="window.StructuredCahier.setExportDrawerOpen(this.open)"'), 'export drawer keeps its open state across re-renders');
+    assert.ok(src.includes('setExportDrawerOpen(open) { state.exportDrawerOpen = Boolean(open); },'));
+    const drawer = src.slice(src.indexOf('<details class="sc-export-drawer"'), src.indexOf('</details>', src.indexOf('<details class="sc-export-drawer"')));
+    for (const needle of ['toggleMassarAutoSync', 'id="btnExportCahierToAdminReportModeBar"', 'id="btnMassarQuickSyncModeBar"', 'printStructuredMatrix(false)', 'printStructuredMatrix(true)']) {
+        assert.ok(drawer.includes(needle), 'export drawer contains ' + needle);
+    }
+    assert.ok(drawer.includes('طباعة الشبكة: الجزء الحالي') && drawer.includes('طباعة الشبكة: كل الأجزاء'), 'grid prints are named so they are not confused with the official cahier print');
+});
+
+test('cahier print window: layout controls and rare toggles are folded into "advanced options"', () => {
+    const win = {};
+    const ctx = { window: win, document: { addEventListener() {}, readyState: 'complete', getElementById: () => null, querySelector: () => null, createElement: () => ({}) }, console };
+    vm.createContext(ctx);
+    vm.runInContext(read('public/modals-templates.js'), ctx, { filename: 'modals-templates.js' });
+    let html = '';
+    const walk = (o, d = 0) => { if (!o || d > 3) return; for (const v of Object.values(o)) { if (typeof v === 'string' && v.includes('cahierPdfFormat')) html += v; else if (v && typeof v === 'object') walk(v, d + 1); } };
+    walk(win);
+    assert.ok(html, 'cahier print window template found');
+    const doc = new JSDOM(`<body>${html}</body>`).window.document;
+    const adv = doc.querySelector('details.cahier-pdf-advanced');
+    assert.ok(adv, 'advanced options drawer exists');
+    for (const id of ['cahierPdfOptLegalRef', 'cahierPdfOptHeader', 'cahierPdfOptHomework', 'cahierPdfFontScale', 'cahierPdfSortOrder', 'cahierPdfMarginPreset', 'cahierPdfFontFamily', 'cahierPdfOptPageGuide']) {
+        assert.ok(adv.querySelector('#' + id), id + ' is in advanced options');
+    }
+    for (const id of ['cahierPdfOptOfficialClean', 'cahierPdfOptLessonsSummary', 'cahierPdfOptCurriculumAudit', 'cahierPdfOptCover', 'cahierPdfOptVisas', 'cahierPdfFormat', 'cahierPdfClassSelect']) {
+        const el = doc.getElementById(id);
+        assert.ok(el && !adv.contains(el), id + ' stays visible');
+    }
+});

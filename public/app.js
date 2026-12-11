@@ -39548,6 +39548,14 @@ window.isPresentationMode = isPresentationMode;
             `;
         }
 
+        // زر «حصة جديدة» الموحد: يفرغ النموذج ثم يجهّز الحصة الموالية (التاريخ، التوقيت من الجدول، رقم الحصة، الفقرات الموالية)
+        function startNewLessonLogSession() {
+            focusNewLessonLogForm();
+            const cls = document.getElementById('lessonLogClassSelect')?.value || '';
+            if (cls) prepareSmartNextSession();
+        }
+        window.startNewLessonLogSession = startNewLessonLogSession;
+
         function prepareSmartNextSession() {
             const cls = document.getElementById('lessonLogClassSelect')?.value || '';
             if (!cls) {
