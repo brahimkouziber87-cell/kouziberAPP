@@ -105,14 +105,76 @@
         return getDefaultSessionDurationForTrack(levelKey);
     }
 
+    // الأسبوع الدراسي الفعلي: يُعدّ من تاريخ انطلاق الدراسة الفعلية (التقويم السنوي)، ولا تُحتسب الأسابيع
+    // التي تقع كلها في عطلة رسمية. أسبوع فيه يوم دراسي واحد على الأقل (الإثنين-السبت) يُعدّ أسبوعاً دراسياً.
+    const _schoolWeekCache = { key: '', map: new Map() };
+
+    function toIsoLocal(d) {
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    const _schoolBasisCache = { year: null, at: 0, value: null };
+
+    function getSchoolCalendarBasis(academicStartYear) {
+        const now = Date.now();
+        if (_schoolBasisCache.year === academicStartYear && now - _schoolBasisCache.at < 3000) return _schoolBasisCache.value;
+        const value = buildSchoolCalendarBasis(academicStartYear);
+        _schoolBasisCache.year = academicStartYear; _schoolBasisCache.at = now; _schoolBasisCache.value = value;
+        return value;
+    }
+
+    function buildSchoolCalendarBasis(academicStartYear) {
+        let startIso = '';
+        const holidayDays = new Set();
+        try {
+            const ms = typeof window.getAcademicMilestones === 'function' ? (window.getAcademicMilestones() || []) : [];
+            const classesStart = ms.find(m => m && (/^ms_classes_start/.test(String(m.id || '')) || (m.category === 'start' && /انطلاق الدراسة الفعلية|التحاق التلاميذ/.test(String(m.title || '')))));
+            if (classesStart && /^\d{4}-\d{2}-\d{2}$/.test(String(classesStart.startDate || ''))) startIso = classesStart.startDate;
+            const hols = typeof window.getOfficialHolidays === 'function' ? (window.getOfficialHolidays() || []) : [];
+            hols.forEach(h => {
+                if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.startDate || ''))) return;
+                const end = /^\d{4}-\d{2}-\d{2}$/.test(String(h.endDate || '')) ? h.endDate : h.startDate;
+                const cur = new Date(h.startDate + 'T00:00:00');
+                const last = new Date(end + 'T00:00:00');
+                for (let guard = 0; cur <= last && guard < 120; guard++) {
+                    holidayDays.add(toIsoLocal(cur));
+                    cur.setDate(cur.getDate() + 1);
+                }
+            });
+        } catch (e) { /* التقويم غير متاح: نعتمد البداية الافتراضية */ }
+        // التقويم السنوي يخص موسماً واحداً: لموسم آخر نعود إلى 1 شتنبر بدون عطل
+        if (!startIso || Number(startIso.slice(0, 4)) !== academicStartYear) {
+            return { startIso: `${academicStartYear}-09-01`, holidayDays: new Set() };
+        }
+        return { startIso, holidayDays };
+    }
+
     function computeSchoolWeekNumber(dateStr) {
         if (!dateStr) return 1;
         const d = new Date(dateStr + 'T00:00:00');
         if (isNaN(d.getTime())) return 1;
-        const year = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
-        const start = new Date(year, 8, 1); // Sept 1
-        const diffDays = Math.floor((d.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-        return Math.max(1, Math.min(44, Math.floor(diffDays / 7) + 1));
+        const academicStartYear = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
+        const basis = getSchoolCalendarBasis(academicStartYear);
+        const cacheKey = `${basis.startIso}|${basis.holidayDays.size}`;
+        if (_schoolWeekCache.key !== cacheKey) { _schoolWeekCache.key = cacheKey; _schoolWeekCache.map.clear(); }
+        if (_schoolWeekCache.map.has(dateStr)) return _schoolWeekCache.map.get(dateStr);
+
+        const start = new Date(basis.startIso + 'T00:00:00');
+        const weekMonday = (x) => { const m = new Date(x); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
+        const targetMonday = weekMonday(d);
+        let count = 0;
+        for (let mon = weekMonday(start), guard = 0; mon <= targetMonday && guard < 60; guard++, mon.setDate(mon.getDate() + 7)) {
+            let hasSchoolDay = false;
+            for (let i = 0; i < 6 && !hasSchoolDay; i++) { // الإثنين → السبت
+                const day = new Date(mon); day.setDate(day.getDate() + i);
+                if (day >= start && !basis.holidayDays.has(toIsoLocal(day))) hasSchoolDay = true;
+            }
+            if (hasSchoolDay) count++;
+        }
+        const result = Math.max(1, Math.min(44, count));
+        _schoolWeekCache.map.set(dateStr, result);
+        return result;
     }
 
     function formatShortDate(isoDate) {
@@ -3321,8 +3383,8 @@
         const opts = options || {};
         const levelKeyForCls = (typeof window.getCurriculumLevelForClass === 'function' && window.getCurriculumLevelForClass(className)) || state.levelKey;
         const date = opts.date || document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
-        const timeSlotSel = document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00';
-        const timeSlot = opts.timeSlot || (timeSlotSel === 'custom' ? (document.getElementById('lessonLogCustomTime')?.value || 'توقيت مخصص') : timeSlotSel);
+        const timeSlotSel = document.getElementById('lessonLogTimeSlot')?.value || '';
+        const timeSlot = opts.timeSlot || (timeSlotSel === 'custom' ? String(document.getElementById('lessonLogCustomTime')?.value || '').trim() : timeSlotSel);
         const duration = opts.duration || document.getElementById('lessonLogDuration')?.value || String(getDefaultSessionDurationForTrack(levelKeyForCls));
         const formSessionType = document.getElementById('lessonLogSessionType')?.value || 'cours';
         const homework = opts.homework !== undefined ? opts.homework : (document.getElementById('lessonLogHomework')?.value?.trim() || '');
@@ -4189,22 +4251,14 @@
         });
 
         // حساب نسبة التقدم السنوي المتوقعة حتى الأسبوع الحالي
-        const expectedAnnualPct = Math.min(100, Math.round((currentSchoolWeek / 34) * 100));
+        const pacing = getAnnualPacing(report.overallProgressPct, todayIso);
+        const expectedAnnualPct = pacing.expectedPct;
         const actualAnnualPct = report.overallProgressPct;
         const diffPct = actualAnnualPct - expectedAnnualPct;
 
-        let globalPacingLabel = 'مساير للتوزيع السنوي الوزاري المعتمد';
-        let globalPacingColor = '#047857';
-        let globalPacingBg = '#ecfdf5';
-        if (diffPct >= 8) {
-            globalPacingLabel = `متقدم عن التوزيع السنوي بـ +${diffPct}%`;
-            globalPacingColor = '#1d4ed8';
-            globalPacingBg = '#eff6ff';
-        } else if (diffPct <= -12) {
-            globalPacingLabel = `متأخر عن التوزيع السنوي بـ ${Math.abs(diffPct)}%`;
-            globalPacingColor = '#b91c1c';
-            globalPacingBg = '#fef2f2';
-        }
+        const globalPacingLabel = pacing.label;
+        const globalPacingColor = pacing.color;
+        const globalPacingBg = pacing.bg;
 
         return {
             ...report,
@@ -5999,7 +6053,7 @@
                         </span>
                         <label style="display:inline-flex; align-items:center; gap:5px; background:#f0f9ff; border:1px solid #bae6fd; padding:4px 9px; border-radius:7px; color:#0369a1; font-weight:800; cursor:pointer;">
                             <input type="checkbox" ${state.massarAutoSync ? 'checked' : ''} onchange="window.StructuredCahier.toggleMassarAutoSync(this.checked)" style="width:14px; height:14px; accent-color:#0284c7; margin:0; cursor:pointer;" />
-                            <span>ربط تلقائي بمسار (${massarStats.syncedLogs}/${window.arCount ? window.arCount(massarStats.totalLogs, 'session') : massarStats.totalLogs} · ${window.arCount ? window.arCount(massarStats.syncedAxes, 'axis') : massarStats.syncedAxes})</span>
+                            <span title="تجهيز محلي فقط: لا يُرسل أي شيء إلى منصة مسار. استعمل زر «تصدير مسار (CSV)» ثم ارفع الملف يدوياً.">تجهيز تلقائي لملف مسار (${massarStats.syncedLogs}/${window.arCount ? window.arCount(massarStats.totalLogs, 'session') : massarStats.totalLogs} · ${window.arCount ? window.arCount(massarStats.syncedAxes, 'axis') : massarStats.syncedAxes})</span>
                         </label>
                         <label style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 9px; border-radius:7px; color:#1d4ed8; font-weight:800; cursor:pointer;">
                             <input type="checkbox" id="scIncludeGuidanceNotesInAdminReportCheck" ${state.includeGuidanceNotesInAdminReport ? 'checked' : ''} onchange="window.StructuredCahier.toggleIncludeGuidanceNotesInAdminReport(this.checked)" style="width:14px; height:14px; accent-color:#1d4ed8; margin:0; cursor:pointer;" />
@@ -7414,7 +7468,21 @@
         }
     }
 
+    // مقارنة نسبة الإنجاز الفعلية بالنسبة المتوقعة في الأسبوع الدراسي الحالي (نفس القاعدة في الشاشة والطباعة)
+    function getAnnualPacing(actualPct, refDateIso) {
+        const todayIso = refDateIso || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
+        const week = Math.max(1, Math.min(34, computeSchoolWeekNumber(todayIso) || 1));
+        const expectedPct = Math.min(100, Math.round((week / 34) * 100));
+        const actual = Math.max(0, Math.min(100, Math.round(Number(actualPct) || 0)));
+        const diffPct = actual - expectedPct;
+        if (diffPct >= 8) return { week, expectedPct, actualPct: actual, diffPct, status: 'ahead', label: `متقدم عن التوزيع السنوي بـ +${diffPct}%`, color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' };
+        if (diffPct <= -12) return { week, expectedPct, actualPct: actual, diffPct, status: 'late', label: `متأخر عن التوزيع السنوي بـ ${Math.abs(diffPct)}%`, color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' };
+        return { week, expectedPct, actualPct: actual, diffPct, status: 'on_track', label: 'مساير للتوزيع السنوي الوزاري المعتمد', color: '#047857', bg: '#ecfdf5', border: '#bbf7d0' };
+    }
+
     const StructuredCahier = {
+        computeSchoolWeekNumber,
+        getAnnualPacing,
         getStructuredLessonsForTrack,
         getLessonOfficialMeta,
         getCompletedCahierReportForClass,
@@ -7881,8 +7949,8 @@
             if (typeof window.showAppToast === 'function') {
                 window.showAppToast(
                     state.massarAutoSync
-                        ? '✓ تم تفعيل الربط التلقائي للأنشطة المنجزة مع منظومة مسار'
-                        : 'تم إيقاف الربط التلقائي مع منظومة مسار',
+                        ? '✓ ستُجهَّز الحصص تلقائياً لملف مسار (CSV). لا يُرسل شيء إلى منصة مسار: صدّر الملف وارفعه يدوياً.'
+                        : 'تم إيقاف التجهيز التلقائي لملف مسار',
                     'info'
                 );
             }
@@ -7962,7 +8030,7 @@
             } catch (e) {}
 
             if (typeof window.showAppToast === 'function') {
-                window.showAppToast(`✓ تمت مزامنة ${window.arCount ? window.arCount(logs.length, 'session') : logs.length + ' حصة'} وأنشطتها المنجزة للقسم «${cls}» وتصدير ملف منظومة مسار بنجاح`, 'success');
+                window.showAppToast(`✓ تم تجهيز ${window.arCount ? window.arCount(logs.length, 'session') : logs.length + ' حصة'} للقسم «${cls}» وتنزيل ملف مسار (CSV). ارفعه يدوياً إلى منصة مسار.`, 'success');
             }
 
             return {
@@ -8333,6 +8401,9 @@
                 }
                 return;
             }
+
+            // لا نحفظ حصة بتوقيت مفترض: يجب أن يحدده جدول الحصص أو الأستاذ
+            if (typeof window.requireLessonLogFormTimeSlot === 'function' && window.requireLessonLogFormTimeSlot() === null) return;
 
             const targets = state.parallelTargets.size > 0 ? Array.from(state.parallelTargets) : [activeClass];
             const date = document.getElementById('lessonLogDate')?.value || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));

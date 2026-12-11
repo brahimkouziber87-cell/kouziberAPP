@@ -34727,6 +34727,12 @@ window.isPresentationMode = isPresentationMode;
 
             select.innerHTML = '';
 
+            // خيار فارغ: لا نفترض توقيتاً للحصة إذا لم تكن مبرمجة في جدول الحصص
+            const placeholderOpt = document.createElement('option');
+            placeholderOpt.value = '';
+            placeholderOpt.textContent = '— حدد توقيت الحصة —';
+            select.appendChild(placeholderOpt);
+
             let found = false;
             slots.forEach(s => {
                 const opt = document.createElement('option');
@@ -34771,7 +34777,32 @@ window.isPresentationMode = isPresentationMode;
             updateLessonLogTimeSlotOptions(dur);
         }
 
+        // توقيت الحصة كما حدده الأستاذ أو جدول الحصص؛ فارغ إذا لم يُحدَّد (لا توقيت افتراضي مختلَق)
+        function readLessonLogFormTimeSlot() {
+            const select = document.getElementById('lessonLogTimeSlot');
+            const val = select ? String(select.value || '').trim() : '';
+            if (val === 'custom') return String(document.getElementById('lessonLogCustomTime')?.value || '').trim();
+            return val;
+        }
+        window.readLessonLogFormTimeSlot = readLessonLogFormTimeSlot;
+
+        function requireLessonLogFormTimeSlot() {
+            const val = readLessonLogFormTimeSlot();
+            if (val) return val;
+            window.notifySafeToast('يرجى تحديد توقيت الحصة قبل الحفظ (القسم غير مبرمج في جدول الحصص لهذا اليوم أو لم يُختر توقيت).');
+            const select = document.getElementById('lessonLogTimeSlot');
+            if (select) {
+                if (select.options.length === 0) updateLessonLogTimeSlotOptions(null, '');
+                select.focus();
+                if (select.value === 'custom') document.getElementById('lessonLogCustomTime')?.focus();
+            }
+            return null;
+        }
+        window.requireLessonLogFormTimeSlot = requireLessonLogFormTimeSlot;
+
         function onLessonLogTimeSlotChanged(slotVal) {
+            const slotSelect = document.getElementById('lessonLogTimeSlot');
+            if (slotSelect) delete slotSelect.dataset.autoSlot;
             const customInput = document.getElementById('lessonLogCustomTime');
             if (slotVal === 'custom') {
                 if (customInput) {
@@ -34970,6 +35001,7 @@ window.isPresentationMode = isPresentationMode;
                     updateLessonLogTimeSlotOptions(String(activeSlot.hrs), activeSlot.slotRange);
                     if (timeSlotSelect) {
                         timeSlotSelect.value = activeSlot.slotRange;
+                        timeSlotSelect.dataset.autoSlot = '1';
                     }
                     if (customTimeInput) {
                         customTimeInput.style.display = 'none';
@@ -35052,7 +35084,15 @@ window.isPresentationMode = isPresentationMode;
                 }
 
             } else {
-                // القسم غير مبرمج في جدول الحصص لهذا اليوم
+                // القسم غير مبرمج في جدول الحصص لهذا اليوم: نُفرغ التوقيت الذي وضعه الجدول آلياً لتاريخ آخر
+                if (timeSlotSelect && timeSlotSelect.options.length === 0) {
+                    updateLessonLogTimeSlotOptions(durationSelect ? durationSelect.value : null, '');
+                }
+                if (timeSlotSelect && timeSlotSelect.dataset.autoSlot === '1' && !window._editingLessonLog) {
+                    timeSlotSelect.value = '';
+                    delete timeSlotSelect.dataset.autoSlot;
+                    if (customTimeInput) customTimeInput.style.display = 'none';
+                }
                 if (banner) {
                     banner.style.display = 'block';
                     banner.style.background = '#fffbeb';
@@ -39553,7 +39593,7 @@ window.isPresentationMode = isPresentationMode;
             const typeConfig = LESSON_LOG_TYPES[log.sessionType || 'cours'] || LESSON_LOG_TYPES.cours;
             const lines = [
                 `📘 دفتر النصوص الرقمي — ${className}`,
-                `📅 التاريخ: ${log.date || '-'} (${log.timeSlot || '08:00 - 10:00'} · ${log.duration || '2'} س)`,
+                `📅 التاريخ: ${log.date || '-'} (${log.timeSlot || 'توقيت غير محدد'} · ${log.duration || '2'} س)`,
                 `🏷️ الحصة #${log.sessionNum || '-'} — ${typeConfig.short || typeConfig.label}`,
                 `📚 الدرس: ${log.number || log.title || '-'}`
             ];
@@ -39809,7 +39849,7 @@ window.isPresentationMode = isPresentationMode;
                             <!-- Duration & Slot Badge -->
                             <span class="ll-card-meta-pill" style="background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; padding: 3px 8px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                                 <span data-lucide="clock" data-size="12"></span>
-                                <span>${escapeHtml(log.timeSlot || '08:00 - 10:00')}</span>
+                                <span>${escapeHtml(log.timeSlot || 'توقيت غير محدد')}</span>
                                 <span style="color: #0284c7; font-weight: 800;">(${escapeHtml(log.duration || getDefaultSessionHoursForClass(className))} س)</span>
                             </span>
                             ${sessionAttBadgeHtml}
@@ -40009,7 +40049,7 @@ window.isPresentationMode = isPresentationMode;
                                         <td style="text-align:center; font-weight:800;">#${escapeHtml(log.sessionNum || (filteredLogs.length - idx))}</td>
                                         <td style="text-align:center; white-space:nowrap;">
                                             <div style="font-weight:800;">${escapeHtml(dayName)} ${escapeHtml(log.date || '')}</div>
-                                            <div style="font-size:0.72rem; color:#475569;">${escapeHtml(log.timeSlot || '08:00 - 10:00')} (${escapeHtml(log.duration || '2')} س)</div>
+                                            <div style="font-size:0.72rem; color:#475569;">${escapeHtml(log.timeSlot || 'توقيت غير محدد')} (${escapeHtml(log.duration || '2')} س)</div>
                                         </td>
                                         <td style="text-align:center;"><span style="background:${typeConfig.bg}; color:${window.escapeHtml(typeConfig.text)}; border:1px solid ${typeConfig.border}; padding:2px 6px; border-radius:5px; font-size:0.72rem; font-weight:800; display:inline-block;">${escapeHtml(typeConfig.short || typeConfig.label)}</span></td>
                                         <td>
@@ -40242,7 +40282,7 @@ window.isPresentationMode = isPresentationMode;
             const dur = log.duration || '2';
             const durationSelect = document.getElementById('lessonLogDuration');
             if (durationSelect) durationSelect.value = dur;
-            updateLessonLogTimeSlotOptions(dur, log.timeSlot || '08:00 - 10:00');
+            updateLessonLogTimeSlotOptions(dur, log.timeSlot || '');
 
             const customInput = document.getElementById('lessonLogCustomTime');
             if (customInput) {
@@ -40383,11 +40423,8 @@ window.isPresentationMode = isPresentationMode;
             const className = document.getElementById('lessonLogClassSelect')?.value;
             const date = document.getElementById('lessonLogDate')?.value;
             const sessionNum = document.getElementById('lessonLogSessionNum')?.value?.trim();
-            let timeSlot = document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00';
-            if (timeSlot === 'custom') {
-                const customVal = document.getElementById('lessonLogCustomTime')?.value?.trim();
-                timeSlot = customVal || 'توقيت مخصص';
-            }
+            const timeSlot = requireLessonLogFormTimeSlot();
+            if (timeSlot === null) return;
             const duration = document.getElementById('lessonLogDuration')?.value || '2';
             const sessionType = document.getElementById('lessonLogSessionType')?.value || 'cours';
             const number = document.getElementById('lessonLogNumber')?.value?.trim(); // عنوان الدرس
@@ -40925,6 +40962,14 @@ window.isPresentationMode = isPresentationMode;
                 pacingBg = '#f8fafc';
                 pacingBorder = '#cbd5e1';
             }
+            // نفس قاعدة الشاشة: مقارنة المنجز بالمتوقع في الأسبوع الدراسي الحالي (بدون العطل)
+            if (safeLogs.length > 0 && window.StructuredCahier && typeof window.StructuredCahier.getAnnualPacing === 'function') {
+                const pace = window.StructuredCahier.getAnnualPacing(completionPct);
+                pacingStatusText = `${pace.label} · المتوقع في الأسبوع الدراسي ${pace.week}/34: ${pace.expectedPct}%`;
+                pacingColor = pace.color;
+                pacingBg = pace.bg;
+                pacingBorder = pace.border;
+            }
 
             let fullTableHtml = '';
             if (includeFullSyllabusTable && lessonAuditRows.length > 0) {
@@ -40977,7 +41022,7 @@ window.isPresentationMode = isPresentationMode;
                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <span style="font-size: 0.82rem; font-weight: 900; color: #0f172a;">📐 مطابقة التوزيع السنوي الرسمي (${escapeHtml(levelObj.name || streamCfg.label)}):</span>
                             <span style="background: #ffffff; color: ${pacingColor}; border: 1px solid ${pacingBorder}; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">
-                                ${pacingStatusText} (${completionPct}%)
+                                ${pacingStatusText} (المنجز: ${completionPct}%)
                             </span>
                         </div>
                         <div style="font-size: 0.73rem; font-weight: 800; color: #334155; display: flex; gap: 10px; flex-wrap: wrap;">
@@ -41493,7 +41538,7 @@ window.isPresentationMode = isPresentationMode;
                             </td>
                             <td style="border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center;">
                                 <div style="font-weight: 800; color: #0f172a;">${escapeHtml(dayName)} ${escapeHtml(log.date || '')}</div>
-                                <div style="font-size: 0.72rem; color: #475569; margin-top: 1px;">${escapeHtml(log.timeSlot || '08:00 - 10:00')} <strong style="color: #0284c7;">(${escapeHtml(log.duration || '2')} س)</strong></div>
+                                <div style="font-size: 0.72rem; color: #475569; margin-top: 1px;">${escapeHtml(log.timeSlot || 'توقيت غير محدد')} <strong style="color: #0284c7;">(${escapeHtml(log.duration || '2')} س)</strong></div>
                             </td>
                             <td style="border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center;">
                                 <span style="background: ${typeInfo.bg}; color: ${window.escapeHtml(typeInfo.text)}; border: 1px solid ${typeInfo.border}; padding: 2px 5px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; display: inline-block;">
@@ -41923,7 +41968,7 @@ window.isPresentationMode = isPresentationMode;
                 logs.forEach((log, idx) => {
                     const dayName = getArabicDayName(log.date);
                     const logInfo = seqInfo?.byLogId ? seqInfo.byLogId[log.id] : null;
-                    text += `*الحصة #${log.sessionNum || (idx + 1)}* (${dayName} ${log.date}) [${log.timeSlot || '08:00 - 10:00'}]\n`;
+                    text += `*الحصة #${log.sessionNum || (idx + 1)}* (${dayName} ${log.date}) [${log.timeSlot || 'توقيت غير محدد'}]\n`;
                     text += `• *عنوان الدرس:* ${cleanPedagogicalLogText(log.number || '-', true)}\n`;
 
                     if (optLegalRef && typeof window.resolveLessonLegalReference === 'function') {
@@ -42972,7 +43017,7 @@ window.isPresentationMode = isPresentationMode;
                     id: log.id,
                     sessionNum: log.sessionNum || (sIdx + 1),
                     date: log.date || '',
-                    timeSlot: log.timeSlot || '08:00 - 10:00',
+                    timeSlot: log.timeSlot || 'توقيت غير محدد',
                     duration: log.duration || '2',
                     title: log.number || log.title || '',
                     summary: log.summary || '',
@@ -43709,7 +43754,7 @@ window.isPresentationMode = isPresentationMode;
                     summary: document.getElementById('lessonLogSummary')?.value?.trim() || '',
                     homework: document.getElementById('lessonLogHomework')?.value?.trim() || '',
                     notes: document.getElementById('lessonLogNotes')?.value?.trim() || '',
-                    timeSlot: document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00',
+                    timeSlot: readLessonLogFormTimeSlot(),
                     duration: document.getElementById('lessonLogDuration')?.value || '2',
                     sessionType: document.getElementById('lessonLogSessionType')?.value || 'cours'
                 };
@@ -44000,7 +44045,7 @@ window.isPresentationMode = isPresentationMode;
                 ? JSON.parse(JSON.stringify(sourceLog.axes))
                 : ((typeof getLessonLogAxesStructured === 'function' && window._multiCopySourceFromDraft) ? getLessonLogAxesStructured() : []);
             const formSessionType = sourceLog.sessionType || document.getElementById('lessonLogSessionType')?.value || 'cours';
-            const formTimeSlot = sourceLog.timeSlot || document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00';
+            const formTimeSlot = sourceLog.timeSlot || readLessonLogFormTimeSlot();
             const formDuration = sourceLog.duration || document.getElementById('lessonLogDuration')?.value || '2';
             const formHomework = (inputHomework !== undefined && inputHomework !== null && inputHomework !== '') ? inputHomework : (sourceLog.homework || document.getElementById('lessonLogHomework')?.value?.trim() || '');
             const formNotes = (inputNotes !== undefined && inputNotes !== null && inputNotes !== '') ? inputNotes : (sourceLog.notes || document.getElementById('lessonLogNotes')?.value?.trim() || '');
@@ -44120,7 +44165,7 @@ window.isPresentationMode = isPresentationMode;
 
             const newNum = lessonNumberOrTitle || String(db.lessonLogs[sourceClass].length + 1);
             const formSessionType = sourceLog.sessionType || document.getElementById('lessonLogSessionType')?.value || 'cours';
-            const formTimeSlot = sourceLog.timeSlot || document.getElementById('lessonLogTimeSlot')?.value || '08:00 - 10:00';
+            const formTimeSlot = sourceLog.timeSlot || readLessonLogFormTimeSlot();
             const formDuration = sourceLog.duration || document.getElementById('lessonLogDuration')?.value || '2';
             const finalHomework = (inputHomework !== undefined && inputHomework !== null && inputHomework !== '') ? inputHomework : (sourceLog.homework || '');
             const finalNotes = (inputNotes !== undefined && inputNotes !== null && inputNotes !== '') ? inputNotes : (sourceLog.notes || '');
