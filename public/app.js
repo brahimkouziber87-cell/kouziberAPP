@@ -41294,26 +41294,9 @@ window.isPresentationMode = isPresentationMode;
             updateCahierPdfPreview();
         }
 
-        function buildSingleClassCahierHtmlBlock(className, opts = {}) {
-            const {
-                scope = 'all',
-                lessonFilter = 'all',
-                typeFilter = 'all',
-                format = 'landscape',
-                optOfficialClean = true,
-                optLessonsSummary = true,
-                optCurriculumAudit = true,
-                optHeader = true,
-                optCover = false,
-                optVisas = true,
-                optLegalRef = false,
-                optHomework = true,
-                sortOrder = 'asc',
-                dateFrom = '',
-                dateTo = '',
-                isLastClass = true
-            } = opts;
-
+        // تصفية حصص القسم وترتيبها كما في نافذة الطباعة (مشتركة بين PDF وتصدير LaTeX)
+        function getCahierPdfFilteredLogs(className, opts = {}) {
+            const { scope = 'all', lessonFilter = 'all', typeFilter = 'all', sortOrder = 'asc', dateFrom = '', dateTo = '' } = opts;
             const rawLogs = (db.lessonLogs && db.lessonLogs[className]) ? [...db.lessonLogs[className]] : [];
 
             const logs = rawLogs.filter(log => {
@@ -41351,6 +41334,31 @@ window.isPresentationMode = isPresentationMode;
                 const numB = parseInt(b.sessionNum || b.number || 0) || 0;
                 return sortOrder === 'desc' ? (numB - numA) : (numA - numB);
             });
+            return logs;
+        }
+        window.getCahierPdfFilteredLogs = getCahierPdfFilteredLogs;
+
+        function buildSingleClassCahierHtmlBlock(className, opts = {}) {
+            const {
+                scope = 'all',
+                lessonFilter = 'all',
+                typeFilter = 'all',
+                format = 'landscape',
+                optOfficialClean = true,
+                optLessonsSummary = true,
+                optCurriculumAudit = true,
+                optHeader = true,
+                optCover = false,
+                optVisas = true,
+                optLegalRef = false,
+                optHomework = true,
+                sortOrder = 'asc',
+                dateFrom = '',
+                dateTo = '',
+                isLastClass = true
+            } = opts;
+
+            const logs = getCahierPdfFilteredLogs(className, { scope, lessonFilter, typeFilter, sortOrder, dateFrom, dateTo });
 
             const teacher = db.teacherProfile || {};
             // ملف مهني ناقص: سطر منقط يُملأ يدوياً بدل جهة أو مؤسسة مفترضة
