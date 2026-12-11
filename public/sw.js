@@ -31,6 +31,7 @@ const STATIC_ASSETS = [
   '/quick-grade-scanner.js?v=3.9',
   '/secondary-math-curriculum.js?v=5.0.0',
   '/structured-cahier-selector.js?v=5.0.1',
+  '/cahier-latex-export.js?v=1.0.0',
   '/latex-math-engine.js?v=4.8.0',
   '/attendance-slip.js?v=3.9',
   '/resources.js?v=4.9.8',
