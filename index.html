@@ -5050,39 +5050,34 @@
                     <!-- Header Action Buttons (Primary Row + Collapsible Secondary Tools Drawer) -->
                     <div class="lesson-log-header-actions" style="display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%;">
                         <div class="ll-primary-actions" style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap;">
-                            <!-- Standard Add Session Button -->
-                            <button type="button" onclick="focusNewLessonLogForm()" class="btn-primary" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(37,99,235,0.25); cursor: pointer;" title="الانتقال الفوري لتدوين حصة جديدة">
+                            <!-- New session: resets the form and prepares the next session (date, timetable slot, session number, next paragraphs) -->
+                            <button type="button" id="btnStartNewLessonLogSession" onclick="startNewLessonLogSession()" class="btn-primary" title="يجهّز الحصة الموالية: تاريخ اليوم، التوقيت من جدول الحصص، رقم الحصة، والفقرات الموالية غير المنجزة" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; color: #ffffff; cursor: pointer;">
                                 <span data-lucide="plus-circle" data-size="15"></span>
-                                <span>إضافة حصة</span>
-                            </button>
-                            <!-- Quick Add Session Button (تدوين حصة سريعة) -->
-                            <button type="button" onclick="addQuickSession()" class="btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(245,158,11,0.25); color: #fff; cursor: pointer;" title="إضافة وتوثيق حصة سريعة لدفتر النصوص مباشرة">
-                                <span data-lucide="zap" data-size="15"></span>
-                                <span>إضافة حصة سريعة ⚡</span>
-                            </button>
-                            <!-- Smart Next Session Preparation Button -->
-                            <button type="button" id="btnPrepareSmartNextSession" onclick="prepareSmartNextSession()" class="btn-secondary" style="background: #f0fdf4; border: 1.5px solid #86efac; color: #15803d; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="تجهيز الحصة الموالية تلقائياً: مواءمة التوقيت + اقتراح الفقرة الموالية من المقرر (Ctrl+Enter للحفظ السريع)">
-                                <span data-lucide="fast-forward" data-size="15"></span>
-                                <span>الحصة الموالية ذكياً ⏭️</span>
+                                <span>حصة جديدة</span>
                             </button>
                             <!-- Print/PDF Button -->
                             <button type="button" id="btnOpenCahierPdfModal" onclick="openCahierDeTextesPdfModal()" class="btn-primary" style="background: linear-gradient(135deg, #059669, #047857); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(5,150,105,0.25); cursor: pointer;" title="طبع واستخراج دفتر النصوص بصيغة PDF الرسمية">
                                 <span data-lucide="printer" data-size="16"></span>
                                 <span>طبع دفتر النصوص PDF</span>
                             </button>
-                            <!-- Duplicate / Repeat Session Tool (تكرار الحصة) -->
-                            <button type="button" onclick="openDuplicateSessionModal()" class="btn-secondary" style="background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 5px rgba(37,99,235,0.12);" title="تكرار تفاصيل حصة معينة إلى أقسام أخرى أو مواعيد أخرى بضغطة زر لتوفير الوقت">
-                                <span data-lucide="repeat" data-size="15"></span>
-                                <span>تكرار الحصة</span>
-                            </button>
                         </div>
 
                         <details class="ll-tools-drawer">
                             <summary class="ll-tools-drawer-summary">
-                                <span>🛠️ أدوات بيداغوجية ورقمية متقدمة (8 أدوات: كاميرا AI · LaTeX · دعم · سحب · تفتيش)</span>
+                                <span>🛠️ أدوات إضافية (حصة سريعة · تكرار الحصة · كاميرا AI · LaTeX · دعم · سحب · تفتيش)</span>
                                 <span class="ll-tools-drawer-chevron" aria-hidden="true">▾</span>
                             </summary>
                             <div class="ll-tools-drawer-body">
+                                <!-- Quick Add Session Button (تدوين حصة سريعة) -->
+                                <button type="button" onclick="addQuickSession()" class="btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; padding: 8px 15px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(245,158,11,0.25); color: #fff; cursor: pointer;" title="إضافة وتوثيق حصة سريعة لدفتر النصوص مباشرة">
+                                    <span data-lucide="zap" data-size="15"></span>
+                                    <span>إضافة حصة سريعة ⚡</span>
+                                </button>
+                                <!-- Duplicate / Repeat Session Tool (تكرار الحصة) -->
+                                <button type="button" onclick="openDuplicateSessionModal()" class="btn-secondary" style="background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 5px rgba(37,99,235,0.12);" title="تكرار تفاصيل حصة معينة إلى أقسام أخرى أو مواعيد أخرى بضغطة زر لتوفير الوقت">
+                                    <span data-lucide="repeat" data-size="15"></span>
+                                    <span>تكرار الحصة</span>
+                                </button>
                                 <!-- Camera & Document Automatic Lesson Importer / Extractor (Gemini Vision AI + Smart Parser) -->
                                 <button type="button" id="btnOpenCameraPlanScannerHeader" onclick="window.openHandwrittenCameraScannerModal && window.openHandwrittenCameraScannerModal('lesson_plan', document.getElementById('lessonLogClassSelect') ? document.getElementById('lessonLogClassSelect').value : '')" class="btn-primary" style="background: linear-gradient(135deg, #0d9488, #0f766e); border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.83rem; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 3px 8px rgba(13,148,136,0.28); color: #fff; cursor: pointer;" title="استيراد الدرس (من ملف نصي/LaTeX/Markdown أو نص ملصق أو صورة بالكاميرا) واستخراج المحاور والفقرات والعناصر آلياً واعتماده في دفتر النصوص">
                                     <span data-lucide="file-search" data-size="15"></span>
@@ -5199,10 +5194,6 @@
                         <button type="button" class="ll-progress-head-btn" onclick="window.StructuredCahier && window.StructuredCahier.setMode('timeline')" style="background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="فتح العرض الزمني التفاعلي الكامل للمقرر على مدار 34 أسبوعاً">
                             <span data-lucide="calendar-range" data-size="13"></span>
                             <span>الخريطة الزمنية (34 أسبوعاً)</span>
-                        </button>
-                        <button type="button" class="ll-progress-head-btn" onclick="window.StructuredCahier && window.StructuredCahier.exportToAdminComprehensiveReport()" style="background: #f0fdf4; border: 1px solid #86efac; color: #15803d; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;" title="تصدير حصيلة المحاور والفقرات المنجزة إلى التقرير الإداري الشامل">
-                            <span data-lucide="file-check-2" data-size="13"></span>
-                            <span>تصدير للتقرير الإداري</span>
                         </button>
                         <button type="button" id="btnToggleCurriculumProgressCard" onclick="toggleCurriculumProgressCard()" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border: 1.5px solid #1d4ed8; color: #ffffff; padding: 5px 12px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18); transition: all 0.2s ease;" title="عرض أو طي القائمة الكاملة لجميع دروس التوزيع السنوي الوزاري ومحاورها وفقراتها">
                             <span id="curriculumProgressToggleIcon" data-lucide="layers" data-size="14"></span>
@@ -5655,40 +5646,41 @@
                             </div>
                         </div>
 
-                        <div class="ll-archive-actions-row">
-                            <!-- Reorder Lesson Axes Button -->
-                            <button type="button" onclick="openReorderLessonAxesModal()" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(37,99,235,0.12);" title="ترتيب وتنظيم المحاور التي تنتمي إلى نفس الدرس عبر مختلف الحصص">
-                                <span data-lucide="arrow-down-up" data-size="14"></span>
-                                <span>ترتيب محاور الدرس</span>
-                            </button>
-                            <!-- Link Multiple Recorded Sessions to Same Axis Button -->
-                            <button type="button" onclick="openLinkSessionsToAxisModal()" style="display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(124,58,237,0.25);" title="ربط عدة حصص مسجلة ومحفوظة بنفس المحور لتكوين تسلسل زمني متصل للدروس">
-                                <span data-lucide="link-2" data-size="14"></span>
-                                <span>ربط حصص بنفس المحور 🔗</span>
-                            </button>
-                            <!-- Toggle Axis Continuity Bar Button -->
-                            <button type="button" id="btnToggleAxisContinuityBar" onclick="toggleAxisContinuitySection()" style="display: inline-flex; align-items: center; gap: 6px; background: #f5f3ff; border: 1.5px solid #d8b4fe; color: #6d28d9; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="عرض وإخفاء شريط استمرارية المحور والتسلسل الزمني للدروس">
-                                <span data-lucide="git-commit" data-size="14"></span>
-                                <span>شريط استمرارية المحور ⏳</span>
-                            </button>
-                            <!-- Quick Print Button from Archive -->
-                            <button type="button" onclick="openCahierDeTextesPdfModal()" style="display: inline-flex; align-items: center; gap: 5px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;" title="طبع دفتر نصوص هذا القسم">
-                                <span data-lucide="printer" data-size="14"></span>
-                                <span>دفتر النصوص PDF</span>
-                            </button>
-                            <button type="button" onclick="openUniversalPdfPreviewModal('lessonlog')" style="display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="معاينة وطباعة ونسخ دفتر النصوص عبر نافذة المعاينة الشاملة">
-                                <span data-lucide="eye" data-size="14"></span>
-                                <span>معاينة ونسخ PDF</span>
-                            </button>
-                            <button type="button" onclick="copyCahierDeTextesSummaryText()" style="display: inline-flex; align-items: center; gap: 5px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="نسخ ملخص دفتر نصوص هذا القسم كاملاً كنص منسق للحافظة">
-                                <span data-lucide="clipboard-copy" data-size="14"></span>
-                                <span>نسخ ملخص الدفتر</span>
-                            </button>
-                            <button type="button" onclick="cleanLessonLogDuplicates()" style="display: inline-flex; align-items: center; gap: 5px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="فحص وتصفية الحصص المكررة وإعادة الترقيم المتناسق">
-                                <span data-lucide="sparkles" data-size="14"></span>
-                                <span>فحص التكرارات</span>
-                            </button>
-                        </div>
+                        <details class="ll-tools-drawer ll-archive-tools-drawer">
+                            <summary class="ll-tools-drawer-summary">
+                                <span>🗂️ أدوات الأرشيف (ترتيب المحاور · ربط الحصص · الاستمرارية · معاينة · نسخ الملخص · التكرارات)</span>
+                                <span class="ll-tools-drawer-chevron" aria-hidden="true">▾</span>
+                            </summary>
+                            <div class="ll-archive-actions-row" style="padding-top: 8px;">
+                                <!-- Reorder Lesson Axes Button -->
+                                <button type="button" onclick="openReorderLessonAxesModal()" style="display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; color: #1e40af; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(37,99,235,0.12);" title="ترتيب وتنظيم المحاور التي تنتمي إلى نفس الدرس عبر مختلف الحصص">
+                                    <span data-lucide="arrow-down-up" data-size="14"></span>
+                                    <span>ترتيب محاور الدرس</span>
+                                </button>
+                                <!-- Link Multiple Recorded Sessions to Same Axis Button -->
+                                <button type="button" onclick="openLinkSessionsToAxisModal()" style="display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(124,58,237,0.25);" title="ربط عدة حصص مسجلة ومحفوظة بنفس المحور لتكوين تسلسل زمني متصل للدروس">
+                                    <span data-lucide="link-2" data-size="14"></span>
+                                    <span>ربط حصص بنفس المحور 🔗</span>
+                                </button>
+                                <!-- Toggle Axis Continuity Bar Button -->
+                                <button type="button" id="btnToggleAxisContinuityBar" onclick="toggleAxisContinuitySection()" style="display: inline-flex; align-items: center; gap: 6px; background: #f5f3ff; border: 1.5px solid #d8b4fe; color: #6d28d9; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="عرض وإخفاء شريط استمرارية المحور والتسلسل الزمني للدروس">
+                                    <span data-lucide="git-commit" data-size="14"></span>
+                                    <span>شريط استمرارية المحور ⏳</span>
+                                </button>
+                                <button type="button" onclick="openUniversalPdfPreviewModal('lessonlog')" style="display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="معاينة وطباعة ونسخ دفتر النصوص عبر نافذة المعاينة الشاملة">
+                                    <span data-lucide="eye" data-size="14"></span>
+                                    <span>معاينة ونسخ PDF</span>
+                                </button>
+                                <button type="button" onclick="copyCahierDeTextesSummaryText()" style="display: inline-flex; align-items: center; gap: 5px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="نسخ ملخص دفتر نصوص هذا القسم كاملاً كنص منسق للحافظة">
+                                    <span data-lucide="clipboard-copy" data-size="14"></span>
+                                    <span>نسخ ملخص الدفتر</span>
+                                </button>
+                                <button type="button" onclick="cleanLessonLogDuplicates()" style="display: inline-flex; align-items: center; gap: 5px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; cursor: pointer;" title="فحص وتصفية الحصص المكررة وإعادة الترقيم المتناسق">
+                                    <span data-lucide="sparkles" data-size="14"></span>
+                                    <span>فحص التكرارات</span>
+                                </button>
+                            </div>
+                        </details>
                     </div>
                 </div>
 

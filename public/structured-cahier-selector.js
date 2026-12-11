@@ -6016,6 +6016,7 @@
                 <!-- Row 1: Unified Direct-Activation Mode Switcher (5 Modes) + Primary Immediate Save Action -->
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
                     <div class="sc-mode-tabs" role="tablist" aria-label="أنماط العمل في دفتر النصوص" style="display:inline-flex; background:#f1f5f9; padding:4px; border-radius:10px; gap:5px; flex-wrap:wrap; border:1px solid #e2e8f0;">
+                        <span class="sc-mode-group-label" style="align-self:center; font-size:0.7rem; font-weight:900; color:#64748b; padding:0 4px 0 2px;">التدوين:</span>
                         <button type="button" id="btnModeSelectorView" onclick="window.StructuredCahier.setMode('selector')" class="sc-mode-tab ${state.mode === 'selector' ? 'is-active is-selector' : ''}" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:8px; border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-size:0.8rem; font-weight:800; white-space:nowrap; transition:all 0.15s; background:${state.mode === 'selector' ? '#1e3a8a' : 'transparent'}; color:${state.mode === 'selector' ? '#ffffff' : '#334155'};">
                             <span>⚡ التدوين الهيكلي السريع</span>
                             <span style="padding:1px 7px; border-radius:99px; font-size:0.7rem; font-variant-numeric:tabular-nums; background:${state.mode === 'selector' ? 'rgba(255,255,255,0.22)' : '#e2e8f0'}; color:${state.mode === 'selector' ? '#ffffff' : '#1e3a8a'};">${pendingCount > 0 ? pendingCount + ' محدد' : doneItems + '/' + totalItems}</span>
@@ -6024,6 +6025,8 @@
                             <span>✍️ التحرير اليدوي و LaTeX</span>
                             <span style="padding:1px 7px; border-radius:99px; font-size:0.7rem; font-variant-numeric:tabular-nums; background:${isManualMode ? 'rgba(255,255,255,0.22)' : '#e0e7ff'}; color:${isManualMode ? '#ffffff' : '#4338ca'};">${pendingCount > 0 ? 'تعبئة ' + pendingCount : 'LaTeX'}</span>
                         </button>
+                        <span aria-hidden="true" style="width:1px; align-self:stretch; background:#cbd5e1; margin:2px 4px;"></span>
+                        <span class="sc-mode-group-label" style="align-self:center; font-size:0.7rem; font-weight:900; color:#64748b; padding:0 4px 0 2px;">التتبع والتفتيش:</span>
                         <button type="button" id="btnModeMatrixView" onclick="window.StructuredCahier.setMode('matrix')" class="sc-mode-tab ${state.mode === 'matrix' ? 'is-active is-matrix' : ''}" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:8px; border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-size:0.8rem; font-weight:800; white-space:nowrap; transition:all 0.15s; background:${state.mode === 'matrix' ? '#047857' : 'transparent'}; color:${state.mode === 'matrix' ? '#ffffff' : '#334155'};">
                             <span>📊 الشبكي التفاعلي</span>
                             <span style="padding:1px 7px; border-radius:99px; font-size:0.7rem; font-variant-numeric:tabular-nums; background:${state.mode === 'matrix' ? 'rgba(255,255,255,0.22)' : '#dcfce7'}; color:${state.mode === 'matrix' ? '#ffffff' : '#047857'};">${pct}%</span>
@@ -6047,34 +6050,34 @@
 
                 <!-- Row 2: Class Progress, Massar Auto-Sync, Administrative Comprehensive Report Export & Official PDF Print -->
                 <div class="sc-mode-meta" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.75rem; color:#475569; font-weight:700; font-variant-numeric:tabular-nums;">
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span style="background:#f8fafc; border:1px solid #e2e8f0; padding:4px 10px; border-radius:7px;">
+                    <span style="background:#f8fafc; border:1px solid #e2e8f0; padding:4px 10px; border-radius:7px;">
                             القسم: <strong style="color:#0f172a;">${esc(cls || 'غير محدد')}</strong> · الإنجاز: <strong style="color:#047857;">${doneItems}/${totalItems} (${pct}%)</strong>
                         </span>
-                        <label style="display:inline-flex; align-items:center; gap:5px; background:#f0f9ff; border:1px solid #bae6fd; padding:4px 9px; border-radius:7px; color:#0369a1; font-weight:800; cursor:pointer;">
-                            <input type="checkbox" ${state.massarAutoSync ? 'checked' : ''} onchange="window.StructuredCahier.toggleMassarAutoSync(this.checked)" style="width:14px; height:14px; accent-color:#0284c7; margin:0; cursor:pointer;" />
-                            <span title="تجهيز محلي فقط: لا يُرسل أي شيء إلى منصة مسار. استعمل زر «تصدير مسار (CSV)» ثم ارفع الملف يدوياً.">تجهيز تلقائي لملف مسار (${massarStats.syncedLogs}/${window.arCount ? window.arCount(massarStats.totalLogs, 'session') : massarStats.totalLogs} · ${window.arCount ? window.arCount(massarStats.syncedAxes, 'axis') : massarStats.syncedAxes})</span>
-                        </label>
-                        <label style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 9px; border-radius:7px; color:#1d4ed8; font-weight:800; cursor:pointer;">
-                            <input type="checkbox" id="scIncludeGuidanceNotesInAdminReportCheck" ${state.includeGuidanceNotesInAdminReport ? 'checked' : ''} onchange="window.StructuredCahier.toggleIncludeGuidanceNotesInAdminReport(this.checked)" style="width:14px; height:14px; accent-color:#1d4ed8; margin:0; cursor:pointer;" />
-                            <span>تضمين الملاحظات التوجيهية بالتقرير الإداري (${cahierSummaryForAdmin.completedAxesCount}/${window.arCount ? window.arCount(cahierSummaryForAdmin.totalPlannedAxes, 'axis') : cahierSummaryForAdmin.totalPlannedAxes + ' محور'} · ${cahierSummaryForAdmin.completedParagraphsCount}/${cahierSummaryForAdmin.totalPlannedParagraphs} فقرة)</span>
-                        </label>
-                    </div>
-
-                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <button type="button" id="btnExportCahierToAdminReportModeBar" onclick="window.StructuredCahier.exportToAdminComprehensiveReport()" style="padding:5px 11px; border-radius:7px; border:1px solid #1e3a8a; background:#eff6ff; color:#1e3a8a; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="تصدير قائمة المحاور والفقرات المنجزة في دفتر النصوص مباشرة إلى التقرير الإداري الشامل">
-                            📋 تصدير للتقرير الإداري
-                        </button>
-                        <button type="button" id="btnMassarQuickSyncModeBar" onclick="window.StructuredCahier.syncAndExportToMassar()" style="padding:5px 11px; border-radius:7px; border:1px solid #0284c7; background:#0284c7; color:#ffffff; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="تزامن وتصدير الحصص والمحاور والأنشطة المنجزة في دفتر النصوص إلى منظومة مسار بضغطة زر">
-                            📤 تصدير مسار (CSV)
-                        </button>
-                        <button type="button" onclick="window.StructuredCahier.printStructuredMatrix(false)" style="padding:5px 10px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">
-                            🖨️ طباعة الجزء PDF
-                        </button>
-                        <button type="button" onclick="window.StructuredCahier.printStructuredMatrix(true)" style="padding:5px 10px; border-radius:7px; border:1px solid #1e3a8a; background:#1e3a8a; color:#ffffff; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">
-                            📘 طباعة الدفتر الكامل
-                        </button>
-                    </div>
+                    <details class="sc-export-drawer" ${state.exportDrawerOpen ? 'open' : ''} ontoggle="window.StructuredCahier.setExportDrawerOpen(this.open)" style="flex:1 1 auto; min-width:220px;">
+                        <summary style="cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:6px; background:#f8fafc; border:1px solid #e2e8f0; padding:4px 10px; border-radius:7px; color:#334155; font-weight:800;">📤 تصدير وطباعة (التقرير الإداري · ملف مسار · طباعة الشبكة) <span aria-hidden="true">▾</span></summary>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                            <label style="display:inline-flex; align-items:center; gap:5px; background:#f0f9ff; border:1px solid #bae6fd; padding:4px 9px; border-radius:7px; color:#0369a1; font-weight:800; cursor:pointer;">
+                                <input type="checkbox" ${state.massarAutoSync ? 'checked' : ''} onchange="window.StructuredCahier.toggleMassarAutoSync(this.checked)" style="width:14px; height:14px; accent-color:#0284c7; margin:0; cursor:pointer;" />
+                                <span title="تجهيز محلي فقط: لا يُرسل أي شيء إلى منصة مسار. استعمل زر «تصدير مسار (CSV)» ثم ارفع الملف يدوياً.">تجهيز تلقائي لملف مسار (${massarStats.syncedLogs}/${window.arCount ? window.arCount(massarStats.totalLogs, 'session') : massarStats.totalLogs} · ${window.arCount ? window.arCount(massarStats.syncedAxes, 'axis') : massarStats.syncedAxes})</span>
+                            </label>
+                            <label style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #bfdbfe; padding:4px 9px; border-radius:7px; color:#1d4ed8; font-weight:800; cursor:pointer;">
+                                <input type="checkbox" id="scIncludeGuidanceNotesInAdminReportCheck" ${state.includeGuidanceNotesInAdminReport ? 'checked' : ''} onchange="window.StructuredCahier.toggleIncludeGuidanceNotesInAdminReport(this.checked)" style="width:14px; height:14px; accent-color:#1d4ed8; margin:0; cursor:pointer;" />
+                                <span>تضمين الملاحظات التوجيهية بالتقرير الإداري (${cahierSummaryForAdmin.completedAxesCount}/${window.arCount ? window.arCount(cahierSummaryForAdmin.totalPlannedAxes, 'axis') : cahierSummaryForAdmin.totalPlannedAxes + ' محور'} · ${cahierSummaryForAdmin.completedParagraphsCount}/${cahierSummaryForAdmin.totalPlannedParagraphs} فقرة)</span>
+                            </label>
+                            <button type="button" id="btnExportCahierToAdminReportModeBar" onclick="window.StructuredCahier.exportToAdminComprehensiveReport()" style="padding:5px 11px; border-radius:7px; border:1px solid #1e3a8a; background:#eff6ff; color:#1e3a8a; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="تصدير قائمة المحاور والفقرات المنجزة في دفتر النصوص مباشرة إلى التقرير الإداري الشامل">
+                                📋 تصدير للتقرير الإداري
+                            </button>
+                            <button type="button" id="btnMassarQuickSyncModeBar" onclick="window.StructuredCahier.syncAndExportToMassar()" style="padding:5px 11px; border-radius:7px; border:1px solid #0284c7; background:#0284c7; color:#ffffff; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;" title="تزامن وتصدير الحصص والمحاور والأنشطة المنجزة في دفتر النصوص إلى منظومة مسار بضغطة زر">
+                                📤 تصدير مسار (CSV)
+                            </button>
+                            <button type="button" onclick="window.StructuredCahier.printStructuredMatrix(false)" style="padding:5px 10px; border-radius:7px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+                                🖨️ طباعة الشبكة: الجزء الحالي
+                            </button>
+                            <button type="button" onclick="window.StructuredCahier.printStructuredMatrix(true)" style="padding:5px 10px; border-radius:7px; border:1px solid #1e3a8a; background:#1e3a8a; color:#ffffff; font-family:'Cairo',sans-serif; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">
+                                📘 طباعة الشبكة: كل الأجزاء
+                            </button>
+                        </div>
+                    </details>
                 </div>
             </div>
         `;
@@ -7483,6 +7486,7 @@
     const StructuredCahier = {
         computeSchoolWeekNumber,
         getAnnualPacing,
+        setExportDrawerOpen(open) { state.exportDrawerOpen = Boolean(open); },
         getStructuredLessonsForTrack,
         getLessonOfficialMeta,
         getCompletedCahierReportForClass,
