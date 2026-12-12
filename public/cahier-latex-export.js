@@ -197,6 +197,8 @@
         } else if (title && !axes.some(a => clean(typeof a === 'object' ? a && a.title : a, deps) === title)) {
             parts.unshift(`\\textbf{${texWithMath(title)}}`);
         }
+        const classEx = clean(log.classExercises, deps);
+        if (classEx) parts.push(`{\\small\\textbf{تمارين منجزة في القسم:} ${texMultiline(classEx)}}`);
         const notes = clean(log.notes, deps);
         if (notes) parts.push(`{\\small\\textit{ملاحظة:} ${texMultiline(notes)}}`);
         return parts.join(' \\newline ') || '\\dots';

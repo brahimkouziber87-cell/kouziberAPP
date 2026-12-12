@@ -5460,7 +5460,16 @@
                         <!-- Smart Ministerial Axes Autocomplete Bar for Current Lesson -->
                         <div id="lessonSmartAxesChipsBar" style="display: none; margin-bottom: 12px; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 1.5px solid #86efac; border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 5px rgba(22, 163, 74, 0.08);"></div>
 
+                        <!-- إدراج عناصر البرنامج المفصل بنصها وصيغها -->
+                        <div class="ll-detailed-bar">
+                            <button type="button" id="btnOpenDetailedPicker" onclick="window.CahierManualTools && window.CahierManualTools.openDetailedPicker()">📚 إدراج من البرنامج المفصل</button>
+                            <span>تعريفات وخاصيات ومبرهنات الدرس بنصها وصيغها، تُضاف إلى المحاور بنقرة.</span>
+                        </div>
+                        <div id="lessonLogDetailedPickerHost"></div>
+
                         <!-- Quick Pedagogical Axis Suggestion Chips -->
+                        <details class="ll-manual-tools">
+                            <summary>قوالب بيداغوجية جاهزة</summary>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; background: #ffffff; padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
                             <span style="font-size: 0.74rem; font-weight: 800; color: #475569;">قوالب بيداغوجية جاهزة:</span>
                             <button type="button" class="btn-math-chip" onclick="openCurriculumQuickFillModal()" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; border-color: #0284c7; font-weight: 800; box-shadow: 0 1px 4px rgba(2,132,199,0.25);" title="استيراد محاور وفقرات الدرس مباشرة من التوزيع السنوي الرسمي للرياضيات">📘 ربط بالمقرر والتوزيع السنوي الوزاري</button>
@@ -5469,6 +5478,7 @@
                             <button type="button" class="btn-math-chip" onclick="quickAddLessonAxisPreset('problem_solving')" title="إدراج محور حل المسائل والوضعيات مع فقرتين">🎯 حل مسائل + فقرتان</button>
                             <button type="button" class="btn-math-chip" onclick="quickAddLessonAxisPreset('assessment_support')" title="إدراج محور تقويم ودعم تكويني">⚡ تقويم تكويني ودعم</button>
                         </div>
+                        </details>
 
                         <!-- Multi-Session in Same Axis Continuity Interactive Bar (إجراء أكثر من حصة في نفس المحور) -->
                         <div id="lessonLogAxisContinuityBar" style="display: none; margin-bottom: 12px; background: linear-gradient(135deg, #f5f3ff, #ede9fe); border: 1.5px solid #c4b5fd; border-radius: 10px; padding: 12px 14px; box-shadow: 0 2px 6px rgba(109, 40, 217, 0.08);">
@@ -5507,6 +5517,8 @@
                     </div>
 
                     <!-- Quick Math Phrasing Chips -->
+                    <details class="ll-manual-tools">
+                        <summary>عبارات وصيغ جاهزة</summary>
                     <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; background: #f8fafc; padding: 6px 8px; border-radius: 8px; border: 1px dashed #cbd5e1; align-items: center;">
                         <span style="font-size: 0.72rem; font-weight: 800; color: #475569; display: inline-flex; align-items: center; gap: 3px;">
                             <span>عناصر رياضية سريعة:</span>
@@ -5519,9 +5531,16 @@
                         <button type="button" class="btn-math-chip" onclick="insertMathPhrase('• تصحيح الواجب المنزلي: مراقبة إنجازات التلاميذ للواجب، تصحيح جماعي على السبورة، ومناقشة الحلول والتعثرات.')">📝 تصحيح الواجب المنزلي</button>
                         <button type="button" class="btn-math-chip" onclick="insertMathPhrase('• تصحيح الفرض المحروس: مناقشة سلم التنقيط، عرض الحلول النموذجية، وتحليل أخطاء التلاميذ.')">✅ تصحيح الفرض</button>
                     </div>
+                    </details>
 
                     <textarea id="lessonLogSummary" rows="4" oninput="if(window.updateLessonLogLiveMathPreview) window.updateLessonLogLiveMathPreview()" placeholder="اكتب موضوع الدرس، المفاهيم الرياضية التي تم إرساؤها، الأنشطة البنائية، البراهين والخاصيات، التمارين التطبيقية المحلولة على السبورة... (يمكنك إدراج صيغ رياضية بصيغة $...$ أو $$...$$)" style="width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; padding: 10px 12px; font-family: inherit; font-size: 0.88rem; line-height: 1.6; resize: vertical;"></textarea>
                     <div id="lessonLogSummaryMathPreview" style="display: none; margin-top: 6px; padding: 8px 10px; background: #f8fafc; border: 1px dashed #818cf8; border-radius: 8px;"></div>
+                </div>
+
+                <!-- Row 3b: Exercises done in class -->
+                <div class="ll-class-exercises">
+                    <label for="lessonLogClassExercises">✏️ التمارين المنجزة في القسم:</label>
+                    <input type="text" id="lessonLogClassExercises" placeholder="مثال: التمرين 2 و 5 ص 48 من الكتاب المدرسي، والتمرين التطبيقي 3 من السلسلة">
                 </div>
 
                 <!-- Row 4: Homework and Observations (Devoirs & Remarques) -->
@@ -5554,6 +5573,12 @@
                         <input type="text" id="lessonLogNotes" placeholder="مثال: إنجاز وفق التوزيع السنوي، غياب تلميذين، استيعاب جيد..." style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.84rem; background: #fff;">
                     </div>
                 </div>
+
+                <!-- Live preview of the session as printed in the cahier -->
+                <details class="ll-live-preview" open>
+                    <summary>👁️ معاينة الحصة كما ستُطبع في دفتر النصوص</summary>
+                    <div id="lessonLogLivePreview"></div>
+                </details>
 
                 <!-- Form Action Buttons -->
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -9510,6 +9535,7 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/cahier-detailed-content.js?v=1.0.0"></script>
     <script defer src="/structured-cahier-selector.js?v=5.0.1"></script>
     <script defer src="/cahier-latex-export.js?v=1.0.0"></script>
+    <script defer src="/cahier-manual-tools.js?v=1.0.0"></script>
     <div id="root-pwa-install"></div>
     <script defer src="/resources.js?v=4.9.8"></script>
     <script defer src="/tutoring-advanced.js?v=5.0.2"></script>
