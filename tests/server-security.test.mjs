@@ -150,3 +150,15 @@ test('Gmail cloud-sync auth checks token audience and blocks PIN takeover', () =
   assert.ok(serverSrc.includes('vaultAlreadyClaimed && (!existingMeta || !existingMeta.pinHash'), 'PIN path must not claim an existing PIN-less account');
   assert.ok(serverSrc.includes('cloudSyncPerEmailAttemptLimiter.recordFailure(emailLimiterKey)'), 'per-email PIN attempt limiter must record failures');
 });
+
+test('Gmail cloud-sync vault: no PIN-only claim, long new PINs, daily lockout, no token in the browser', () => {
+  const fbSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'firebase-setup.js'), 'utf8');
+  const standaloneSrc = fs.readFileSync(path.join(process.cwd(), 'standalone-server.cjs'), 'utf8');
+  assert.ok(serverSrc.includes("code: 'pin_requires_google'") && serverSrc.includes('if (!isCloudSyncEmailExplicitlyAllowed(cleanEmail))'), 'a new vault must not be created from a PIN alone');
+  assert.ok(serverSrc.includes('existingMeta.pinHash && !existingMeta.pinSetVia'), 'a Google sign-in must drop a PIN set without proof of ownership');
+  assert.ok(serverSrc.includes("app.post('/api/cloud-sync/set-pin'") && serverSrc.includes("verified.authMethod !== 'google_oauth'"), 'setting a PIN must require a Google-verified session');
+  assert.ok(serverSrc.includes('CLOUD_SYNC_NEW_PIN_MIN_LENGTH = 8') && serverSrc.includes('cloudSyncPerEmailDailyLimiter.recordFailure(emailLimiterKey)'), 'new PINs need 8 characters and failures count against a daily limit');
+  assert.ok(!/token: sessionToken/.test(serverSrc), 'the session token must stay in the HttpOnly cookie, not the JSON body');
+  assert.ok(standaloneSrc.includes('STANDALONE_PIN_DAY_LIMITER.recordFailure(limitKey)') && standaloneSrc.includes("code: 'pin_requires_google'") && !/token: tok,/.test(standaloneSrc), 'the standalone server must apply the same vault rules');
+  assert.ok(!fbSrc.includes("localStorage.setItem('prof_gmail_vault_bearer_token'") && !fbSrc.includes("setItem('prof_gmail_sync_passkey_hint'"), 'neither the session token nor the PIN may be stored in the browser');
+});

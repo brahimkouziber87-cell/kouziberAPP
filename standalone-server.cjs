@@ -45,6 +45,26 @@ const crypto = require('crypto');
 
 const STANDALONE_DATA_DIR = path.join(BASE_DIR, 'data');
 const STANDALONE_VAULT_DIR = path.join(STANDALONE_DATA_DIR, 'gmail-sync-vault');
+// حدود محاولات القن السري لكل بريد (في الذاكرة): 20 فشلاً في الساعة و40 في اليوم
+function createStandaloneAttemptLimiter(maxAttempts, windowMs) {
+    const attempts = new Map();
+    return {
+        isBlocked(key) {
+            const now = Date.now();
+            const e = attempts.get(key);
+            if (!e || e.resetAt <= now) { attempts.delete(key); return { blocked: false, retryAfter: 0 }; }
+            return { blocked: e.count >= maxAttempts, retryAfter: e.count >= maxAttempts ? Math.ceil((e.resetAt - now) / 1000) : 0 };
+        },
+        recordFailure(key) {
+            const now = Date.now();
+            const e = attempts.get(key);
+            if (!e || e.resetAt <= now) attempts.set(key, { count: 1, resetAt: now + windowMs });
+            else e.count += 1;
+        }
+    };
+}
+const STANDALONE_PIN_HOUR_LIMITER = createStandaloneAttemptLimiter(20, 60 * 60 * 1000);
+const STANDALONE_PIN_DAY_LIMITER = createStandaloneAttemptLimiter(40, 24 * 60 * 60 * 1000);
 const STANDALONE_HMAC_SECRET = (() => {
     let secret = process.env.CLOUD_SYNC_SECRET || process.env.SHARE_SECRET || '';
     if (!secret || secret.length < 16) {
@@ -120,6 +140,7 @@ const server = http.createServer((req, res) => {
     // AUTHENTICATED & ENCRYPTED GMAIL CLOUD SYNC VAULT (/api/cloud-sync/*)
     // ====================================================================
     if (pathname.startsWith('/api/cloud-sync/')) {
+        const allowedEmails = new Set(String(process.env.CLOUD_SYNC_ALLOWED_EMAILS || '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean));
         const VAULT_DIR = STANDALONE_VAULT_DIR;
         const HMAC_SECRET = STANDALONE_HMAC_SECRET;
         const PBKDF2_ITERS = 120000;
@@ -260,12 +281,28 @@ const server = http.createServer((req, res) => {
                 const cleanEmail = normEmail(body.email);
                 const cleanPin = String(body.syncPin || '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).trim();
                 if (!cleanEmail) return sendJson(400, { error: 'يرجى إدخال عنوان بريد Gmail صحيح.' });
-                if (!cleanPin || cleanPin.length < 4) return sendJson(400, { error: 'يرجى إدخال قن المزامنة السري (4 خانات على الأقل).' });
+                if (!cleanPin || cleanPin.length < 4 || cleanPin.length > 128) return sendJson(400, { error: 'يرجى إدخال قن المزامنة السري (4 خانات على الأقل).' });
+                if (allowedEmails.size > 0 && !allowedEmails.has(cleanEmail)) {
+                    return sendJson(403, { error: 'هذا الحساب غير مخوّل لاستعمال المزامنة السحابية لهذه المنظومة.' });
+                }
+                const limitKey = 'email|' + cleanEmail;
+                const hourBlock = STANDALONE_PIN_HOUR_LIMITER.isBlocked(limitKey);
+                const dayBlock = STANDALONE_PIN_DAY_LIMITER.isBlocked(limitKey);
+                if (hourBlock.blocked || dayBlock.blocked) {
+                    const retryAfter = Math.max(hourBlock.retryAfter, dayBlock.retryAfter);
+                    res.setHeader('Retry-After', String(retryAfter));
+                    return sendJson(429, { error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${retryAfter} ثانية ثم إعادة المحاولة.` });
+                }
                 const slotId = slotOf(cleanEmail);
                 fs.mkdirSync(VAULT_DIR, { recursive: true });
                 const mp = metaPath(slotId);
                 let created = false;
                 if (!fs.existsSync(mp)) {
+                    // إنشاء خزنة بالقن وحده لا يثبت ملكية البريد: لا يُقبل إلا لبريد أذن به صاحب الخادم صراحة
+                    if (!allowedEmails.has(cleanEmail)) {
+                        return sendJson(403, { code: 'pin_requires_google', error: 'لإنشاء قن مزامنة لهذا البريد، شغّل المنظومة بالخادم الكامل وسجّل الدخول عبر Google أولاً، أو أضف بريدك إلى CLOUD_SYNC_ALLOWED_EMAILS.' });
+                    }
+                    if (cleanPin.length < 8) return sendJson(400, { error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' });
                     const salt = crypto.randomBytes(16);
                     const hash = crypto.pbkdf2Sync(cleanPin, salt, PBKDF2_ITERS, 32, 'sha256');
                     fs.writeFileSync(mp, JSON.stringify({
@@ -274,15 +311,21 @@ const server = http.createServer((req, res) => {
                         pinSalt: salt.toString('hex'),
                         pinHash: hash.toString('hex'),
                         pbkdf2Iterations: PBKDF2_ITERS,
+                        pinSetVia: 'allowlist',
                         createdAt: new Date().toISOString(),
                         updatedAt: new Date().toISOString()
                     }, null, 2), { mode: 0o600 });
                     created = true;
                 } else {
                     const meta = JSON.parse(fs.readFileSync(mp, 'utf8'));
+                    if (!meta.pinHash || !meta.pinSalt) {
+                        return sendJson(403, { code: 'pin_requires_google', error: 'هذا الحساب مرتبط بتسجيل الدخول عبر Google ولم يُعيَّن له قن مزامنة بعد.' });
+                    }
                     const cand = crypto.pbkdf2Sync(cleanPin, Buffer.from(meta.pinSalt, 'hex'), meta.pbkdf2Iterations || PBKDF2_ITERS, 32, 'sha256');
                     const exp = Buffer.from(meta.pinHash, 'hex');
                     if (cand.length !== exp.length || !crypto.timingSafeEqual(cand, exp)) {
+                        STANDALONE_PIN_HOUR_LIMITER.recordFailure(limitKey);
+                        STANDALONE_PIN_DAY_LIMITER.recordFailure(limitKey);
                         return sendJson(401, { error: 'قن المزامنة السري غير مطابق لهذا البريد الإلكتروني.' });
                     }
                 }
@@ -293,7 +336,6 @@ const server = http.createServer((req, res) => {
                     created,
                     email: cleanEmail,
                     uid: uidOf(cleanEmail),
-                    token: tok,
                     authMethod: 'gmail_passkey',
                     hasBackup: fs.existsSync(backupPath(slotId))
                 });
