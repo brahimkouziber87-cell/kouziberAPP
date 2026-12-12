@@ -6400,6 +6400,9 @@
                             <span>📊 الشبكي التفاعلي</span>
                             <span style="padding:1px 7px; border-radius:99px; font-size:0.7rem; font-variant-numeric:tabular-nums; background:${state.mode === 'matrix' ? 'rgba(255,255,255,0.22)' : '#dcfce7'}; color:${state.mode === 'matrix' ? '#ffffff' : '#047857'};">${pct}%</span>
                         </button>
+                        <button type="button" id="btnModeBookView" onclick="window.StructuredCahier.setMode('book')" class="sc-mode-tab ${state.mode === 'book' ? 'is-active is-book' : ''}" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:8px; border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-size:0.8rem; font-weight:800; white-space:nowrap; transition:all 0.15s; background:${state.mode === 'book' ? '#0f172a' : 'transparent'}; color:${state.mode === 'book' ? '#ffffff' : '#334155'};">
+                            <span>📚 الدفتر والبرنامج</span>
+                        </button>
                         <button type="button" id="btnModeTimelineView" onclick="window.StructuredCahier.setMode('timeline')" class="sc-mode-tab ${state.mode === 'timeline' ? 'is-active is-timeline' : ''}" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:8px; border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-size:0.8rem; font-weight:800; white-space:nowrap; transition:all 0.15s; background:${state.mode === 'timeline' ? '#0f172a' : 'transparent'}; color:${state.mode === 'timeline' ? '#ffffff' : '#334155'};">
                             <span>🗓️ العرض الزمني للمقرر</span>
                             <span style="padding:1px 7px; border-radius:99px; font-size:0.7rem; font-variant-numeric:tabular-nums; background:${state.mode === 'timeline' ? 'rgba(255,255,255,0.22)' : '#dbeafe'}; color:${state.mode === 'timeline' ? '#ffffff' : '#1d4ed8'};">${annualSyncState.completedAxesCount || 0}/${annualSyncState.totalPlannedAxes || 0} محور</span>
@@ -6460,7 +6463,7 @@
         const timelineHost = document.getElementById('structuredCahierTimelineHost');
         const inspectionHost = document.getElementById('structuredCahierInspectionHost');
         if (mainLayout) {
-            mainLayout.style.display = (state.mode === 'matrix' || state.mode === 'timeline' || state.mode === 'inspection') ? 'none' : '';
+            mainLayout.style.display = (state.mode === 'matrix' || state.mode === 'book' || state.mode === 'timeline' || state.mode === 'inspection') ? 'none' : '';
         }
         if (selectorHost) {
             selectorHost.style.display = state.mode === 'manual' ? 'none' : '';
@@ -6473,6 +6476,10 @@
         }
         if (inspectionHost) {
             inspectionHost.style.display = state.mode === 'inspection' ? 'block' : 'none';
+        }
+        const bookHost = document.getElementById('structuredCahierBookHost');
+        if (bookHost) {
+            bookHost.style.display = state.mode === 'book' ? 'block' : 'none';
         }
         applyManualEditorVisibility();
     }
@@ -7603,6 +7610,142 @@
     // =========================================================================
     // 7-B. تصيير الواجهة 3: العرض الزمني للمقرر (Timeline View: المنجز مقابل التوزيع السنوي)
     // =========================================================================
+    // =========================================================================
+    // عرض «الدفتر والبرنامج»: كل درس بطاقة قابلة للطي فيها القدرات والعناصر وحالة كل عنصر وتاريخه،
+    // مع مؤشري التقدم: العناصر المنجزة والساعات المنجزة من أصل الغلاف الزمني.
+    // =========================================================================
+    const BOOK_BADGE_COLORS = {
+        'تذكير': '#475569', 'نشاط بنائي': '#0369a1', 'تعريف': '#1d4ed8', 'خاصية': '#047857', 'مبرهنة': '#7c3aed',
+        'طريقة': '#b45309', 'تطبيق': '#166534', 'TICE': '#be185d'
+    };
+
+    function getBookLessonStats(cls, lesson) {
+        let total = 0;
+        let done = 0;
+        let migrated = 0;
+        let lastDate = '';
+        (lesson.axes || []).forEach(ax => (ax.paragraphs || []).forEach(p => (p.items || []).forEach((_, idx) => {
+            total++;
+            const rec = cls ? getClassCheckRecord(cls, makeItemKey(lesson.id, ax.id, p.id, idx)) : null;
+            if (!rec) return;
+            done++;
+            if (rec.migratedFromLegacy) migrated++;
+            if (rec.date && rec.date > lastDate) lastDate = rec.date;
+        })));
+        let meta = { loggedHours: 0, plannedHours: Number(lesson.hours) || 0 };
+        try { meta = getLessonOfficialMeta(state.levelKey, lesson, cls); } catch (e) { /* keep defaults */ }
+        const planned = Number(meta.plannedHours) || Number(lesson.hours) || 0;
+        const logged = Math.round((Number(meta.loggedHours) || 0) * 10) / 10;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const status = total && done === total ? 'done' : (done > 0 ? 'progress' : 'todo');
+        return { total, done, pct, migrated, lastDate, planned, logged, hoursPct: planned ? Math.min(100, Math.round((logged / planned) * 100)) : 0, overHours: planned > 0 && logged > planned && status !== 'done', status };
+    }
+
+    function renderBookItemRow(cls, lesson, ax, p, it, idx) {
+        const key = makeItemKey(lesson.id, ax.id, p.id, idx);
+        const rec = cls ? getClassCheckRecord(cls, key) : null;
+        const note = getItemMetaNote(state.levelKey, key);
+        const badge = p.detailed ? it : (p.badge || '');
+        const text = p.detailed ? p.title : ((p.items || []).length > 1 ? it : (p.title || it));
+        const color = BOOK_BADGE_COLORS[p.badge] || '#334155';
+        const args = `'${escJsAttr(cls)}', '${escJsAttr(lesson.id)}', '${escJsAttr(ax.id)}', '${escJsAttr(p.id)}', ${idx}`;
+        return `
+            <div class="sc-book-item${rec ? ' is-done' : ''}">
+                <input type="checkbox" ${rec ? 'checked' : ''} ${cls ? '' : 'disabled'} aria-label="منجز" onchange="window.StructuredCahier.toggleMatrixCell(${args}, this.checked)">
+                ${badge ? `<span class="sc-book-badge" style="color:${color}; border-color:${color}55;">${esc(badge)}</span>` : ''}
+                <span class="sc-book-text">${esc(text)}</span>
+                ${rec ? `<input type="date" class="sc-book-date" value="${esc(rec.date || '')}" aria-label="تاريخ الإنجاز" onchange="window.StructuredCahier.updateMatrixCellDate('${escJsAttr(cls)}', '${escJsAttr(lesson.id)}', '${escJsAttr(key)}', this.value)">${rec.migratedFromLegacy ? '<span class="sc-book-tag" title="نُقل من المحتوى السابق عند الترقية">منقول</span>' : ''}` : ''}
+                <input type="text" class="sc-book-note" value="${esc(note)}" placeholder="ملاحظة" aria-label="ملاحظة على العنصر" onchange="window.StructuredCahier.updateMatrixNote('${escJsAttr(key)}', this.value)">
+            </div>`;
+    }
+
+    function renderBookLessonBody(cls, lesson) {
+        const caps = Array.isArray(lesson.capacities) ? lesson.capacities : [];
+        return `
+            ${caps.length ? `<div class="sc-book-caps"><strong>القدرات المنتظرة:</strong><ul>${caps.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+            ${(lesson.axes || []).map(ax => {
+                let t = 0;
+                let d = 0;
+                (ax.paragraphs || []).forEach(p => (p.items || []).forEach((_, idx) => { t++; if (cls && getClassCheckRecord(cls, makeItemKey(lesson.id, ax.id, p.id, idx))) d++; }));
+                return `
+                    <div class="sc-book-axis">
+                        <div class="sc-book-axis-title"><span>${esc(ax.title)}</span><small>${d}/${t}</small></div>
+                        ${(ax.paragraphs || []).map(p => `
+                            ${!p.detailed && (p.items || []).length > 1 ? `<div class="sc-book-para-title">${esc(p.title)}</div>` : ''}
+                            ${(p.items || []).map((it, idx) => renderBookItemRow(cls, lesson, ax, p, it, idx)).join('')}
+                        `).join('')}
+                    </div>`;
+            }).join('')}`;
+    }
+
+    function renderBookView() {
+        let host = document.getElementById('structuredCahierBookHost');
+        if (!host) {
+            const anchor = document.getElementById('structuredCahierTimelineHost') || document.getElementById('structuredCahierModeBarHost');
+            if (!anchor || !anchor.parentNode) return;
+            host = document.createElement('div');
+            host.id = 'structuredCahierBookHost';
+            host.style.marginTop = '12px';
+            anchor.parentNode.insertBefore(host, anchor.nextSibling);
+        }
+        if (!state.bookOpen) state.bookOpen = new Set();
+        const cls = document.getElementById('lessonLogClassSelect')?.value || '';
+        const lessons = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
+        const q = normTitle(state.bookSearch || '');
+        const rows = lessons.map(l => ({ lesson: l, stats: getBookLessonStats(cls, l) }));
+        const counts = { done: 0, progress: 0, todo: 0 };
+        let hLogged = 0;
+        let hPlanned = 0;
+        rows.forEach(r => { counts[r.stats.status]++; hLogged += r.stats.logged; hPlanned += r.stats.planned; });
+        const visible = rows.filter(r => (state.bookSemester === 's1' || state.bookSemester === 's2' ? r.lesson.semester === state.bookSemester : true)
+            && (state.bookStatus && state.bookStatus !== 'all' ? r.stats.status === state.bookStatus : true)
+            && (!q || normTitle([r.lesson.title, r.lesson.frenchTitle, r.lesson.arabicTitle].join(' ')).includes(q)
+                || (r.lesson.axes || []).some(ax => normTitle(ax.title).includes(q) || (ax.paragraphs || []).some(p => normTitle(p.title).includes(q)))));
+        const statusLabel = { done: 'مكتمل', progress: 'قيد الإنجاز', todo: 'لم يبدأ' };
+        const sel = (v, cur) => (v === (cur || 'all') ? 'selected' : '');
+
+        host.innerHTML = `
+            <div class="sc-book">
+                <div class="sc-book-head">
+                    <div class="sc-book-summary">
+                        <strong>📚 الدفتر والبرنامج · ${esc(cls || 'اختر قسما')}</strong>
+                        <span>${counts.done} مكتمل · ${counts.progress} قيد الإنجاز · ${counts.todo} لم يبدأ</span>
+                        <span>الساعات: ${Math.round(hLogged * 10) / 10} من ${hPlanned} س مقررة</span>
+                    </div>
+                    <div class="sc-book-filters">
+                        <input type="search" value="${esc(state.bookSearch || '')}" placeholder="بحث في الدروس والعناصر" aria-label="بحث" onchange="window.StructuredCahier.setBookFilter('search', this.value)">
+                        <select aria-label="الأسدس" onchange="window.StructuredCahier.setBookFilter('semester', this.value)">
+                            <option value="all" ${sel('all', state.bookSemester)}>الأسدسان</option><option value="s1" ${sel('s1', state.bookSemester)}>الأسدس الأول</option><option value="s2" ${sel('s2', state.bookSemester)}>الأسدس الثاني</option>
+                        </select>
+                        <select aria-label="الحالة" onchange="window.StructuredCahier.setBookFilter('status', this.value)">
+                            <option value="all" ${sel('all', state.bookStatus)}>كل الحالات</option><option value="progress" ${sel('progress', state.bookStatus)}>قيد الإنجاز</option><option value="todo" ${sel('todo', state.bookStatus)}>لم يبدأ</option><option value="done" ${sel('done', state.bookStatus)}>مكتمل</option>
+                        </select>
+                        <label class="sc-book-date-label">تاريخ التأشير <input type="date" value="${esc(state.matrixDate || '')}" onchange="window.StructuredCahier.setMatrixDate(this.value)"></label>
+                        <button type="button" onclick="window.StructuredCahier.setBookAllOpen(true)">فتح الكل</button>
+                        <button type="button" onclick="window.StructuredCahier.setBookAllOpen(false)">طي الكل</button>
+                    </div>
+                </div>
+                ${visible.length ? visible.map(({ lesson: l, stats: s }) => {
+                    const open = state.bookOpen.has(l.id);
+                    return `
+                    <details class="sc-book-card sc-book-card--${s.status}" data-lesson-id="${esc(l.id)}" ${open ? 'open' : ''} ontoggle="window.StructuredCahier.toggleBookLesson('${escJsAttr(l.id)}', this.open)">
+                        <summary>
+                            <span class="sc-book-order">${l.order || ''}</span>
+                            <span class="sc-book-title">${esc(l.title)}<small>${l.semester === 's2' ? 'الأسدس الثاني' : 'الأسدس الأول'}${l.weeksLabel ? ` · الأسابيع ${esc(l.weeksLabel)}` : ''}${s.lastDate ? ` · آخر إنجاز ${esc(s.lastDate)}` : ''}</small></span>
+                            <span class="sc-book-status sc-book-status--${s.status}">${statusLabel[s.status]}</span>
+                            <span class="sc-book-meters">
+                                <span title="العناصر المنجزة">العناصر ${s.done}/${s.total}<span class="sc-book-bar"><span style="width:${s.pct}%;"></span></span></span>
+                                <span title="الساعات المنجزة من أصل الغلاف الزمني" class="${s.overHours ? 'is-over' : ''}">الساعات ${s.logged}/${s.planned}<span class="sc-book-bar sc-book-bar--hours"><span style="width:${s.hoursPct}%;"></span></span></span>
+                            </span>
+                            ${s.overHours ? '<span class="sc-book-warn" title="الساعات المنجزة تجاوزت الغلاف الزمني والدرس لم يكتمل">⚠ تجاوز الغلاف الزمني</span>' : ''}
+                        </summary>
+                        <div class="sc-book-body">${open ? renderBookLessonBody(cls, l) : ''}</div>
+                    </details>`;
+                }).join('') : '<div class="sc-today-muted">لا توجد دروس مطابقة.</div>'}
+            </div>`;
+        renderDetailedMathIn(['structuredCahierBookHost']);
+    }
+
     function renderTimelineView() {
         let host = document.getElementById('structuredCahierTimelineHost');
         if (!host) {
@@ -7906,6 +8049,8 @@
             renderTopNewLessonDropdownHost();
             if (state.mode === 'matrix') {
                 renderInteractiveMatrixView();
+            } else if (state.mode === 'book') {
+                renderBookView();
             } else if (state.mode === 'timeline') {
                 renderTimelineView();
             } else if (state.mode === 'inspection') {
@@ -8510,7 +8655,7 @@
         },
 
         setMode(mode) {
-            const validModes = ['selector', 'manual', 'matrix', 'timeline', 'inspection'];
+            const validModes = ['selector', 'manual', 'matrix', 'book', 'timeline', 'inspection'];
             state.mode = validModes.includes(mode) ? mode : 'selector';
             state.showManualEditor = (state.mode === 'manual');
             if (state.mode === 'manual') {
@@ -8939,7 +9084,35 @@
         // ---- Matrix handlers ----
         setMatrixDate(dateStr) {
             state.matrixDate = dateStr || (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'));
-            renderInteractiveMatrixView();
+            if (state.mode !== 'book') renderInteractiveMatrixView();
+        },
+
+        renderBookView,
+        setBookFilter(kind, value) {
+            if (kind === 'search') state.bookSearch = String(value || '');
+            else if (kind === 'semester') state.bookSemester = value || 'all';
+            else if (kind === 'status') state.bookStatus = value || 'all';
+            renderBookView();
+        },
+        /** فتح بطاقة درس أو طيها؛ يُبنى محتواها عند أول فتح فقط */
+        toggleBookLesson(lessonId, open) {
+            if (!state.bookOpen) state.bookOpen = new Set();
+            if (Boolean(open) === state.bookOpen.has(lessonId)) return;
+            if (open) state.bookOpen.add(lessonId); else state.bookOpen.delete(lessonId);
+            if (!open) return;
+            const card = Array.from(document.querySelectorAll('#structuredCahierBookHost .sc-book-card')).find(c => c.dataset.lessonId === lessonId);
+            const body = card && card.querySelector('.sc-book-body');
+            const lesson = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons').find(l => l.id === lessonId);
+            if (body && lesson && !body.innerHTML.trim()) {
+                const cls = document.getElementById('lessonLogClassSelect')?.value || '';
+                body.innerHTML = renderBookLessonBody(cls, lesson);
+                renderDetailedMathIn(['structuredCahierBookHost']);
+            }
+        },
+        setBookAllOpen(open) {
+            const lessons = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
+            state.bookOpen = new Set(open ? lessons.map(l => l.id) : []);
+            renderBookView();
         },
 
         setMatrixLesson(lessonId) {
@@ -8986,6 +9159,8 @@
             renderCascadingSelectorPanel();
             if (state.mode === 'timeline') {
                 renderTimelineView();
+            } else if (state.mode === 'book') {
+                renderBookView();
             } else {
                 renderInteractiveMatrixView();
             }
@@ -9033,6 +9208,8 @@
             renderCascadingSelectorPanel();
             if (state.mode === 'timeline') {
                 renderTimelineView();
+            } else if (state.mode === 'book') {
+                renderBookView();
             } else {
                 renderInteractiveMatrixView();
             }
@@ -9082,6 +9259,8 @@
             renderCascadingSelectorPanel();
             if (state.mode === 'timeline') {
                 renderTimelineView();
+            } else if (state.mode === 'book') {
+                renderBookView();
             } else {
                 renderInteractiveMatrixView();
             }
@@ -9144,7 +9323,8 @@
 
             syncWithOfficialAnnualDistribution(className, { source: 'matrix_date_update', lessonId, itemKey, newDate });
             persistDbSafely();
-            renderInteractiveMatrixView();
+            if (state.mode === 'book') renderBookView();
+            else renderInteractiveMatrixView();
             const activeCls = document.getElementById('lessonLogClassSelect')?.value || className;
             if (activeCls && typeof window.updateLessonLogStats === 'function') {
                 window.updateLessonLogStats(activeCls);
