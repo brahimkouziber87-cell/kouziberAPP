@@ -20,10 +20,26 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // The app belongs to one teacher. Their address is kept in the document
+    // config/owner ({ email: "..." }), created by hand in the Firebase console
+    // so it never appears in this public repository. Nobody can read or write
+    // that document from the app (default deny above). Without it, every
+    // request is refused (fail closed).
+    function ownerDoc() {
+      return /databases/$(database)/documents/config/owner;
+    }
+
+    function isAppOwner() {
+      return exists(ownerDoc())
+        && get(ownerDoc()).data.email is string
+        && request.auth.token.email.lower() == get(ownerDoc()).data.email.lower();
+    }
+
     function hasVerifiedEmail() {
       return isSignedIn()
         && request.auth.token.email is string
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email_verified == true
+        && isAppOwner();
     }
 
     function isValidId(id) {
