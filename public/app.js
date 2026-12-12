@@ -40213,6 +40213,8 @@ window.isPresentationMode = isPresentationMode;
             if (homeworkDueDateInput) homeworkDueDateInput.value = '';
             const notesInput = document.getElementById('lessonLogNotes');
             if (notesInput) notesInput.value = '';
+            const classExInput = document.getElementById('lessonLogClassExercises');
+            if (classExInput) classExInput.value = '';
             const titleInput = document.getElementById('lessonLogTitle');
             if (titleInput) titleInput.value = '';
             const remReasonInput = document.getElementById('lessonLogRemedialReason');
@@ -40333,6 +40335,8 @@ window.isPresentationMode = isPresentationMode;
             if (homeworkDueDateInput) homeworkDueDateInput.value = log.homeworkDueDate || '';
             const notesInput = document.getElementById('lessonLogNotes');
             if (notesInput) notesInput.value = log.notes || '';
+            const classExInput = document.getElementById('lessonLogClassExercises');
+            if (classExInput) classExInput.value = log.classExercises || '';
 
             const remReasonInput = document.getElementById('lessonLogRemedialReason');
             if (remReasonInput) remReasonInput.value = log.remedialReason || '';
@@ -40449,6 +40453,7 @@ window.isPresentationMode = isPresentationMode;
             const homework = document.getElementById('lessonLogHomework')?.value?.trim();
             const homeworkDueDate = document.getElementById('lessonLogHomeworkDueDate')?.value || '';
             const notes = document.getElementById('lessonLogNotes')?.value?.trim();
+            const classExercises = document.getElementById('lessonLogClassExercises')?.value?.trim() || '';
 
             if (!className) return window.notifySafeToast('يرجى اختيار القسم أولاً.');
             if (!date) return window.notifySafeToast('يرجى تحديد تاريخ الحصة.');
@@ -40551,6 +40556,7 @@ window.isPresentationMode = isPresentationMode;
                 homeworkDueDate: homeworkDueDate || existingHomeworkDueDate,
                 homeworkCompleted: existingHomeworkCompleted,
                 notes: notes || '',
+                classExercises,
                 linkedCalendarEventId: linkedId,
                 linkedCalendarEventTitle: linkedTitle,
                 linkedCalendarEventDate: linkedDate,
@@ -40610,6 +40616,8 @@ window.isPresentationMode = isPresentationMode;
                 if (hwDueInput) hwDueInput.value = '';
                 const notesEl = document.getElementById('lessonLogNotes');
                 if (notesEl) notesEl.value = '';
+                const classExEl = document.getElementById('lessonLogClassExercises');
+                if (classExEl) classExEl.value = '';
                 if (typeof setLessonLogAxesFields === 'function') {
                     setLessonLogAxesFields([]);
                 }
@@ -40663,7 +40671,15 @@ window.isPresentationMode = isPresentationMode;
         /**
          * تنسيق المحتوى البيداغوجي للحصة (المحاور، الفقرات، الأنشطة، التمارين) بأسلوب تربوي رسمي خالٍ من عبارات الاستكمال الآلية
          */
+        /** محتوى الحصة للطباعة + سطر «التمارين المنجزة في القسم» إن وُجد */
         function formatPedagogicalSessionContentForPrint(log, logInfo, opts = {}) {
+            const html = formatPedagogicalSessionContentForPrintCore(log, logInfo, opts);
+            const ex = cleanPedagogicalLogText((log && log.classExercises) || '', opts.officialClean !== false);
+            if (!ex) return html;
+            return html + `<div class="ll-print-class-exercises" style="margin-top: 3px; font-size: 0.76rem; color: #166534;"><strong>تمارين منجزة في القسم:</strong> ${escapeHtml(ex)}</div>`;
+        }
+
+        function formatPedagogicalSessionContentForPrintCore(log, logInfo, opts = {}) {
             const officialClean = opts.officialClean !== false;
             const showAxisHeader = opts.showAxisHeader !== false;
 
@@ -43772,6 +43788,7 @@ window.isPresentationMode = isPresentationMode;
                     summary: document.getElementById('lessonLogSummary')?.value?.trim() || '',
                     homework: document.getElementById('lessonLogHomework')?.value?.trim() || '',
                     notes: document.getElementById('lessonLogNotes')?.value?.trim() || '',
+                    classExercises: document.getElementById('lessonLogClassExercises')?.value?.trim() || '',
                     timeSlot: readLessonLogFormTimeSlot(),
                     duration: document.getElementById('lessonLogDuration')?.value || '2',
                     sessionType: document.getElementById('lessonLogSessionType')?.value || 'cours'
@@ -44085,7 +44102,8 @@ window.isPresentationMode = isPresentationMode;
                     axes: sourceAxes && sourceAxes.length > 0 ? JSON.parse(JSON.stringify(sourceAxes)) : [],
                     summary,
                     homework: formHomework,
-                    notes: formNotes
+                    notes: formNotes,
+                    classExercises: sourceLog.classExercises || ''
                 });
 
                 const mainTitle = document.getElementById('lessonLogTitle');
@@ -44133,7 +44151,8 @@ window.isPresentationMode = isPresentationMode;
                     axes: sourceAxes && sourceAxes.length > 0 ? JSON.parse(JSON.stringify(sourceAxes)) : [],
                     summary,
                     homework: formHomework,
-                    notes: formNotes
+                    notes: formNotes,
+                    classExercises: sourceLog.classExercises || ''
                 });
 
                 if (isSameClass) {

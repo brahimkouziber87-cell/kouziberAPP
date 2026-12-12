@@ -6293,6 +6293,79 @@
         }
     }
 
+    // =========================================================================
+    // لوحة «حصة اليوم»: الواجب المطلوب، العناصر الموالية في البرنامج، وما أُنجز في تاريخ الحصة
+    // =========================================================================
+    function describeCahierItem(p, itemLabel) {
+        if (p.detailed) return `${itemLabel}: ${p.title}`;
+        if ((p.items || []).length > 1) return `${p.title} — ${itemLabel}`;
+        return p.title || itemLabel;
+    }
+
+    function buildTodayPanelHtml(cls) {
+        if (!cls || state.part !== 'lessons') return '';
+        const todayIso = window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA');
+        const dateIso = document.getElementById('lessonLogDate')?.value || todayIso;
+        const logs = ((window.db && window.db.lessonLogs && window.db.lessonLogs[cls]) || []).filter(Boolean);
+
+        // 1) الواجب المنزلي المطلوب لهذه الحصة (آخر حصة سابقة فيها واجب)
+        const prevHw = logs
+            .filter(l => l.date && l.date < dateIso && String(l.homework || '').trim())
+            .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+        const hwHtml = prevHw ? `
+            <div style="white-space:pre-wrap;">${esc(prevHw.homework)}</div>
+            <div class="sc-today-muted" style="margin-top:3px;">من حصة ${esc(prevHw.date)}${prevHw.homeworkDueDate ? ` · للتسليم ${esc(prevHw.homeworkDueDate)}` : ''}${prevHw.homeworkCompleted ? ' · ✓ صُحّح' : ''}</div>
+        ` : '<div class="sc-today-muted">لا يوجد واجب مسجل في الحصص السابقة.</div>';
+
+        // 2) العناصر الموالية في الدرس الحالي (قابلة للتحديد مباشرة)
+        const lesson = getActiveLesson();
+        const nextItems = [];
+        if (lesson) {
+            (lesson.axes || []).some(ax => (ax.paragraphs || []).some(p => (p.items || []).some((it, idx) => {
+                const key = makeItemKey(lesson.id, ax.id, p.id, idx);
+                if (!getClassCheckRecord(cls, key)) nextItems.push({ key, label: describeCahierItem(p, it) });
+                return nextItems.length >= 4;
+            })));
+        }
+        const nextHtml = nextItems.length
+            ? nextItems.map(n => {
+                const on = state.pendingChecks.has(n.key);
+                return `<button type="button" class="sc-today-chip${on ? ' is-on' : ''}" onclick="window.StructuredCahier.togglePendingItem('${escJsAttr(n.key)}')" aria-pressed="${on}"><b>${on ? '✓' : '+'}</b><span>${esc(n.label)}</span></button>`;
+            }).join('')
+            : `<div class="sc-today-muted">${lesson ? 'اكتملت عناصر هذا الدرس. اختر الدرس الموالي من القائمة.' : 'لا توجد دروس لهذا المستوى.'}</div>`;
+
+        // 3) ما أُنجز في تاريخ هذه الحصة + مؤشر الوتيرة السنوية
+        const allLessons = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
+        const doneToday = [];
+        let total = 0;
+        let done = 0;
+        allLessons.forEach(l => (l.axes || []).forEach(ax => (ax.paragraphs || []).forEach(p => (p.items || []).forEach((it, idx) => {
+            total++;
+            const rec = getClassCheckRecord(cls, makeItemKey(l.id, ax.id, p.id, idx));
+            if (!rec) return;
+            done++;
+            if (rec.date === dateIso) doneToday.push(describeCahierItem(p, it));
+        }))));
+        const doneHtml = doneToday.length
+            ? `<ul style="margin:0; padding-inline-start:16px;">${doneToday.slice(0, 5).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${doneToday.length > 5 ? `<div class="sc-today-muted">و${doneToday.length - 5} عناصر أخرى</div>` : ''}`
+            : '<div class="sc-today-muted">لم يُسجَّل شيء بعد في هذا التاريخ.</div>';
+        let paceHtml = '';
+        if (total > 0) {
+            try {
+                const pace = getAnnualPacing(Math.round((done / total) * 100), dateIso);
+                paceHtml = `<div class="sc-today-pace sc-today-pace--${pace.status}">${esc(pace.label)} · إنجاز ${pace.actualPct}% من عناصر البرنامج مقابل ${pace.expectedPct}% متوقعة في الأسبوع ${pace.week}</div>`;
+            } catch (e) { paceHtml = ''; }
+        }
+        const isToday = dateIso === todayIso;
+        return `
+            <div class="sc-today" aria-label="حصة اليوم">
+                <div class="sc-today-box sc-today-box--hw"><h4><span>📌 الواجب المطلوب لهذه الحصة</span></h4>${hwHtml}</div>
+                <div class="sc-today-box sc-today-box--next"><h4><span>➡️ التالي في البرنامج</span>${lesson ? `<small>${esc(lesson.title)}</small>` : ''}</h4>${nextHtml}</div>
+                <div class="sc-today-box sc-today-box--done"><h4><span>✅ أُنجز ${isToday ? 'اليوم' : `في ${esc(dateIso)}`}</span><small>${doneToday.length}${state.pendingChecks.size ? ` · محدد الآن ${state.pendingChecks.size}` : ''}</small></h4>${doneHtml}</div>
+                ${paceHtml}
+            </div>`;
+    }
+
     function renderCascadingSelectorPanel() {
         if (!_isRenderingAll) {
             renderModeSwitcher();
@@ -6614,6 +6687,7 @@
 
         host.innerHTML = `
             <div class="sc-panel" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px; margin-bottom:14px;">
+                ${buildTodayPanelHtml(cls)}
                 <!-- Header row: Part selector + Add New Lesson Dropdown Button + Language toggle -->
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -6778,6 +6852,7 @@
                 </div>
             </div>
         `;
+        renderDetailedMathIn(['structuredCahierSelectorHost']);
     }
 
     // =========================================================================
@@ -7670,6 +7745,8 @@
         getAnnualPacing,
         setExportDrawerOpen(open) { state.exportDrawerOpen = Boolean(open); },
         hasDetailedContent,
+        detectClassIsBiof,
+        buildTodayPanelHtml,
         isDetailedContentActive,
         setDetailedContentMode,
         buildDetailedLessonsForLevel,
