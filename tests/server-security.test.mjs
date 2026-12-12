@@ -171,3 +171,11 @@ test('Firestore gmail_* slots are tied to the id derived from the caller email',
     assert.ok(body.includes('isOwnGmailSlotId(userId)'), fn + ' must check the derived slot id');
   }
 });
+
+test('Firestore is locked to the owner address stored in config/owner, never in the repo', () => {
+  const rules = fs.readFileSync(path.join(process.cwd(), 'firestore.rules'), 'utf8');
+  const body = rules.slice(rules.indexOf('function hasVerifiedEmail'), rules.indexOf('}', rules.indexOf('function hasVerifiedEmail')));
+  assert.ok(body.includes('isAppOwner()'), 'every access path must require the owner');
+  assert.ok(rules.includes('documents/config/owner'), 'owner address must come from config/owner');
+  assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}/i.test(rules.replace(/\/\/.*$/gm, '')), 'no email address may be written in the rules');
+});
