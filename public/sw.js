@@ -30,6 +30,7 @@ const STATIC_ASSETS = [
   '/lucide-icons.js?v=5.0.0',
   '/quick-grade-scanner.js?v=3.9',
   '/secondary-math-curriculum.js?v=5.0.0',
+  '/cahier-detailed-content.js?v=1.0.0',
   '/structured-cahier-selector.js?v=5.0.1',
   '/cahier-latex-export.js?v=1.0.0',
   '/latex-math-engine.js?v=4.8.0',

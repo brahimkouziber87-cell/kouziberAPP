@@ -3074,7 +3074,172 @@
         return mergedList;
     }
 
-    function getStructuredLessonsForTrack(levelKey, lang, part) {
+    // =========================================================================
+    // 2-مكرر. البرنامج المفصل (public/cahier-detailed-content.js)
+    //    عناصر كل درس بنصها الرياضي ونوعها والقدرات المنتظرة. كل قسم (I، II…) محور،
+    //    وكل عنصر فقرة عنوانها نص العنصر، وعنصرها الوحيد القابل للتأشير هو نوعه (تعريف، خاصية…).
+    //    معرّفات الدروس تبدأ بـ det_ فلا تختلط بالمحتوى السابق ولا بعلاماته.
+    // =========================================================================
+    const DETAILED_LEVEL_MAP = {
+        '2BAC_EXP': '2BSE', '2BAC_TECH': '2BSE', '2BAC_SM': '2BSM', '2BAC_ECO': '2BECO',
+        '1BAC_EXP': '1BSE', '1BAC_TECH': '1BSE', '1BAC_SM': '1BSM', '1BAC_LSH': '1BLSH',
+        'TCS': 'TCS', 'TCT': 'TCT', 'TCL': 'TCLSH', 'TCLSH': 'TCLSH'
+    };
+    const DETAILED_BADGE_FR = {
+        'تذكير': 'Rappel', 'نشاط بنائي': 'Activité', 'تعريف': 'Définition', 'خاصية': 'Propriété',
+        'مبرهنة': 'Théorème', 'طريقة': 'Méthode', 'تطبيق': 'Application', 'TICE': 'TICE'
+    };
+    const _detailedLessonsCache = {};
+    const _detailedLegacyCache = { key: '', value: false };
+
+    function getDetailedContentCode(levelKey) {
+        return DETAILED_LEVEL_MAP[levelKey] || null;
+    }
+
+    function hasDetailedContent(levelKey) {
+        const code = getDetailedContentCode(levelKey);
+        const all = window.CAHIER_DETAILED_CONTENT;
+        return Boolean(code && all && (all[code + '_S1'] || all[code + '_S2']));
+    }
+
+    function buildDetailedLessonsForLevel(levelKey, effLang) {
+        const code = getDetailedContentCode(levelKey);
+        const all = window.CAHIER_DETAILED_CONTENT || {};
+        const cacheKey = `${code}__${effLang}`;
+        if (_detailedLessonsCache[cacheKey]) return _detailedLessonsCache[cacheKey];
+        const isFr = effLang === 'fr';
+        const lessons = [];
+        [1, 2].forEach(sem => {
+            const lv = all[`${code}_S${sem}`];
+            if (!lv || !Array.isArray(lv.chapters)) return;
+            lv.chapters.forEach(ch => {
+                const capacities = (isFr && ch.capacitiesFR && ch.capacitiesFR.length) ? ch.capacitiesFR : (ch.capacities || []);
+                lessons.push({
+                    id: `det_${code}_s${sem}_${ch.id}`,
+                    semester: `s${sem}`,
+                    order: lessons.length + 1,
+                    title: (isFr && ch.fr) ? ch.fr : ch.ar,
+                    frenchTitle: ch.fr || '',
+                    arabicTitle: ch.ar || '',
+                    hours: Number(ch.h) || 8,
+                    weeksLabel: ch.w || '',
+                    capacities: capacities.slice(),
+                    competency: capacities.join(' · '),
+                    examTarget: '',
+                    detailed: true,
+                    axes: (ch.sections || []).map((sec, si) => ({
+                        id: `sec_${si + 1}`,
+                        title: (isFr && sec.fr) ? sec.fr : sec.ar,
+                        paragraphs: (sec.items || []).map((it, ii) => ({
+                            id: `it_${ii + 1}`,
+                            title: (isFr && it.fr) ? it.fr : it.ar,
+                            badge: it.badge,
+                            weight: Number(it.weight) || 1,
+                            detailed: true,
+                            items: [isFr ? (DETAILED_BADGE_FR[it.badge] || it.badge) : it.badge]
+                        }))
+                    }))
+                });
+            });
+        });
+        _detailedLessonsCache[cacheKey] = lessons;
+        return lessons;
+    }
+
+    function getClassesOfLevel(levelKey) {
+        const classesObj = (window.db && window.db.classes) ? window.db.classes : {};
+        const allNames = Array.isArray(classesObj)
+            ? classesObj.map(c => typeof c === 'string' ? c : ((c && (c.name || c.id)) || '')).filter(Boolean)
+            : Object.keys(classesObj);
+        const getLvl = typeof window.getCurriculumLevelForClass === 'function' ? window.getCurriculumLevelForClass : null;
+        return getLvl ? allNames.filter(c => getLvl(c) === levelKey) : [];
+    }
+
+    /** هل لأقسام هذا المستوى علامات أو حصص مرتبطة بدروس المحتوى السابق؟ */
+    function levelHasLegacyLessonProgress(levelKey) {
+        const classes = getClassesOfLevel(levelKey);
+        if (!classes.length) return false;
+        const store = ensureChecklistStore();
+        const logsAll = (window.db && window.db.lessonLogs) || {};
+        const fingerprint = classes.map(c => `${c}:${Object.keys(store[c] || {}).length}:${(logsAll[c] || []).length}`).join('|');
+        const cacheKey = `${levelKey}|${fingerprint}`;
+        if (_detailedLegacyCache.key === cacheKey) return _detailedLegacyCache.value;
+
+        const legacyIds = new Set();
+        ['ar', 'fr'].forEach(lang => {
+            getStructuredLessonsForTrack(levelKey, lang, 'lessons', { forceLegacy: true }).forEach(l => { if (l && l.id) legacyIds.add(l.id); });
+        });
+        const value = classes.some(cls => {
+            const keys = Object.keys(store[cls] || {});
+            if (keys.some(k => legacyIds.has(k.split('::')[0]))) return true;
+            return (logsAll[cls] || []).some(l => l && l.structuredLessonId && legacyIds.has(l.structuredLessonId));
+        });
+        _detailedLegacyCache.key = cacheKey;
+        _detailedLegacyCache.value = value;
+        return value;
+    }
+
+    /**
+     * المحتوى المفصل مفعَّل: باختيار الأستاذ إن اختار، وإلا تلقائيا للمستويات التي لم تُسجَّل
+     * فيها علامات على دروس المحتوى السابق (حتى لا يتغير مؤشر الإنجاز في الأقسام الجارية).
+     */
+    function isDetailedContentActive(levelKey) {
+        if (!hasDetailedContent(levelKey)) return false;
+        const pref = (window.db && window.db.cahierDetailedContent && window.db.cahierDetailedContent[levelKey]) || '';
+        if (pref === 'on') return true;
+        if (pref === 'off') return false;
+        return !levelHasLegacyLessonProgress(levelKey);
+    }
+
+    function setDetailedContentMode(levelKey, on) {
+        const lvl = levelKey || state.levelKey;
+        if (!window.db || !hasDetailedContent(lvl)) return;
+        if (!window.db.cahierDetailedContent || typeof window.db.cahierDetailedContent !== 'object') window.db.cahierDetailedContent = {};
+        window.db.cahierDetailedContent[lvl] = on ? 'on' : 'off';
+        Object.keys(_generatedSyllabusCache).forEach(k => delete _generatedSyllabusCache[k]);
+        state.selectedLessonId = '';
+        state.selectedAxisId = 'all';
+        state.selectedParagraphId = 'all';
+        state.matrixLessonId = 'all';
+        state.pendingChecks && state.pendingChecks.clear && state.pendingChecks.clear();
+        persistDbSafely();
+        if (typeof window.showToast === 'function') {
+            window.showToast(on
+                ? '✓ تم تفعيل المحتوى المفصل للدروس (نص التعريفات والخاصيات والمبرهنات والقدرات المنتظرة). الحصص المسجلة سابقا محفوظة كما هي.'
+                : 'تم الرجوع إلى المحتوى السابق للدروس. الحصص المسجلة محفوظة كما هي.', 'success');
+        }
+        renderAll();
+    }
+
+    /** عرض الصيغ ($...$) في عناوين العناصر المفصلة */
+    function renderDetailedMathIn(hostIds) {
+        if (!isDetailedContentActive(state.levelKey) || typeof window.renderMathInContainer !== 'function') return;
+        const hosts = hostIds.map(id => document.getElementById(id)).filter(h => h && h.textContent.includes('$'));
+        if (!hosts.length) return;
+        const run = () => hosts.forEach(h => { try { window.renderMathInContainer(h); } catch (e) {} });
+        if (typeof window.renderMathInElement === 'function') run();
+        else if (typeof window.ensureKatexLoaded === 'function') window.ensureKatexLoaded().then(run).catch(() => {});
+    }
+
+    /** شريط اختيار المحتوى (مفصل / سابق) لمستوى القسم الحالي */
+    function buildDetailedContentNoticeHtml() {
+        const lvl = state.levelKey;
+        if (!hasDetailedContent(lvl)) return '';
+        const active = isDetailedContentActive(lvl);
+        const hasLegacy = levelHasLegacyLessonProgress(lvl);
+        if (active) {
+            return `<div class="sc-detailed-notice" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#f0fdf4; border:1px solid #86efac; color:#166534; padding:6px 10px; border-radius:8px; font-size:0.76rem; font-weight:800;">
+                <span>📚 المحتوى المفصل للدروس مفعَّل: نص كل تعريف وخاصية ومبرهنة، والقدرات المنتظرة.</span>
+                <button type="button" id="btnDetailedContentOff" onclick="window.StructuredCahier.setDetailedContentMode('${escJsAttr(lvl)}', false)" style="background:#ffffff; border:1px solid #86efac; color:#166534; padding:3px 9px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">الرجوع إلى المحتوى السابق</button>
+            </div>`;
+        }
+        return `<div class="sc-detailed-notice" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:6px 10px; border-radius:8px; font-size:0.76rem; font-weight:800;">
+            <span>📚 يتوفر محتوى مفصل لهذا المستوى: نص التعريفات والخاصيات والمبرهنات والقدرات المنتظرة.${hasLegacy ? ' الحصص المسجلة تبقى كما هي، لكن مؤشر إنجاز الدروس يبدأ من جديد مع المحتوى المفصل.' : ''}</span>
+            <button type="button" id="btnDetailedContentOn" onclick="window.StructuredCahier.setDetailedContentMode('${escJsAttr(lvl)}', true)" style="background:#1d4ed8; border:none; color:#ffffff; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">استعمال المحتوى المفصل</button>
+        </div>`;
+    }
+
+    function getStructuredLessonsForTrack(levelKey, lang, part, opts) {
         const effLang = lang === 'fr' ? 'fr' : 'ar';
         const effPart = part || 'lessons';
 
@@ -3091,6 +3256,10 @@
         if (effPart !== 'lessons') {
             const partData = OFFICIAL_PARTS_TEMPLATES[effPart];
             return applyCustomParagraphItems((partData && (partData[effLang] || partData.ar)) || []);
+        }
+
+        if (!(opts && opts.forceLegacy) && isDetailedContentActive(levelKey)) {
+            return applyCustomParagraphItems(mergeImportedAndCustomLessons(buildDetailedLessonsForLevel(levelKey, effLang), levelKey, effLang, effPart));
         }
 
         if (levelKey === '2BAC_EXP') {
@@ -3286,7 +3455,15 @@
                         pickedItems.push(itemLabel);
                     }
                 });
-                if (pickedItems.length > 0) {
+                if (pickedItems.length > 0 && p.detailed) {
+                    // عنصر من البرنامج المفصل: نوعه ثم نصه (مثال: «تعريف: الاتصال في نقطة ...»)
+                    paraResult.push({
+                        title: `${pickedItems[0]}: ${p.title}`,
+                        type: /^(تطبيق|Application)$/.test(pickedItems[0]) ? 'application' : 'construct',
+                        content: '',
+                        techContent: ''
+                    });
+                } else if (pickedItems.length > 0) {
                     paraResult.push({
                         title: p.title,
                         type: resolveOfficialParagraphType(p.title, pickedItems),
@@ -3314,7 +3491,7 @@
         structuredAxes.forEach((ax, aIdx) => {
             lines.push(`${aIdx + 1}. ${ax.title}:`);
             (ax.paragraphs || []).forEach(p => {
-                lines.push(`   - ${p.title}: ${p.content}`);
+                lines.push(p.content ? `   - ${p.title}: ${p.content}` : `   - ${p.title}`);
             });
         });
         return lines.join('\n');
@@ -6079,6 +6256,7 @@
                         </div>
                     </details>
                 </div>
+                ${state.part === 'lessons' ? buildDetailedContentNoticeHtml() : ''}
             </div>
         `;
     }
@@ -6374,7 +6552,10 @@
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.74rem; color:#475569; line-height:1.45;">
                     <div>
-                        <strong style="color:#0f172a;">الكفاية التربوية المستهدفة (التوجيهات التربوية 2007):</strong> ${esc(officialMeta.competency)}
+                        ${(activeLesson.detailed && Array.isArray(activeLesson.capacities) && activeLesson.capacities.length) ? `
+                            <strong style="color:#0f172a;">القدرات المنتظرة${activeLesson.weeksLabel ? ` (الأسابيع ${esc(activeLesson.weeksLabel)})` : ''}:</strong>
+                            <ul class="sc-detailed-capacities" style="margin:3px 0 0 0; padding-inline-start:18px;">${activeLesson.capacities.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+                        ` : `<strong style="color:#0f172a;">الكفاية التربوية المستهدفة (التوجيهات التربوية 2007):</strong> ${esc(officialMeta.competency)}`}
                     </div>
                     <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span style="background:#f8fafc; border:1px solid #cbd5e1; color:#1e3a8a; padding:2px 8px; border-radius:6px; font-size:0.71rem; font-weight:800; font-variant-numeric:tabular-nums;" title="توزيع المستويات المهارية وفق المذكرة 142-08">
@@ -7464,6 +7645,7 @@
                 renderInspectionView();
             }
             applyModeVisibility();
+            renderDetailedMathIn(['structuredCahierSelectorHost', 'structuredCahierMatrixHost', 'structuredCahierTimelineHost']);
             const activeCls = document.getElementById('lessonLogClassSelect')?.value || '';
             syncWithOfficialAnnualDistribution(activeCls, { source: 'render_all' });
         } finally {
@@ -7487,6 +7669,10 @@
         computeSchoolWeekNumber,
         getAnnualPacing,
         setExportDrawerOpen(open) { state.exportDrawerOpen = Boolean(open); },
+        hasDetailedContent,
+        isDetailedContentActive,
+        setDetailedContentMode,
+        buildDetailedLessonsForLevel,
         getStructuredLessonsForTrack,
         getLessonOfficialMeta,
         getCompletedCahierReportForClass,
