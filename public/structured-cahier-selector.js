@@ -3211,6 +3211,195 @@
         renderAll();
     }
 
+    // =========================================================================
+    // ترقية الأقسام الجارية إلى المحتوى المفصل مع نقل التقدم (جدول مطابقة يؤكده الأستاذ)
+    //   - كل درس سابق فيه علامات يُطابَق آليا مع درس مفصل أو أكثر حسب العنوان.
+    //   - تُنقل نسبة إنجازه إلى عناصر الدرس المفصل بترتيب البرنامج، بتواريخ العلامات السابقة.
+    //   - لا يُحذف شيء: العلامات السابقة والحصص تبقى، ويمكن الرجوع إلى المحتوى السابق.
+    // =========================================================================
+    const UPGRADE_GENERIC_TOKENS = new Set(['دوال', 'دالة', 'عددية', 'عددي', 'مستوى', 'فضاء', 'حساب', 'جزء', 'أول', 'اول', 'ثاني', 'تطبيقاته', 'وتطبيقاته', 'تطبيقاتها', 'مبادئ', 'وتمثيلها', 'مبياني',
+        'dans', 'les', 'des', 'une', 'sur', 'avec', 'pour', 'aux', 'plan', 'espace', 'fonction', 'fonctions', 'numérique', 'numériques', 'partie', 'application', 'applications', 'étude', 'calcul', 'notions']);
+    const upgradeState = { open: false, targets: {}, percents: {} };
+
+    function upgradeTokens(s) {
+        return normTitle(String(s || '').replace(/ℤ/g, 'z').replace(/ℕ/g, 'in').replace(/ℝ/g, 'ir').replace(/[–—]/g, ' '))
+            .split(' ')
+            .map(w => (w.length > 4 && w.startsWith('و') ? w.slice(1) : w))
+            .map(w => w.replace(/^ال/, ''))
+            .filter((w, i, arr) => w.length >= 3 && arr.indexOf(w) === i);
+    }
+
+    /** رقم الجزء في العنوان (الجزء الأول / الجزء 2 / Partie 1…) أو 0 */
+    function upgradePartNumber(s) {
+        const t = String(s || '');
+        if (/(الجزء|جزء|partie|part)\s*(الأول|الاول|1|I\b)/i.test(t)) return 1;
+        if (/(الجزء|جزء|partie|part)\s*(الثاني|2|II\b)/i.test(t)) return 2;
+        return 0;
+    }
+
+    function upgradeTitleScore(a, b) {
+        const pa = upgradePartNumber(a);
+        const pb = upgradePartNumber(b);
+        if (pa && pb && pa !== pb) return 0;
+        const inSpace = (t) => /فضاء|فضائي|espace/i.test(String(t || ''));
+        if (inSpace(a) !== inSpace(b)) return 0;
+        const ta = upgradeTokens(a);
+        const tb = upgradeTokens(b);
+        if (!ta.length || !tb.length) return 0;
+        const shared = ta.filter(w => tb.includes(w));
+        const strong = shared.filter(w => !UPGRADE_GENERIC_TOKENS.has(w));
+        if (!strong.length) return 0;
+        if (shared.length < 2 && Math.min(ta.length, tb.length) > 1) return 0;
+        return shared.length / Math.min(ta.length, tb.length);
+    }
+
+    function getLegacyLessonsForLevel(levelKey) {
+        const byId = new Map();
+        ['ar', 'fr'].forEach(lang => getStructuredLessonsForTrack(levelKey, lang, 'lessons', { forceLegacy: true })
+            .forEach(l => { if (l && l.id && !byId.has(l.id)) byId.set(l.id, l); }));
+        return Array.from(byId.values());
+    }
+
+    function autoUpgradeTargets(legacyLesson, detailedLessons) {
+        const names = [legacyLesson.title, legacyLesson.arabicTitle, legacyLesson.frenchTitle].filter(Boolean);
+        const candidates = detailedLessons
+            .filter(d => names.some(n => Math.max(upgradeTitleScore(n, d.arabicTitle), upgradeTitleScore(n, d.frenchTitle)) >= 0.6));
+        const sameSemester = candidates.filter(d => d.semester === legacyLesson.semester);
+        return (sameSemester.length ? sameSemester : candidates).map(d => d.id);
+    }
+
+    function listLessonItemKeys(lesson) {
+        const keys = [];
+        (lesson.axes || []).forEach(ax => (ax.paragraphs || []).forEach(p => (p.items || []).forEach((_, idx) => keys.push(makeItemKey(lesson.id, ax.id, p.id, idx)))));
+        return keys;
+    }
+
+    /** خطة الترقية لكل قسم من أقسام المستوى: الدروس السابقة ذات العلامات ← الدروس المفصلة وعدد العناصر المنقولة */
+    function buildUpgradePlan(levelKey) {
+        const lvl = levelKey || state.levelKey;
+        const detailed = buildDetailedLessonsForLevel(lvl, 'ar');
+        const detById = new Map(detailed.map(d => [d.id, d]));
+        const legacy = getLegacyLessonsForLevel(lvl);
+        const store = ensureChecklistStore();
+        const classes = getClassesOfLevel(lvl);
+
+        const plan = classes.map(cls => {
+            const recs = store[cls] || {};
+            const rows = [];
+            legacy.forEach(l => {
+                const keys = listLessonItemKeys(l);
+                const doneRecs = keys.map(k => recs[k]).filter(Boolean);
+                if (!doneRecs.length) return;
+                const override = upgradeState.targets[l.id];
+                const targets = (override !== undefined ? (override ? [override] : []) : autoUpgradeTargets(l, detailed)).filter(id => detById.has(id));
+                const autoPct = Math.round((doneRecs.length / keys.length) * 100);
+                const pctKey = `${cls}::${l.id}`;
+                const pct = upgradeState.percents[pctKey] !== undefined ? upgradeState.percents[pctKey] : autoPct;
+                const dates = doneRecs.map(r => r.date).filter(Boolean).sort();
+                rows.push({ legacyLessonId: l.id, legacyTitle: l.title, semester: l.semester, done: doneRecs.length, total: keys.length, autoPct, pct, dates, targets });
+            });
+
+            // توزيع العناصر: كل درس سابق يملأ دروسه المفصلة بالتتابع؛ وإذا اشترك أكثر من درس سابق في درس مفصل واحد يؤخذ المتوسط الموزون
+            const perDetailed = new Map();
+            rows.forEach(r => {
+                const pool = r.targets.map(id => detById.get(id));
+                const poolSize = pool.reduce((n, d) => n + listLessonItemKeys(d).length, 0);
+                let remaining = Math.round((Math.max(0, Math.min(100, r.pct)) / 100) * poolSize);
+                r.toMark = remaining;
+                pool.forEach(d => {
+                    const size = listLessonItemKeys(d).length;
+                    const take = Math.min(size, remaining);
+                    remaining -= take;
+                    if (!perDetailed.has(d.id)) perDetailed.set(d.id, []);
+                    perDetailed.get(d.id).push({ take, size, weight: r.total, single: r.targets.length === 1, dates: r.dates });
+                });
+            });
+            const marks = [];
+            perDetailed.forEach((contribs, detId) => {
+                const d = detById.get(detId);
+                const keys = listLessonItemKeys(d);
+                let count;
+                if (contribs.length > 1 && contribs.every(c => c.single)) {
+                    const w = contribs.reduce((n, c) => n + c.weight, 0) || 1;
+                    count = Math.round(contribs.reduce((n, c) => n + c.take * c.weight, 0) / w);
+                } else {
+                    count = Math.max(...contribs.map(c => c.take));
+                }
+                const dates = contribs.flatMap(c => c.dates).sort();
+                keys.slice(0, count).forEach((k, i) => {
+                    if (recs[k]) return;
+                    const date = dates.length ? dates[Math.min(dates.length - 1, Math.floor((i * dates.length) / Math.max(1, count)))] : '';
+                    marks.push({ key: k, date });
+                });
+            });
+            return { className: cls, rows, marks };
+        });
+        return { levelKey: lvl, detailed, classes: plan.filter(p => p.rows.length) };
+    }
+
+    function applyUpgradePlan(levelKey) {
+        const lvl = levelKey || state.levelKey;
+        if (!hasDetailedContent(lvl)) return 0;
+        const plan = buildUpgradePlan(lvl);
+        const today = window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA');
+        let marked = 0;
+        plan.classes.forEach(c => c.marks.forEach(m => {
+            const date = m.date || today;
+            let week = null;
+            try { week = computeSchoolWeekNumber(date); } catch (e) { week = null; }
+            setClassCheckRecord(c.className, m.key, { date, week, sessionType: 'cours', updatedAt: new Date().toISOString(), migratedFromLegacy: true });
+            marked++;
+        }));
+        if (!window.db.cahierDetailedContent || typeof window.db.cahierDetailedContent !== 'object') window.db.cahierDetailedContent = {};
+        window.db.cahierDetailedContent[`__upgrade_${lvl}`] = { date: today, marked, classes: plan.classes.map(c => c.className) };
+        upgradeState.open = false;
+        upgradeState.targets = {};
+        upgradeState.percents = {};
+        setDetailedContentMode(lvl, true);
+        if (typeof window.showToast === 'function') {
+            window.showToast(`✓ تمت الترقية إلى المحتوى المفصل ونُقل التقدم: ${marked} عنصرا في ${plan.classes.length} ${plan.classes.length === 1 ? 'قسم' : 'أقسام'}. العلامات والحصص السابقة محفوظة.`, 'success');
+        }
+        return marked;
+    }
+
+    function buildUpgradePanelHtml(levelKey) {
+        const plan = buildUpgradePlan(levelKey);
+        const lvlJs = escJsAttr(plan.levelKey);
+        const detOptions = (selected) => `<option value="" ${selected.length ? '' : 'selected'}>— لا يُنقل —</option>` + plan.detailed
+            .map(d => `<option value="${esc(d.id)}" ${selected[0] === d.id ? 'selected' : ''}>${d.semester === 's2' ? 'أ2' : 'أ1'} · ${esc(d.title)}</option>`).join('');
+        const tables = plan.classes.map(c => `
+            <div class="sc-upgrade-class">
+                <div class="sc-upgrade-class-title">${esc(c.className)} <small>· ${c.marks.length} عنصرا سيُؤشَّر في المحتوى المفصل</small></div>
+                <table class="sc-upgrade-table">
+                    <thead><tr><th>الدرس في المحتوى السابق</th><th>الإنجاز السابق</th><th>يقابله في المحتوى المفصل</th><th>النسبة المنقولة</th></tr></thead>
+                    <tbody>${c.rows.map(r => {
+                        const names = r.targets.map(id => (plan.detailed.find(d => d.id === id) || {}).title).filter(Boolean);
+                        return `<tr>
+                            <td>${esc(r.legacyTitle)}</td>
+                            <td>${r.done}/${r.total} (${r.autoPct}%)</td>
+                            <td>
+                                <select onchange="window.StructuredCahier.setUpgradeTarget('${escJsAttr(r.legacyLessonId)}', this.value)">${detOptions(r.targets)}</select>
+                                ${names.length > 1 ? `<div class="sc-upgrade-multi">يشمل: ${names.map(esc).join(' + ')}</div>` : ''}
+                            </td>
+                            <td><input type="number" min="0" max="100" step="5" value="${r.pct}" onchange="window.StructuredCahier.setUpgradePercent('${escJsAttr(c.className)}', '${escJsAttr(r.legacyLessonId)}', this.value)" aria-label="النسبة المنقولة"> %</td>
+                        </tr>`;
+                    }).join('')}</tbody>
+                </table>
+            </div>`).join('');
+        return `
+            <div class="sc-upgrade-panel" role="dialog" aria-label="ترقية الأقسام الجارية إلى المحتوى المفصل">
+                <div class="sc-upgrade-intro">
+                    <strong>نقل التقدم إلى المحتوى المفصل</strong>
+                    <span>طابقنا كل درس سجلت فيه علامات مع ما يقابله في المحتوى المفصل. تُؤشَّر عناصر الدرس المفصل بترتيب البرنامج حسب النسبة المنقولة، وبتواريخ علاماتك السابقة. راجع الجدول وعدّل ما يلزم ثم أكّد. لا يُحذف شيء: الحصص المسجلة والعلامات السابقة تبقى كما هي.</span>
+                </div>
+                ${tables || '<div class="sc-today-muted">لا توجد علامات سابقة تحتاج إلى نقل.</div>'}
+                <div class="sc-upgrade-actions">
+                    <button type="button" class="sc-upgrade-confirm" onclick="window.StructuredCahier.applyUpgradePlan('${lvlJs}')">✓ تأكيد الترقية ونقل التقدم</button>
+                    <button type="button" onclick="window.StructuredCahier.setUpgradePanelOpen(false)">إلغاء</button>
+                </div>
+            </div>`;
+    }
+
     /** عرض الصيغ ($...$) في عناوين العناصر المفصلة */
     function renderDetailedMathIn(hostIds) {
         if (!isDetailedContentActive(state.levelKey) || typeof window.renderMathInContainer !== 'function') return;
@@ -3235,8 +3424,11 @@
         }
         return `<div class="sc-detailed-notice" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#eff6ff; border:1px solid #93c5fd; color:#1e3a8a; padding:6px 10px; border-radius:8px; font-size:0.76rem; font-weight:800;">
             <span>📚 يتوفر محتوى مفصل لهذا المستوى: نص التعريفات والخاصيات والمبرهنات والقدرات المنتظرة.${hasLegacy ? ' الحصص المسجلة تبقى كما هي، لكن مؤشر إنجاز الدروس يبدأ من جديد مع المحتوى المفصل.' : ''}</span>
-            <button type="button" id="btnDetailedContentOn" onclick="window.StructuredCahier.setDetailedContentMode('${escJsAttr(lvl)}', true)" style="background:#1d4ed8; border:none; color:#ffffff; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">استعمال المحتوى المفصل</button>
-        </div>`;
+            <span style="display:inline-flex; gap:6px; flex-wrap:wrap;">
+                ${hasLegacy ? `<button type="button" id="btnDetailedUpgrade" onclick="window.StructuredCahier.setUpgradePanelOpen(${upgradeState.open ? 'false' : 'true'})" style="background:#047857; border:none; color:#ffffff; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">${upgradeState.open ? 'إخفاء جدول الترقية' : 'الترقية مع نقل التقدم…'}</button>` : ''}
+                <button type="button" id="btnDetailedContentOn" onclick="window.StructuredCahier.setDetailedContentMode('${escJsAttr(lvl)}', true)" style="background:#1d4ed8; border:none; color:#ffffff; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">${hasLegacy ? 'استعمال المحتوى المفصل دون نقل' : 'استعمال المحتوى المفصل'}</button>
+            </span>
+        </div>${hasLegacy && upgradeState.open ? buildUpgradePanelHtml(lvl) : ''}`;
     }
 
     function getStructuredLessonsForTrack(levelKey, lang, part, opts) {
@@ -7745,6 +7937,15 @@
         getAnnualPacing,
         setExportDrawerOpen(open) { state.exportDrawerOpen = Boolean(open); },
         hasDetailedContent,
+        buildUpgradePlan,
+        applyUpgradePlan,
+        setUpgradePanelOpen(open) { upgradeState.open = Boolean(open); renderAll(); },
+        setUpgradeTarget(legacyLessonId, detailedLessonId) { upgradeState.targets[legacyLessonId] = detailedLessonId || ''; renderAll(); },
+        setUpgradePercent(className, legacyLessonId, pct) {
+            const n = Math.max(0, Math.min(100, Math.round(Number(pct))));
+            upgradeState.percents[`${className}::${legacyLessonId}`] = Number.isFinite(n) ? n : 0;
+            renderAll();
+        },
         detectClassIsBiof,
         buildTodayPanelHtml,
         isDetailedContentActive,
