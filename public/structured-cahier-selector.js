@@ -3191,7 +3191,7 @@
         return !levelHasLegacyLessonProgress(levelKey);
     }
 
-    function setDetailedContentMode(levelKey, on) {
+    function setDetailedContentMode(levelKey, on, opts) {
         const lvl = levelKey || state.levelKey;
         if (!window.db || !hasDetailedContent(lvl)) return;
         if (!window.db.cahierDetailedContent || typeof window.db.cahierDetailedContent !== 'object') window.db.cahierDetailedContent = {};
@@ -3203,7 +3203,7 @@
         state.matrixLessonId = 'all';
         state.pendingChecks && state.pendingChecks.clear && state.pendingChecks.clear();
         persistDbSafely();
-        if (typeof window.showToast === 'function') {
+        if (typeof window.showToast === 'function' && !(opts && opts.silent)) {
             window.showToast(on
                 ? '✓ تم تفعيل المحتوى المفصل للدروس (نص التعريفات والخاصيات والمبرهنات والقدرات المنتظرة). الحصص المسجلة سابقا محفوظة كما هي.'
                 : 'تم الرجوع إلى المحتوى السابق للدروس. الحصص المسجلة محفوظة كما هي.', 'success');
@@ -3355,7 +3355,7 @@
         upgradeState.open = false;
         upgradeState.targets = {};
         upgradeState.percents = {};
-        setDetailedContentMode(lvl, true);
+        setDetailedContentMode(lvl, true, { silent: true });
         if (typeof window.showToast === 'function') {
             window.showToast(`✓ تمت الترقية إلى المحتوى المفصل ونُقل التقدم: ${marked} عنصرا في ${plan.classes.length} ${plan.classes.length === 1 ? 'قسم' : 'أقسام'}. العلامات والحصص السابقة محفوظة.`, 'success');
         }
@@ -4051,9 +4051,11 @@
 
                         pItems.forEach((itemLabel, idx) => {
                             const key = makeItemKey(matchedLesson.id, ax.id, p.id, idx);
-                            const shouldCheckItem = explicitlyMentionedItemIndices.length > 0
-                                ? explicitlyMentionedItemIndices.includes(idx)
-                                : shouldMarkEntireParagraph;
+                            // لا تُؤشَّر إلا فقرة معنية بالحصة (مذكورة، أو المحور كله دون تخصيص فقرة)؛
+                            // ذكرُ كلمة مثل «تعريف» أو «مثال» في الحصة لا يكفي لتأشير فقرات أخرى من المحور.
+                            const shouldCheckItem = shouldMarkEntireParagraph && (p.detailed || explicitlyMentionedItemIndices.length === 0
+                                ? true
+                                : explicitlyMentionedItemIndices.includes(idx));
                             if (shouldCheckItem) {
                                 if (!getClassCheckRecord(className, key)) {
                                     setClassCheckRecord(className, key, { date, week: weekNum, sessionType: sType, updatedAt: new Date().toISOString() });
@@ -4171,7 +4173,9 @@
                 const matchesTitle = [lesson.title, lesson.arabicTitle, lesson.frenchTitle]
                     .filter(Boolean)
                     .some(t => isTitleMatchNormalized(lNum, t));
-                if (l.structuredLessonId === lesson.id || matchesTitle) {
+                const linkedId = String(l.structuredLessonId || '');
+                const partClash = upgradePartNumber(lNum) && upgradePartNumber(lesson.title || lesson.arabicTitle) && upgradePartNumber(lNum) !== upgradePartNumber(lesson.title || lesson.arabicTitle);
+                if (linkedId === lesson.id || (matchesTitle && !partClash && !linkedId.startsWith('det_'))) {
                     loggedHours += parseDurationHours(l.duration ?? l.hours, levelKey);
                 }
             });
@@ -8657,6 +8661,10 @@
         setMode(mode) {
             const validModes = ['selector', 'manual', 'matrix', 'book', 'timeline', 'inspection'];
             state.mode = validModes.includes(mode) ? mode : 'selector';
+            if (state.mode === 'book' && state.part !== 'lessons') {
+                state.part = 'lessons';
+                state.pendingChecks.clear();
+            }
             state.showManualEditor = (state.mode === 'manual');
             if (state.mode === 'manual') {
                 populateManualFormFieldsFromCurrentSelection(true);
