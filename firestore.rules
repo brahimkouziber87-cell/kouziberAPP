@@ -45,11 +45,27 @@ service cloud.firestore {
       return hasVerifiedEmail() && isValidId(userId) && request.auth.uid == userId;
     }
 
+    // The gmail_* id the app derives from the caller's own verified email:
+    // 'gmail_' + URL-safe base64 of the lower-cased address (cut to 120 chars,
+    // as computeGmailUid does in public/firebase-setup.js). Without this check
+    // any verified account could create, and so reserve, the slot of someone
+    // else's address.
+    function ownGmailSlotId() {
+      return 'gmail_' + request.auth.token.email.lower().toUtf8().toBase64()
+        .replace('[+]', '-').replace('/', '_').replace('=', '');
+    }
+
+    function isOwnGmailSlotId(userId) {
+      return userId == ownGmailSlotId()
+        || (userId.size() == 120 && ownGmailSlotId().matches(userId + '.*'));
+    }
+
     // The caller owns an existing gmail_* slot only when signed in with a verified
-    // email matching the document's userEmail.
+    // email matching the document's userEmail, at the id derived from that email.
     function ownsGmailSlot(userId) {
       return isGmailSlot(userId)
         && hasVerifiedEmail()
+        && isOwnGmailSlotId(userId)
         && resource.data.userEmail == request.auth.token.email;
     }
 
@@ -57,6 +73,7 @@ service cloud.firestore {
     function claimsGmailSlot(userId) {
       return isGmailSlot(userId)
         && hasVerifiedEmail()
+        && isOwnGmailSlotId(userId)
         && isValidEmailString(request.resource.data.userEmail)
         && request.resource.data.userEmail == request.auth.token.email;
     }
@@ -82,6 +99,7 @@ service cloud.firestore {
       return isUidOwner(userId)
         || (isGmailSlot(userId)
             && hasVerifiedEmail()
+            && isOwnGmailSlotId(userId)
             && parentSlotData(userId).userEmail == request.auth.token.email);
     }
 

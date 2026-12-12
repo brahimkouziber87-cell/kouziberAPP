@@ -162,3 +162,12 @@ test('Gmail cloud-sync vault: no PIN-only claim, long new PINs, daily lockout, n
   assert.ok(standaloneSrc.includes('STANDALONE_PIN_DAY_LIMITER.recordFailure(limitKey)') && standaloneSrc.includes("code: 'pin_requires_google'") && !/token: tok,/.test(standaloneSrc), 'the standalone server must apply the same vault rules');
   assert.ok(!fbSrc.includes("localStorage.setItem('prof_gmail_vault_bearer_token'") && !fbSrc.includes("setItem('prof_gmail_sync_passkey_hint'"), 'neither the session token nor the PIN may be stored in the browser');
 });
+
+test('Firestore gmail_* slots are tied to the id derived from the caller email', () => {
+  const rules = fs.readFileSync(path.join(process.cwd(), 'firestore.rules'), 'utf8');
+  assert.ok(rules.includes("request.auth.token.email.lower().toUtf8().toBase64()"), 'slot id must be derived from the verified email');
+  for (const fn of ['function ownsGmailSlot', 'function claimsGmailSlot', 'function canAccessChunks']) {
+    const body = rules.slice(rules.indexOf(fn), rules.indexOf('}', rules.indexOf(fn)));
+    assert.ok(body.includes('isOwnGmailSlotId(userId)'), fn + ' must check the derived slot id');
+  }
+});
