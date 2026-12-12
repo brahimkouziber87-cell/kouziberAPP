@@ -1935,7 +1935,7 @@ window.openGmailQuickSwitchModal = (prefillEmail = '') => {
 
       <div style="margin-bottom: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 9px; padding: 9px 11px;">
         <label for="gmailQuickSwitchSyncPin" style="display: block; font-size: 0.77rem; font-weight: 800; color: #166534; margin-bottom: 4px;">🔐 2. قن المزامنة السحابي السري (لتوثيق الرفع والاسترجاع بين أجهزتك):</label>
-        <input type="password" id="gmailQuickSwitchSyncPin" placeholder="أدخل قناً سرياً من 4 أرقام أو أحرف فأكثر" autocomplete="current-password" onkeydown="if(event.key==='Enter'){window.confirmGmailQuickSwitch();}" style="width: 100%; padding: 8px 11px; border: 1.5px solid #10b981; border-radius: 7px; font-size: 0.85rem; font-weight: 700; box-sizing: border-box; background: #ffffff; color: #0f172a;" />
+        <input type="password" id="gmailQuickSwitchSyncPin" placeholder="قنك السري (القن الجديد: 8 أحرف أو أرقام فأكثر، بعد الدخول عبر Google)" autocomplete="current-password" onkeydown="if(event.key==='Enter'){window.confirmGmailQuickSwitch();}" style="width: 100%; padding: 8px 11px; border: 1.5px solid #10b981; border-radius: 7px; font-size: 0.85rem; font-weight: 700; box-sizing: border-box; background: #ffffff; color: #0f172a;" />
         <div style="font-size: 0.69rem; color: #15803d; margin-top: 4px; font-weight: 600;">تُشفَّر نسختك السحابية بمعيار AES-256؛ استعمل نفس البريد ونفس القن السري على أي جهاز آخر لمزامنة بياناتك فوراً.</div>
         <div id="gmailQuickSwitchError" style="display: none; color: #dc2626; font-size: 0.75rem; font-weight: 700; margin-top: 6px;"></div>
       </div>
@@ -2024,14 +2024,8 @@ window.confirmGmailQuickSwitch = async (opts = {}) => {
     return;
   }
 
-  // إذا نقر المستخدم على زر الربط دون إدخال قن المزامنة السري، نوجّهه بوضوح لحقل القن السري أو نعتمد القن المحلي إن وجد
-  let effectiveSyncPin = syncPin;
-  if (!effectiveSyncPin && !(opts && opts.withOfficialOAuth)) {
-    const savedVaultPin = (typeof window !== 'undefined' && window.sessionStorage ? (window.sessionStorage.getItem('prof_gmail_sync_passkey_hint') || '') : '').trim();
-    if (savedVaultPin.length >= 4) {
-      effectiveSyncPin = savedVaultPin;
-    }
-  }
+  // القن السري لا يُحفظ في المتصفح: إن تُرك الحقل فارغاً نوجّه المستخدم إليه (أو نعتمد جلسة خادم موثّقة قائمة)
+  const effectiveSyncPin = syncPin;
 
   // إذا توفّر قن المزامنة السحابي السري، نُوثّق الحساب تشفيرياً عبر الخادم لتفعيل المزامنة الفعلية
   if (effectiveSyncPin && typeof window.authenticateServerGmailVault === 'function') {
@@ -2053,7 +2047,6 @@ window.confirmGmailQuickSwitch = async (opts = {}) => {
       return;
     }
 
-    try { if (window.sessionStorage) window.sessionStorage.setItem('prof_gmail_sync_passkey_hint', effectiveSyncPin); } catch (_) {}
     window.closeGmailQuickSwitchModal();
     activateDirectGmailSession(clean, false, '', null, { explicitLink: true, serverVaultVerified: true });
 
@@ -2368,14 +2361,36 @@ window.authenticateServerGmailVault = async (email, syncPin, extra = {}) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bodyPayload)
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data || !data.ok) {
+    let data = await res.json().catch(() => ({}));
+    // أول تعيين للقن: الخادم يشترط دخولاً موثّقاً عبر Google لنفس البريد، فإن وُجد نعيّن القن عبر تلك الجلسة
+    if (res.status === 403 && data && data.code === 'pin_requires_google' && bodyPayload.syncPin) {
+      const gSess = window._verifiedServerVaultSession;
+      const sameGoogleSession = gSess && gSess.authMethod === 'google_oauth'
+        && normalizeGmailAddress(gSess.email || '') === normalizeGmailAddress(bodyPayload.email || '');
+      if (!sameGoogleSession) {
+        return { ok: false, status: res.status, error: data.error };
+      }
+      if (bodyPayload.syncPin.length < 8) {
+        return { ok: false, status: 400, error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' };
+      }
+      const setRes = await fetch('/api/cloud-sync/set-pin', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newSyncPin: bodyPayload.syncPin })
+      });
+      const setData = await setRes.json().catch(() => ({}));
+      if (!setRes.ok || !setData || !setData.ok) {
+        return { ok: false, status: setRes.status, error: setData?.error || 'تعذر تعيين قن المزامنة.' };
+      }
+      const sessRes = await fetch('/api/cloud-sync/session', { credentials: 'same-origin' });
+      const sess = await sessRes.json().catch(() => ({}));
+      data = Object.assign({ ok: true, pinCreated: true }, sess, { authMethod: 'google_oauth' });
+    } else if (!res.ok || !data || !data.ok) {
       return { ok: false, status: res.status, error: data?.error || 'تعذر توثيق حساب Gmail السحابي.' };
     }
-    window._verifiedServerVaultToken = data.token || '';
-    if (data.token) {
-      try { localStorage.setItem('prof_gmail_vault_bearer_token', data.token); } catch (_) {}
-    }
+    // الجلسة محفوظة في كوكي HttpOnly لا تقرؤها السكربتات؛ لا يُحفظ أي رمز في المتصفح
+    window._verifiedServerVaultToken = '';
     window._verifiedServerVaultSession = {
       uid: data.uid || computeGmailUid(data.email),
       email: data.email,
@@ -2392,7 +2407,7 @@ window.authenticateServerGmailVault = async (email, syncPin, extra = {}) => {
 
 window._pushServerGmailVaultBackup = async (dataObj) => {
   const headers = { 'Content-Type': 'application/json' };
-  const bearer = window._verifiedServerVaultToken || localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+  const bearer = window._verifiedServerVaultToken || '';
   if (bearer) {
     headers.Authorization = `Bearer ${bearer}`;
   }
@@ -2412,7 +2427,7 @@ window._pushServerGmailVaultBackup = async (dataObj) => {
 
 window._pullServerGmailVaultBackup = async () => {
   const headers = {};
-  const bearer = window._verifiedServerVaultToken || localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+  const bearer = window._verifiedServerVaultToken || '';
   if (bearer) {
     headers.Authorization = `Bearer ${bearer}`;
   }
@@ -2436,7 +2451,7 @@ window._pullServerGmailVaultBackup = async () => {
 
 window._deleteServerGmailVaultBackup = async () => {
   const headers = { 'Content-Type': 'application/json' };
-  const bearer = window._verifiedServerVaultToken || localStorage.getItem('prof_gmail_vault_bearer_token') || '';
+  const bearer = window._verifiedServerVaultToken || '';
   if (bearer) {
     headers.Authorization = `Bearer ${bearer}`;
   }
@@ -2467,12 +2482,10 @@ window._deleteServerGmailVaultBackup = async () => {
       .then(cfg => { if (cfg && cfg.customClientId) _serverConfiguredClientId = cfg.customClientId; })
       .catch(() => {});
 
-    const savedBearer = localStorage.getItem('prof_gmail_vault_bearer_token') || '';
-    if (savedBearer && !window._verifiedServerVaultToken) {
-      window._verifiedServerVaultToken = savedBearer;
-    }
-    const headers = savedBearer ? { Authorization: `Bearer ${savedBearer}` } : {};
-    const res = await fetch('/api/cloud-sync/session', { credentials: 'same-origin', headers });
+    // تنظيف ما حفظته النسخ السابقة في المتصفح (رمز الجلسة والقن السري): الجلسة تكفيها الكوكي المحمية
+    try { localStorage.removeItem('prof_gmail_vault_bearer_token'); } catch (_) {}
+    try { sessionStorage.removeItem('prof_gmail_sync_passkey_hint'); } catch (_) {}
+    const res = await fetch('/api/cloud-sync/session', { credentials: 'same-origin' });
     if (!res.ok) return;
     const sess = await res.json().catch(() => null);
     if (sess && sess.authenticated && sess.email) {
@@ -2550,7 +2563,6 @@ window.handleLoginScreenDirectGmail = async (options = {}) => {
       return;
     }
 
-    try { if (window.sessionStorage) window.sessionStorage.setItem('prof_gmail_sync_passkey_hint', syncPin); } catch (_) {}
     const hasLocalPassword = !!(window.db && window.db.teacherProfile && window.db.teacherProfile.password);
     activateDirectGmailSession(cleanEmail, true, '', null, { explicitLink: true, serverVaultVerified: true });
 

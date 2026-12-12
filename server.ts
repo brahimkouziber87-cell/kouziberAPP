@@ -4456,6 +4456,10 @@ ${JSON.stringify(payload, null, 2)}
   const cloudSyncAuthAttemptLimiter = createAttemptLimiter(6, 15 * 60 * 1000);
   // حد ثانٍ لكل بريد بغض النظر عن عنوان IP: يمنع تخمين القن السري بتدوير العناوين
   const cloudSyncPerEmailAttemptLimiter = createAttemptLimiter(20, 60 * 60 * 1000);
+  // حد يومي ثالث لكل بريد: بعد 20 محاولة فاشلة في الساعة يبقى السقف 40 في اليوم، فيصير تخمين قن قصير بطيئاً جداً
+  const cloudSyncPerEmailDailyLimiter = createAttemptLimiter(40, 24 * 60 * 60 * 1000);
+  // طول القن الجديد: 8 أحرف على الأقل. القن القديم الأقصر (4 فأكثر) يبقى مقبولاً عند الدخول فقط.
+  const CLOUD_SYNC_NEW_PIN_MIN_LENGTH = 8;
 
   // معرّفات عملاء OAuth المقبولة: يجب أن يكون رمز Google صادراً لهذا التطبيق نفسه (aud/azp)
   // وإلا أمكن إعادة استعمال رمز صادر لتطبيق آخر لنفس الحساب للدخول إلى الخزنة.
@@ -4472,6 +4476,13 @@ ${JSON.stringify(payload, null, 2)}
       .map((v) => v.trim().toLowerCase())
       .filter(Boolean)
   );
+  /** البريد مذكور صراحة في CLOUD_SYNC_ALLOWED_EMAILS: صاحب الخادم شهد بأنه بريده. */
+  function isCloudSyncEmailExplicitlyAllowed(email: string): boolean {
+    return CLOUD_SYNC_ALLOWED_EMAILS.size > 0 && CLOUD_SYNC_ALLOWED_EMAILS.has(String(email || '').toLowerCase());
+  }
+  function isValidNewSyncPin(pin: string): boolean {
+    return pin.length >= CLOUD_SYNC_NEW_PIN_MIN_LENGTH && pin.length <= 128;
+  }
   function isCloudSyncEmailAllowed(email: string): boolean {
     return CLOUD_SYNC_ALLOWED_EMAILS.size === 0 || CLOUD_SYNC_ALLOWED_EMAILS.has(String(email || '').toLowerCase());
   }
@@ -4502,6 +4513,8 @@ ${JSON.stringify(payload, null, 2)}
     pinSalt?: string;
     pinHash?: string;
     pbkdf2Iterations?: number;
+    // كيف عُيّن القن: بعد دخول موثّق عبر Google، أو لبريد أذن به صاحب الخادم. غيابه = قن قديم لم يُثبت صاحبه ملكية البريد.
+    pinSetVia?: 'google_oauth' | 'allowlist';
     createdAt: string;
     updatedAt: string;
     lastSummary?: any;
@@ -4799,14 +4812,21 @@ ${JSON.stringify(payload, null, 2)}
           createdAt: nowIso,
           updatedAt: nowIso,
         };
+        // صاحب البريد أثبت ملكيته الآن عبر Google: أي قن عُيّن دون هذا الإثبات قد يكون لغيره، فيُلغى.
+        if (existingMeta.pinHash && !existingMeta.pinSetVia) {
+          delete existingMeta.pinHash;
+          delete existingMeta.pinSalt;
+          delete existingMeta.pbkdf2Iterations;
+        }
         if (newSyncPin) {
           const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
-          if (cleanNewPin.length >= 4 && cleanNewPin.length <= 128) {
+          if (isValidNewSyncPin(cleanNewPin)) {
             const salt = crypto.randomBytes(16);
             const hash = crypto.pbkdf2Sync(cleanNewPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
             existingMeta.pinSalt = salt.toString('hex');
             existingMeta.pinHash = hash.toString('hex');
             existingMeta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
+            existingMeta.pinSetVia = 'google_oauth';
           }
         }
         existingMeta.updatedAt = nowIso;
@@ -4821,7 +4841,6 @@ ${JSON.stringify(payload, null, 2)}
           email: verifiedEmail,
           displayName: String(gInfo?.name || verifiedEmail.split('@')[0]),
           uid: computeClientGmailUid(verifiedEmail),
-          token: sessionToken,
           authMethod: 'google_oauth',
           hasBackup,
           summary: existingMeta.lastSummary || null,
@@ -4846,8 +4865,13 @@ ${JSON.stringify(payload, null, 2)}
       const emailLimiterKey = `email|${cleanEmail}`;
       const ipBlock = cloudSyncAuthAttemptLimiter.isBlocked(limiterKey);
       const emailBlock = cloudSyncPerEmailAttemptLimiter.isBlocked(emailLimiterKey);
-      if (ipBlock.blocked || emailBlock.blocked) {
-        const retryAfter = Math.max(ipBlock.blocked ? ipBlock.retryAfter : 0, emailBlock.blocked ? emailBlock.retryAfter : 0);
+      const dailyBlock = cloudSyncPerEmailDailyLimiter.isBlocked(emailLimiterKey);
+      if (ipBlock.blocked || emailBlock.blocked || dailyBlock.blocked) {
+        const retryAfter = Math.max(
+          ipBlock.blocked ? ipBlock.retryAfter : 0,
+          emailBlock.blocked ? emailBlock.retryAfter : 0,
+          dailyBlock.blocked ? dailyBlock.retryAfter : 0
+        );
         res.setHeader('Retry-After', String(retryAfter));
         return res.status(429).json({
           error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${retryAfter} ثانية ثم إعادة المحاولة.`,
@@ -4869,6 +4893,17 @@ ${JSON.stringify(payload, null, 2)}
       }
 
       if (!existingMeta) {
+        // إنشاء خزنة بالقن وحده لا يثبت ملكية البريد، فلا يُقبل إلا لبريد أذن به صاحب الخادم صراحة.
+        // في غير ذلك: الدخول عبر Google أولاً ثم تعيين القن (/api/cloud-sync/set-pin).
+        if (!isCloudSyncEmailExplicitlyAllowed(cleanEmail)) {
+          return res.status(403).json({
+            code: 'pin_requires_google',
+            error: 'لإنشاء قن مزامنة لهذا البريد، سجّل الدخول أولاً عبر Google لإثبات أنه بريدك، ثم أدخل القن السري.',
+          });
+        }
+        if (!isValidNewSyncPin(cleanPin)) {
+          return res.status(400).json({ error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' });
+        }
         const salt = crypto.randomBytes(16);
         const hash = crypto.pbkdf2Sync(cleanPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
         const freshMeta: GmailVaultAccountMeta = {
@@ -4877,6 +4912,7 @@ ${JSON.stringify(payload, null, 2)}
           pinSalt: salt.toString('hex'),
           pinHash: hash.toString('hex'),
           pbkdf2Iterations: CLOUD_SYNC_PBKDF2_ITERATIONS,
+          pinSetVia: 'allowlist',
           createdAt: existingMeta?.createdAt || nowIso,
           updatedAt: nowIso,
           lastSummary: existingMeta?.lastSummary,
@@ -4891,16 +4927,18 @@ ${JSON.stringify(payload, null, 2)}
         if (candidateBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(candidateBuf, expectedBuf)) {
           cloudSyncAuthAttemptLimiter.recordFailure(limiterKey);
           cloudSyncPerEmailAttemptLimiter.recordFailure(emailLimiterKey);
+          cloudSyncPerEmailDailyLimiter.recordFailure(emailLimiterKey);
           return res.status(401).json({
             error: 'قن المزامنة السري غير مطابق لهذا البريد الإلكتروني. يرجى إدخال نفس القن السري المعتمد لحساب Gmail هذا.',
           });
         }
         cloudSyncAuthAttemptLimiter.clear(limiterKey);
         cloudSyncPerEmailAttemptLimiter.clear(emailLimiterKey);
+        cloudSyncPerEmailDailyLimiter.clear(emailLimiterKey);
 
         if (newSyncPin) {
           const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
-          if (cleanNewPin.length >= 4 && cleanNewPin.length <= 128) {
+          if (isValidNewSyncPin(cleanNewPin)) {
             const newSalt = crypto.randomBytes(16);
             const newHash = crypto.pbkdf2Sync(cleanNewPin, newSalt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
             existingMeta.pinSalt = newSalt.toString('hex');
@@ -4926,7 +4964,6 @@ ${JSON.stringify(payload, null, 2)}
         created,
         email: cleanEmail,
         uid: computeClientGmailUid(cleanEmail),
-        token: sessionToken,
         authMethod: 'gmail_passkey',
         hasBackup,
         summary,
@@ -4935,6 +4972,33 @@ ${JSON.stringify(payload, null, 2)}
       console.error('[cloud-sync/auth] Error:', err?.message || err);
       return res.status(500).json({ error: 'تعذر إتمام المصادقة السحابية حالياً.' });
     }
+  });
+
+  // تعيين قن المزامنة أو تغييره: يتطلب جلسة فتحت بدخول موثّق عبر Google لنفس البريد
+  app.post('/api/cloud-sync/set-pin', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 10 }), (req, res) => {
+    const verified = verifyCloudSyncRequest(req);
+    if (!verified || verified.authMethod !== 'google_oauth') {
+      return res.status(401).json({ code: 'pin_requires_google', error: 'سجّل الدخول عبر Google أولاً لتعيين قن المزامنة.' });
+    }
+    const cleanNewPin = normalizeSyncPasskeyDigits((req.body || {}).newSyncPin);
+    if (!isValidNewSyncPin(cleanNewPin)) {
+      return res.status(400).json({ error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' });
+    }
+    const nowIso = new Date().toISOString();
+    const meta = readVaultAccountMeta(verified.slotId) || {
+      email: verified.email,
+      slotId: verified.slotId,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    const salt = crypto.randomBytes(16);
+    meta.pinSalt = salt.toString('hex');
+    meta.pinHash = crypto.pbkdf2Sync(cleanNewPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256').toString('hex');
+    meta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
+    meta.pinSetVia = 'google_oauth';
+    meta.updatedAt = nowIso;
+    writeVaultAccountMeta(meta);
+    return res.json({ ok: true, email: verified.email });
   });
 
   app.post('/api/cloud-sync/push', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
