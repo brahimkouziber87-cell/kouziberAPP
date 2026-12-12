@@ -4140,6 +4140,51 @@
         return found;
     }
 
+    /**
+     * الدرس الذي تُنسب إليه حصة في برنامج معيّن (معرّف واحد أو ''):
+     *  1) الدرس المرتبط بها (structuredLessonId) إن كان في هذا البرنامج، أو مقابله بالترتيب في نسخة اللغة الأخرى؛
+     *  2) وإلا الدرس الأقرب عنوانا (upgradeTitleScore ≥ 0.6، وعند التساوي الأسبق في البرنامج)؛
+     *  3) وإلا أول درس يطابق العنوان بالطريقة السابقة دون تعارض الجزء الأول/الثاني.
+     * الحصص المرتبطة بدروس المحتوى السابق بعد الترقية تمر بالخطوتين 2 و3.
+     */
+    const _logLessonCache = { key: '', map: new Map() };
+    function resolveLogLessonId(log, levelKey, ownCatalog, catalogs) {
+        const linked = String((log && log.structuredLessonId) || '');
+        const lNum = String((log && (log.number || log.lesson)) || '').trim();
+        const cacheKey = `${levelKey}|${ownCatalog.map(x => x.id).join(',')}`;
+        if (_logLessonCache.key !== cacheKey) { _logLessonCache.key = cacheKey; _logLessonCache.map = new Map(); }
+        const memoKey = `${linked}\u0001${lNum}`;
+        if (_logLessonCache.map.has(memoKey)) return _logLessonCache.map.get(memoKey);
+
+        let result = '';
+        if (linked) {
+            if (ownCatalog.some(x => x.id === linked)) result = linked;
+            else {
+                for (const c of catalogs) {
+                    const idx = c.findIndex(x => x.id === linked);
+                    if (idx >= 0 && c.length === ownCatalog.length) { result = ownCatalog[idx].id; break; }
+                }
+            }
+        }
+        if (!result && lNum) {
+            let best = null;
+            let bestScore = 0;
+            ownCatalog.forEach(x => {
+                const sc = Math.max(...[x.title, x.arabicTitle, x.frenchTitle].filter(Boolean).map(t => (normTitle(t) === normTitle(lNum) ? 1 : upgradeTitleScore(lNum, t))), 0);
+                if (sc > bestScore) { bestScore = sc; best = x; }
+            });
+            if (best && bestScore >= 0.6) result = best.id;
+            else {
+                const p = upgradePartNumber(lNum);
+                const hit = ownCatalog.find(x => [x.title, x.arabicTitle, x.frenchTitle].filter(Boolean)
+                    .some(t => isTitleMatchNormalized(lNum, t) && !(p && upgradePartNumber(t) && upgradePartNumber(t) !== p)));
+                if (hit) result = hit.id;
+            }
+        }
+        _logLessonCache.map.set(memoKey, result);
+        return result;
+    }
+
     // استخراج المعطيات التربوية الرسمية للدرس (التوجيهات التربوية 2007 + المذكرة 142-08)
     function getLessonOfficialMeta(levelKey, lesson, className) {
         const cur = window.MOROCCAN_SECONDARY_MATH_CURRICULUM || {};
@@ -4166,7 +4211,16 @@
         const competency = (matched && matched.competency) || (lesson && lesson.competency) || 'تملك المفاهيم الرياضية وتوظيفها في حل مسائل وتطبيقات وفق التوجيهات التربوية 2007.';
 
         let loggedHours = 0;
-        if (className && lesson && window.db && window.db.lessonLogs && Array.isArray(window.db.lessonLogs[className])) {
+        const catalogs = (className && lesson) ? ['ar', 'fr'].map(lg => getStructuredLessonsForTrack(levelKey, lg, 'lessons')) : [];
+        const ownCatalog = catalogs.find(c => c.some(x => x.id === lesson.id));
+        if (ownCatalog && window.db && window.db.lessonLogs && Array.isArray(window.db.lessonLogs[className])) {
+            // كل حصة تُحسب لدرس واحد فقط: درسها المرتبط إن وُجد في البرنامج، وإلا الأقرب عنوانا
+            window.db.lessonLogs[className].forEach(l => {
+                if (l && resolveLogLessonId(l, levelKey, ownCatalog, catalogs) === lesson.id) {
+                    loggedHours += parseDurationHours(l.duration ?? l.hours, levelKey);
+                }
+            });
+        } else if (className && lesson && window.db && window.db.lessonLogs && Array.isArray(window.db.lessonLogs[className])) {
             window.db.lessonLogs[className].forEach(l => {
                 if (!l) return;
                 const lNum = String(l.number || l.lesson || '').trim();
@@ -7590,25 +7644,90 @@
 </body>
 </html>`;
 
-        let iframe = document.getElementById('structuredCahierPrintIframe');
-        if (!iframe) {
-            iframe = document.createElement('iframe');
-            iframe.id = 'structuredCahierPrintIframe';
-            iframe.style.cssText = 'position:fixed; left:-9999px; top:-9999px; width:210mm; height:297mm; border:0;';
-            document.body.appendChild(iframe);
-        }
-        const doc = iframe.contentWindow.document;
-        doc.open();
-        doc.write(html);
-        doc.close();
-        setTimeout(() => {
-            try {
-                iframe.contentWindow.focus();
-                iframe.contentWindow.print();
-            } catch (e) {
-                window.print();
+        printMatrixHtmlWithMath(html);
+    }
+
+    const PRINT_KATEX_CSS = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css';
+
+    /**
+     * يحوّل الصيغ ($...$ و$$...$$) في نصوص صفحة الطباعة إلى KaTeX، ويضيف ورقة أنماطه.
+     * النصوص في الصفحة مُهرَّبة مسبقا، فيُعاد فك &amp; و&lt; و&gt; داخل الصيغة قبل تصييرها.
+     * بلا KaTeX تبقى الصفحة كما هي.
+     */
+    function renderTexInPrintHtml(html, katex) {
+        if (!katex || typeof katex.renderToString !== 'function' || !String(html).includes('$')) return html;
+        const bodyAt = html.indexOf('<body');
+        if (bodyAt < 0) return html;
+        const unescapeTex = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        let changed = false;
+        const body = html.slice(bodyAt).split(/(<[^>]*>)/).map(part => {
+            if (!part || part.charAt(0) === '<' || !part.includes('$')) return part;
+            return part.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, display, inline) => {
+                const tex = unescapeTex(display !== undefined ? display : inline).trim();
+                if (!tex) return m;
+                try {
+                    const out = katex.renderToString(tex, { throwOnError: false, displayMode: display !== undefined });
+                    changed = true;
+                    return out;
+                } catch (e) {
+                    return m;
+                }
+            });
+        }).join('');
+        if (!changed) return html;
+        const head = html.slice(0, bodyAt).replace('</head>', () => `<link rel="stylesheet" data-katex-print href="${PRINT_KATEX_CSS}">${eolForHtml(html)}</head>`);
+        return head + body;
+    }
+
+    function eolForHtml(html) {
+        return String(html).includes('\r\n') ? '\r\n' : '\n';
+    }
+
+    /** يكتب صفحة الطباعة في الإطار المخفي بعد تصيير الصيغ (يحمّل KaTeX عند الحاجة)، ثم يطبع */
+    function printMatrixHtmlWithMath(html) {
+        const write = (finalHtml) => {
+            let iframe = document.getElementById('structuredCahierPrintIframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'structuredCahierPrintIframe';
+                iframe.style.cssText = 'position:fixed; left:-9999px; top:-9999px; width:210mm; height:297mm; border:0;';
+                document.body.appendChild(iframe);
             }
-        }, 450);
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(finalHtml);
+            doc.close();
+            let printed = false;
+            const doPrint = () => {
+                if (printed) return;
+                printed = true;
+                try {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                } catch (e) {
+                    window.print();
+                }
+            };
+            const katexLink = doc.querySelector('link[data-katex-print]');
+            if (katexLink && !katexLink.sheet) {
+                // انتظار ورقة أنماط KaTeX حتى لا تُطبع الصيغ بلا تنسيق (بحد أقصى ثانيتين ونصف)
+                katexLink.addEventListener('load', () => setTimeout(doPrint, 150));
+                katexLink.addEventListener('error', () => setTimeout(doPrint, 150));
+                setTimeout(doPrint, 2500);
+            } else {
+                setTimeout(doPrint, 450);
+            }
+        };
+        const hasMath = /\$[^$\n]+\$/.test(String(html).slice(Math.max(0, String(html).indexOf('<body'))));
+        if (!hasMath) return write(html);
+        if (window.katex && typeof window.katex.renderToString === 'function') return write(renderTexInPrintHtml(html, window.katex));
+        if (typeof window.ensureKatexLoaded === 'function') {
+            Promise.resolve(window.ensureKatexLoaded())
+                .then(kx => write(renderTexInPrintHtml(html, (kx && kx.renderToString) ? kx : window.katex)))
+                .catch(() => write(html));
+            return undefined;
+        }
+        return write(html);
     }
 
     // =========================================================================
@@ -9751,7 +9870,8 @@
             return modified;
         },
 
-        printStructuredMatrix
+        printStructuredMatrix,
+        renderTexInPrintHtml
     };
 
     window.StructuredCahier = StructuredCahier;
