@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-promptcraftai-ce4b7ff0-1206-4c55-a725-d63b8f12aa2e",
+      "rules": "firestore.rules"
+    }
+  ]
+}
