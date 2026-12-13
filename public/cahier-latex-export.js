@@ -18,25 +18,29 @@
     // الرموز التعبيرية لا توجد في خطوط LaTeX العربية: تُحذف من النص المصدَّر
     const EMOJI_RE = /[\p{Extended_Pictographic}\u{FE0F}\u{FE0E}\u{200D}\u{20E3}]/gu;
 
-    // أوامر لا مكان لها في صيغة رياضية (قراءة/كتابة ملفات أو تغيير قواعد الترجمة)
-    const FORBIDDEN_MATH = /\\(?:input|include|write|immediate|openout|openin|read|catcode|def|edef|gdef|xdef|let|newcommand|renewcommand|csname|special|directlua|usepackage|documentclass|end|begin\s*\{document\})/;
-
-    function stripEmoji(text) {
-        return String(text == null ? '' : text).replace(EMOJI_RE, '').replace(/[ \t]{2,}/g, ' ');
-    }
+    // أوامر لا مكان لها في صيغة رياضية (قراءة/كتابة ملفات أو تنفيذ أوامر أو تغيير قواعد الترجمة)
+    const FORBIDDEN_MATH = /\\(?:(?:@@)?input|InputIfFileExists|inputIfFileExists|include(?:only)?|verbatiminput|lstinputlisting|write|newwrite|closeout|immediate|openout|openin|read|newread|readline|closein|catcode|def|edef|gdef|xdef|let|futurelet|expandafter|scantokens|makeatletter|newcommand|renewcommand|csname|special|ShellEscape|directlua|luadirect|latelua|usepackage|RequirePackage|documentclass|end|begin\s*\{document\})/;
 
     // رموز رياضية مكتوبة مباشرة في النص (لا توجد في الخط العربي): تُحوَّل إلى صيغ LaTeX
     const UNICODE_MATH = {
-        'π': '\\pi', '≈': '\\approx', '≤': '\\leq', '≥': '\\geq', '≠': '\\neq', '∞': '\\infty',
-        '∈': '\\in', '∉': '\\notin', '⊂': '\\subset', '∪': '\\cup', '∩': '\\cap', '∅': '\\emptyset',
-        '∀': '\\forall', '∃': '\\exists', '×': '\\times', '÷': '\\div', '±': '\\pm', '→': '\\to',
-        '⇒': '\\Rightarrow', '⇔': '\\Leftrightarrow', '∑': '\\sum', '∫': '\\int', '∆': '\\Delta', 'Δ': '\\Delta',
+        'π': '\\pi', '≈': '\\approx', '≤': '\\leq', '≥': '\\geq', '≠': '\\neq', '≡': '\\equiv', '∞': '\\infty',
+        '∈': '\\in', '∉': '\\notin', '⊂': '\\subset', '⊆': '\\subseteq', '⊇': '\\supseteq', '∪': '\\cup', '∩': '\\cap', '∅': '\\emptyset',
+        '∀': '\\forall', '∃': '\\exists', '∧': '\\wedge', '∨': '\\vee', '×': '\\times', '÷': '\\div', '±': '\\pm',
+        '→': '\\to', '↔': '\\leftrightarrow', '↦': '\\mapsto', '∘': '\\circ',
+        '⇒': '\\Rightarrow', '⇔': '\\Leftrightarrow', '⊥': '\\perp', '∥': '\\parallel',
+        '∑': '\\sum', '∫': '\\int', '∆': '\\Delta', 'Δ': '\\Delta',
         'α': '\\alpha', 'β': '\\beta', 'γ': '\\gamma', 'δ': '\\delta', 'ε': '\\varepsilon', 'θ': '\\theta',
         'λ': '\\lambda', 'μ': '\\mu', 'σ': '\\sigma', 'φ': '\\varphi', 'ω': '\\omega', 'Ω': '\\Omega',
-        '√': '\\surd', 'ℕ': '\\mathbb{N}', 'ℤ': '\\mathbb{Z}', 'ℚ': '\\mathbb{Q}', 'ℝ': '\\mathbb{R}', 'ℂ': '\\mathbb{C}',
+        '√': '\\surd', 'ℕ': '\\mathbb{N}', 'ℤ': '\\mathbb{Z}', 'ℚ': '\\mathbb{Q}', 'ℝ': '\\mathbb{R}', 'ℂ': '\\mathbb{C}', '𝔻': '\\mathbb{D}',
         '°': '^{\\circ}'
     };
     const UNICODE_MATH_RE = new RegExp('[' + Object.keys(UNICODE_MATH).join('') + ']', 'gu');
+
+    function stripEmoji(text) {
+        return String(text == null ? '' : text)
+            .replace(EMOJI_RE, ch => (Object.prototype.hasOwnProperty.call(UNICODE_MATH, ch) ? ch : ''))
+            .replace(/[ \t]{2,}/g, ' ');
+    }
 
     /** حماية الرموز الخاصة في نص عادي */
     function escapeTexText(text) {
@@ -323,15 +327,35 @@
         ].join('\n');
     }
 
-    function visasBlock() {
+    function visasBlock(recordedVisas, deps) {
+        const visaRoleNames = { inspector: 'السيد المفتش التربوي', director: 'السيد مدير المؤسسة', censor: 'السيد الناظر / الحارس العام' };
+        const out = [];
+        if (Array.isArray(recordedVisas) && recordedVisas.length > 0) {
+            out.push(
+                '\\subsection*{سجل التأشيرات والملاحظات التربوية المسجلة}',
+                '\\begin{xltabular}{\\linewidth}{|l|l|c|X|}\\hline',
+                '\\rowcolor{rowgray}\\textbf{الصفة} & \\textbf{الاسم} & \\textbf{التاريخ} & \\textbf{الملاحظات والتوجيهات}\\\\ \\hline',
+                '\\endhead'
+            );
+            recordedVisas.forEach(v => {
+                if (!v) return;
+                const roleLabel = visaRoleNames[v.role] || visaRoleNames.inspector;
+                const officer = clean(v.officerName || '-', deps) || '-';
+                const vDate = v.date ? formatDate(v.date) : '';
+                const vNotes = clean(v.notes || '', deps);
+                out.push(`${escapeTexText(roleLabel)} & ${escapeTexBidi(officer)} & ${escapeTexText(vDate)} & ${vNotes ? texMultiline(vNotes) : '\\dots'}\\\\ \\hline`);
+            });
+            out.push('\\end{xltabular}', '');
+        }
         const box = (title) => `\\textbf{${title}}\\newline التاريخ: \\dotfill\\newline الملاحظات: \\dotfill\\newline \\dotfill\\newline التوقيع:\\vspace{18mm}`;
-        return [
+        out.push(
             '\\vspace{6mm}',
             '\\noindent\\begin{tabular}{|p{0.44\\linewidth}|p{0.44\\linewidth}|}\\hline',
             `${box('تأشيرة السيد(ة) المفتش(ة) التربوي(ة)')} & ${box('تأشيرة السيد(ة) مدير(ة) المؤسسة')}\\\\ \\hline`,
             '\\end{tabular}',
             ''
-        ].join('\n');
+        );
+        return out.join('\n');
     }
 
     function sessionsTable(logs, opts, deps, className) {
@@ -430,7 +454,8 @@
             if (opts.optLessonsSummary !== false || isDossier) out.push(lessonsSummaryBlock(logs, d, className));
             out.push('\\subsection*{سجل الحصص}');
             out.push(sessionsTable(logs, Object.assign({}, opts, { landscape, seqInfo: entry.seqInfo }), d, className));
-            if (opts.optVisas !== false) out.push(visasBlock());
+            const classVisas = Array.isArray(entry.visas) ? entry.visas : (d.visasByClass && Array.isArray(d.visasByClass[className]) ? d.visasByClass[className] : []);
+            if (opts.optVisas !== false) out.push(visasBlock(classVisas, d));
         });
         out.push('\\end{document}', '');
         return out.join('\n');
@@ -483,7 +508,8 @@
             cleanText: window.cleanPedagogicalLogText,
             normalizeLessonTitle: window.normalizeLessonTitle,
             sessionTypes: window.LESSON_LOG_TYPES,
-            paragraphTypes: window.LESSON_PARAGRAPH_TYPES
+            paragraphTypes: window.LESSON_PARAGRAPH_TYPES,
+            visasByClass: db.cahierVisas || {}
         });
 
         const year = String((db.teacherProfile && db.teacherProfile.academicYear) || '').replace(/[\/\\]/g, '-');

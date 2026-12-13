@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -135,6 +135,10 @@ export default function StrategicRoadmapSuite({ dbProp, classNamesProp }: Strate
     return Object.keys(db.classes).filter((c) => normalizeStudentsList(db.classes[c]).length > 0);
   }, [db, classNamesProp]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pendingSyncRef = useRef<boolean>(false);
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const refreshSecurityAndStorage = async () => {
     const [health, logs] = await Promise.all([getStorageHealthReport(), getAuditLogs(120)]);
     setStorageHealth(health);
@@ -142,32 +146,80 @@ export default function StrategicRoadmapSuite({ dbProp, classNamesProp }: Strate
   };
 
   useEffect(() => {
-    refreshSecurityAndStorage();
+    const isVisible = () => {
+      if (typeof document !== 'undefined' && document.hidden) return false;
+      const el = containerRef.current;
+      return !el || el.offsetParent !== null;
+    };
+
+    const scheduleSecurityRefresh = () => {
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = setTimeout(() => {
+        refreshTimerRef.current = null;
+        if (isVisible()) {
+          refreshSecurityAndStorage();
+        } else {
+          pendingSyncRef.current = true;
+        }
+      }, 250);
+    };
+
+    if (isVisible()) {
+      refreshSecurityAndStorage();
+    } else {
+      pendingSyncRef.current = true;
+    }
+
     const onDbUpdate = () => {
-      if (typeof window !== 'undefined' && (window as any).db) {
+      if (!isVisible()) {
+        pendingSyncRef.current = true;
+        return;
+      }
+      pendingSyncRef.current = false;
+      if (!dbProp && typeof window !== 'undefined' && (window as any).db) {
         setLocalDb({ ...(window as any).db });
       }
-      refreshSecurityAndStorage();
+      scheduleSecurityRefresh();
     };
     const onPrivacyChange = (e: any) => {
       setPrivacyActive(Boolean(e?.detail?.enabled ?? isPrivacyModeEnabled()));
     };
     const onAuditAdded = () => {
-      refreshSecurityAndStorage();
+      if (!isVisible()) {
+        pendingSyncRef.current = true;
+        return;
+      }
+      scheduleSecurityRefresh();
+    };
+    const onTabReveal = () => {
+      if (pendingSyncRef.current && isVisible()) {
+        pendingSyncRef.current = false;
+        if (!dbProp && typeof window !== 'undefined' && (window as any).db) {
+          setLocalDb({ ...(window as any).db });
+        }
+        refreshSecurityAndStorage();
+      }
     };
     window.addEventListener('dbUpdated', onDbUpdate);
     window.addEventListener('privacyModeChanged', onPrivacyChange);
     window.addEventListener('auditLogAdded', onAuditAdded);
     window.addEventListener('idbSynced', onAuditAdded);
     window.addEventListener('cloudDiffSyncCompleted', onAuditAdded);
+    window.addEventListener('tabSwitched', onTabReveal);
+    window.addEventListener('dashboardTabOpened', onTabReveal);
+    window.addEventListener('settingsTabOpened', onTabReveal);
     return () => {
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
       window.removeEventListener('dbUpdated', onDbUpdate);
       window.removeEventListener('privacyModeChanged', onPrivacyChange);
       window.removeEventListener('auditLogAdded', onAuditAdded);
       window.removeEventListener('idbSynced', onAuditAdded);
       window.removeEventListener('cloudDiffSyncCompleted', onAuditAdded);
+      window.removeEventListener('tabSwitched', onTabReveal);
+      window.removeEventListener('dashboardTabOpened', onTabReveal);
+      window.removeEventListener('settingsTabOpened', onTabReveal);
     };
-  }, []);
+  }, [dbProp]);
 
   const getGradesForStudent = (cls: string, stdId: string, sem: 's1' | 's2') => {
     if (typeof window !== 'undefined' && typeof (window as any).getStudentGradesBySemester === 'function') {
@@ -652,7 +704,7 @@ export default function StrategicRoadmapSuite({ dbProp, classNamesProp }: Strate
   }, [auditLogs, auditCategoryFilter, auditSearch]);
 
   return (
-    <div className="rounded-2xl border border-indigo-200/90 bg-white shadow-sm overflow-hidden my-5" dir="rtl">
+    <div ref={containerRef} className="rounded-2xl border border-indigo-200/90 bg-white shadow-sm overflow-hidden my-5" dir="rtl">
       {/* Top Strategic Banner */}
       <div className="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white px-4 sm:px-6 py-4 flex flex-col gap-3.5 border-b border-indigo-500/20">
         <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">

@@ -83,6 +83,9 @@ function openPedagogicalIdb(): Promise<IDBDatabase | null> {
 
 export async function saveSnapshotToIndexedDB(dbObject: any, label = 'نسخة تلقائية متزامنة'): Promise<boolean> {
   if (!dbObject) return false;
+  if (typeof window !== 'undefined' && ((window as any)._isWipingApp || (window as any)._isApplyingCloudRestore)) {
+    return false;
+  }
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const idb = await openPedagogicalIdb();
   const now = new Date();
@@ -502,6 +505,12 @@ export function initGlobalPedagogicalGovernanceHooks(): void {
   installWrappers();
   setTimeout(installWrappers, 1500);
   setTimeout(() => {
+    if (win._isWipingApp || win._isApplyingCloudRestore) return;
+    if (win._needsIdbZeroReset) {
+      const hasClasses = win.db?.classes && Object.keys(win.db.classes).length > 0;
+      const hasRecords = Array.isArray(win.db?.records) && win.db.records.length > 0;
+      if (!hasClasses && !hasRecords) return;
+    }
     if (win.db) {
       saveSnapshotToIndexedDB(win.db, 'نسخة إقلاع المنظومة (Initial Boot Mirror)');
     }

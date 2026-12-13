@@ -102,6 +102,56 @@ test('grouped format inserts one heading row per lesson', () => {
     assert.equal((tex.match(/\\multicolumn\{6\}\{\|l\|\}/g) || []).length, 2, 'two lessons → two heading rows');
 });
 
+test('LaTeX export converts extended math symbols and renders recorded pedagogical visas', () => {
+    const symbolLogs = [{
+        id: 'sym',
+        date: '2026-10-01',
+        sessionNum: '1',
+        timeSlot: '08:00 - 10:00',
+        duration: '2',
+        sessionType: 'cours',
+        number: 'المنطق والدوال',
+        axes: [{
+            title: 'التكافؤ والتركيب',
+            paragraphs: [
+                { title: '1) تكافؤ', type: 'construct', content: 'P ↔ Q و x ↦ f∘g(x) على 𝔻 حيث A ⊆ B و P ∧ Q ∨ R' },
+                { title: '2) هندسة', type: 'construct', content: 'D ⊥ Δ و D ∥ D′ و a ≡ b' }
+            ]
+        }]
+    }];
+    const { CahierLatexExport } = loadExporter();
+    const texWithVisas = CahierLatexExport.buildCahierLatexDocument(
+        [{ className: '2BAC PC 1', logs: symbolLogs }],
+        { format: 'landscape', optVisas: true },
+        Object.assign({}, DEPS, {
+            visasByClass: {
+                '2BAC PC 1': [
+                    { date: '2026-10-15', role: 'inspector', officerName: 'المفتش التربوي', notes: 'دفتر منظم ومطابق للتوجيهات' }
+                ]
+            }
+        })
+    );
+    assert.ok(texWithVisas.includes('\\ensuremath{\\leftrightarrow}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\mapsto}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\circ}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\mathbb{D}}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\subseteq}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\wedge}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\vee}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\perp}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\parallel}'));
+    assert.ok(texWithVisas.includes('\\ensuremath{\\equiv}'));
+    assert.ok(texWithVisas.includes('سجل التأشيرات والملاحظات التربوية المسجلة'));
+    assert.ok(texWithVisas.includes('دفتر منظم ومطابق للتوجيهات'));
+
+    const texNoVisas = CahierLatexExport.buildCahierLatexDocument(
+        [{ className: '2BAC PC 1', logs: symbolLogs }],
+        { format: 'landscape', optVisas: false },
+        Object.assign({}, DEPS, { visasByClass: { '2BAC PC 1': [{ date: '2026-10-15', role: 'director', notes: 'ملاحظة' }] } })
+    );
+    assert.ok(!texNoVisas.includes('سجل التأشيرات'));
+});
+
 test('print window offers the LaTeX export and shares its filter with the PDF', () => {
     const appSrc = read('public/app.js');
     assert.ok(appSrc.includes('function getCahierPdfFilteredLogs(className, opts = {}) {') && appSrc.includes('window.getCahierPdfFilteredLogs = getCahierPdfFilteredLogs;'));

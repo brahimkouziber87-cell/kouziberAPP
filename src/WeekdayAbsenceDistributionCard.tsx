@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -193,16 +193,44 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
   const [activeDayIdx, setActiveDayIdx] = useState<number | null>(null);
   const [showDemoWhenEmpty, setShowDemoWhenEmpty] = useState<boolean>(false);
   const [refreshTick, setRefreshTick] = useState<number>(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pendingSyncRef = useRef<boolean>(false);
 
   useEffect(() => {
-    const handleSync = () => setRefreshTick((t) => t + 1);
+    const isVisible = () => {
+      if (typeof document !== 'undefined' && document.hidden) return false;
+      const el = containerRef.current;
+      return !el || el.offsetParent !== null;
+    };
+    const handleSync = () => {
+      if (!isVisible()) {
+        pendingSyncRef.current = true;
+        return;
+      }
+      pendingSyncRef.current = false;
+      setRefreshTick((t) => t + 1);
+    };
+    const handleTabReveal = () => {
+      if (isVisible()) {
+        pendingSyncRef.current = false;
+        setRefreshTick((t) => t + 1);
+      }
+    };
+    const handleTabSwitched = () => {
+      if (pendingSyncRef.current && isVisible()) {
+        pendingSyncRef.current = false;
+        setRefreshTick((t) => t + 1);
+      }
+    };
     window.addEventListener('dbUpdated', handleSync);
-    window.addEventListener('dashboardTabOpened', handleSync);
-    window.addEventListener('reportsEvolutionTabOpened', handleSync);
+    window.addEventListener('dashboardTabOpened', handleTabReveal);
+    window.addEventListener('reportsEvolutionTabOpened', handleTabReveal);
+    window.addEventListener('tabSwitched', handleTabSwitched);
     return () => {
       window.removeEventListener('dbUpdated', handleSync);
-      window.removeEventListener('dashboardTabOpened', handleSync);
-      window.removeEventListener('reportsEvolutionTabOpened', handleSync);
+      window.removeEventListener('dashboardTabOpened', handleTabReveal);
+      window.removeEventListener('reportsEvolutionTabOpened', handleTabReveal);
+      window.removeEventListener('tabSwitched', handleTabSwitched);
     };
   }, []);
 
@@ -537,6 +565,7 @@ export const WeekdayAbsenceDistributionCard: React.FC<{
 
   return (
     <div
+      ref={containerRef}
       id="weekdayAbsenceInteractiveCard"
       className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 mb-5 text-right"
       dir="rtl"

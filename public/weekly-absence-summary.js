@@ -1935,8 +1935,11 @@
             window.XLSX.writeFile(wb, `${filename}.xlsx`);
             showToast('✅ تم تصدير جدول التتبع الأسبوعي بصيغة Excel بنجاح!');
         } else {
-            // CSV UTF-8 BOM fallback
-            const csvContent = '\uFEFF' + aoa.map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+            // CSV UTF-8 BOM fallback (with spreadsheet formula injection neutralization)
+            const safeCell = (cell) => (typeof window.csvSafeCell === 'function')
+                ? window.csvSafeCell(cell)
+                : `"${(/^[=+\-@\t\r]/.test(String(cell ?? '')) ? "'" + String(cell ?? '') : String(cell ?? '')).replace(/"/g, '""')}"`;
+            const csvContent = '\uFEFF' + aoa.map(row => row.map(safeCell).join(';')).join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);

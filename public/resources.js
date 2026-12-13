@@ -7677,7 +7677,9 @@
 
         function exportTutoringCSV() {
             const month = document.getElementById('tutoringMonth')?.value || (window.formatLocalMonth ? window.formatLocalMonth() : new Date().toISOString().slice(0, 7));
-            const csvEsc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const csvEsc = (v) => (typeof window.csvSafeCell === 'function')
+                ? window.csvSafeCell(v)
+                : '"' + (/^[=+\-@\t\r]/.test(String(v ?? '')) ? "'" + String(v ?? '') : String(v ?? '')).replace(/"/g, '""') + '"';
             const rows = [
                 ['الاسم', 'المجموعة', 'المستوى', 'الهاتف', 'نمط الفوترة', 'الثمن المرجعي (درهم)', 'التخفيض (%)', 'ساعات الشهر', 'حالة الباقة', 'المبلغ المستحق', 'المبلغ المؤدى', 'المبلغ المتبقي', 'الحالة']
             ];

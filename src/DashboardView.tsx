@@ -513,37 +513,53 @@ export default function DashboardView() {
       triggerStagedLazyCharts();
     }
 
+    let pendingHiddenSync = false;
+    const isDashVisible = () => {
+      if (typeof document !== 'undefined' && document.hidden) return false;
+      const dashEl = document.getElementById('dashboardView');
+      return !dashEl || dashEl.style.display !== 'none';
+    };
+
     const handleTabOpenedEvent = () => {
+      if (!isDashVisible()) return;
+      pendingHiddenSync = false;
       syncWithGlobalDb(true);
       triggerStagedLazyCharts();
     };
-    const handleDbUpdatedEvent = () => {
-      const dashEl = document.getElementById('dashboardView');
-      const isVisible = !dashEl || dashEl.style.display !== 'none';
-      if (isVisible) {
+    const handleTabSwitchedEvent = () => {
+      if (pendingHiddenSync && isDashVisible()) {
+        pendingHiddenSync = false;
         syncWithGlobalDb(false);
         triggerStagedLazyCharts();
       }
     };
+    const handleDbUpdatedEvent = () => {
+      if (isDashVisible()) {
+        pendingHiddenSync = false;
+        syncWithGlobalDb(false);
+        triggerStagedLazyCharts();
+      } else {
+        pendingHiddenSync = true;
+      }
+    };
     window.addEventListener('dashboardTabOpened', handleTabOpenedEvent);
-    window.addEventListener('analysisTabOpened', handleTabOpenedEvent);
+    window.addEventListener('tabSwitched', handleTabSwitchedEvent);
     window.addEventListener('dbUpdated', handleDbUpdatedEvent);
     window.addEventListener('storage', handleDbUpdatedEvent);
 
-    // Poll lightly when dashboardView is visible (skips setDb when fingerprint is unchanged)
+    // Lightweight safety fallback poll (15s) only while dashboardView is active & tab visible
     const interval = setInterval(() => {
-      const dashEl = document.getElementById('dashboardView');
-      if (dashEl && dashEl.style.display !== 'none' && (window as any).db) {
+      if (isDashVisible() && (window as any).db) {
         syncWithGlobalDb(false);
       }
-    }, 2500);
+    }, 15000);
 
     return () => {
       if (chartTimer) clearTimeout(chartTimer);
       if (secTimer) clearTimeout(secTimer);
       if (observer) observer.disconnect();
       window.removeEventListener('dashboardTabOpened', handleTabOpenedEvent);
-      window.removeEventListener('analysisTabOpened', handleTabOpenedEvent);
+      window.removeEventListener('tabSwitched', handleTabSwitchedEvent);
       window.removeEventListener('dbUpdated', handleDbUpdatedEvent);
       window.removeEventListener('storage', handleDbUpdatedEvent);
       clearInterval(interval);

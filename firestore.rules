@@ -86,7 +86,8 @@ service cloud.firestore {
       return isGmailSlot(userId)
         && hasVerifiedEmail()
         && isOwnGmailSlotId(userId)
-        && resource.data.userEmail == request.auth.token.email;
+        && resource.data.userEmail is string
+        && resource.data.userEmail.lower() == request.auth.token.email.lower();
     }
 
     // The caller owns the gmail_* slot they are creating.
@@ -95,7 +96,7 @@ service cloud.firestore {
         && hasVerifiedEmail()
         && isOwnGmailSlotId(userId)
         && isValidEmailString(request.resource.data.userEmail)
-        && request.resource.data.userEmail == request.auth.token.email;
+        && request.resource.data.userEmail.lower() == request.auth.token.email.lower();
     }
 
     // Writes must always carry a verified owner email matching the auth token.
@@ -103,7 +104,7 @@ service cloud.firestore {
       return (isUidOwner(userId) || isGmailSlot(userId))
         && hasVerifiedEmail()
         && isValidEmailString(request.resource.data.userEmail)
-        && request.resource.data.userEmail == request.auth.token.email;
+        && request.resource.data.userEmail.lower() == request.auth.token.email.lower();
     }
 
     function canReadSlot(userId) {
@@ -120,7 +121,8 @@ service cloud.firestore {
         || (isGmailSlot(userId)
             && hasVerifiedEmail()
             && isOwnGmailSlotId(userId)
-            && parentSlotData(userId).userEmail == request.auth.token.email);
+            && parentSlotData(userId).userEmail is string
+            && parentSlotData(userId).userEmail.lower() == request.auth.token.email.lower());
     }
 
     function incoming() {
@@ -193,7 +195,7 @@ service cloud.firestore {
         && data.lastSavedTimestamp is number && data.lastSavedTimestamp >= 0
         && isValidEmailString(data.userEmail)
         && hasVerifiedEmail()
-        && data.userEmail == request.auth.token.email;
+        && data.userEmail.lower() == request.auth.token.email.lower();
     }
 
     match /users/{userId} {
@@ -203,7 +205,7 @@ service cloud.firestore {
         && claimsOwnEmail(userId)
         && isValidUserBackup(incoming());
 
-      allow update: if (isUidOwner(userId) || (ownsGmailSlot(userId) && request.resource.data.userEmail == resource.data.userEmail))
+      allow update: if (isUidOwner(userId) || (ownsGmailSlot(userId) && request.resource.data.userEmail.lower() == resource.data.userEmail.lower()))
         && claimsOwnEmail(userId)
         && isValidUserBackup(incoming());
 

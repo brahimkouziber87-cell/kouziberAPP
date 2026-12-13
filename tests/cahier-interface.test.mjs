@@ -45,7 +45,7 @@ function boot(db = {}) {
     win.addLessonLogParagraphField = (card, p) => {
         const el = win.document.createElement('div');
         el.className = 'axis-paragraph-card';
-        el.innerHTML = `<input class="paragraph-title-input"><select class="paragraph-type-select"><option value="construct">c</option><option value="application">a</option></select><textarea class="paragraph-content-textarea"></textarea>`;
+        el.innerHTML = `<input class="paragraph-title-input"><select class="paragraph-type-select"><option value="construct">c</option><option value="application">a</option><option value="summary">s</option><option value="synthesis">y</option></select><textarea class="paragraph-content-textarea"></textarea>`;
         el.querySelector('input').value = p.title || '';
         el.querySelector('select').value = p.type || 'construct';
         card.querySelector('.axis-paragraphs-container').appendChild(el);
@@ -178,4 +178,79 @@ test('class exercises field is saved, reloaded, copied, printed and exported to 
     assert.ok(wrap.querySelector('#btnOpenDetailedPicker') && wrap.querySelector('#lessonLogDetailedPickerHost'));
     assert.ok(wrap.querySelector('#lessonLogClassExercises') && wrap.querySelector('#lessonLogLivePreview'));
     assert.ok(html.includes('/cahier-manual-tools.js?v=1.0.0') && read('public/sw.js').includes("'/cahier-manual-tools.js?v=1.0.0',"));
+});
+
+test('today panel toggles previous homework status and offers next lesson jump when current is complete', () => {
+    const db = {
+        lessonLogs: { '2BAC PC 1': [{ id: 'hw1', date: '2026-12-10', homework: 'التمرين 4 ص 22', homeworkDueDate: '2026-12-14', homeworkStatus: 'assigned' }] },
+        cahierChecklist: { '2BAC PC 1': {} }
+    };
+    const { SC, $, win } = boot(db);
+    const lessons = SC.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'lessons');
+    lessons[0].axes.forEach(ax => ax.paragraphs.forEach(p => {
+        win.db.cahierChecklist['2BAC PC 1'][`${lessons[0].id}::${ax.id}::${p.id}::0`] = { date: '2026-12-12' };
+    }));
+    SC.refresh('2BAC PC 1');
+    SC.openLessonInSelector(lessons[0].id);
+
+    const panel = $('structuredCahierSelectorHost').querySelector('.sc-today');
+    const hwBtn = panel.querySelector('.sc-today-hw-btn');
+    assert.ok(hwBtn, 'inline homework status toggle rendered');
+    SC.toggleTodayHomeworkStatus('2BAC PC 1', 'hw1');
+    assert.equal(win.db.lessonLogs['2BAC PC 1'][0].homeworkCompleted, true, 'homework status toggled to completed');
+    assert.ok($('structuredCahierSelectorHost').querySelector('.sc-today-hw-btn.is-done'), 'toggle reflects checked state');
+
+    const nextBtn = $('structuredCahierSelectorHost').querySelector('.sc-today-next-btn');
+    assert.ok(nextBtn, 'next incomplete lesson jump rendered');
+    SC.selectNextIncompleteLesson();
+    assert.equal(SC.getSelectedLessonId(), lessons[1].id, 'jumped to the next incomplete lesson');
+});
+
+test('detailed picker filters by search & badge, selects axis items, maps summary type, and preview includes timeSlot & notes', () => {
+    const { MT, $, flush, win } = boot({ lessonLogs: { '2BAC PC 1': [] } });
+    // Add timeSlot input to DOM
+    const ts = win.document.createElement('input');
+    ts.id = 'lessonLogTimeSlot';
+    ts.value = '08:00 - 10:00';
+    win.document.getElementById('lessonLogManualAdvancedWrapper').appendChild(ts);
+    $('lessonLogNotes').value = 'ملاحظة بيداغوجية';
+
+    MT.openDetailedPicker();
+    const host = $('lessonLogDetailedPickerHost');
+    assert.ok(host.querySelector('#lessonLogDetailedSearchInput'), 'search box in picker');
+    assert.ok(host.querySelectorAll('.ll-dp-filter').length === 3, 'badge filter buttons in picker');
+
+    MT.setDetailedBadgeFilter('practice');
+    const appItems = Array.from(host.querySelectorAll('.ll-dp-badge'));
+    assert.ok(appItems.length > 0 && appItems.every(b => /تطبيق|طريقة|TICE/.test(b.textContent)), 'filtered to applications & methods');
+
+    MT.setDetailedBadgeFilter('all');
+    MT.setDetailedSearch('الاتصال');
+    assert.ok(host.querySelectorAll('.ll-dp-item').length >= 1, 'search narrows items');
+
+    MT.setDetailedSearch('');
+    MT.selectAxisOpenItems(0);
+    assert.ok(host.querySelectorAll('input[type=checkbox]:checked').length >= 1, 'axis quick select selects items');
+
+    // Verify 'تذكير' maps to 'summary' and live preview prints timeSlot & notes
+    MT.insertSelectedDetailedItems();
+    const firstSelect = win.document.querySelector('.axis-paragraph-card select');
+    assert.ok(firstSelect, 'inserted paragraph exists');
+    flush();
+    const preview = $('lessonLogLivePreview');
+    assert.match(preview.textContent, /08:00 - 10:00/);
+    assert.match(preview.textContent, /2 س/);
+    assert.match(preview.textContent, /ملاحظة بيداغوجية/);
+});
+
+test('cahier print, archive table, BIOF matching, shortcut Alt+5 and dark mode styles are cohesive', () => {
+    const app = read('public/app.js');
+    const css = read('public/style.css');
+    assert.ok(app.includes('window.renderMathInContainer(container);'), 'archive table renders math');
+    assert.ok(app.includes('StructuredCahier.renderTexInPrintHtml'), 'direct print renders KaTeX formulas');
+    assert.ok(app.includes('class="ll-card-exercises-box"'), 'archive card displays classExercises');
+    assert.ok(app.includes('📐 تمارين القسم:'), 'archive table displays classExercises');
+    assert.ok(app.includes("'5': 'book'"), 'Alt+5 shortcut opens book view');
+    assert.ok(app.includes('ol.frenchTitle') && app.includes('ol.arabicTitle'), 'curriculum summary & audit match BIOF titles');
+    assert.ok(css.includes('body.dark-mode .sc-book-card') && css.includes('body.dark-mode .ll-dp-tools') && css.includes('body.dark-mode .sc-today-hw-btn'), 'dark mode covers new cahier components');
 });

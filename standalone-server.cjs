@@ -48,15 +48,28 @@ const STANDALONE_VAULT_DIR = path.join(STANDALONE_DATA_DIR, 'gmail-sync-vault');
 // حدود محاولات القن السري لكل بريد (في الذاكرة): 20 فشلاً في الساعة و40 في اليوم
 function createStandaloneAttemptLimiter(maxAttempts, windowMs) {
     const attempts = new Map();
+    const prune = (now) => {
+        if (attempts.size < 2000) return;
+        for (const [k, v] of attempts) {
+            if (v.resetAt <= now) attempts.delete(k);
+        }
+        while (attempts.size >= 5000) {
+            const oldestKey = attempts.keys().next().value;
+            if (oldestKey === undefined) break;
+            attempts.delete(oldestKey);
+        }
+    };
     return {
         isBlocked(key) {
             const now = Date.now();
+            prune(now);
             const e = attempts.get(key);
             if (!e || e.resetAt <= now) { attempts.delete(key); return { blocked: false, retryAfter: 0 }; }
             return { blocked: e.count >= maxAttempts, retryAfter: e.count >= maxAttempts ? Math.ceil((e.resetAt - now) / 1000) : 0 };
         },
         recordFailure(key) {
             const now = Date.now();
+            prune(now);
             const e = attempts.get(key);
             if (!e || e.resetAt <= now) attempts.set(key, { count: 1, resetAt: now + windowMs });
             else e.count += 1;
@@ -87,7 +100,9 @@ const STANDALONE_HMAC_SECRET = (() => {
 const server = http.createServer((req, res) => {
     // Security headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com https://*.google.com");
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 
     const parsedUrl = url.parse(req.url || '/', true);
     let pathname = '/';
@@ -140,7 +155,13 @@ const server = http.createServer((req, res) => {
     // AUTHENTICATED & ENCRYPTED GMAIL CLOUD SYNC VAULT (/api/cloud-sync/*)
     // ====================================================================
     if (pathname.startsWith('/api/cloud-sync/')) {
-        const allowedEmails = new Set(String(process.env.CLOUD_SYNC_ALLOWED_EMAILS || '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean));
+        const cleanEnvVal = (v) => String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+        const allowedEmails = new Set(
+            String(process.env.CLOUD_SYNC_ALLOWED_EMAILS || '')
+                .split(',')
+                .map(v => cleanEnvVal(v).toLowerCase())
+                .filter(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+        );
         const VAULT_DIR = STANDALONE_VAULT_DIR;
         const HMAC_SECRET = STANDALONE_HMAC_SECRET;
         const PBKDF2_ITERS = 120000;
@@ -151,11 +172,17 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify(obj));
         };
 
-        // Same-origin verification for state-changing cloud-sync requests
-        if (req.method !== 'GET' && req.headers.origin) {
+        // Same-origin verification for ALL cloud-sync requests (GET and POST)
+        const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+        if (secFetchSite === 'cross-site') {
+            return sendJson(403, { error: 'طلب غير مصرح به من مصدر خارجي.' });
+        }
+        const expectedHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+        const originOrReferer = req.headers.origin || req.headers.referer;
+        if (originOrReferer && expectedHost) {
             try {
-                const originHost = new URL(req.headers.origin).host;
-                if (req.headers.host && originHost !== req.headers.host) {
+                const originHost = new URL(originOrReferer).host;
+                if (originHost !== expectedHost) {
                     return sendJson(403, { error: 'طلب غير مصرح به من مصدر خارجي.' });
                 }
             } catch (_) {
@@ -163,16 +190,40 @@ const server = http.createServer((req, res) => {
             }
         }
 
+        const isHttpsReq = Boolean(req.socket && req.socket.encrypted) || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https';
+        const buildSessionCookie = (value, maxAge) => {
+            const parts = [
+                `${COOKIE_NAME}=${value}`,
+                'Path=/',
+                'HttpOnly',
+                isHttpsReq ? 'SameSite=None' : 'SameSite=Lax',
+                `Max-Age=${maxAge}`
+            ];
+            if (isHttpsReq) parts.push('Secure', 'Partitioned');
+            return parts.join('; ');
+        };
+
         const normEmail = (raw) => {
             let c = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
             if (!c) return '';
             if (!c.includes('@')) c += '@gmail.com';
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? c : '';
         };
+        const normPin = (raw) => String(raw || '')
+            .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+            .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06f0))
+            .trim();
         const slotOf = (em) => 'slot_' + crypto.createHash('sha256').update(em).digest('hex').slice(0, 40);
         const uidOf = (em) => ('gmail_' + Buffer.from(em, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')).slice(0, 120);
-        const metaPath = (slot) => path.join(VAULT_DIR, `${slot}.meta.json`);
-        const backupPath = (slot) => path.join(VAULT_DIR, `${slot}.backup.json`);
+        const resolveVaultPath = (slot, suffix) => {
+            const safeSlot = String(slot || '').replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!safeSlot || !safeSlot.startsWith('slot_')) throw new Error('Invalid slot');
+            const p = safeResolveStaticPath(VAULT_DIR, `${safeSlot}${suffix}`);
+            if (!p) throw new Error('Vault path escapes root');
+            return p;
+        };
+        const metaPath = (slot) => resolveVaultPath(slot, '.meta.json');
+        const backupPath = (slot) => resolveVaultPath(slot, '.backup.json');
 
         const signToken = (email, slotId, authMethod) => {
             const now = Date.now();
@@ -202,8 +253,13 @@ const server = http.createServer((req, res) => {
             if (gotBuf.length !== expBuf.length || !crypto.timingSafeEqual(gotBuf, expBuf)) return null;
             try {
                 const dec = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-                if (!dec || !dec.email || !dec.slotId || dec.exp <= Date.now()) return null;
-                return dec;
+                if (!dec || typeof dec.email !== 'string' || typeof dec.slotId !== 'string' || typeof dec.exp !== 'number' || dec.exp <= Date.now()) return null;
+                const cleanEmail = normEmail(dec.email);
+                if (!cleanEmail || (allowedEmails.size > 0 && !allowedEmails.has(cleanEmail))) return null;
+                if (dec.slotId !== slotOf(cleanEmail)) return null;
+                const authMethod = String(dec.authMethod || '');
+                if (authMethod !== 'google_oauth') return null;
+                return { email: cleanEmail, slotId: dec.slotId, authMethod };
             } catch (_) { return null; }
         };
 
@@ -231,18 +287,19 @@ const server = http.createServer((req, res) => {
         };
 
         if (pathname === '/api/cloud-sync/oauth-config' && req.method === 'GET') {
-            return sendJson(200, { customClientId: process.env.GOOGLE_OAUTH_CLIENT_ID || null });
+            const rawCid = cleanEnvVal(process.env.GOOGLE_OAUTH_CLIENT_ID || '');
+            return sendJson(200, { customClientId: rawCid.includes('.apps.googleusercontent.com') ? rawCid : null });
         }
 
         if (pathname === '/api/cloud-sync/session' && req.method === 'GET') {
             const v = verifyReq();
             if (!v) return sendJson(200, { authenticated: false });
             const hasBackup = fs.existsSync(backupPath(v.slotId));
-            return sendJson(200, { authenticated: true, email: v.email, uid: uidOf(v.email), authMethod: v.authMethod || 'gmail_passkey', hasBackup });
+            return sendJson(200, { authenticated: true, email: v.email, uid: uidOf(v.email), authMethod: 'google_oauth', hasBackup });
         }
 
         if (pathname === '/api/cloud-sync/logout' && req.method === 'POST') {
-            res.setHeader('Set-Cookie', `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+            res.setHeader('Set-Cookie', buildSessionCookie('', 0));
             return sendJson(200, { ok: true });
         }
 
@@ -269,75 +326,25 @@ const server = http.createServer((req, res) => {
 
         // Parse JSON body for POST routes
         let rawBody = '';
+        let aborted = false;
         req.on('data', chunk => {
+            if (aborted) return;
             rawBody += chunk;
-            if (rawBody.length > 14 * 1024 * 1024) req.destroy();
+            if (rawBody.length > 14 * 1024 * 1024) {
+                aborted = true;
+                sendJson(413, { error: 'حجم البيانات يتجاوز الحد المسموح.' });
+                req.destroy();
+            }
         });
         req.on('end', () => {
+            if (aborted) return;
             let body = {};
             try { body = JSON.parse(rawBody || '{}'); } catch (_) {}
 
             if (pathname === '/api/cloud-sync/auth' && req.method === 'POST') {
-                const cleanEmail = normEmail(body.email);
-                const cleanPin = String(body.syncPin || '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)).trim();
-                if (!cleanEmail) return sendJson(400, { error: 'يرجى إدخال عنوان بريد Gmail صحيح.' });
-                if (!cleanPin || cleanPin.length < 4 || cleanPin.length > 128) return sendJson(400, { error: 'يرجى إدخال قن المزامنة السري (4 خانات على الأقل).' });
-                if (allowedEmails.size > 0 && !allowedEmails.has(cleanEmail)) {
-                    return sendJson(403, { error: 'هذا الحساب غير مخوّل لاستعمال المزامنة السحابية لهذه المنظومة.' });
-                }
-                const limitKey = 'email|' + cleanEmail;
-                const hourBlock = STANDALONE_PIN_HOUR_LIMITER.isBlocked(limitKey);
-                const dayBlock = STANDALONE_PIN_DAY_LIMITER.isBlocked(limitKey);
-                if (hourBlock.blocked || dayBlock.blocked) {
-                    const retryAfter = Math.max(hourBlock.retryAfter, dayBlock.retryAfter);
-                    res.setHeader('Retry-After', String(retryAfter));
-                    return sendJson(429, { error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${retryAfter} ثانية ثم إعادة المحاولة.` });
-                }
-                const slotId = slotOf(cleanEmail);
-                fs.mkdirSync(VAULT_DIR, { recursive: true });
-                const mp = metaPath(slotId);
-                let created = false;
-                if (!fs.existsSync(mp)) {
-                    // إنشاء خزنة بالقن وحده لا يثبت ملكية البريد: لا يُقبل إلا لبريد أذن به صاحب الخادم صراحة
-                    if (!allowedEmails.has(cleanEmail)) {
-                        return sendJson(403, { code: 'pin_requires_google', error: 'لإنشاء قن مزامنة لهذا البريد، شغّل المنظومة بالخادم الكامل وسجّل الدخول عبر Google أولاً، أو أضف بريدك إلى CLOUD_SYNC_ALLOWED_EMAILS.' });
-                    }
-                    if (cleanPin.length < 8) return sendJson(400, { error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' });
-                    const salt = crypto.randomBytes(16);
-                    const hash = crypto.pbkdf2Sync(cleanPin, salt, PBKDF2_ITERS, 32, 'sha256');
-                    fs.writeFileSync(mp, JSON.stringify({
-                        email: cleanEmail,
-                        slotId,
-                        pinSalt: salt.toString('hex'),
-                        pinHash: hash.toString('hex'),
-                        pbkdf2Iterations: PBKDF2_ITERS,
-                        pinSetVia: 'allowlist',
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString()
-                    }, null, 2), { mode: 0o600 });
-                    created = true;
-                } else {
-                    const meta = JSON.parse(fs.readFileSync(mp, 'utf8'));
-                    if (!meta.pinHash || !meta.pinSalt) {
-                        return sendJson(403, { code: 'pin_requires_google', error: 'هذا الحساب مرتبط بتسجيل الدخول عبر Google ولم يُعيَّن له قن مزامنة بعد.' });
-                    }
-                    const cand = crypto.pbkdf2Sync(cleanPin, Buffer.from(meta.pinSalt, 'hex'), meta.pbkdf2Iterations || PBKDF2_ITERS, 32, 'sha256');
-                    const exp = Buffer.from(meta.pinHash, 'hex');
-                    if (cand.length !== exp.length || !crypto.timingSafeEqual(cand, exp)) {
-                        STANDALONE_PIN_HOUR_LIMITER.recordFailure(limitKey);
-                        STANDALONE_PIN_DAY_LIMITER.recordFailure(limitKey);
-                        return sendJson(401, { error: 'قن المزامنة السري غير مطابق لهذا البريد الإلكتروني.' });
-                    }
-                }
-                const tok = signToken(cleanEmail, slotId, 'gmail_passkey');
-                res.setHeader('Set-Cookie', `${COOKIE_NAME}=${encodeURIComponent(tok)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
-                return sendJson(200, {
-                    ok: true,
-                    created,
-                    email: cleanEmail,
-                    uid: uidOf(cleanEmail),
-                    authMethod: 'gmail_passkey',
-                    hasBackup: fs.existsSync(backupPath(slotId))
+                return sendJson(401, {
+                    code: 'google_auth_required',
+                    error: 'تم إلغاء قن المزامنة السحابي نهائياً؛ يرجى تسجيل الدخول مباشرة عبر حساب Google المرتبط بـ Firebase على الخادم الكامل.'
                 });
             }
 
