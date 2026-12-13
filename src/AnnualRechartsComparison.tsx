@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -119,6 +119,9 @@ export const AnnualRechartsComparison: React.FC<{
   const [progressionSort, setProgressionSort] = useState<'delta' | 's2'>('delta');
   const [studentLimit, setStudentLimit] = useState<number>(10);
   const [refreshTick, setRefreshTick] = useState<number>(0);
+  const [showPreviewDemo, setShowPreviewDemo] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pendingSyncRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (forcedClass && forcedClass !== 'all') {
@@ -127,7 +130,18 @@ export const AnnualRechartsComparison: React.FC<{
   }, [forcedClass]);
 
   useEffect(() => {
-    const syncState = () => {
+    const isVisible = () => {
+      if (typeof document !== 'undefined' && document.hidden) return false;
+      const el = containerRef.current;
+      return !el || el.offsetParent !== null;
+    };
+
+    const syncState = (force = false) => {
+      if (!force && !isVisible()) {
+        pendingSyncRef.current = true;
+        return;
+      }
+      pendingSyncRef.current = false;
       const sel = document.getElementById('annualClassSelect') as HTMLSelectElement | null;
       if (!forcedClass || forcedClass === 'all') {
         if (sel && sel.value) {
@@ -137,20 +151,35 @@ export const AnnualRechartsComparison: React.FC<{
       setRefreshTick((t) => t + 1);
     };
 
-    const onClassSelectChange = () => syncState();
+    const onPassiveEvent = () => syncState(false);
+    const onTabReveal = () => {
+      if (isVisible()) {
+        syncState(true);
+      }
+    };
+    const onTabSwitched = () => {
+      if (pendingSyncRef.current && isVisible()) {
+        syncState(true);
+      }
+    };
+
     const sel = document.getElementById('annualClassSelect');
-    sel?.addEventListener('change', onClassSelectChange);
-    window.addEventListener('annualClassChanged', syncState);
-    window.addEventListener('dbUpdated', syncState);
-    window.addEventListener('annualTabOpened', syncState);
-    window.addEventListener('analysisTabOpened', syncState);
+    sel?.addEventListener('change', onPassiveEvent);
+    window.addEventListener('annualClassChanged', onPassiveEvent);
+    window.addEventListener('globalClassSynced', onPassiveEvent);
+    window.addEventListener('dbUpdated', onPassiveEvent);
+    window.addEventListener('annualTabOpened', onTabReveal);
+    window.addEventListener('analysisTabOpened', onTabReveal);
+    window.addEventListener('tabSwitched', onTabSwitched);
 
     return () => {
-      sel?.removeEventListener('change', onClassSelectChange);
-      window.removeEventListener('annualClassChanged', syncState);
-      window.removeEventListener('dbUpdated', syncState);
-      window.removeEventListener('annualTabOpened', syncState);
-      window.removeEventListener('analysisTabOpened', syncState);
+      sel?.removeEventListener('change', onPassiveEvent);
+      window.removeEventListener('annualClassChanged', onPassiveEvent);
+      window.removeEventListener('globalClassSynced', onPassiveEvent);
+      window.removeEventListener('dbUpdated', onPassiveEvent);
+      window.removeEventListener('annualTabOpened', onTabReveal);
+      window.removeEventListener('analysisTabOpened', onTabReveal);
+      window.removeEventListener('tabSwitched', onTabSwitched);
     };
   }, [forcedClass]);
 
@@ -496,6 +525,7 @@ export const AnnualRechartsComparison: React.FC<{
 
   return (
     <div
+      ref={containerRef}
       className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 md:p-5 mb-4 text-right"
       dir="rtl"
     >
@@ -514,7 +544,7 @@ export const AnnualRechartsComparison: React.FC<{
                 <TrendingUp className="w-3.5 h-3.5" />
                 تحليل مبياني تفاعلي (د1 ↔ د2)
               </span>
-              {isFallback && (
+              {isFallback && showPreviewDemo && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                   <Sparkles className="w-3 h-3" />
                   معاينة توضيحية (تُحدَّث تلقائياً فور مسك نقط د1 ود2)
@@ -547,17 +577,43 @@ export const AnnualRechartsComparison: React.FC<{
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleFilterTableByImproved}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors shadow-2xs cursor-pointer"
-            title="تصفية جدول الحصيلة السنوية لإظهار التلاميذ ذوي التطور الإيجابي فقط"
-          >
-            <Filter className="w-3.5 h-3.5" />
-            <span>تصفية الجدول: المتطورون إيجابياً ({positiveStudents.length})</span>
-          </button>
+          {isFallback ? (
+            <button
+              type="button"
+              onClick={() => setShowPreviewDemo((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{showPreviewDemo ? 'إخفاء المعاينة التوضيحية' : 'معاينة نموذج توضيحي'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFilterTableByImproved}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors shadow-2xs cursor-pointer"
+              title="تصفية جدول الحصيلة السنوية لإظهار التلاميذ ذوي التطور الإيجابي فقط"
+            >
+              <Filter className="w-3.5 h-3.5" />
+              <span>تصفية الجدول: المتطورون إيجابياً ({positiveStudents.length})</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {isFallback && !showPreviewDemo ? (
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mx-auto mb-3 shadow-2xs">
+            <BarChart3 className="w-6 h-6" />
+          </div>
+          <h4 className="text-sm font-black text-slate-800 mb-1">
+            المنظومة فارغة وجاهزة لاستقبال معطياتك الفعلية
+          </h4>
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            ستظهر مبيانات المقارنة بين الدورة الأولى والدورة الثانية وتطور نتائج الأقسام تلقائياً فور استيراد لوائح الأقسام ومسك نقط الفروض.
+          </p>
+        </div>
+      ) : (
+        <>
 
       {/* Summary KPI Strip for Selected Class */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
@@ -1049,6 +1105,8 @@ export const AnnualRechartsComparison: React.FC<{
             ))}
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

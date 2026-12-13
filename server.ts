@@ -76,8 +76,10 @@ function parseAiJson<T = any>(raw: unknown): T | null {
 
 const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'SAMEORIGIN',
-  'Referrer-Policy': 'no-referrer',
+  // Allow AI Studio preview embedding while blocking arbitrary third-party clickjacking.
+  'Content-Security-Policy': "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com https://*.google.com",
+  // Required so Google Identity & Firebase Auth cross-origin flows receive the app origin referrer.
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), camera=(self), microphone=(self)',
   // Required so Firebase/Google sign-in popups keep a working opener reference.
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
@@ -122,10 +124,17 @@ function applySecurityHeaders(req: express.Request, res: express.Response, next:
 
 type RateBucket = { count: number; resetAt: number };
 
+const MAX_RATE_BUCKETS = 5000;
+
 function pruneBuckets(buckets: Map<string, RateBucket>, now: number) {
   if (buckets.size < 2000) return;
   for (const [key, bucket] of buckets) {
     if (bucket.resetAt <= now) buckets.delete(key);
+  }
+  while (buckets.size >= MAX_RATE_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    buckets.delete(oldestKey);
   }
 }
 
@@ -154,12 +163,13 @@ function createRateLimiter(options: { windowMs: number; max: number; message?: s
   };
 }
 
-/** Tracks failed attempts per key (used for share-link PIN guessing). */
+/** Tracks failed attempts per key (used for share-link & vault PIN guessing). */
 function createAttemptLimiter(maxAttempts: number, windowMs: number) {
   const attempts = new Map<string, RateBucket>();
   return {
     isBlocked(key: string): { blocked: boolean; retryAfter: number } {
       const now = Date.now();
+      pruneBuckets(attempts, now);
       const entry = attempts.get(key);
       if (!entry || entry.resetAt <= now) {
         attempts.delete(key);
@@ -169,6 +179,7 @@ function createAttemptLimiter(maxAttempts: number, windowMs: number) {
     },
     recordFailure(key: string) {
       const now = Date.now();
+      pruneBuckets(attempts, now);
       const entry = attempts.get(key);
       if (!entry || entry.resetAt <= now) {
         attempts.set(key, { count: 1, resetAt: now + windowMs });
@@ -193,7 +204,7 @@ function safeEqualHex(a: string, b: string): boolean {
 
 /**
  * Rejects browser requests coming from another origin.
- * Requests without an Origin header (curl, calendar clients, native apps) pass through.
+ * Requests without Origin/Referer headers (curl, calendar clients, native apps) pass through.
  */
 function sameOriginGuard(req: express.Request, res: express.Response, next: express.NextFunction) {
   // Browsers always send Sec-Fetch-Site; reject requests a page on another site triggered.
@@ -201,11 +212,12 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
   if (fetchSite === 'cross-site') {
     return res.status(403).json({ error: 'طلب من أصل غير مسموح به.' });
   }
-  const origin = req.get('origin');
-  if (!origin) return next();
-  const host = req.get('x-forwarded-host') || req.get('host');
+  const sourceHeader = req.get('origin') || req.get('referer');
+  if (!sourceHeader) return next();
+  const rawHost = req.get('x-forwarded-host') || req.get('host') || '';
+  const host = rawHost.split(',')[0].trim();
   try {
-    if (host && new URL(origin).host === host) return next();
+    if (host && new URL(sourceHeader).host === host) return next();
   } catch {
     /* fall through to rejection */
   }
@@ -217,7 +229,7 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
  * data/ (share secret, encrypted Gmail vault), server source, tests and local
  * config. Only the app's own public paths may be reachable over HTTP.
  */
-const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase-applet-config\.json|capacitor\.config\.\w+|metadata\.json)$/i;
+const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|standalone-server\.cjs|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase(?:-applet-config|-blueprint)?\.json|capacitor\.config\.\w+|metadata\.json|SECURITY\.md|[^/]+\.bat)$/i;
 function blockInternalProjectPaths(req: express.Request, res: express.Response, next: express.NextFunction) {
   let p = req.path || '/';
   try {
@@ -272,6 +284,7 @@ function loadShareSecret(): { secret: string; source: 'env' | 'file' | 'ephemera
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   const PORT = Number(process.env.PORT) || 3000;
   // Local-only by default: on a school/home Wi-Fi, binding to 0.0.0.0 would let any
   // device on the network read student calendar feeds and spend the Gemini quota.
@@ -338,7 +351,7 @@ async function startServer() {
     return _googleCertsCache.certs;
   }
 
-  async function verifyFirebaseIdToken(token: string): Promise<{ uid: string; email: string | null } | null> {
+  async function verifyFirebaseIdToken(token: string): Promise<{ uid: string; email: string | null; emailVerified: boolean; name: string } | null> {
     if (!token || typeof token !== 'string') return null;
     const parts = token.split('.');
     if (parts.length !== 3) return null;
@@ -373,6 +386,8 @@ async function startServer() {
       return {
         uid: String(payload.user_id || payload.sub),
         email: typeof payload.email === 'string' ? payload.email : null,
+        emailVerified: payload.email_verified === true,
+        name: typeof payload.name === 'string' ? payload.name : '',
       };
     } catch {
       return null;
@@ -2962,17 +2977,34 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
 }
 
   // API route to sync portfolio tasks to server
-  app.post("/api/ical/sync-portfolio", sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 30 }), (req, res) => {
+  app.post("/api/ical/sync-portfolio", sameOriginGuard, verifyClientAuthHeader, createRateLimiter({ windowMs: 60_000, max: 30 }), (req, res) => {
     try {
-      const { events, studentId } = req.body;
+      const { events, studentId } = req.body || {};
+      const safeStudentId = typeof studentId === 'string' ? studentId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) : '';
       if (Array.isArray(events)) {
-        if (studentId) {
+        const sanitizedEvents: PortfolioCalendarEvent[] = events
+          .slice(0, 500)
+          .filter((e: any) => e && typeof e === 'object' && !Array.isArray(e))
+          .map((e: any, idx: number) => ({
+            id: String(e.id || `evt_${Date.now()}_${idx}`).replace(/[^a-zA-Z0-9_.:@-]/g, '').slice(0, 120) || `evt_${idx}`,
+            title: String(e.title || 'مهمة تربوية').slice(0, 240),
+            startDate: String(e.startDate || '').slice(0, 32),
+            endDate: e.endDate ? String(e.endDate).slice(0, 32) : undefined,
+            description: e.description ? String(e.description).slice(0, 1000) : undefined,
+            category: e.category ? String(e.category).slice(0, 60) : undefined,
+            studentId: e.studentId ? String(e.studentId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) : (safeStudentId || undefined),
+            studentName: e.studentName ? String(e.studentName).slice(0, 120) : undefined,
+            className: e.className ? String(e.className).slice(0, 80) : undefined,
+            completed: Boolean(e.completed),
+          }))
+          .filter((e) => /^\d{4}-\d{2}-\d{2}/.test(e.startDate));
+        if (safeStudentId) {
           // Replace events for this student
-          storedPortfolioEvents = storedPortfolioEvents.filter(e => e.studentId !== studentId).concat(events);
+          storedPortfolioEvents = storedPortfolioEvents.filter(e => e.studentId !== safeStudentId).concat(sanitizedEvents);
         } else {
           // Upsert all events
-          const incomingIds = new Set(events.map(e => e.id));
-          storedPortfolioEvents = storedPortfolioEvents.filter(e => !incomingIds.has(e.id)).concat(events);
+          const incomingIds = new Set(sanitizedEvents.map(e => e.id));
+          storedPortfolioEvents = storedPortfolioEvents.filter(e => !incomingIds.has(e.id)).concat(sanitizedEvents);
         }
         if (storedPortfolioEvents.length > 2000) {
           storedPortfolioEvents = storedPortfolioEvents.slice(-2000);
@@ -2981,14 +3013,16 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       }
       res.json({ success: true, count: storedPortfolioEvents.length });
     } catch (e: any) {
-      res.status(500).json({ error: e?.message || 'Sync failed' });
+      console.error('[ical/sync-portfolio] Sync error:', e);
+      res.status(500).json({ error: 'تعذر مزامنة أحداث التقويم.' });
     }
   });
 
   // API route to get live iCal feed / download .ics
   app.get(["/api/ical/portfolio-feed", "/api/ical/portfolio.ics"], createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
-    const studentId = req.query.studentId as string;
-    const className = req.query.className as string;
+    const rawStudentId = typeof req.query.studentId === 'string' ? req.query.studentId : '';
+    const studentId = rawStudentId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+    const className = typeof req.query.className === 'string' ? req.query.className.slice(0, 80) : '';
     const isDownload = req.query.download === "1";
 
     let filteredEvents = [...storedPortfolioEvents];
@@ -3018,13 +3052,14 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       : `مهام ملفات الإنجاز الرقمي والفروض - تقويم الأستاذ`;
 
     const icsContent = generateICalFeed(filteredEvents, title);
+    const safeFileSuffix = studentId || 'all';
 
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
       isDownload
-        ? `attachment; filename="portfolio-tasks-${studentId || 'all'}.ics"`
-        : `inline; filename="portfolio-tasks-${studentId || 'all'}.ics"`
+        ? `attachment; filename="portfolio-tasks-${safeFileSuffix}.ics"`
+        : `inline; filename="portfolio-tasks-${safeFileSuffix}.ics"`
     );
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     res.send(icsContent);
@@ -3059,6 +3094,7 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
     tag: string;
     pbkdf2Iterations?: number;
     hasPin: boolean;
+    pinSalt?: string;
     pinHash?: string;
     createdAt: string;
     expiresAt: string;
@@ -3156,8 +3192,22 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
     return JSON.parse(decrypted);
   }
 
+  function normalizeSharePin(raw: unknown): string {
+    if (typeof raw !== 'string') return '';
+    return raw
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+      .trim()
+      .slice(0, 64);
+  }
+
+  function hashSharePin(shareId: string, pinSalt: string | undefined, cleanPin: string): string {
+    const material = pinSalt ? `${shareId}:${pinSalt}:${cleanPin}` : cleanPin;
+    return crypto.createHmac('sha256', SHARE_SECRET).update(material).digest('hex');
+  }
+
   // 1. Create a secure encrypted share
-  app.post("/api/share/create", sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 20 }), async (req, res) => {
+  app.post("/api/share/create", sameOriginGuard, verifyClientAuthHeader, createRateLimiter({ windowMs: 60_000, max: 20 }), async (req, res) => {
     try {
       const {
         type = 'student',
@@ -3180,13 +3230,13 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
         return res.status(413).json({ error: "حجم البيانات المراد مشاركتها يتجاوز الحد المسموح (5MB)." });
       }
 
-      const shareId = 'sh_' + crypto.randomBytes(6).toString('base64url');
-      const { encryptedData, salt, iv, tag, pbkdf2Iterations } = encryptPayload(data, pin);
+      const shareId = 'sh_' + crypto.randomBytes(16).toString('base64url');
+      const cleanPin = normalizeSharePin(pin);
+      const hasPin = cleanPin.length > 0;
+      const { encryptedData, salt, iv, tag, pbkdf2Iterations } = encryptPayload(data, hasPin ? cleanPin : undefined);
 
-      const hasPin = Boolean(pin && typeof pin === 'string' && pin.trim().length > 0);
-      const pinHash = hasPin
-        ? crypto.createHmac('sha256', SHARE_SECRET).update(pin.trim()).digest('hex')
-        : undefined;
+      const pinSalt = hasPin ? crypto.randomBytes(16).toString('hex') : undefined;
+      const pinHash = hasPin ? hashSharePin(shareId, pinSalt, cleanPin) : undefined;
 
       const now = new Date();
       const expiresAt = new Date(now.getTime() + (clampedExpiryDays * 24 * 60 * 60 * 1000)).toISOString();
@@ -3204,6 +3254,7 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
         tag,
         pbkdf2Iterations,
         hasPin,
+        pinSalt,
         pinHash,
         createdAt: now.toISOString(),
         expiresAt,
@@ -3214,6 +3265,11 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
         const nowMs = Date.now();
         for (const [k, v] of sharedRecordsStore) {
           if (new Date(v.expiresAt).getTime() < nowMs) sharedRecordsStore.delete(k);
+        }
+        while (sharedRecordsStore.size >= 1000) {
+          const oldestKey = sharedRecordsStore.keys().next().value;
+          if (oldestKey === undefined) break;
+          sharedRecordsStore.delete(oldestKey);
         }
       }
       sharedRecordsStore.set(shareId, item);
@@ -3244,7 +3300,7 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       });
     } catch (err: any) {
       console.error("Error creating share:", err);
-      res.status(500).json({ error: "تعذر توليد رابط المشاركة المشفر: " + (err?.message || err) });
+      res.status(500).json({ error: "تعذر توليد رابط المشاركة المشفر." });
     }
   });
 
@@ -3269,7 +3325,7 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       }
 
       // Strictly read PIN from HTTP header (never from URL query string to prevent log/referrer leakage)
-      const clientPin = String(req.headers['x-share-pin'] || '').trim();
+      const clientPin = normalizeSharePin(req.headers['x-share-pin']);
 
       if (record.hasPin) {
         const guard = pinAttemptLimiter.isBlocked(shareId);
@@ -3296,7 +3352,7 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
           });
         }
 
-        const clientPinHash = crypto.createHmac('sha256', SHARE_SECRET).update(clientPin).digest('hex');
+        const clientPinHash = hashSharePin(shareId, record.pinSalt, clientPin);
         if (!safeEqualHex(clientPinHash, record.pinHash || '')) {
           pinAttemptLimiter.recordFailure(shareId);
           return res.status(401).json({
@@ -3357,7 +3413,8 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       });
       res.json({ qrCodeDataUrl });
     } catch (err: any) {
-      res.status(500).json({ error: "فشل توليد رمز QR: " + err?.message });
+      console.error("Error generating QR code:", err);
+      res.status(500).json({ error: "فشل توليد رمز QR." });
     }
   });
 
@@ -3369,12 +3426,20 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
         return res.status(400).json({ error: "قائمة الرموز غير صالحة أو تتجاوز الحد المسموح (150)" });
       }
       const safeWidth = Math.min(480, Math.max(120, Number(width) || 220));
-      const qrMap: Record<string, string> = {};
+      const qrMap: Record<string, string> = Object.create(null);
       await Promise.all(
         items.map(async (item: any) => {
           const id = String(item?.id || '').trim();
           const text = String(item?.text || '').trim();
-          if (!id || !text || text.length > 2048) return;
+          if (
+            !id ||
+            id.length > 128 ||
+            id === '__proto__' ||
+            id === 'constructor' ||
+            id === 'prototype' ||
+            !text ||
+            text.length > 2048
+          ) return;
           qrMap[id] = await QRCode.toDataURL(text, {
             width: safeWidth,
             margin: 2,
@@ -3385,7 +3450,8 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       );
       res.json({ qrMap });
     } catch (err: any) {
-      res.status(500).json({ error: "فشل توليد رموز QR للقسم: " + err?.message });
+      console.error("Error generating batch QR codes:", err);
+      res.status(500).json({ error: "فشل توليد رموز QR للقسم." });
     }
   });
 
@@ -4441,9 +4507,9 @@ ${JSON.stringify(payload, null, 2)}
 
   // ====================================================================
   // AUTHENTICATED & ENCRYPTED GMAIL CLOUD SYNC VAULT (/api/cloud-sync/*)
-  // Enables verified multi-device & cross-browser cloud sync via:
-  //   1) Verified Google OAuth Access Token (userinfo verification), OR
-  //   2) Gmail + Personal Sync Passkey (PBKDF2-SHA256 120k + AES-256-GCM at rest)
+  // Enables verified multi-device & cross-browser cloud sync exclusively via:
+  //   1) Verified Google OAuth Access Token (tokeninfo + userinfo), OR
+  //   2) Verified Firebase ID Token (RS256 + email_verified === true)
   // ====================================================================
   const CLOUD_SYNC_VAULT_DIR = path.join(process.cwd(), 'data', 'gmail-sync-vault');
   const CLOUD_SYNC_HMAC_SECRET = crypto
@@ -4453,36 +4519,30 @@ ${JSON.stringify(payload, null, 2)}
   const CLOUD_SYNC_PBKDF2_ITERATIONS = 120000;
   const CLOUD_SYNC_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
   const CLOUD_SYNC_COOKIE_NAME = 'prof_gmail_vault_session';
-  const cloudSyncAuthAttemptLimiter = createAttemptLimiter(6, 15 * 60 * 1000);
-  // حد ثانٍ لكل بريد بغض النظر عن عنوان IP: يمنع تخمين القن السري بتدوير العناوين
-  const cloudSyncPerEmailAttemptLimiter = createAttemptLimiter(20, 60 * 60 * 1000);
-  // حد يومي ثالث لكل بريد: بعد 20 محاولة فاشلة في الساعة يبقى السقف 40 في اليوم، فيصير تخمين قن قصير بطيئاً جداً
-  const cloudSyncPerEmailDailyLimiter = createAttemptLimiter(40, 24 * 60 * 60 * 1000);
-  // طول القن الجديد: 8 أحرف على الأقل. القن القديم الأقصر (4 فأكثر) يبقى مقبولاً عند الدخول فقط.
-  const CLOUD_SYNC_NEW_PIN_MIN_LENGTH = 8;
 
   // معرّفات عملاء OAuth المقبولة: يجب أن يكون رمز Google صادراً لهذا التطبيق نفسه (aud/azp)
   // وإلا أمكن إعادة استعمال رمز صادر لتطبيق آخر لنفس الحساب للدخول إلى الخزنة.
+  const sanitizeEnvToken = (v: string) => String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  const CONFIGURED_CUSTOM_GOOGLE_CLIENT_ID = (() => {
+    const raw = sanitizeEnvToken(process.env.GOOGLE_OAUTH_CLIENT_ID || '');
+    return raw.includes('.apps.googleusercontent.com') ? raw : '';
+  })();
   const DEFAULT_GOOGLE_OAUTH_CLIENT_ID = '198994308173-59hour8oeloles5rqfniuhq02tgtr6cd.apps.googleusercontent.com';
   const CLOUD_SYNC_ALLOWED_CLIENT_IDS = new Set(
-    [DEFAULT_GOOGLE_OAUTH_CLIENT_ID, process.env.GOOGLE_OAUTH_CLIENT_ID || '', ...(process.env.GOOGLE_OAUTH_ALLOWED_CLIENT_IDS || '').split(',')]
-      .map((v) => v.trim())
-      .filter(Boolean)
+    [
+      DEFAULT_GOOGLE_OAUTH_CLIENT_ID,
+      CONFIGURED_CUSTOM_GOOGLE_CLIENT_ID,
+      ...(process.env.GOOGLE_OAUTH_ALLOWED_CLIENT_IDS || '').split(',').map(sanitizeEnvToken),
+    ]
+      .filter((v) => v.includes('.apps.googleusercontent.com'))
   );
   // اختياري: حصر المزامنة السحابية في بريد/برد محددة (المنظومة خاصة بصاحبها)
   const CLOUD_SYNC_ALLOWED_EMAILS = new Set(
     (process.env.CLOUD_SYNC_ALLOWED_EMAILS || '')
       .split(',')
-      .map((v) => v.trim().toLowerCase())
-      .filter(Boolean)
+      .map((v) => sanitizeEnvToken(v).toLowerCase())
+      .filter((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
   );
-  /** البريد مذكور صراحة في CLOUD_SYNC_ALLOWED_EMAILS: صاحب الخادم شهد بأنه بريده. */
-  function isCloudSyncEmailExplicitlyAllowed(email: string): boolean {
-    return CLOUD_SYNC_ALLOWED_EMAILS.size > 0 && CLOUD_SYNC_ALLOWED_EMAILS.has(String(email || '').toLowerCase());
-  }
-  function isValidNewSyncPin(pin: string): boolean {
-    return pin.length >= CLOUD_SYNC_NEW_PIN_MIN_LENGTH && pin.length <= 128;
-  }
   function isCloudSyncEmailAllowed(email: string): boolean {
     return CLOUD_SYNC_ALLOWED_EMAILS.size === 0 || CLOUD_SYNC_ALLOWED_EMAILS.has(String(email || '').toLowerCase());
   }
@@ -4510,11 +4570,6 @@ ${JSON.stringify(payload, null, 2)}
   type GmailVaultAccountMeta = {
     email: string;
     slotId: string;
-    pinSalt?: string;
-    pinHash?: string;
-    pbkdf2Iterations?: number;
-    // كيف عُيّن القن: بعد دخول موثّق عبر Google، أو لبريد أذن به صاحب الخادم. غيابه = قن قديم لم يُثبت صاحبه ملكية البريد.
-    pinSetVia?: 'google_oauth' | 'allowlist';
     createdAt: string;
     updatedAt: string;
     lastSummary?: any;
@@ -4526,13 +4581,6 @@ ${JSON.stringify(payload, null, 2)}
     if (!clean.includes('@')) clean += '@gmail.com';
     if (clean.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return '';
     return clean;
-  }
-
-  function normalizeSyncPasskeyDigits(raw: unknown): string {
-    return String(raw || '')
-      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-      .trim();
   }
 
   function computeSyncSlotId(cleanEmail: string): string {
@@ -4548,14 +4596,25 @@ ${JSON.stringify(payload, null, 2)}
     return ('gmail_' + b64).slice(0, 120);
   }
 
+  function resolveVaultFilePath(slotId: string, suffix: '.meta.json' | '.backup.json'): string {
+    const safeSlot = String(slotId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!safeSlot || !safeSlot.startsWith('slot_')) {
+      throw new Error('Invalid vault slot identifier');
+    }
+    const baseDir = path.resolve(CLOUD_SYNC_VAULT_DIR);
+    const resolved = path.resolve(baseDir, `${safeSlot}${suffix}`);
+    if (!resolved.startsWith(baseDir + path.sep)) {
+      throw new Error('Vault path escapes storage root');
+    }
+    return resolved;
+  }
+
   function getVaultMetaPath(slotId: string): string {
-    const safeSlot = slotId.replace(/[^a-zA-Z0-9_-]/g, '');
-    return path.join(CLOUD_SYNC_VAULT_DIR, `${safeSlot}.meta.json`);
+    return resolveVaultFilePath(slotId, '.meta.json');
   }
 
   function getVaultBackupPath(slotId: string): string {
-    const safeSlot = slotId.replace(/[^a-zA-Z0-9_-]/g, '');
-    return path.join(CLOUD_SYNC_VAULT_DIR, `${safeSlot}.backup.json`);
+    return resolveVaultFilePath(slotId, '.backup.json');
   }
 
   function readVaultAccountMeta(slotId: string): GmailVaultAccountMeta | null {
@@ -4610,7 +4669,7 @@ ${JSON.stringify(payload, null, 2)}
     };
   }
 
-  function signCloudSyncSessionToken(email: string, slotId: string, authMethod: 'gmail_passkey' | 'google_oauth'): string {
+  function signCloudSyncSessionToken(email: string, slotId: string, authMethod: 'google_oauth' = 'google_oauth'): string {
     const now = Date.now();
     const payload = Buffer.from(
       JSON.stringify({
@@ -4657,10 +4716,16 @@ ${JSON.stringify(payload, null, 2)}
       const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
       if (!decoded || typeof decoded.email !== 'string' || typeof decoded.slotId !== 'string') return null;
       if (typeof decoded.exp !== 'number' || decoded.exp <= Date.now()) return null;
+      const cleanEmail = normalizeSyncEmailServer(decoded.email);
+      if (!cleanEmail || !isCloudSyncEmailAllowed(cleanEmail)) return null;
+      if (decoded.slotId !== computeSyncSlotId(cleanEmail)) return null;
+      const authMethod = String(decoded.authMethod || '');
+      // لا تُقبل سوى الجلسات الصادرة عبر مصادقة Google/Firebase الرسمية (تم إلغاء قن المزامنة السحابي نهائياً)
+      if (authMethod !== 'google_oauth') return null;
       return {
-        email: decoded.email,
+        email: cleanEmail,
         slotId: decoded.slotId,
-        authMethod: String(decoded.authMethod || 'gmail_passkey'),
+        authMethod,
       };
     } catch {
       return null;
@@ -4674,18 +4739,28 @@ ${JSON.stringify(payload, null, 2)}
       `${CLOUD_SYNC_COOKIE_NAME}=${encodeURIComponent(token)}`,
       'Path=/',
       'HttpOnly',
-      'SameSite=Lax',
+      isSecure ? 'SameSite=None' : 'SameSite=Lax',
       `Max-Age=${maxAgeSec}`,
     ];
-    if (isSecure) cookieParts.push('Secure');
+    if (isSecure) {
+      cookieParts.push('Secure', 'Partitioned');
+    }
     res.setHeader('Set-Cookie', cookieParts.join('; '));
   }
 
-  function clearCloudSyncSessionCookie(res: express.Response): void {
-    res.setHeader(
-      'Set-Cookie',
-      `${CLOUD_SYNC_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`
-    );
+  function clearCloudSyncSessionCookie(res: express.Response, req?: express.Request): void {
+    const isSecure = Boolean(req && (req.secure || req.get('x-forwarded-proto') === 'https'));
+    const cookieParts = [
+      `${CLOUD_SYNC_COOKIE_NAME}=`,
+      'Path=/',
+      'HttpOnly',
+      isSecure ? 'SameSite=None' : 'SameSite=Lax',
+      'Max-Age=0',
+    ];
+    if (isSecure) {
+      cookieParts.push('Secure', 'Partitioned');
+    }
+    res.setHeader('Set-Cookie', cookieParts.join('; '));
   }
 
   function writeEncryptedVaultBackup(slotId: string, email: string, appDataObj: any, deviceLabel?: string) {
@@ -4737,7 +4812,7 @@ ${JSON.stringify(payload, null, 2)}
         iv,
         tag,
         `vault:${slotId}:${CLOUD_SYNC_HMAC_SECRET}`,
-        pbkdf2Iterations || SHARE_PBKDF2_ITERATIONS
+        pbkdf2Iterations || CLOUD_SYNC_PBKDF2_ITERATIONS
       );
       return {
         appData: decrypted,
@@ -4753,7 +4828,7 @@ ${JSON.stringify(payload, null, 2)}
 
   app.get('/api/cloud-sync/oauth-config', createRateLimiter({ windowMs: 60_000, max: 60 }), (_req, res) => {
     res.json({
-      customClientId: String(process.env.GOOGLE_OAUTH_CLIENT_ID || '').trim() || null,
+      customClientId: CONFIGURED_CUSTOM_GOOGLE_CLIENT_ID || null,
     });
   });
 
@@ -4781,9 +4856,9 @@ ${JSON.stringify(payload, null, 2)}
 
   app.post('/api/cloud-sync/auth', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 25 }), async (req, res) => {
     try {
-      const { email, syncPin, newSyncPin, googleAccessToken } = req.body || {};
+      const { googleAccessToken, firebaseIdToken } = req.body || {};
 
-      // Mode 1: Verify real Google OAuth access_token via official Google userinfo endpoint
+      // Mode 1: Verify real Google OAuth access_token via official Google tokeninfo + userinfo endpoints
       if (googleAccessToken && typeof googleAccessToken === 'string' && googleAccessToken.length > 30) {
         if (!(await verifyGoogleAccessTokenAudience(googleAccessToken))) {
           return res.status(401).json({
@@ -4812,25 +4887,14 @@ ${JSON.stringify(payload, null, 2)}
           createdAt: nowIso,
           updatedAt: nowIso,
         };
-        // صاحب البريد أثبت ملكيته الآن عبر Google: أي قن عُيّن دون هذا الإثبات قد يكون لغيره، فيُلغى.
-        if (existingMeta.pinHash && !existingMeta.pinSetVia) {
-          delete existingMeta.pinHash;
-          delete existingMeta.pinSalt;
-          delete existingMeta.pbkdf2Iterations;
-        }
-        if (newSyncPin) {
-          const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
-          if (isValidNewSyncPin(cleanNewPin)) {
-            const salt = crypto.randomBytes(16);
-            const hash = crypto.pbkdf2Sync(cleanNewPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
-            existingMeta.pinSalt = salt.toString('hex');
-            existingMeta.pinHash = hash.toString('hex');
-            existingMeta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
-            existingMeta.pinSetVia = 'google_oauth';
-          }
-        }
         existingMeta.updatedAt = nowIso;
-        writeVaultAccountMeta(existingMeta);
+        writeVaultAccountMeta({
+          email: existingMeta.email,
+          slotId: existingMeta.slotId,
+          createdAt: existingMeta.createdAt,
+          updatedAt: existingMeta.updatedAt,
+          lastSummary: existingMeta.lastSummary,
+        });
 
         const sessionToken = signCloudSyncSessionToken(verifiedEmail, slotId, 'google_oauth');
         setCloudSyncSessionCookie(res, req, sessionToken);
@@ -4847,158 +4911,56 @@ ${JSON.stringify(payload, null, 2)}
         });
       }
 
-      // Mode 2: Gmail + Personal Sync Passkey (PBKDF2-SHA256)
-      const cleanEmail = normalizeSyncEmailServer(email);
-      if (!cleanEmail) {
-        return res.status(400).json({ error: 'يرجى إدخال عنوان بريد Gmail صحيح.' });
-      }
-      const cleanPin = normalizeSyncPasskeyDigits(syncPin);
-      if (!cleanPin || cleanPin.length < 4 || cleanPin.length > 128) {
-        return res.status(400).json({ error: 'يرجى إدخال قن المزامنة السحابي السري (4 أحرف أو أرقام على الأقل).' });
-      }
-
-      if (!isCloudSyncEmailAllowed(cleanEmail)) {
-        return res.status(403).json({ error: 'هذا الحساب غير مخوّل لاستعمال المزامنة السحابية لهذه المنظومة.' });
-      }
-
-      const limiterKey = `${req.ip || 'local'}|${cleanEmail}`;
-      const emailLimiterKey = `email|${cleanEmail}`;
-      const ipBlock = cloudSyncAuthAttemptLimiter.isBlocked(limiterKey);
-      const emailBlock = cloudSyncPerEmailAttemptLimiter.isBlocked(emailLimiterKey);
-      const dailyBlock = cloudSyncPerEmailDailyLimiter.isBlocked(emailLimiterKey);
-      if (ipBlock.blocked || emailBlock.blocked || dailyBlock.blocked) {
-        const retryAfter = Math.max(
-          ipBlock.blocked ? ipBlock.retryAfter : 0,
-          emailBlock.blocked ? emailBlock.retryAfter : 0,
-          dailyBlock.blocked ? dailyBlock.retryAfter : 0
-        );
-        res.setHeader('Retry-After', String(retryAfter));
-        return res.status(429).json({
-          error: `تم تجاوز عدد المحاولات المسموح بها. يرجى الانتظار ${retryAfter} ثانية ثم إعادة المحاولة.`,
-        });
-      }
-
-      const slotId = computeSyncSlotId(cleanEmail);
-      const nowIso = new Date().toISOString();
-      const existingMeta = readVaultAccountMeta(slotId);
-      let created = false;
-
-      // حساب موجود (أنشئ عبر Google أو له نسخة محفوظة) بلا قن سري: لا يجوز لأي كان تعيين قن له
-      // بمجرد معرفة البريد، وإلا استولى على الخزنة. تعيين القن يتم بعد الدخول عبر Google فقط.
-      const vaultAlreadyClaimed = !!existingMeta || fs.existsSync(getVaultBackupPath(slotId));
-      if (vaultAlreadyClaimed && (!existingMeta || !existingMeta.pinHash || !existingMeta.pinSalt)) {
-        return res.status(403).json({
-          error: 'هذا الحساب مرتبط بتسجيل الدخول عبر Google ولم يُعيَّن له قن مزامنة بعد. سجّل الدخول عبر Google أولاً ثم عيّن القن السري من نافذة المزامنة.',
-        });
-      }
-
-      if (!existingMeta) {
-        // إنشاء خزنة بالقن وحده لا يثبت ملكية البريد، فلا يُقبل إلا لبريد أذن به صاحب الخادم صراحة.
-        // في غير ذلك: الدخول عبر Google أولاً ثم تعيين القن (/api/cloud-sync/set-pin).
-        if (!isCloudSyncEmailExplicitlyAllowed(cleanEmail)) {
-          return res.status(403).json({
-            code: 'pin_requires_google',
-            error: 'لإنشاء قن مزامنة لهذا البريد، سجّل الدخول أولاً عبر Google لإثبات أنه بريدك، ثم أدخل القن السري.',
-          });
+      // Mode 2: Verify RS256-signed Firebase ID Token from standard Google/Firebase Sign-In
+      if (firebaseIdToken && typeof firebaseIdToken === 'string' && firebaseIdToken.length > 50) {
+        const fbVerified = await verifyFirebaseIdToken(firebaseIdToken);
+        const verifiedEmail = normalizeSyncEmailServer(fbVerified?.email || '');
+        if (!fbVerified || !verifiedEmail || fbVerified.emailVerified !== true) {
+          return res.status(401).json({ error: 'تعذر التحقق من رمز مصادقة Firebase أو أن البريد غير موثّق.' });
         }
-        if (!isValidNewSyncPin(cleanPin)) {
-          return res.status(400).json({ error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' });
+        if (!isCloudSyncEmailAllowed(verifiedEmail)) {
+          return res.status(403).json({ error: 'هذا الحساب غير مخوّل لاستعمال المزامنة السحابية لهذه المنظومة.' });
         }
-        const salt = crypto.randomBytes(16);
-        const hash = crypto.pbkdf2Sync(cleanPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
-        const freshMeta: GmailVaultAccountMeta = {
-          email: cleanEmail,
+        const slotId = computeSyncSlotId(verifiedEmail);
+        const nowIso = new Date().toISOString();
+        const existingMeta = readVaultAccountMeta(slotId) || {
+          email: verifiedEmail,
           slotId,
-          pinSalt: salt.toString('hex'),
-          pinHash: hash.toString('hex'),
-          pbkdf2Iterations: CLOUD_SYNC_PBKDF2_ITERATIONS,
-          pinSetVia: 'allowlist',
-          createdAt: existingMeta?.createdAt || nowIso,
+          createdAt: nowIso,
           updatedAt: nowIso,
-          lastSummary: existingMeta?.lastSummary,
         };
-        writeVaultAccountMeta(freshMeta);
-        created = true;
-      } else {
-        const saltBuf = Buffer.from(existingMeta.pinSalt, 'hex');
-        const expectedBuf = Buffer.from(existingMeta.pinHash, 'hex');
-        const iters = existingMeta.pbkdf2Iterations || CLOUD_SYNC_PBKDF2_ITERATIONS;
-        const candidateBuf = crypto.pbkdf2Sync(cleanPin, saltBuf, iters, expectedBuf.length, 'sha256');
-        if (candidateBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(candidateBuf, expectedBuf)) {
-          cloudSyncAuthAttemptLimiter.recordFailure(limiterKey);
-          cloudSyncPerEmailAttemptLimiter.recordFailure(emailLimiterKey);
-          cloudSyncPerEmailDailyLimiter.recordFailure(emailLimiterKey);
-          return res.status(401).json({
-            error: 'قن المزامنة السري غير مطابق لهذا البريد الإلكتروني. يرجى إدخال نفس القن السري المعتمد لحساب Gmail هذا.',
-          });
-        }
-        cloudSyncAuthAttemptLimiter.clear(limiterKey);
-        cloudSyncPerEmailAttemptLimiter.clear(emailLimiterKey);
-        cloudSyncPerEmailDailyLimiter.clear(emailLimiterKey);
-
-        if (newSyncPin) {
-          const cleanNewPin = normalizeSyncPasskeyDigits(newSyncPin);
-          if (isValidNewSyncPin(cleanNewPin)) {
-            const newSalt = crypto.randomBytes(16);
-            const newHash = crypto.pbkdf2Sync(cleanNewPin, newSalt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256');
-            existingMeta.pinSalt = newSalt.toString('hex');
-            existingMeta.pinHash = newHash.toString('hex');
-            existingMeta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
-          }
-        }
         existingMeta.updatedAt = nowIso;
-        writeVaultAccountMeta(existingMeta);
+        writeVaultAccountMeta({
+          email: existingMeta.email,
+          slotId: existingMeta.slotId,
+          createdAt: existingMeta.createdAt,
+          updatedAt: existingMeta.updatedAt,
+          lastSummary: existingMeta.lastSummary,
+        });
+
+        const sessionToken = signCloudSyncSessionToken(verifiedEmail, slotId, 'google_oauth');
+        setCloudSyncSessionCookie(res, req, sessionToken);
+        const hasBackup = fs.existsSync(getVaultBackupPath(slotId));
+        return res.json({
+          ok: true,
+          created: false,
+          email: verifiedEmail,
+          displayName: String(fbVerified.name || verifiedEmail.split('@')[0]),
+          uid: computeClientGmailUid(verifiedEmail),
+          authMethod: 'google_oauth',
+          hasBackup,
+          summary: existingMeta.lastSummary || null,
+        });
       }
 
-      const sessionToken = signCloudSyncSessionToken(cleanEmail, slotId, 'gmail_passkey');
-      setCloudSyncSessionCookie(res, req, sessionToken);
-      const updatedMeta = readVaultAccountMeta(slotId);
-      const hasBackup = fs.existsSync(getVaultBackupPath(slotId));
-      let summary = updatedMeta?.lastSummary || null;
-      if (hasBackup && !summary) {
-        summary = readDecryptedVaultBackup(slotId)?.summary || null;
-      }
-
-      return res.json({
-        ok: true,
-        created,
-        email: cleanEmail,
-        uid: computeClientGmailUid(cleanEmail),
-        authMethod: 'gmail_passkey',
-        hasBackup,
-        summary,
+      return res.status(401).json({
+        code: 'google_auth_required',
+        error: 'تم إلغاء قن المزامنة السحابي نهائياً؛ يرجى تسجيل الدخول مباشرة عبر أحد حسابات Google المرتبطة بـ Firebase.',
       });
     } catch (err: any) {
       console.error('[cloud-sync/auth] Error:', err?.message || err);
       return res.status(500).json({ error: 'تعذر إتمام المصادقة السحابية حالياً.' });
     }
-  });
-
-  // تعيين قن المزامنة أو تغييره: يتطلب جلسة فتحت بدخول موثّق عبر Google لنفس البريد
-  app.post('/api/cloud-sync/set-pin', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 10 }), (req, res) => {
-    const verified = verifyCloudSyncRequest(req);
-    if (!verified || verified.authMethod !== 'google_oauth') {
-      return res.status(401).json({ code: 'pin_requires_google', error: 'سجّل الدخول عبر Google أولاً لتعيين قن المزامنة.' });
-    }
-    const cleanNewPin = normalizeSyncPasskeyDigits((req.body || {}).newSyncPin);
-    if (!isValidNewSyncPin(cleanNewPin)) {
-      return res.status(400).json({ error: 'القن السري الجديد يجب أن يتكون من 8 أحرف أو أرقام على الأقل.' });
-    }
-    const nowIso = new Date().toISOString();
-    const meta = readVaultAccountMeta(verified.slotId) || {
-      email: verified.email,
-      slotId: verified.slotId,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-    const salt = crypto.randomBytes(16);
-    meta.pinSalt = salt.toString('hex');
-    meta.pinHash = crypto.pbkdf2Sync(cleanNewPin, salt, CLOUD_SYNC_PBKDF2_ITERATIONS, 32, 'sha256').toString('hex');
-    meta.pbkdf2Iterations = CLOUD_SYNC_PBKDF2_ITERATIONS;
-    meta.pinSetVia = 'google_oauth';
-    meta.updatedAt = nowIso;
-    writeVaultAccountMeta(meta);
-    return res.json({ ok: true, email: verified.email });
   });
 
   app.post('/api/cloud-sync/push', sameOriginGuard, createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
@@ -5083,8 +5045,8 @@ ${JSON.stringify(payload, null, 2)}
     }
   });
 
-  app.post('/api/cloud-sync/logout', sameOriginGuard, (_req, res) => {
-    clearCloudSyncSessionCookie(res);
+  app.post('/api/cloud-sync/logout', sameOriginGuard, (req, res) => {
+    clearCloudSyncSessionCookie(res, req);
     return res.json({ ok: true });
   });
 
@@ -5236,6 +5198,9 @@ export function createHotContext(ownerPath) {
   }
 
   const WB_MAX_ROOMS = 200;
+  const WB_MAX_PEERS_PER_ROOM = 60;
+  const WB_MSG_RATE_WINDOW_MS = 5000;
+  const WB_MSG_RATE_MAX = 120;
   const wbRooms = new Map<string, WbRoomState>();
   const wss = new WebSocketServer({
     server: httpServer,
@@ -5246,6 +5211,17 @@ export function createHotContext(ownerPath) {
   function sanitizeWbRoom(raw: string): string {
     const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
     return clean || 'MATH-BAC-2026';
+  }
+
+  function stripDangerousKeysDeep(val: any, depth = 0): any {
+    if (depth > 8 || val === null || typeof val !== 'object') return val;
+    if (Array.isArray(val)) return val.map((item) => stripDangerousKeysDeep(item, depth + 1));
+    const clean: Record<string, any> = {};
+    for (const k of Object.keys(val)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      clean[k] = stripDangerousKeysDeep(val[k], depth + 1);
+    }
+    return clean;
   }
 
   function broadcastToWbRoom(room: WbRoomState, payloadObj: any, excludeWs?: WebSocket) {
@@ -5295,6 +5271,8 @@ export function createHotContext(ownerPath) {
 
     let currentRoomCode = '';
     let currentPeer: WbPeer | null = null;
+    let rateWindowStart = Date.now();
+    let rateWindowCount = 0;
 
     try {
       const reqUrl = new URL(req.url || '/ws/whiteboard', 'http://localhost');
@@ -5304,18 +5282,29 @@ export function createHotContext(ownerPath) {
     }
 
     ws.on('message', (rawBuf) => {
+      const now = Date.now();
+      if (now - rateWindowStart > WB_MSG_RATE_WINDOW_MS) {
+        rateWindowStart = now;
+        rateWindowCount = 0;
+      }
+      rateWindowCount += 1;
+      if (rateWindowCount > WB_MSG_RATE_MAX) {
+        return;
+      }
+
       let msg: any = null;
       try {
         const str = rawBuf.toString('utf8');
         if (str.length > 2_000_000) return;
-        msg = JSON.parse(str);
+        msg = stripDangerousKeysDeep(JSON.parse(str));
       } catch {
         return;
       }
-      if (!msg || typeof msg !== 'object') return;
+      if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
 
-      const rCode = sanitizeWbRoom(msg.roomCode || currentRoomCode);
-      currentRoomCode = rCode;
+      const requestedRoom = sanitizeWbRoom(msg.roomCode || currentRoomCode);
+      // Once joined, lock non-join messages to the peer's joined room so cross-room injection is impossible
+      const rCode = (currentPeer && msg.type !== 'join') ? currentRoomCode : requestedRoom;
 
       let room = wbRooms.get(rCode);
       if (!room) {
@@ -5338,16 +5327,38 @@ export function createHotContext(ownerPath) {
       room.lastActive = Date.now();
 
       if (msg.type === 'join') {
+        if (currentPeer && currentRoomCode && currentRoomCode !== rCode) {
+          const prevRoom = wbRooms.get(currentRoomCode);
+          if (prevRoom) {
+            prevRoom.peers.delete(currentPeer);
+            broadcastWbPresence(currentRoomCode, prevRoom);
+          }
+        }
         if (currentPeer) room.peers.delete(currentPeer);
+        if (room.peers.size >= WB_MAX_PEERS_PER_ROOM) {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'room:full', roomCode: rCode }));
+          }
+          return;
+        }
+        currentRoomCode = rCode;
+        const incomingClientId = String(msg.senderId || '').slice(0, 64);
+        const existingTeacher = Array.from(room.peers).find(
+          (p) => p.role === 'teacher' && p.ws.readyState === WebSocket.OPEN && p.clientId !== incomingClientId
+        );
+        // Prevent a second distinct client from hijacking an active teacher session in the room
+        const assignedRole: 'teacher' | 'student' =
+          msg.role === 'teacher' && !existingTeacher ? 'teacher' : 'student';
+
         currentPeer = {
           ws,
-          role: msg.role === 'student' ? 'student' : 'teacher',
-          clientId: String(msg.senderId || ''),
+          role: assignedRole,
+          clientId: incomingClientId,
           displayName: String(msg.displayName || 'مشارك').slice(0, 60)
         };
         room.peers.add(currentPeer);
 
-        if (currentPeer.role === 'teacher' && msg.snapshot) {
+        if (currentPeer.role === 'teacher' && msg.snapshot && typeof msg.snapshot === 'object') {
           room.snapshot = msg.snapshot;
           if (Array.isArray(msg.snapshot.objects)) {
             room.objects = msg.snapshot.objects.slice(-500);
@@ -5358,6 +5369,7 @@ export function createHotContext(ownerPath) {
           ws.send(JSON.stringify({
             type: 'room:sync',
             roomCode: rCode,
+            assignedRole: currentPeer.role,
             locked: room.locked,
             objects: room.objects,
             snapshot: room.snapshot,
@@ -5379,9 +5391,10 @@ export function createHotContext(ownerPath) {
         return;
       }
 
-      if (msg.type === 'room:lock' && senderRole === 'teacher') {
+      if (msg.type === 'room:lock') {
+        if (senderRole !== 'teacher') return;
         room.locked = Boolean(msg.locked);
-        broadcastToWbRoom(room, { ...msg, locked: room.locked, roomCode: rCode }, ws);
+        broadcastToWbRoom(room, { ...msg, locked: room.locked, roomCode: rCode, senderRole: 'teacher' }, ws);
         broadcastWbPresence(rCode, room);
         return;
       }
@@ -5402,7 +5415,7 @@ export function createHotContext(ownerPath) {
         room.snapshot = null;
       }
 
-      broadcastToWbRoom(room, { ...msg, roomCode: rCode }, ws);
+      broadcastToWbRoom(room, { ...msg, roomCode: rCode, senderRole }, ws);
     });
 
     ws.on('close', () => {

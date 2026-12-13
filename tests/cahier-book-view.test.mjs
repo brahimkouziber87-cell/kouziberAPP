@@ -110,3 +110,27 @@ test('filters by semester, status and text; hours over the envelope are flagged'
     assert.equal(host().querySelectorAll('.sc-book-card').length, 1);
     assert.match(host().querySelector('.sc-book-title').textContent, /حساب الاحتمالات/);
 });
+
+test('book view supports per-axis tick, jumping back to selector, and preserves search input focus', () => {
+    const { SC, host, doc, win } = boot();
+    SC.setMode('book');
+    const id = 'det_2BSE_s1_L1';
+    const lesson = SC.getStructuredLessonsForTrack('2BAC_EXP', 'ar', 'lessons')[0];
+    host().querySelector('.sc-book-card').open = true;
+    SC.toggleBookLesson(id, true);
+
+    const axisBtn = host().querySelector('.sc-book-axis-btn');
+    assert.ok(axisBtn, 'per-axis quick tick button exists');
+    SC.toggleMatrixAxisForClass('2BAC PC 1', id, lesson.axes[0].id, true);
+    const markedCount = Object.keys(win.db.cahierChecklist['2BAC PC 1'] || {}).filter(k => k.startsWith(`${id}::${lesson.axes[0].id}::`)).length;
+    assert.equal(markedCount, lesson.axes[0].paragraphs.length, 'all paragraphs in axis ticked');
+
+    const searchInput = doc.getElementById('scBookSearchInput');
+    assert.ok(searchInput && searchInput.getAttribute('oninput').includes('setBookFilter'), 'live oninput search enabled');
+    SC.setBookFilter('search', 'النهايات');
+    assert.equal(doc.getElementById('scBookSearchInput').value, 'النهايات');
+
+    SC.openLessonInSelector(id);
+    assert.equal(SC.getMode(), 'selector', 'switches back to selector mode');
+    assert.equal(SC.getSelectedLessonId(), id, 'targets the chosen lesson');
+});

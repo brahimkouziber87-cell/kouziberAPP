@@ -225,9 +225,13 @@
             }
 
             // Call Backend Sharing API
+            const shareHeaders = { 'Content-Type': 'application/json' };
+            if (typeof window.__currentFirebaseIdToken === 'string' && window.__currentFirebaseIdToken.trim()) {
+                shareHeaders['Authorization'] = `Bearer ${window.__currentFirebaseIdToken.trim()}`;
+            }
             const response = await fetch('/api/share/create', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: shareHeaders,
                 body: JSON.stringify({
                     type: currentShareConfig.type || 'student',
                     title: shareTitle,
@@ -840,7 +844,9 @@
             `;
 
         } else if ((d && d.kind === 'whiteboard_snapshot') || payload.type === 'whiteboard') {
-            const safeImg = (d && typeof d.imageDataUrl === 'string' && d.imageDataUrl.startsWith('data:image/')) ? d.imageDataUrl : '';
+            const rawImg = (d && typeof d.imageDataUrl === 'string') ? d.imageDataUrl.trim() : '';
+            const SAFE_RASTER_DATA_URL_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i;
+            const safeImg = SAFE_RASTER_DATA_URL_RE.test(rawImg) ? escapeHtml(rawImg) : '';
             const safeClass = escapeHtml((d && d.className) || '');
             const safePageTitle = escapeHtml((d && d.pageTitle) || payload.title || 'لقطة السبورة التفاعلية');
             const safeDate = escapeHtml((d && d.createdAt) || new Date().toLocaleDateString('ar-MA'));

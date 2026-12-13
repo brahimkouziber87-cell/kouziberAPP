@@ -17,17 +17,31 @@ window.LucideIconDefs = typeof Proxy !== "undefined" ? new Proxy(_rawLucideDefs,
     }
 }) : _rawLucideDefs;
 
+function _escapeLucideAttr(str) {
+    return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
 window.createLucideIconSvg = function(name, options) {
     options = options || {};
-    var raw = (name || "").toLowerCase().trim();
+    var raw = String(name || "").toLowerCase().trim().replace(/[^a-z0-9_-]/g, "");
     var key = raw.replace(/[-_]/g, "");
     var svgInner = _rawLucideDefs[key] || _rawLucideDefs[raw] || _rawLucideDefs["helpcircle"] || "";
     if (!svgInner) return "";
-    var size = options.size || options.width || 14;
-    var strokeWidth = options.strokeWidth || options["stroke-width"] || 2;
-    var extraClass = options.class || options.className || "";
-    var style = options.style ? "style=\"" + options.style + "\"" : "";
-    return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + size + "\" height=\"" + size + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + strokeWidth + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-" + raw + " " + extraClass + "\" " + style + ">" + svgInner + "</svg>";
+    var parsedSize = parseFloat(options.size || options.width);
+    var size = (isFinite(parsedSize) && parsedSize > 0 && parsedSize <= 512) ? parsedSize : 14;
+    var parsedStroke = parseFloat(options.strokeWidth || options["stroke-width"]);
+    var strokeWidth = (isFinite(parsedStroke) && parsedStroke > 0 && parsedStroke <= 10) ? parsedStroke : 2;
+    var extraClass = _escapeLucideAttr(options.class || options.className || "");
+    var rawStyle = options.style ? String(options.style) : "";
+    var safeStyle = (rawStyle && !/url\s*\(|expression\s*\(|javascript:|@import|behavior\s*:/i.test(rawStyle))
+        ? "style=\"" + _escapeLucideAttr(rawStyle) + "\""
+        : "";
+    return "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + size + "\" height=\"" + size + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + strokeWidth + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-" + raw + " " + extraClass + "\" " + safeStyle + ">" + svgInner + "</svg>";
 };
 
 window.lucideIcon = window.createLucideIconSvg;

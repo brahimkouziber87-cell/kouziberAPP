@@ -359,14 +359,6 @@
     ])
   );
 
-  // 6. معاينة وتصدير الفرض
-  registerLazyProxy('openExamReportModal', () =>
-    Promise.all([
-      ensureCdnLibrary('chartjs'),
-      ensureLegacyModule('/exam-report.js?v=3.9')
-    ])
-  );
-
   // تحميل استباقي صامت للمكتبات الأساسية في أوقات خمول المتصفح بعد الإقلاع (لا يحجب الإقلاع الأولي)
   win.addEventListener('load', function () {
     const scheduleIdle = win.requestIdleCallback || function (cb) { return setTimeout(cb, 3500); };

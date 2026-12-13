@@ -291,6 +291,14 @@ export default function Analysis() {
       }
     };
 
+    const handleOpenAiRemediation = (e: any) => {
+      const cls = e?.detail?.className;
+      if (cls && typeof cls === 'string') {
+        setSelectedClass(cls);
+      }
+      setActiveTab('ai_remediation');
+    };
+
     loadDb(true);
 
     window.addEventListener('analysisTabOpened', handleTabOpened);
@@ -298,6 +306,7 @@ export default function Analysis() {
     window.addEventListener('annualClassChanged', handleAnnualClassChanged as EventListener);
     window.addEventListener('globalClassSynced', handleAnnualClassChanged as EventListener);
     window.addEventListener('selectAnalysisWorkspace', handleSelectWorkspace as EventListener);
+    window.addEventListener('openAiRemediationTab', handleOpenAiRemediation as EventListener);
 
     return () => {
       window.removeEventListener('analysisTabOpened', handleTabOpened);
@@ -305,6 +314,7 @@ export default function Analysis() {
       window.removeEventListener('annualClassChanged', handleAnnualClassChanged as EventListener);
       window.removeEventListener('globalClassSynced', handleAnnualClassChanged as EventListener);
       window.removeEventListener('selectAnalysisWorkspace', handleSelectWorkspace as EventListener);
+      window.removeEventListener('openAiRemediationTab', handleOpenAiRemediation as EventListener);
     };
   }, []);
 

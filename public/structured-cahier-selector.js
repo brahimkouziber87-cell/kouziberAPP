@@ -6569,9 +6569,13 @@
         const prevHw = logs
             .filter(l => l.date && l.date < dateIso && String(l.homework || '').trim())
             .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+        const hwToggleBtn = prevHw ? `<button type="button" class="sc-today-hw-btn${prevHw.homeworkCompleted ? ' is-done' : ''}" onclick="window.StructuredCahier.toggleTodayHomeworkStatus('${escJsAttr(cls)}', '${escJsAttr(prevHw.id)}')">${prevHw.homeworkCompleted ? '✓ صُحّح' : 'تأشير التصحيح'}</button>` : '';
         const hwHtml = prevHw ? `
             <div style="white-space:pre-wrap;">${esc(prevHw.homework)}</div>
-            <div class="sc-today-muted" style="margin-top:3px;">من حصة ${esc(prevHw.date)}${prevHw.homeworkDueDate ? ` · للتسليم ${esc(prevHw.homeworkDueDate)}` : ''}${prevHw.homeworkCompleted ? ' · ✓ صُحّح' : ''}</div>
+            <div class="sc-today-hw-meta">
+                <span class="sc-today-muted">من حصة ${esc(prevHw.date)}${prevHw.homeworkDueDate ? ` · للتسليم ${esc(prevHw.homeworkDueDate)}` : ''}</span>
+                ${hwToggleBtn}
+            </div>
         ` : '<div class="sc-today-muted">لا يوجد واجب مسجل في الحصص السابقة.</div>';
 
         // 2) العناصر الموالية في الدرس الحالي (قابلة للتحديد مباشرة)
@@ -6584,12 +6588,16 @@
                 return nextItems.length >= 4;
             })));
         }
+        const allLessonsForNext = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
+        const nextOpenLesson = (!nextItems.length && lesson)
+            ? allLessonsForNext.find(l => l.id !== lesson.id && (l.axes || []).some(ax => (ax.paragraphs || []).some(p => (p.items || []).some((_, idx) => !getClassCheckRecord(cls, makeItemKey(l.id, ax.id, p.id, idx))))))
+            : null;
         const nextHtml = nextItems.length
             ? nextItems.map(n => {
                 const on = state.pendingChecks.has(n.key);
                 return `<button type="button" class="sc-today-chip${on ? ' is-on' : ''}" onclick="window.StructuredCahier.togglePendingItem('${escJsAttr(n.key)}')" aria-pressed="${on}"><b>${on ? '✓' : '+'}</b><span>${esc(n.label)}</span></button>`;
             }).join('')
-            : `<div class="sc-today-muted">${lesson ? 'اكتملت عناصر هذا الدرس. اختر الدرس الموالي من القائمة.' : 'لا توجد دروس لهذا المستوى.'}</div>`;
+            : `<div class="sc-today-muted">${lesson ? 'اكتملت عناصر هذا الدرس.' : 'لا توجد دروس لهذا المستوى.'}</div>${nextOpenLesson ? `<button type="button" class="sc-today-next-btn" onclick="window.StructuredCahier.selectNextIncompleteLesson()">الانتقال للدرس الموالي: ${esc(nextOpenLesson.title)}</button>` : ''}`;
 
         // 3) ما أُنجز في تاريخ هذه الحصة + مؤشر الوتيرة السنوية
         const allLessons = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
@@ -7785,14 +7793,24 @@
     function renderBookLessonBody(cls, lesson) {
         const caps = Array.isArray(lesson.capacities) ? lesson.capacities : [];
         return `
+            <div class="sc-book-body-actions">
+                <button type="button" class="sc-book-jump-btn" onclick="window.StructuredCahier.openLessonInSelector('${escJsAttr(lesson.id)}')">✍️ تدوين حصة من هذا الدرس</button>
+            </div>
             ${caps.length ? `<div class="sc-book-caps"><strong>القدرات المنتظرة:</strong><ul>${caps.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
             ${(lesson.axes || []).map(ax => {
                 let t = 0;
                 let d = 0;
                 (ax.paragraphs || []).forEach(p => (p.items || []).forEach((_, idx) => { t++; if (cls && getClassCheckRecord(cls, makeItemKey(lesson.id, ax.id, p.id, idx))) d++; }));
+                const canCheckAxis = Boolean(cls && t > 0 && d < t);
                 return `
                     <div class="sc-book-axis">
-                        <div class="sc-book-axis-title"><span>${esc(ax.title)}</span><small>${d}/${t}</small></div>
+                        <div class="sc-book-axis-title">
+                            <span>${esc(ax.title)}</span>
+                            <span class="sc-book-axis-meta">
+                                ${canCheckAxis ? `<button type="button" class="sc-book-axis-btn" onclick="window.StructuredCahier.toggleMatrixAxisForClass('${escJsAttr(cls)}', '${escJsAttr(lesson.id)}', '${escJsAttr(ax.id)}', true)">✓ تأشير المحور</button>` : ''}
+                                <small>${d}/${t}</small>
+                            </span>
+                        </div>
                         ${(ax.paragraphs || []).map(p => `
                             ${!p.detailed && (p.items || []).length > 1 ? `<div class="sc-book-para-title">${esc(p.title)}</div>` : ''}
                             ${(p.items || []).map((it, idx) => renderBookItemRow(cls, lesson, ax, p, it, idx)).join('')}
@@ -7811,6 +7829,10 @@
             host.style.marginTop = '12px';
             anchor.parentNode.insertBefore(host, anchor.nextSibling);
         }
+        const activeEl = document.activeElement;
+        const preserveSearchFocus = activeEl && activeEl.id === 'scBookSearchInput';
+        const caretPos = preserveSearchFocus && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+
         if (!state.bookOpen) state.bookOpen = new Set();
         const cls = document.getElementById('lessonLogClassSelect')?.value || '';
         const lessons = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
@@ -7836,7 +7858,7 @@
                         <span>الساعات: ${Math.round(hLogged * 10) / 10} من ${hPlanned} س مقررة</span>
                     </div>
                     <div class="sc-book-filters">
-                        <input type="search" value="${esc(state.bookSearch || '')}" placeholder="بحث في الدروس والعناصر" aria-label="بحث" onchange="window.StructuredCahier.setBookFilter('search', this.value)">
+                        <input id="scBookSearchInput" type="search" value="${esc(state.bookSearch || '')}" placeholder="بحث في الدروس والعناصر" aria-label="بحث" oninput="window.StructuredCahier.setBookFilter('search', this.value)">
                         <select aria-label="الأسدس" onchange="window.StructuredCahier.setBookFilter('semester', this.value)">
                             <option value="all" ${sel('all', state.bookSemester)}>الأسدسان</option><option value="s1" ${sel('s1', state.bookSemester)}>الأسدس الأول</option><option value="s2" ${sel('s2', state.bookSemester)}>الأسدس الثاني</option>
                         </select>
@@ -7867,6 +7889,15 @@
                 }).join('') : '<div class="sc-today-muted">لا توجد دروس مطابقة.</div>'}
             </div>`;
         renderDetailedMathIn(['structuredCahierBookHost']);
+        if (preserveSearchFocus) {
+            const inp = document.getElementById('scBookSearchInput');
+            if (inp) {
+                inp.focus();
+                if (caretPos !== null && typeof inp.setSelectionRange === 'function') {
+                    try { inp.setSelectionRange(caretPos, caretPos); } catch (e) {}
+                }
+            }
+        }
     }
 
     function renderTimelineView() {
@@ -8747,8 +8778,11 @@
                     schoolYear: tp.academicYear || st.schoolYear || getCurrentMoroccanSchoolYear().replace(/\s+/g, '')
                 });
             } else {
+                const safeCsvCell = (v) => (typeof window.csvSafeCell === 'function')
+                    ? window.csvSafeCell(v)
+                    : `"${(/^[=+\-@\t\r]/.test(String(v ?? '')) ? "'" + String(v ?? '') : String(v ?? '')).replace(/"/g, '""')}"`;
                 const header = 'رقم الحصة;تاريخ الإنجاز;القسم;عنوان الدرس;المحاور المنجزة;معرف مسار';
-                const rows = logs.map((l, i) => [l.sessionNum || (i + 1), l.date || '', cls, l.number || '', l.title || '', l.massarSyncCode || ''].join(';'));
+                const rows = logs.map((l, i) => [l.sessionNum || (i + 1), l.date || '', cls, l.number || '', l.title || '', l.massarSyncCode || ''].map(safeCsvCell).join(';'));
                 csvContent = '\uFEFF' + [header, ...rows].join('\r\n');
             }
 
@@ -9241,6 +9275,49 @@
             state.bookOpen = new Set(open ? lessons.map(l => l.id) : []);
             renderBookView();
         },
+
+        toggleTodayHomeworkStatus(cls, logId) {
+            if (!cls || !logId) return;
+            if (typeof window.toggleLessonLogHomeworkStatus === 'function') {
+                window.toggleLessonLogHomeworkStatus(cls, logId);
+                renderCascadingSelectorPanel();
+                return;
+            }
+            const logs = (window.db && window.db.lessonLogs && window.db.lessonLogs[cls]) || [];
+            const target = logs.find(l => l && String(l.id) === String(logId));
+            if (!target) return;
+            target.homeworkCompleted = !target.homeworkCompleted;
+            persistDbSafely();
+            renderCascadingSelectorPanel();
+        },
+
+        selectNextIncompleteLesson() {
+            const cls = document.getElementById('lessonLogClassSelect')?.value || '';
+            const lessons = getStructuredLessonsForTrack(state.levelKey, state.lang, 'lessons');
+            const cur = getActiveLesson();
+            const next = lessons.find(l => (!cur || l.id !== cur.id) && (l.axes || []).some(ax => (ax.paragraphs || []).some(p => (p.items || []).some((_, idx) => !cls || !getClassCheckRecord(cls, makeItemKey(l.id, ax.id, p.id, idx))))));
+            if (!next) return false;
+            state.part = 'lessons';
+            state.selectedLessonId = next.id;
+            state.selectedAxisId = 'all';
+            state.pendingChecks.clear();
+            renderAll();
+            return true;
+        },
+
+        openLessonInSelector(lessonId) {
+            if (!lessonId) return;
+            state.part = 'lessons';
+            state.selectedLessonId = lessonId;
+            state.selectedAxisId = 'all';
+            this.setMode('selector');
+            const host = document.getElementById('structuredCahierSelectorHost');
+            if (host && typeof host.scrollIntoView === 'function') {
+                host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        },
+        getMode() { return state.mode; },
+        getSelectedLessonId() { return state.selectedLessonId; },
 
         setMatrixLesson(lessonId) {
             state.matrixLessonId = lessonId || 'all';

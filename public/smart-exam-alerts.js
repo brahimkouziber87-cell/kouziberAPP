@@ -322,11 +322,31 @@
         `;
     }
 
+    let _lastExamHeaderOnlyTickAt = 0;
+
     /**
      * تحديث نبضات العد التنازلي التلقائي لجميع شاشات العرض كل ثانية (محسن للأداء)
      */
-    function tickExamCountdownDisplays() {
+    function tickExamCountdownDisplays(force) {
         if (typeof document !== 'undefined' && document.hidden) return;
+
+        // فحص سريع: هل توجد بطاقات عد تنازلي مرئية تعرض الثواني؟
+        const cards = typeof document !== 'undefined' ? document.querySelectorAll('.smart-exam-countdown-card') : [];
+        let hasVisibleCard = false;
+        for (let i = 0; i < cards.length; i++) {
+            if (cards[i].offsetParent !== null) {
+                hasVisibleCard = true;
+                break;
+            }
+        }
+
+        // إذا لم تكن هناك بطاقة مرئية تعرض الثواني، نكتفي بتحديث شارة الهيدر (أيام وساعات) كل 30 ثانية فقط
+        const nowTs = Date.now();
+        if (!force && !hasVisibleCard && (nowTs - _lastExamHeaderOnlyTickAt) < 30000) {
+            return;
+        }
+        _lastExamHeaderOnlyTickAt = nowTs;
+
         const nextExam = getNextUpcomingExam();
         if (!nextExam) return;
 
@@ -347,8 +367,9 @@
             }
         }
 
+        if (!hasVisibleCard) return;
+
         // 2. تحديث العدادات الحية المرئية فقط بالصفحة
-        const cards = document.querySelectorAll('.smart-exam-countdown-card');
         for (let i = 0; i < cards.length; i++) {
             const card = cards[i];
             if (card.offsetParent === null) continue;
@@ -375,9 +396,13 @@
         }
     }
 
-    // إطلاق مؤقت العد التنازلي الحي بالثواني
+    // إطلاق مؤقت العد التنازلي الحي بالثواني مع تحديث فوري عند تبديل التبويب أو عودة النافذة
     if (typeof window !== 'undefined' && !window._smartExamCountdownInterval) {
         window._smartExamCountdownInterval = setInterval(tickExamCountdownDisplays, 1000);
+        window.addEventListener('tabSwitched', () => tickExamCountdownDisplays(true));
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) tickExamCountdownDisplays(true);
+        });
     }
 
     /**

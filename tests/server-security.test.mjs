@@ -144,23 +144,23 @@ test('print and preview sheets escape imported names, notes, titles and lesson n
   }
 });
 
-test('Gmail cloud-sync auth checks token audience and blocks PIN takeover', () => {
+test('Gmail cloud-sync auth checks Google/Firebase token verification and rejects PIN-only auth', () => {
   assert.ok(serverSrc.includes('await verifyGoogleAccessTokenAudience(googleAccessToken)'), 'Google token audience (aud/azp) must be verified');
   assert.ok(serverSrc.includes("gInfo?.email_verified !== true"), 'email_verified must be explicitly true');
-  assert.ok(serverSrc.includes('vaultAlreadyClaimed && (!existingMeta || !existingMeta.pinHash'), 'PIN path must not claim an existing PIN-less account');
-  assert.ok(serverSrc.includes('cloudSyncPerEmailAttemptLimiter.recordFailure(emailLimiterKey)'), 'per-email PIN attempt limiter must record failures');
+  assert.ok(serverSrc.includes('fbVerified.emailVerified !== true'), 'Firebase ID token emailVerified must be explicitly true');
+  assert.ok(serverSrc.includes("code: 'google_auth_required'"), '/api/cloud-sync/auth must reject non-OAuth/non-Firebase requests');
 });
 
-test('Gmail cloud-sync vault: no PIN-only claim, long new PINs, daily lockout, no token in the browser', () => {
+test('Gmail cloud-sync vault: PIN-free Google/Firebase-only auth, HttpOnly session cookie, no token in browser', () => {
   const fbSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'firebase-setup.js'), 'utf8');
   const standaloneSrc = fs.readFileSync(path.join(process.cwd(), 'standalone-server.cjs'), 'utf8');
-  assert.ok(serverSrc.includes("code: 'pin_requires_google'") && serverSrc.includes('if (!isCloudSyncEmailExplicitlyAllowed(cleanEmail))'), 'a new vault must not be created from a PIN alone');
-  assert.ok(serverSrc.includes('existingMeta.pinHash && !existingMeta.pinSetVia'), 'a Google sign-in must drop a PIN set without proof of ownership');
-  assert.ok(serverSrc.includes("app.post('/api/cloud-sync/set-pin'") && serverSrc.includes("verified.authMethod !== 'google_oauth'"), 'setting a PIN must require a Google-verified session');
-  assert.ok(serverSrc.includes('CLOUD_SYNC_NEW_PIN_MIN_LENGTH = 8') && serverSrc.includes('cloudSyncPerEmailDailyLimiter.recordFailure(emailLimiterKey)'), 'new PINs need 8 characters and failures count against a daily limit');
+  assert.equal(serverSrc.includes("'/api/cloud-sync/set-pin'"), false, '/api/cloud-sync/set-pin must be permanently removed');
+  assert.equal(serverSrc.includes('gmail_passkey'), false, 'server.ts must not issue or accept gmail_passkey sessions');
+  assert.ok(serverSrc.includes("if (authMethod !== 'google_oauth') return null;"), 'verifyCloudSyncRequest must exclusively accept google_oauth sessions');
   assert.ok(!/token: sessionToken/.test(serverSrc), 'the session token must stay in the HttpOnly cookie, not the JSON body');
-  assert.ok(standaloneSrc.includes('STANDALONE_PIN_DAY_LIMITER.recordFailure(limitKey)') && standaloneSrc.includes("code: 'pin_requires_google'") && !/token: tok,/.test(standaloneSrc), 'the standalone server must apply the same vault rules');
-  assert.ok(!fbSrc.includes("localStorage.setItem('prof_gmail_vault_bearer_token'") && !fbSrc.includes("setItem('prof_gmail_sync_passkey_hint'"), 'neither the session token nor the PIN may be stored in the browser');
+  assert.equal(standaloneSrc.includes('/api/cloud-sync/set-pin'), false, 'standalone-server must remove /api/cloud-sync/set-pin');
+  assert.ok(standaloneSrc.includes("if (authMethod !== 'google_oauth') return null;") && standaloneSrc.includes("code: 'google_auth_required'") && !/token: tok,/.test(standaloneSrc), 'the standalone server must enforce Google/Firebase-only vault rules');
+  assert.ok(!fbSrc.includes("localStorage.setItem('prof_gmail_vault_bearer_token'") && !fbSrc.includes("setItem('prof_gmail_sync_passkey_hint'") && !fbSrc.includes('gmailQuickSwitchSyncPin'), 'neither tokens nor removed cloud sync PIN inputs may exist in the browser');
 });
 
 test('Firestore gmail_* slots are tied to the id derived from the caller email', () => {
@@ -178,4 +178,113 @@ test('Firestore is locked to the owner address stored in config/owner, never in 
   assert.ok(body.includes('isAppOwner()'), 'every access path must require the owner');
   assert.ok(rules.includes('documents/config/owner'), 'owner address must come from config/owner');
   assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}/i.test(rules.replace(/\/\/.*$/gm, '')), 'no email address may be written in the rules');
+  assert.ok(
+    rules.includes('resource.data.userEmail.lower() == request.auth.token.email.lower()') &&
+    rules.includes('request.resource.data.userEmail.lower() == request.auth.token.email.lower()'),
+    'Firestore userEmail comparisons must be case-insensitive to match normalized lowercase client writes'
+  );
 });
+
+test('Security & Gmail linking deep audit: proxy trust, iframe cookies, PIN-rotation revocation, iCal sanitization, standalone parity & OAuth vault sync', () => {
+  const fbSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'firebase-setup.js'), 'utf8');
+  const standaloneSrc = fs.readFileSync(path.join(process.cwd(), 'standalone-server.cjs'), 'utf8');
+  const envExample = fs.readFileSync(path.join(process.cwd(), '.env.example'), 'utf8');
+
+  // 1. Express proxy trust & expanded internal path blocking
+  assert.ok(serverSrc.includes("app.set('trust proxy', 1)"), 'server.ts must trust the first proxy hop for accurate req.ip and req.secure');
+  const reLine = serverSrc.match(/const INTERNAL_PATH_RE = (.+);/);
+  const internalRe = new Function(`return ${reLine[1]}`)();
+  for (const blocked of ['/standalone-server.cjs', '/firebase.json', '/firebase-blueprint.json', '/SECURITY.md', '/Run_App.bat']) {
+    assert.equal(internalRe.test(blocked), true, `INTERNAL_PATH_RE must block ${blocked}`);
+  }
+
+  // 2. Cross-site HTTPS iframe cookie flags & Google/Firebase-only session enforcement
+  assert.ok(serverSrc.includes("isSecure ? 'SameSite=None' : 'SameSite=Lax'") && serverSrc.includes("'Secure', 'Partitioned'"), 'HTTPS vault cookies must set SameSite=None; Secure; Partitioned');
+  assert.ok(serverSrc.includes('if (!cleanEmail || !isCloudSyncEmailAllowed(cleanEmail)) return null;'), 'verifyCloudSyncRequest must re-check CLOUD_SYNC_ALLOWED_EMAILS');
+  assert.ok(serverSrc.includes("if (authMethod !== 'google_oauth') return null;"), 'verifyCloudSyncRequest must reject non-OAuth/passkey sessions');
+  assert.ok(serverSrc.includes('resolveVaultFilePath(slotId'), 'vault file paths must be confined to CLOUD_SYNC_VAULT_DIR');
+
+  // 3. /api/cloud-sync/auth rejects requests without verified Google/Firebase token
+  assert.ok(serverSrc.includes("code: 'google_auth_required'"), 'unauthenticated vault auth attempts must emit code: google_auth_required');
+
+  // 4. iCal portfolio sync input validation & Content-Disposition filename sanitization
+  assert.ok(serverSrc.includes('app.post("/api/ical/sync-portfolio", sameOriginGuard, verifyClientAuthHeader'), 'portfolio iCal sync must respect verifyClientAuthHeader');
+  assert.ok(serverSrc.includes('const safeFileSuffix = studentId || \'all\';'), 'iCal Content-Disposition must use sanitized studentId');
+
+  // 5. standalone-server.cjs security parity
+  assert.ok(standaloneSrc.includes("secFetchSite === 'cross-site'") && standaloneSrc.includes("x-forwarded-host"), 'standalone-server must enforce Sec-Fetch-Site and X-Forwarded-Host origin checks across all cloud-sync routes');
+  assert.ok(standaloneSrc.includes("'Secure', 'Partitioned'") && standaloneSrc.includes("code: 'google_auth_required'"), 'standalone-server must support HTTPS partitioned cookies and reject PIN-only cloud-sync auth');
+  assert.ok(standaloneSrc.includes("if (authMethod !== 'google_oauth') return null;") && standaloneSrc.includes('sendJson(413'), 'standalone-server must enforce google_oauth sessions and return 413 on oversized bodies');
+
+  // 6. public/firebase-setup.js XSS escaping & unified Google OAuth -> Server Vault synchronization
+  assert.ok(fbSrc.slice(0, 2000).includes('/* escape-fallback */'), 'firebase-setup.js must define standalone escape fallback in its header');
+  assert.ok(fbSrc.includes("window.openGmailQuickSwitchModal('${window.escapeJsAttr(email)}')"), 'Drive Sync Center must JS-escape email in onclick handler');
+  assert.ok(fbSrc.includes("inp.value='${safeEmJs}'"), 'Gmail Quick Switch chips must JS-escape email in onclick handler');
+  assert.equal(fbSrc.includes('window.setServerGmailSyncPin'), false, 'firebase-setup.js must not expose removed setServerGmailSyncPin helper');
+  const oauthVaultCalls = (fbSrc.match(/await window\.authenticateServerGmailVault\('', '', \{ googleAccessToken:/g) || []).length;
+  assert.ok(oauthVaultCalls >= 4, `all 4 Google OAuth/GIS sign-in paths must await server vault auth (found ${oauthVaultCalls})`);
+
+  // 7. Environment variables documented in .env.example
+  for (const envKey of ['CLOUD_SYNC_SECRET', 'CLOUD_SYNC_ALLOWED_EMAILS', 'GOOGLE_OAUTH_CLIENT_ID', 'REQUIRE_API_AUTH']) {
+    assert.ok(envExample.includes(envKey), `.env.example must document ${envKey}`);
+  }
+});
+
+test('Deep security audit round 2: whiteboard XSS, share engine hardening, limiter bounds, sameOriginGuard, quick-lock reload persistence, and backup prototype-pollution defense', () => {
+  const shareSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'pedagogical-sharing.js'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'app.js'), 'utf8');
+  const fbSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'firebase-setup.js'), 'utf8');
+  const standaloneSrc = fs.readFileSync(path.join(process.cwd(), 'standalone-server.cjs'), 'utf8');
+
+  // 1. Stored XSS fix in pedagogical-sharing.js whiteboard imageDataUrl
+  const imgReMatch = shareSrc.match(/const SAFE_RASTER_DATA_URL_RE = (\/.*\/i);/);
+  assert.ok(imgReMatch, 'pedagogical-sharing.js must define SAFE_RASTER_DATA_URL_RE');
+  const imgRe = new Function(`return ${imgReMatch[1]}`)();
+  assert.equal(imgRe.test('data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=='), true, 'valid PNG base64 must pass');
+  assert.equal(imgRe.test('data:image/jpeg;base64,/9j/4AAQSkZJRg=='), true, 'valid JPEG base64 must pass');
+  assert.equal(imgRe.test('data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+'), false, 'SVG data URI must be rejected');
+  assert.equal(imgRe.test('data:image/png;base64,AAAA" onerror="alert(1)'), false, 'quote breakout payload must be rejected');
+  assert.ok(shareSrc.includes('SAFE_RASTER_DATA_URL_RE.test(rawImg) ? escapeHtml(rawImg) : \'\''), 'safeImg must be escaped after regex validation');
+  assert.ok(shareSrc.includes("shareHeaders['Authorization'] = `Bearer ${window.__currentFirebaseIdToken.trim()}`"), 'share creation client must attach Firebase Bearer token when present');
+
+  // 2. Server share engine hardening: 128-bit ID, salted PIN, auth middleware, bounded store, prototype guard, no raw err.message in 500s
+  assert.ok(serverSrc.includes("app.post(\"/api/share/create\", sameOriginGuard, verifyClientAuthHeader"), '/api/share/create must include verifyClientAuthHeader');
+  assert.ok(serverSrc.includes("const shareId = 'sh_' + crypto.randomBytes(16).toString('base64url');"), 'shareId must use 128-bit random entropy');
+  assert.ok(serverSrc.includes('pinSalt?: string;') && serverSrc.includes('const pinSalt = hasPin ? crypto.randomBytes(16).toString(\'hex\') : undefined;'), 'share PINs must use per-share random salt');
+  assert.ok(serverSrc.includes('function normalizeSharePin(raw: unknown)'), 'share PINs must normalize Arabic/Persian digits');
+  assert.ok(serverSrc.includes('while (sharedRecordsStore.size >= 1000)'), 'sharedRecordsStore must evict oldest entries when full');
+  assert.ok(serverSrc.includes('const qrMap: Record<string, string> = Object.create(null);') && serverSrc.includes("id === '__proto__'"), 'batch QR map must block prototype pollution keys');
+  assert.equal(serverSrc.includes('res.status(500).json({ error: "تعذر توليد رابط المشاركة المشفر: " +'), false, '/api/share/create must not expose internal error message');
+  assert.equal(serverSrc.includes('res.status(500).json({ error: "فشل توليد رمز QR: " +'), false, '/api/share/generate-qr must not expose internal error message');
+  assert.equal(serverSrc.includes('res.status(500).json({ error: "فشل توليد رموز QR للقسم: " +'), false, '/api/share/generate-qr-batch must not expose internal error message');
+
+  // 3. Limiter memory bounds & sameOriginGuard multi-hop proxy + Referer check
+  assert.ok(serverSrc.includes('const MAX_RATE_BUCKETS = 5000;') && serverSrc.includes('pruneBuckets(attempts, now);'), 'server attempt limiter must prune expired buckets and cap memory');
+  assert.ok(standaloneSrc.includes('while (attempts.size >= 5000)') && standaloneSrc.includes('prune(now);'), 'standalone attempt limiter must prune expired buckets and cap memory');
+  assert.ok(serverSrc.includes("const sourceHeader = req.get('origin') || req.get('referer');") && serverSrc.includes("rawHost.split(',')[0].trim()"), 'sameOriginGuard must check Referer fallback and split multi-hop X-Forwarded-Host');
+
+  // 4. Quick Lock Screen reload persistence in public/app.js
+  assert.ok(appSrc.includes("sessionStorage.setItem('prof_quick_lock_active', '1')"), 'lockScreenQuick must persist active lock state in sessionStorage');
+  const unlockClearCount = (appSrc.match(/sessionStorage\.removeItem\('prof_quick_lock_active'\)/g) || []).length;
+  assert.ok(unlockClearCount >= 3, `quick lock flag must be cleared on unlockScreenQuick, unlockViaGoogleReauth, and logout (found ${unlockClearCount})`);
+  assert.ok(appSrc.includes("sessionStorage.getItem('prof_quick_lock_active') === '1' && hasUnlockMethod"), 'checkAuth must restore quick lock screen after reload');
+
+  // 5. Prototype pollution defense on backup restore/import (functional test)
+  const fnStart = appSrc.indexOf('function stripDangerousJsonKeys(value, depth = 0)');
+  assert.ok(fnStart > 0, 'public/app.js must define stripDangerousJsonKeys');
+  const fnEnd = appSrc.indexOf('window.stripDangerousJsonKeys = stripDangerousJsonKeys;', fnStart);
+  const stripFn = new Function(`${appSrc.slice(fnStart, fnEnd)}; return stripDangerousJsonKeys;`)();
+  const maliciousPayload = JSON.parse('{"classes":{"1AC":[]},"__proto__":{"polluted":true},"nested":{"constructor":{"prototype":{"evil":1}},"ok":42}}');
+  const sanitized = stripFn(maliciousPayload);
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitized, '__proto__'), false, 'top-level __proto__ must be stripped');
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitized.nested, 'constructor'), false, 'nested constructor must be stripped');
+  assert.equal(({}).polluted, undefined, 'Object.prototype must not be polluted');
+  assert.equal(sanitized.nested.ok, 42, 'benign nested fields must be preserved');
+
+  // 6. firebase-setup.js slice merge guard & escaped diagnostics/comparison HTML
+  assert.ok(fbSrc.includes("const DANGEROUS_SLICE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);"), 'Firestore slice merge must block prototype pollution keys');
+  assert.ok(fbSrc.includes('${escapeSyncHtml(r.label)}') && fbSrc.includes('${escapeSyncHtml(r.detail)}'), 'diagnostics banner must escape label and detail');
+  assert.ok(fbSrc.includes("${escapeSyncHtml(localSummary ? localSummary.dateStr : 'غير محدد')}") && fbSrc.includes("${escapeSyncHtml(cloudSummary && cloudSummary.dateStr ? cloudSummary.dateStr : 'غير محدد')}"), 'Drive comparison modal must escape date strings');
+});
+
+

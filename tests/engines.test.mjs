@@ -4329,8 +4329,8 @@ test('Gmail Linking & Cloud Sync Audit Fixes: closes PIN bypass, prevents unveri
 
     // 6. Honest amber badge CSS + cache >= v4.9.9 sync across sw.js & index.html
     assert.ok(styleSrc.includes('.header-chip-drive.unverified'), 'style.css must style .header-chip-drive.unverified clearly');
-    assert.ok(/prof-digital-v(?:4\.9\.9|5\.\d+\.\d+)/.test(swSrc) && swSrc.includes('/firebase-setup.js?v=4.9.9'), 'sw.js must bump >= prof-digital-v4.9.9 & firebase-setup.js?v=4.9.9');
-    assert.ok(/prof-digital-v(?:4\.9\.9|5\.\d+\.\d+)/.test(indexSrc) && /BASE_VERSION_NUM = (?:4\.99|5\.\d+)/.test(indexSrc) && indexSrc.includes('/firebase-setup.js?v=4.9.9'), 'index.html must sync >= v4.9.9');
+    assert.ok(/prof-digital-v(?:4\.9\.9|5\.\d+\.\d+)/.test(swSrc) && /\/firebase-setup\.js\?v=(?:4\.9\.9|5\.\d+\.\d+)/.test(swSrc), 'sw.js must bump >= prof-digital-v4.9.9 & firebase-setup.js >= v4.9.9');
+    assert.ok(/prof-digital-v(?:4\.9\.9|5\.\d+\.\d+)/.test(indexSrc) && /BASE_VERSION_NUM = (?:4\.99|5\.\d+)/.test(indexSrc) && /\/firebase-setup\.js\?v=(?:4\.9\.9|5\.\d+\.\d+)/.test(indexSrc), 'index.html must sync >= v4.9.9');
 });
 
 test('StructuredCahier 12-Track BIOF Translation Zero-Leak Audit, Imported Lesson Extraction/Restoration & Cross-Tab 142-08 Parity', () => {
@@ -4613,7 +4613,7 @@ test('Deep Audit of Merged Manthoma Studio v5.0.0: Zero Phantom Axis, Preview Co
     const camSrc = fs.readFileSync(path.join(ROOT, 'public/camera-notes-scanner.js'), 'utf8');
     assert.ok(examSrc.includes("up.includes('STE') || up.includes('STM')") && examSrc.includes('coef = 7'), 'exam-report.js STE/STM fallback must use coef = 7');
     assert.ok(cssSrc.includes('body.dark-mode #handwrittenCameraScannerModal .cms-modal-shell'), 'style.css must style #handwrittenCameraScannerModal in Dark Mode');
-    assert.ok(/prof-digital-v5\.0\.\d+/.test(swSrc), 'sw.js cache version must be bumped to v5.0.x');
+    assert.ok(/prof-digital-v5\.\d+\.\d+/.test(swSrc), 'sw.js cache version must be bumped to v5.x.x');
     assert.ok(lucideSrc.includes('"filesearch"'), 'lucide-icons.js must include filesearch icon for Lesson Importer button');
     assert.equal(scSrc.includes('التعليم الأولي والرياضة') || camSrc.includes('التعليم الأولي والرياضة'), false, 'Merged modules must keep official Ministry name');
 });
@@ -4727,7 +4727,7 @@ test('Cahier de Textes Deep Pedagogical Audit, Bug Fixes & UI/UX Upgrade v5.0.1:
     assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-selector-footer-bar'), 'style.css must define Dark Mode rule for .sc-selector-footer-bar');
     assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .sc-matrix-lesson-row'), 'style.css must define Dark Mode rule for .sc-matrix-lesson-row');
     assert.ok(cssSrc.includes('body.dark-mode #lessonLogView .ll-card-summary-box'), 'style.css must define Dark Mode rule for .ll-card-summary-box');
-    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.\d+'/.test(swSrc), 'sw.js CACHE_NAME must be prof-digital-v5.0.x');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.\d+\.\d+'/.test(swSrc), 'sw.js CACHE_NAME must be prof-digital-v5.x.x');
     assert.equal(
         scSrc.includes('التعليم الأولي والرياضة') || appSrc.includes('التعليم الأولي والرياضة') || indexHtml.includes('التعليم الأولي والرياضة'),
         false,
@@ -4851,7 +4851,7 @@ test('Comprehensive All-Tabs Audit v5.0.2: Note 142-08 40/45/15 & ARTS/TECH Pari
     assert.ok(tutSrc.includes("inferredLevel = '2BAC-ARTS'") && tutSrc.includes("inferredLevel = '1BAC-ARTS'") && tutSrc.includes("inferredLevel = '1BAC-STE'"), 'tutoring-advanced must infer ARTS & 1BAC-STE tracks');
     assert.ok(appSrc.includes('المستوى الثالث: استدلال وتوليف ووضعيات مركبة (15%)'), 'app.js specification PDF table must use exact 15% Note 142-08 skill label');
     assert.ok(appSrc.includes('${escapeHtml(student.name)}') && appSrc.includes('${escapeHtml(s.name)}'), 'app.js alerts, dashboard & summons must escape student names');
-    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[2-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.2');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:0\.[2-9]|[1-9]\.\d+)'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.2');
     assert.equal(appSrc.includes('التعليم الأولي والرياضة') || indexHtml.includes('التعليم الأولي والرياضة') || remViewSrc.includes('التعليم الأولي والرياضة'), false, 'Official Ministry name must be preserved everywhere');
 });
 
@@ -4874,7 +4874,7 @@ test('Live 14-Tab QA Fixes v5.0.3: insertBefore fix, ttSync modal CSS, teacher-p
     assert.ok(appSrc.includes('_(?:hrs|hours|time|room|note)$') && appSrc.includes('structuredSlots'), 'getTodayScheduledSessionsForWeather must ignore numeric duration keys in db.timetable');
     assert.ok(appSrc.includes("badge.className = 'nav-tab-badge lesson-log-badge';") && styleSrc.includes('.nav-tab .lesson-log-badge'), 'lesson-log-badge must be absolutely positioned so tab label stays visible');
     assert.ok(voiceSrc.includes('right: 16px;') && htmlSrc.includes('id="headerDarkModeBtn"') && appSrc.includes('function toggleAppDarkMode()'), 'voice FAB clearance and Dark Mode toggle button must be wired');
-    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[3-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.3');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:0\.[3-9]|[1-9]\.\d+)'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.3');
 });
 
 test('Authenticated Gmail Cloud Sync Vault v5.0.4: PBKDF2 passkey auth, AES-256-GCM encrypted push/pull, HttpOnly session cookie, localhost OAuth guard & honest UI badges', async () => {
@@ -4887,9 +4887,9 @@ test('Authenticated Gmail Cloud Sync Vault v5.0.4: PBKDF2 passkey auth, AES-256-
     assert.ok(serverSrc.includes("app.post('/api/cloud-sync/push'") && serverSrc.includes("app.get('/api/cloud-sync/pull'") && serverSrc.includes('writeEncryptedVaultBackup'), 'server.ts must provide encrypted push and pull vault endpoints');
     assert.ok(serverSrc.includes('HttpOnly') && serverSrc.includes('prof_gmail_vault_session'), 'server.ts must set HttpOnly SameSite=Lax cookie for Gmail cloud sync sessions');
     assert.ok(fbSrc.includes('window.authenticateServerGmailVault') && fbSrc.includes('window._pushServerGmailVaultBackup') && fbSrc.includes('window._pullServerGmailVaultBackup'), 'firebase-setup.js must bridge verified Gmail vault auth, push & pull');
-    assert.ok(fbSrc.includes('gmailQuickSwitchSyncPin') && htmlSrc.includes('id="loginDriveSyncPin"'), 'Both Gmail quick-switch modal and login screen must include Sync Passkey input');
+    assert.equal(fbSrc.includes('gmailQuickSwitchSyncPin') || htmlSrc.includes('id="loginDriveSyncPin"'), false, 'Cloud Sync Secret PIN inputs must be permanently removed in favor of Firebase/Google Auth');
     assert.ok(fbSrc.includes('function isCurrentHostAuthorizedForDefaultOAuth()'), 'firebase-setup.js must detect localhost/custom hosts before firing dead default OAuth popups');
-    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[4-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.4');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:0\.[4-9]|[1-9]\.\d+)'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.4');
 });
 
 test('Full System Audit v5.0.5: Underscore & TECH/Lettres Track Parity, F4 Remediation Detection, DOM Attribute Escaping & Cloud-Sync Cache/Origin Hardening', () => {
@@ -4938,7 +4938,7 @@ test('Full System Audit v5.0.5: Underscore & TECH/Lettres Track Parity, F4 Remed
     assert.ok(alertsSrc.includes('${escapeHtml(exam.title)} (${escapeHtml(exam.startDate)})'), 'smart-exam-alerts banner must escape exam title and date');
     assert.ok(remSrc.includes('s.f4 !== null && s.f4 !== undefined && s.f4 < 9'), 'AiRemediationView must include F4 < 9 for 4-exam Sciences Maths classes');
     assert.ok(serverSrc.includes("reqPath.startsWith('/api/cloud-sync/')") && serverSrc.includes("app.get('/api/cloud-sync/pull', sameOriginGuard"), 'server.ts must enforce private no-store cache headers and sameOriginGuard on cloud-sync GET routes');
-    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.0\.[5-9]'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.5');
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:0\.[5-9]|[1-9]\.\d+)'/.test(swSrc), 'sw.js CACHE_NAME must be >= prof-digital-v5.0.5');
 });
 
 test('Selective manthoma Merge v5.0.6: Underscore ARTS/SM Parity in React Analytics, Personalized SEO/PWA Metadata & Lesson Importer Label', () => {
@@ -4955,8 +4955,8 @@ test('Selective manthoma Merge v5.0.6: Underscore ARTS/SM Parity in React Analyt
     assert.ok(trendsSrc.includes("replace(/_/g, ' ')") && trendsSrc.includes('[12]?B?ARTS?'), 'AcademicYearPerformanceTrends must handle underscore ARTS/SM class codes');
     assert.ok(compModalSrc.includes("replace(/_/g, ' ')") && compModalSrc.includes('[12]?B?ARTS?'), 'AiComparativePerformanceModal must handle underscore ARTS class codes');
     assert.ok(annualCompSrc.includes("replace(/_/g, ' ')") && annualCompSrc.includes('[12]?B?ARTS?'), 'AnnualRechartsComparison must handle underscore ARTS class codes');
-    const swVer = (swSrc.match(/const CACHE_NAME = 'prof-digital-v5\.0\.(\d+)'/) || [])[1];
-    assert.ok(swVer !== undefined && Number(swVer) >= 7, 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.7 or later');
+    const swVerMatch = swSrc.match(/const CACHE_NAME = 'prof-digital-v5\.(\d+)\.(\d+)'/);
+    assert.ok(swVerMatch && (Number(swVerMatch[1]) > 0 || Number(swVerMatch[2]) >= 7), 'sw.js CACHE_NAME must be bumped to prof-digital-v5.0.7 or later');
 });
 
 test('Smart QR Portfolio Pass & Class QR Batch Export: buildReadableStudentQrPayload & exportClassSmartQrCards run without ReferenceError and render 20-card A4 grid', async () => {

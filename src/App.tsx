@@ -158,7 +158,7 @@ export default function App() {
         </div>
       )}
 
-      {!isInstallable && isAndroid && (
+      {!isInstalled && !dismissed && !isInstallable && isAndroid && (
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-emerald-700 pl-3 pr-5 py-2.5 text-xs font-bold text-white shadow-xl border border-emerald-400/40">
           <button
             onClick={() => {
@@ -182,7 +182,7 @@ export default function App() {
         </div>
       )}
 
-      {isIOS && (
+      {!isInstalled && !dismissed && isIOS && (
         <>
           <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-white border border-gray-300 pl-3 pr-5 py-2.5 text-xs sm:text-sm font-bold text-blue-600 shadow-lg">
             <button

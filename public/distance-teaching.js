@@ -7188,7 +7188,7 @@
                             <div class="wb-3d-solid-card" data-solid="${s.id}" style="border:2px solid ${idx === 0 ? '#0284c7' : '#e2e8f0'};background:${idx === 0 ? '#f0f9ff' : '#f8fafc'};border-radius:10px;padding:9px;cursor:pointer;transition:all 0.15s ease;">
                                 <div style="font-size:1.35rem;margin-bottom:3px;">${s.icon}</div>
                                 <div style="font-size:0.76rem;font-weight:900;color:#0f172a;">${window.escapeHtml(s.name)}</div>
-                                <div style="font-size:0.64rem;color:#475569;line-height:1.4;margin-top:2px;">${s.desc}</div>
+                                <div style="font-size:0.64rem;color:#475569;line-height:1.4;margin-top:2px;">${window.escapeHtml(s.desc)}</div>
                             </div>
                         `).join('')}
                     </div>

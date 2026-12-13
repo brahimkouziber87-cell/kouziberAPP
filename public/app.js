@@ -109,12 +109,22 @@
 
         // Safe External URL Opener & In-App Toast Notification Helper (Iframe-Compatible)
         if (typeof window !== 'undefined') {
+            if (!window.csvSafeCell) {
+                window.csvSafeCell = function(val) {
+                    const str = String(val ?? '');
+                    const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+                    return `"${neutralized.replace(/"/g, '""')}"`;
+                };
+            }
+
             window.openSafeExternalUrl = function(url) {
                 if (!url || typeof url !== 'string') return null;
                 try {
-                    const parsed = new URL(url.trim(), window.location.origin);
+                    const trimmed = url.trim();
+                    const parsed = new URL(trimmed, window.location.origin);
                     const allowedProtocols = ['https:', 'http:', 'mailto:'];
-                    if (!allowedProtocols.includes(parsed.protocol)) {
+                    const isSameOriginBlob = parsed.protocol === 'blob:' && trimmed.startsWith('blob:' + window.location.origin + '/');
+                    if (!allowedProtocols.includes(parsed.protocol) && !isSameOriginBlob) {
                         console.warn('Blocked unsafe external URL protocol:', parsed.protocol);
                         return null;
                     }
@@ -590,12 +600,16 @@
         document.addEventListener('DOMContentLoaded', updateOnlineStatus);
 
         var db = null;
-        const APP_CLEAN_ZERO_RESET_KEY = 'app_zero_reset_v2026_12_05';
+        const APP_CLEAN_ZERO_RESET_KEY = 'app_zero_reset_v2026_12_13_v2';
         try {
             if (localStorage.getItem(APP_CLEAN_ZERO_RESET_KEY) !== '1') {
+                const preservedVer = localStorage.getItem('prof_digital_app_version');
+                const preservedBuild = localStorage.getItem('prof_digital_build_version');
                 localStorage.clear();
                 try { sessionStorage.clear(); } catch (_) {}
                 localStorage.setItem(APP_CLEAN_ZERO_RESET_KEY, '1');
+                if (preservedVer) localStorage.setItem('prof_digital_app_version', preservedVer);
+                if (preservedBuild) localStorage.setItem('prof_digital_build_version', preservedBuild);
                 window._needsIdbZeroReset = true;
             }
             const rawDb = localStorage.getItem('absence_massar_v8_manual');
@@ -1015,6 +1029,8 @@
         var MathPedagogicalSystemIDB = {
             dbName: 'MathPedagogicalSystemIDB',
             version: 1,
+            STORE_CHUNKS: 'db_chunks',
+            STORE_BACKUPS: 'compact_backups',
             dbInstance: null,
             MAX_SHARD_CHARS: 140000, // ~140KB لكل كائن فرعي لتجنب حظر الخيط الرئيسي (Main Thread)
 
@@ -1404,29 +1420,81 @@
                 });
             },
             clearAll() {
+                const dbNamesToDelete = [
+                    this.dbName,
+                    'AlMoumenPedagogicalDB_v1',
+                    'MathInteractiveWhiteboardDB',
+                    'SchoolLibraryLocalFiles',
+                    'AlMoumenPedagogicalEnterpriseDB',
+                    'math_whiteboard_idb'
+                ];
                 return new Promise((resolve) => {
-                    this.open().then(idb => {
-                        if (idb) {
+                    const clearMainStores = this.open().then(idb => {
+                        if (!idb) return false;
+                        return new Promise((resClear) => {
                             try {
-                                const tx = idb.transaction([this.STORE_CHUNKS, this.STORE_BACKUPS], 'readwrite');
-                                tx.objectStore(this.STORE_CHUNKS).clear();
-                                tx.objectStore(this.STORE_BACKUPS).clear();
-                                tx.oncomplete = () => resolve(true);
-                                tx.onerror = () => resolve(false);
+                                const storeNames = [];
+                                if (idb.objectStoreNames.contains(this.STORE_CHUNKS)) storeNames.push(this.STORE_CHUNKS);
+                                if (idb.objectStoreNames.contains(this.STORE_BACKUPS)) storeNames.push(this.STORE_BACKUPS);
+                                if (storeNames.length === 0) {
+                                    try { idb.close(); } catch (_) {}
+                                    this.dbInstance = null;
+                                    resClear(true);
+                                    return;
+                                }
+                                const tx = idb.transaction(storeNames, 'readwrite');
+                                storeNames.forEach((s) => tx.objectStore(s).clear());
+                                tx.oncomplete = () => {
+                                    try { idb.close(); } catch (_) {}
+                                    this.dbInstance = null;
+                                    resClear(true);
+                                };
+                                tx.onerror = () => {
+                                    try { idb.close(); } catch (_) {}
+                                    this.dbInstance = null;
+                                    resClear(false);
+                                };
                             } catch (e) {
-                                resolve(false);
+                                try { idb.close(); } catch (_) {}
+                                this.dbInstance = null;
+                                resClear(false);
                             }
-                        } else {
-                            resolve(false);
+                        });
+                    }).catch(() => false);
+
+                    clearMainStores.finally(() => {
+                        try {
+                            if (typeof indexedDB === 'undefined') {
+                                resolve(true);
+                                return;
+                            }
+                            if (typeof window !== 'undefined' && window.ResourceDB && window.ResourceDB.dbInstance) {
+                                try { window.ResourceDB.dbInstance.close(); window.ResourceDB.dbInstance = null; } catch (_) {}
+                            }
+                            const deletions = dbNamesToDelete.map((dbName) => new Promise((resDel) => {
+                                let settled = false;
+                                const done = () => {
+                                    if (!settled) {
+                                        settled = true;
+                                        resDel(true);
+                                    }
+                                };
+                                const timer = setTimeout(done, 800);
+                                try {
+                                    const req = indexedDB.deleteDatabase(dbName);
+                                    req.onsuccess = () => { clearTimeout(timer); done(); };
+                                    req.onerror = () => { clearTimeout(timer); done(); };
+                                    req.onblocked = () => { clearTimeout(timer); done(); };
+                                } catch (_) {
+                                    clearTimeout(timer);
+                                    done();
+                                }
+                            }));
+                            Promise.all(deletions).then(() => resolve(true)).catch(() => resolve(true));
+                        } catch (_) {
+                            resolve(true);
                         }
-                    }).catch(() => resolve(false));
-                    try {
-                        if (typeof indexedDB !== 'undefined') {
-                            ['AlMoumenPedagogicalEnterpriseDB', 'math_whiteboard_idb', 'SchoolLibraryLocalFiles'].forEach(dbName => {
-                                try { indexedDB.deleteDatabase(dbName); } catch (_) {}
-                            });
-                        }
-                    } catch (_) {}
+                    });
                 });
             }
         };
@@ -1436,7 +1504,9 @@
         (function autoRecoverFromIDBIfNeeded() {
             try {
                 if (window._needsIdbZeroReset) {
-                    MathPedagogicalSystemIDB.clearAll().catch(() => {});
+                    MathPedagogicalSystemIDB.clearAll().catch(() => {}).finally(() => {
+                        window._needsIdbZeroReset = false;
+                    });
                     return;
                 }
                 MathPedagogicalSystemIDB.restoreFromChunks().then(restoredDb => {
@@ -1730,8 +1800,9 @@
             });
             resetUserIdleTimer();
 
-            // تشغيل دوري كل 8 دقائق في الخلفية
+            // تشغيل دوري كل 8 دقائق في الخلفية (يتوقف تلقائياً عند إخفاء التبويب لأن visibilitychange ينفذه عند الإخفاء)
             setInterval(() => {
+                if (typeof document !== 'undefined' && document.hidden) return;
                 runWhenBrowserIdle(() => {
                     compressAndManageIndexedDB({ reason: 'periodic', silent: true });
                 });
@@ -1837,6 +1908,22 @@
             compressAndManageIndexedDB({ reason: 'beforeunload', silent: true });
         });
 
+        function stripDangerousJsonKeys(value, depth = 0) {
+            if (!value || typeof value !== 'object' || depth > 24) return value;
+            if (Array.isArray(value)) {
+                return value.map((item) => stripDangerousJsonKeys(item, depth + 1));
+            }
+            const clean = {};
+            const keys = Object.keys(value);
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+                clean[k] = stripDangerousJsonKeys(value[k], depth + 1);
+            }
+            return clean;
+        }
+        window.stripDangerousJsonKeys = stripDangerousJsonKeys;
+
         window.replaceInMemoryAndIndexedDbForRestore = async function(restoredInput) {
             window._isApplyingCloudRestore = true;
             isDBSyncPending = false;
@@ -1844,14 +1931,17 @@
                 clearTimeout(saveDBTimeout);
                 saveDBTimeout = null;
             }
-            const parsedObj = typeof restoredInput === 'string' ? JSON.parse(restoredInput) : Object.assign({}, restoredInput);
-            if (!parsedObj || typeof parsedObj !== 'object') return false;
+            const rawParsed = typeof restoredInput === 'string' ? JSON.parse(restoredInput) : restoredInput;
+            if (!rawParsed || typeof rawParsed !== 'object' || Array.isArray(rawParsed)) return false;
+            const parsedObj = stripDangerousJsonKeys(rawParsed);
 
             const prevPwd = (db && db.teacherProfile && db.teacherProfile.password) ? db.teacherProfile.password : '';
             const nowIso = new Date().toISOString();
             parsedObj._lastSavedAt = nowIso;
             parsedObj._lastSavedTimestamp = Date.now();
-            if (!parsedObj.teacherProfile) parsedObj.teacherProfile = {};
+            if (!parsedObj.teacherProfile || typeof parsedObj.teacherProfile !== 'object' || Array.isArray(parsedObj.teacherProfile)) {
+                parsedObj.teacherProfile = {};
+            }
             if (prevPwd && !parsedObj.teacherProfile.password) {
                 parsedObj.teacherProfile.password = prevPwd;
             }
@@ -1862,8 +1952,12 @@
             _recordsCacheDirty = true;
 
             const serialized = safeStringify(db);
-            localStorage.setItem('absence_massar_v8_manual', serialized);
-            localStorage.setItem('absence_massar_v8_last_saved_time', nowIso);
+            try {
+                localStorage.setItem('absence_massar_v8_manual', serialized);
+                localStorage.setItem('absence_massar_v8_last_saved_time', nowIso);
+            } catch (quotaErr) {
+                console.warn('localStorage quota exceeded during restore; relying on sharded IndexedDB:', quotaErr);
+            }
 
             if (window.MathPedagogicalSystemIDB) {
                 try { await window.MathPedagogicalSystemIDB.clearAll(); } catch (_) {}
@@ -1946,6 +2040,16 @@
             if (isUserLoggedIn || isGmailAuthed) {
                 if (loginScreen) loginScreen.style.display = 'none';
                 updateTeacherNameInHeader();
+                try {
+                    const hasUnlockMethod = !!(db && db.teacherProfile && db.teacherProfile.password) || isGmailAuthed;
+                    if (sessionStorage.getItem('prof_quick_lock_active') === '1' && hasUnlockMethod) {
+                        const quickModal = document.getElementById('quickLockScreenModal');
+                        if (quickModal) quickModal.style.display = 'flex';
+                        setTimeout(() => {
+                            if (typeof lockScreenQuick === 'function') lockScreenQuick(false);
+                        }, 0);
+                    }
+                } catch (_) {}
                 return;
             }
 
@@ -2083,6 +2187,7 @@
         function logout() {
             localStorage.removeItem('userLoggedIn');
             localStorage.removeItem('gdrive_authenticated');
+            try { sessionStorage.removeItem('prof_quick_lock_active'); } catch (_) {}
             if (typeof window.handleDriveLogoutSilently === 'function') {
                 window.handleDriveLogoutSilently();
             }
@@ -5714,11 +5819,19 @@
         window.closeHeaderMathSvgDropdown = closeHeaderMathSvgDropdown;
         window.quickCopyMathSymbol = quickCopyMathSymbol;
 
-        function updateHeaderLiveDate() {
+        var _lastHeaderLiveDateKey = '';
+        function updateHeaderLiveDate(force) {
+            if (!force && typeof document !== 'undefined' && document.hidden) return;
             const dateBadge = document.getElementById('headerLiveDateText');
             if (dateBadge) {
                 const now = getAppNow();
                 const offsetMins = getAppTimeOffsetMinutes();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${hours}:${minutes}|${offsetMins}`;
+                if (!force && minuteKey === _lastHeaderLiveDateKey) return;
+                _lastHeaderLiveDateKey = minuteKey;
+
                 const offsetH = (offsetMins / 60).toFixed(1).replace('.0', '');
                 try {
                     const weekdayStr = now.toLocaleDateString('ar-MA', { weekday: 'short' });
@@ -5726,31 +5839,25 @@
                     const monthNum = String(now.getMonth() + 1).padStart(2, '0');
                     const compactDateStr = `${weekdayStr} ${dayNum}/${monthNum}`;
                     const fullDateStr = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                    const hours = String(now.getHours()).padStart(2, '0');
-                    const minutes = String(now.getMinutes()).padStart(2, '0');
-                    const seconds = String(now.getSeconds()).padStart(2, '0');
                     dateBadge.innerHTML = `<span style="font-weight: 700;">${compactDateStr}</span> <span style="color: #93c5fd; margin: 0 2px;">•</span> <span style="font-family: monospace; font-weight: 800;">${hours}:${minutes}</span>`;
                     const badgeParent = document.getElementById('headerLiveDateBadge');
                     if (badgeParent) {
                         const syncLabel = (offsetMins === getMoroccoAutoOffsetMinutes() || offsetMins === 0)
                             ? 'متطابق مع هاتفك 100%'
                             : (offsetMins > 0 ? `مقدم +${offsetH}س` : `مؤخر ${offsetH}س`);
-                        badgeParent.title = `تاريخ وساعة اليوم الدراسي (${syncLabel}): ${fullDateStr} - ${hours}:${minutes}:${seconds} (انقر للمزامنة والضبط)`;
+                        badgeParent.title = `تاريخ وساعة اليوم الدراسي (${syncLabel}): ${fullDateStr} - ${hours}:${minutes} (انقر للمزامنة والضبط)`;
                     }
                 } catch(e) {
-                    const hours = String(now.getHours()).padStart(2, '0');
-                    const minutes = String(now.getMinutes()).padStart(2, '0');
-                    const seconds = String(now.getSeconds()).padStart(2, '0');
-                    dateBadge.textContent = `${now.toLocaleDateString('ar')} • ${hours}:${minutes}:${seconds}`;
+                    dateBadge.textContent = `${now.toLocaleDateString('ar')} • ${hours}:${minutes}`;
                 }
             }
         }
         if (window._headerLiveDateTimer) clearInterval(window._headerLiveDateTimer);
-        window._headerLiveDateTimer = setInterval(updateHeaderLiveDate, 1000);
+        window._headerLiveDateTimer = setInterval(updateHeaderLiveDate, 15000);
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) updateHeaderLiveDate();
+            if (!document.hidden) updateHeaderLiveDate(true);
         });
-        window.addEventListener('focus', updateHeaderLiveDate);
+        window.addEventListener('focus', () => updateHeaderLiveDate(true));
 
         var _appTimeModalTimer = null;
         function openAppTimeSyncModal() {
@@ -10705,24 +10812,26 @@
 
             document.querySelectorAll('.nav-tabs .nav-tab.active').forEach(el => el.classList.remove('active'));
 
-            if(document.getElementById('tabHome')) document.getElementById('tabHome').classList.toggle('active', isHome);
-            if(document.getElementById('tabAbsence')) document.getElementById('tabAbsence').classList.toggle('active', isAbsence);
-            if(document.getElementById('tabGrades')) document.getElementById('tabGrades').classList.toggle('active', isGrades);
-            if(document.getElementById('tabTimetable')) document.getElementById('tabTimetable').classList.toggle('active', isTimetable);
-            if(document.getElementById('tabReports')) document.getElementById('tabReports').classList.toggle('active', isReports);
-            if(document.getElementById('tabNotes')) document.getElementById('tabNotes').classList.toggle('active', isNotes);
-            if(document.getElementById('tabLessonLog')) document.getElementById('tabLessonLog').classList.toggle('active', isLessonLog);
-            if(document.getElementById('tabLibrary')) document.getElementById('tabLibrary').classList.toggle('active', isLibrary);
-            if(document.getElementById('tabCalendar')) document.getElementById('tabCalendar').classList.toggle('active', isCalendar);
-            if(document.getElementById('tabTutoring')) document.getElementById('tabTutoring').classList.toggle('active', isTutoring);
-            if(document.getElementById('tabAnalysis')) document.getElementById('tabAnalysis').classList.toggle('active', isAnalysis || isAnnual);
-            if(document.getElementById('tabAnnual')) document.getElementById('tabAnnual').classList.toggle('active', isAnnual || isAnalysis);
-            if(document.getElementById('tabDistanceTeaching')) document.getElementById('tabDistanceTeaching').classList.toggle('active', isDistanceTeaching);
-            if(document.getElementById('tabTeacherProfile')) document.getElementById('tabTeacherProfile').classList.toggle('active', isProfile);
-            if(document.getElementById('headerTeacherName')) document.getElementById('headerTeacherName').classList.toggle('active', isProfile);
-            if(document.getElementById('tabDashboardTab')) document.getElementById('tabDashboardTab').classList.toggle('active', isDashboard);
-            if(document.getElementById('tabDashboard')) document.getElementById('tabDashboard').classList.toggle('active', isDashboard);
-            if(document.getElementById('headerDashboardBtn')) document.getElementById('headerDashboardBtn').classList.toggle('active', isDashboard);
+            [
+                ['tabHome', isHome],
+                ['tabAbsence', isAbsence],
+                ['tabGrades', isGrades],
+                ['tabTimetable', isTimetable],
+                ['tabReports', isReports],
+                ['tabNotes', isNotes],
+                ['tabLessonLog', isLessonLog],
+                ['tabLibrary', isLibrary],
+                ['tabCalendar', isCalendar],
+                ['tabTutoring', isTutoring],
+                ['tabAnnual', isAnnual || isAnalysis],
+                ['tabDistanceTeaching', isDistanceTeaching],
+                ['tabDashboardTab', isDashboard],
+                ['tabDashboard', isDashboard]
+            ].forEach(([tabElId, active]) => {
+                const tabEl = document.getElementById(tabElId);
+                if (tabEl) tabEl.classList.toggle('active', active);
+            });
+            if (document.getElementById('headerTeacherName')) document.getElementById('headerTeacherName').classList.toggle('active', isProfile);
             revealActiveNavTab();
 
             const viewVisibilityMap = [
@@ -10910,6 +11019,9 @@
             if (tabletPane && typeof tabletPane.scrollTo === 'function') {
                 tabletPane.scrollTo({ top: 0, behavior: 'smooth' });
             }
+            try {
+                window.dispatchEvent(new CustomEvent('tabSwitched', { detail: { tab } }));
+            } catch (_) {}
         }
 
         /* --- دوال التمرير الناعم والتحكم في شريط التنقل المثبت --- */
@@ -13168,7 +13280,6 @@
         }
 
         window.onNotesClassChange = onNotesClassChange;
-        window.onNotesStudentSelectChange = onNotesStudentSelectChange;
         window.setNotesStudentFilter = setNotesStudentFilter;
         window.refreshNotesStudentDropdown = refreshNotesStudentDropdown;
         window.refreshNotesStudentFilter = refreshNotesStudentFilter;
@@ -13246,8 +13357,8 @@
                 item.innerHTML = `
                     <span style="font-weight: 600; font-size: 0.9rem; color: #1e293b;">${window.escapeHtml(cls)}</span>
                     <div style="display: flex; gap: 4px;">
-                        <button type="button" onclick="moveClassManualOrder(${index}, -1)" ${index === 0 ? 'disabled style="opacity: 0.5"' : ''} style="background: none; border: none; cursor: pointer; color: #64748b; padding: 4px;">${lucideIcon('arrow-up', {size: 14})}</button>
-                        <button type="button" onclick="moveClassManualOrder(${index}, 1)" ${index === classes.length - 1 ? 'disabled style="opacity: 0.5"' : ''} style="background: none; border: none; cursor: pointer; color: #64748b; padding: 4px;">${lucideIcon('arrow-down', {size: 14})}</button>
+                        <button type="button" onclick="moveClassManualOrder(${index}, -1)" ${index === 0 ? 'disabled' : ''} style="background: none; border: none; cursor: ${index === 0 ? 'not-allowed' : 'pointer'}; color: #64748b; padding: 4px;${index === 0 ? ' opacity: 0.45;' : ''}">${lucideIcon('arrow-up', {size: 14})}</button>
+                        <button type="button" onclick="moveClassManualOrder(${index}, 1)" ${index === classes.length - 1 ? 'disabled' : ''} style="background: none; border: none; cursor: ${index === classes.length - 1 ? 'not-allowed' : 'pointer'}; color: #64748b; padding: 4px;${index === classes.length - 1 ? ' opacity: 0.45;' : ''}">${lucideIcon('arrow-down', {size: 14})}</button>
                     </div>
                 `;
                 container.appendChild(item);
@@ -13376,7 +13487,7 @@
             });
 
             // 7. Academic Evolution & Impact & Upcoming Timeline
-            const evolSelect = document.getElementById('academicEvolutionClassSelect');
+            const evolSelect = document.getElementById('dashEvolutionClassFilter') || document.getElementById('academicEvolutionClassSelect');
             if (evolSelect) {
                 const prev = evolSelect.value;
                 evolSelect.innerHTML = '<option value="all">جميع الأقسام (نظرة شاملة)</option>';
@@ -13390,7 +13501,7 @@
                 else if (activeClass && sorted.includes(activeClass)) evolSelect.value = activeClass;
             }
 
-            const impactSelect = document.getElementById('impactClassFilter');
+            const impactSelect = document.getElementById('selImpactClass') || document.getElementById('impactClassFilter');
             if (impactSelect) {
                 const prev = impactSelect.value;
                 impactSelect.innerHTML = '<option value="all">جميع الأقسام (تحليل شامل للأثر)</option>';
@@ -17863,16 +17974,8 @@
             return false;
         }
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-        window.escapeHtml = escapeHtml;
+        // استخدام دالة التهريب الموحدة المعرفة في أعلى الملف (إزالة التكرار)
+        const escapeHtml = window.escapeHtml;
 
         function escapeRegex(string) {
             return String(string).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -20060,7 +20163,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                             <td style="width: 175px; white-space: nowrap;">
                                 <div style="display:flex; gap:5px; justify-content:center; flex-wrap:nowrap;">
                                     <button type="button" onclick="jumpToStudentNotes('${safeCls}', '${safeStdId}')" style="background: #0ea5e9; color: white; border: none; font-size: 0.72rem; padding: 4px 8px; margin: 0; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight:700; white-space:nowrap;" title="متابعة وملاحظات التلميذ">${lucideIcon('file-edit', {size: 11})} متابعة</button>
-                                    <button type="button" onclick="if(typeof openStudentDigitalPortfolio==='function'){openStudentDigitalPortfolio('${safeCls}', '${safeStdId}'); setTimeout(function(){if(typeof switchPortfolioModalTab==='function') switchPortfolioModalTab('qrpass');}, 120);}" style="background: #1e3a8a; color: #fde68a; border: 1px solid #f59e0b; font-size: 0.72rem; padding: 4px 8px; margin: 0; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight:700; white-space:nowrap;" title="بطاقة التتبع الفردي الذكية (QR Pass)">🪪 بطاقة QR</button>
+                                    <button type="button" onclick="if(typeof openStudentDigitalPortfolio==='function'){openStudentDigitalPortfolio('${safeCls}', '${safeStdId}'); setTimeout(function(){if(typeof switchPortfolioTab==='function') switchPortfolioTab('qrpass');}, 120);}" style="background: #1e3a8a; color: #fde68a; border: 1px solid #f59e0b; font-size: 0.72rem; padding: 4px 8px; margin: 0; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-weight:700; white-space:nowrap;" title="بطاقة التتبع الفردي الذكية (QR Pass)">🪪 بطاقة QR</button>
                                 </div>
                             </td>
                         </tr>
@@ -22056,21 +22159,10 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
         window.openStudentHeatmapMonthDayModal = openStudentHeatmapMonthDayModal;
 
         function safeOpenExternalLink(url) {
-            if (!url) return;
-            try {
-                const a = document.createElement('a');
-                a.href = url;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
-                    if (a.parentNode) a.parentNode.removeChild(a);
-                }, 350);
-            } catch (e) {
-                // Fallback
-                window.location.href = url;
+            if (typeof window.openSafeExternalUrl === 'function') {
+                return window.openSafeExternalUrl(url);
             }
+            return null;
         }
         window.safeOpenExternalLink = safeOpenExternalLink;
 
@@ -31224,7 +31316,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 XLSX.utils.book_append_sheet(wb, ws, "لوائح التلاميذ");
                 XLSX.writeFile(wb, `students_list_${formatLocalDate()}.xlsx`);
             } else {
-                let csvContent = "\uFEFF" + rows.map(e => e.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(",")).join("\n");
+                let csvContent = "\uFEFF" + rows.map(e => e.map(cell => window.csvSafeCell(cell || '')).join(",")).join("\n");
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
@@ -31244,11 +31336,12 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed || (typeof parsed !== 'object')) {
+                    const rawParsed = JSON.parse(e.target.result);
+                    if (!rawParsed || typeof rawParsed !== 'object' || Array.isArray(rawParsed)) {
                         window.notifySafeToast("ملف غير صالح: لا يحتوي على بيانات منسقة.");
                         return;
                     }
+                    const parsed = stripDangerousJsonKeys(rawParsed);
 
                     pendingImportDb = parsed;
 
@@ -31315,7 +31408,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
         }
 
         var _isImportExecuting = false;
-        function executePendingImport() {
+        async function executePendingImport() {
             if (_isImportExecuting) return;
             if (!pendingImportDb) {
                 window.notifySafeToast("لا توجد بيانات استيراد جاهزة.");
@@ -31327,22 +31420,36 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 // Take safety snapshot first
                 const currentLocal = safeStringify(db);
                 if (currentLocal && currentLocal !== '{}') {
-                    localStorage.setItem('absence_massar_v8_pre_restore_backup', currentLocal);
+                    try {
+                        localStorage.setItem('absence_massar_v8_pre_restore_backup', currentLocal);
+                    } catch (_) {}
                 }
 
-                if (pendingImportDb.exportType === 'classes_only') {
+                const sanitizedImport = stripDangerousJsonKeys(pendingImportDb);
+                if (sanitizedImport.exportType === 'classes_only') {
                     if (!db.classes) db.classes = {};
-                    Object.assign(db.classes, pendingImportDb.classes || {});
-                    if (pendingImportDb.teacher) db.teacher = pendingImportDb.teacher;
-                    if (pendingImportDb.academicYear) db.academicYear = pendingImportDb.academicYear;
-                    saveDB();
+                    if (sanitizedImport.classes && typeof sanitizedImport.classes === 'object' && !Array.isArray(sanitizedImport.classes)) {
+                        Object.assign(db.classes, sanitizedImport.classes);
+                    }
+                    if (sanitizedImport.teacher) db.teacher = sanitizedImport.teacher;
+                    if (sanitizedImport.academicYear) db.academicYear = sanitizedImport.academicYear;
+                    window.db = db;
+                    performDBSave();
+                    if (window.MathPedagogicalSystemIDB && typeof window.MathPedagogicalSystemIDB.saveShardedBackup === 'function') {
+                        try {
+                            await window.MathPedagogicalSystemIDB.saveShardedBackup(db, {
+                                reason: 'classes_import',
+                                createSnapshotShards: true
+                            });
+                        } catch (_) {}
+                    }
                     window.notifySafeToast("تم استيراد الأقسام والتلاميذ بنجاح دون المساس بسجلات الغياب السابقة!");
                 } else {
-                    db = pendingImportDb;
-                    saveDB();
+                    await window.replaceInMemoryAndIndexedDbForRestore(sanitizedImport);
                     window.notifySafeToast("تمت استعادة البيانات بنجاح! تم أخذ نقطة أمان احتياطية للتراجع إذا لزم الأمر.");
                 }
 
+                try { localStorage.setItem(APP_CLEAN_ZERO_RESET_KEY, '1'); } catch (_) {}
                 closeImportPreviewModal();
                 location.reload();
             } catch(err) {
@@ -31361,10 +31468,9 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
 
             if (await window.showConfirmDialog("هل أنت متأكد من رغبتك في التراجع واسترجاع نقطة الأمان السابقة؟ سيتم استبدال البيانات الحالية بالنسخة المحفوظة قبل الاستيراد الأخير.")) {
                 try {
-                    const parsed = JSON.parse(backupStr);
-                    if (parsed && typeof parsed === 'object') {
-                        db = parsed;
-                        saveDB();
+                    const rawParsed = JSON.parse(backupStr);
+                    if (rawParsed && typeof rawParsed === 'object' && !Array.isArray(rawParsed)) {
+                        await window.replaceInMemoryAndIndexedDbForRestore(rawParsed);
                         window.notifySafeToast("تم التراجع واستعادة النسخة الاحتياطية السابقة بنجاح!");
                         location.reload();
                     }
@@ -31473,6 +31579,15 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             }
 
             try {
+                // Prevent beforeunload / debounced auto-save from re-writing stale data while wiping
+                window._isApplyingCloudRestore = true;
+                window._isWipingApp = true;
+                isDBSyncPending = false;
+                if (saveDBTimeout) {
+                    clearTimeout(saveDBTimeout);
+                    saveDBTimeout = null;
+                }
+
                 // 1. Delete cloud backups if available
                 if (window.deleteCloudBackup) {
                     try {
@@ -31482,18 +31597,23 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     }
                 }
 
-                // 2. Remove localStorage items and clear IndexedDB
-                localStorage.removeItem('absence_massar_v8_manual');
-                localStorage.removeItem('app_whatsapp_auto_reminder');
-                localStorage.removeItem('tutoring_whatsapp_parent_msg');
-                localStorage.removeItem('tutoring_whatsapp_session_msg');
+                // 1b. Disconnect server cloud vault session cookie & modular Firebase Auth session so old remote data is not re-pulled
+                if (typeof window.handleDriveLogoutSilently === 'function') {
+                    try { await window.handleDriveLogoutSilently(); } catch (_) {}
+                } else {
+                    try { await fetch('/api/cloud-sync/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
+                }
 
+                // 2. Remove localStorage, sessionStorage, and clear ALL IndexedDB databases
                 try {
                     localStorage.clear();
-                    localStorage.setItem('app_zero_reset_v2026_11_21', '1');
+                    localStorage.setItem(APP_CLEAN_ZERO_RESET_KEY, '1');
                 } catch(e) {
                     console.warn("localStorage.clear() error:", e);
                 }
+                try {
+                    sessionStorage.clear();
+                } catch (_) {}
 
                 if (window.MathPedagogicalSystemIDB && typeof window.MathPedagogicalSystemIDB.clearAll === 'function') {
                     try {
@@ -31538,7 +31658,8 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
             } catch (err) {
                 console.error("Error during app wipe:", err);
                 window.notifySafeToast("حدث خطأ أثناء مسح البيانات، سيتم محاولة إعادة ضبط التخزين المحلي والتحميل من جديد.");
-                try { localStorage.clear(); } catch(e){}
+                try { localStorage.clear(); localStorage.setItem(APP_CLEAN_ZERO_RESET_KEY, '1'); } catch(e){}
+                try { sessionStorage.clear(); } catch(e){}
                 window.location.reload();
             }
         }
@@ -31550,6 +31671,13 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 const ok2 = await window.showConfirmDialog("هل أنت متأكد تماماً؟ سيتم مسح البيانات المحلية والنسخ الاحتياطية السحابية بالكامل للبدء النظيف.", { title: 'تأكيد نهائي للمسح الشامل', confirmText: 'مسح شامل الآن', cancelText: 'تراجع', danger: true });
                 if (!ok2) return;
             }
+            window._isApplyingCloudRestore = true;
+            window._isWipingApp = true;
+            isDBSyncPending = false;
+            if (saveDBTimeout) {
+                clearTimeout(saveDBTimeout);
+                saveDBTimeout = null;
+            }
             if (window.deleteCloudBackup) {
                 try {
                     await window.deleteCloudBackup(true);
@@ -31557,11 +31685,16 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                     console.warn("Could not delete cloud backup on clearAllData", e);
                 }
             }
-            localStorage.removeItem('absence_massar_v8_manual');
+            if (typeof window.handleDriveLogoutSilently === 'function') {
+                try { await window.handleDriveLogoutSilently(); } catch (_) {}
+            } else {
+                try { await fetch('/api/cloud-sync/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
+            }
             try {
                 localStorage.clear();
-                localStorage.setItem('app_zero_reset_v2026_11_21', '1');
+                localStorage.setItem(APP_CLEAN_ZERO_RESET_KEY, '1');
             } catch(e){}
+            try { sessionStorage.clear(); } catch(e){}
             if (window.MathPedagogicalSystemIDB && typeof window.MathPedagogicalSystemIDB.clearAll === 'function') {
                 try { await window.MathPedagogicalSystemIDB.clearAll(); } catch (e) {}
             }
@@ -39993,6 +40126,11 @@ window.isPresentationMode = isPresentationMode;
                         </div>
                     </details>` : '')}
 
+                    ${log.classExercises ? `
+                    <div class="ll-card-exercises-box" style="font-size: 0.84rem; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 7px 12px; margin-bottom: 8px;">
+                        <strong>📐 التمارين المنجزة في القسم:</strong> ${(window.renderMathInText ? window.renderMathInText(cleanPedagogicalLogText(log.classExercises)) : escapeHtml(cleanPedagogicalLogText(log.classExercises)))}
+                    </div>` : ''}
+
                     <!-- Homework / Observations if any -->
                     ${(log.homework || log.notes) ? `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 8px;">
@@ -40064,7 +40202,7 @@ window.isPresentationMode = isPresentationMode;
                                             <div style="font-weight:800;">${escapeHtml(log.number || log.title || '-')}</div>
                                             ${axesTxt ? `<div style="font-size:0.73rem; color:#475569; margin-top:2px;">${escapeHtml(axesTxt)}</div>` : ''}
                                         </td>
-                                        <td style="white-space:pre-wrap; font-size:0.76rem;">${escapeHtml(cleanPedagogicalLogText(log.summary || '-'))}</td>
+                                        <td style="white-space:pre-wrap; font-size:0.76rem;">${escapeHtml(cleanPedagogicalLogText(log.summary || '-'))}${log.classExercises ? `<div style="margin-top:4px; color:#166534; font-weight:700;">📐 تمارين القسم: ${escapeHtml(cleanPedagogicalLogText(log.classExercises))}</div>` : ''}</td>
                                         <td>
                                             ${log.homework ? `
                                                 <div style="font-size:0.75rem;">${escapeHtml(log.homework)}</div>
@@ -40083,6 +40221,9 @@ window.isPresentationMode = isPresentationMode;
                     </table>
                 `;
                 container.appendChild(wrap);
+                if (window.renderMathInContainer) {
+                    try { window.renderMathInContainer(container); } catch (e) {}
+                }
                 if (window.renderLucide) window.renderLucide();
                 if (typeof renderAxisContinuityBar === 'function') renderAxisContinuityBar(className, lessonFilter);
                 if (typeof renderLessonResourcesSidebar === 'function') renderLessonResourcesSidebar();
@@ -40253,6 +40394,7 @@ window.isPresentationMode = isPresentationMode;
             if (calendarExamBox) calendarExamBox.style.display = 'none';
             if (typeof renderLessonResourcesSidebar === 'function') renderLessonResourcesSidebar();
             if (typeof window.updateLessonLogSmartLegalCard === 'function') window.updateLessonLogSmartLegalCard();
+            if (window.CahierManualTools && typeof window.CahierManualTools.updateLivePreview === 'function') window.CahierManualTools.updateLivePreview();
         }
 
         function cancelEditLessonLog() {
@@ -40808,9 +40950,12 @@ window.isPresentationMode = isPresentationMode;
             const findOfficialLesson = (titleStr) => {
                 if (!titleStr || officialLessons.length === 0) return null;
                 const normTarget = normalizeLessonTitle(titleStr);
+                if (!normTarget) return null;
                 return officialLessons.find(ol => {
-                    const normOl = normalizeLessonTitle(ol.title || '');
-                    return normOl && normTarget && (normOl === normTarget || normOl.includes(normTarget) || normTarget.includes(normOl));
+                    return [ol.title, ol.arabicTitle, ol.frenchTitle].some(cand => {
+                        const normOl = normalizeLessonTitle(cand || '');
+                        return normOl && (normOl === normTarget || normOl.includes(normTarget) || normTarget.includes(normOl));
+                    });
                 }) || null;
             };
 
@@ -40937,12 +41082,13 @@ window.isPresentationMode = isPresentationMode;
                 .reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
             const evalAndSupportLoggedHours = Math.max(0, +(completedHours - lessonOnlyHours).toFixed(1));
 
-            // Match each official curriculum lesson against logged sessions
+            // Match each official curriculum lesson against logged sessions (including BIOF French titles and structuredLessonId)
             const lessonAuditRows = targetLessons.map((ol, idx) => {
-                const normOl = normalizeLessonTitle(ol.title || '');
+                const candidateNorms = [ol.title, ol.arabicTitle, ol.frenchTitle].map(t => normalizeLessonTitle(t || '')).filter(Boolean);
                 const matched = safeLogs.filter(l => {
+                    if (l && l.structuredLessonId && ol.id && String(l.structuredLessonId) === String(ol.id)) return true;
                     const normLog = normalizeLessonTitle(cleanPedagogicalLogText(l?.number || l?.title || '', true));
-                    return normOl && normLog && (normOl === normLog || normOl.includes(normLog) || normLog.includes(normOl));
+                    return Boolean(normLog) && candidateNorms.some(normOl => normOl === normLog || normOl.includes(normLog) || normLog.includes(normOl));
                 });
                 const loggedH = matched.reduce((acc, l) => acc + parseLessonLogDurationHours(l, className), 0);
                 const plannedH = Number(ol.hours || ol.plannedHours) || 6;
@@ -41831,6 +41977,13 @@ window.isPresentationMode = isPresentationMode;
             updateCahierEstimatedPagesBadge(format, targetClasses.length, optCover || format === 'inspection_dossier');
             if (window.renderMathInContainer) {
                 try { window.renderMathInContainer(container); } catch (e) {}
+            }
+            if (container.textContent.includes('$') && !window.katex && typeof window.ensureKatexLoaded === 'function') {
+                window.ensureKatexLoaded().then(() => {
+                    if (window.renderMathInContainer) {
+                        try { window.renderMathInContainer(container); } catch (e) {}
+                    }
+                }).catch(() => {});
             }
         }
 
@@ -44207,6 +44360,9 @@ window.isPresentationMode = isPresentationMode;
             const finalHomework = (inputHomework !== undefined && inputHomework !== null && inputHomework !== '') ? inputHomework : (sourceLog.homework || '');
             const finalNotes = (inputNotes !== undefined && inputNotes !== null && inputNotes !== '') ? inputNotes : (sourceLog.notes || '');
 
+            const sourceAxes = (sourceLog && Array.isArray(sourceLog.axes) && sourceLog.axes.length > 0)
+                ? JSON.parse(JSON.stringify(sourceLog.axes))
+                : [];
             const newSession = {
                 id: (Date.now() + 5).toString(),
                 date: nextDate,
@@ -44216,7 +44372,9 @@ window.isPresentationMode = isPresentationMode;
                 sessionType: formSessionType,
                 number: newNum,
                 title,
+                axes: sourceAxes,
                 summary,
+                classExercises: sourceLog.classExercises || '',
                 homework: finalHomework,
                 notes: finalNotes
             };
@@ -45166,33 +45324,49 @@ ${log.notes || 'سير الحصة عادي'}
 </body>
 </html>`;
 
-            try {
-                const doc = iframe.contentWindow.document;
-                doc.open();
-                doc.write(docHtml);
-                doc.close();
-                const triggerIframePrint = () => {
-                    try {
-                        const iWin = iframe.contentWindow;
-                        iWin.focus();
-                        iWin.print();
-                    } catch (err) {
-                        console.warn('Iframe print error:', err);
-                        window.print();
-                    }
-                };
-                const fontsPromise = (doc.fonts && doc.fonts.ready)
-                    ? Promise.race([doc.fonts.ready, new Promise(r => setTimeout(r, 450))])
-                    : new Promise(r => setTimeout(r, 250));
-                Promise.resolve(fontsPromise).then(() => {
-                    const rAF = iframe.contentWindow && iframe.contentWindow.requestAnimationFrame
-                        ? iframe.contentWindow.requestAnimationFrame.bind(iframe.contentWindow)
-                        : (cb => setTimeout(cb, 16));
-                    rAF(() => rAF(() => setTimeout(triggerIframePrint, 60)));
-                });
-            } catch (e) {
-                console.error('Print direct error:', e);
-                window.print();
+            const writeAndPrint = (finalHtml) => {
+                try {
+                    const doc = iframe.contentWindow.document;
+                    doc.open();
+                    doc.write(finalHtml);
+                    doc.close();
+                    const triggerIframePrint = () => {
+                        try {
+                            const iWin = iframe.contentWindow;
+                            iWin.focus();
+                            iWin.print();
+                        } catch (err) {
+                            console.warn('Iframe print error:', err);
+                            window.print();
+                        }
+                    };
+                    const fontsPromise = (doc.fonts && doc.fonts.ready)
+                        ? Promise.race([doc.fonts.ready, new Promise(r => setTimeout(r, 450))])
+                        : new Promise(r => setTimeout(r, 250));
+                    Promise.resolve(fontsPromise).then(() => {
+                        const rAF = iframe.contentWindow && iframe.contentWindow.requestAnimationFrame
+                            ? iframe.contentWindow.requestAnimationFrame.bind(iframe.contentWindow)
+                            : (cb => setTimeout(cb, 16));
+                        rAF(() => rAF(() => setTimeout(triggerIframePrint, 60)));
+                    });
+                } catch (e) {
+                    console.error('Print direct error:', e);
+                    window.print();
+                }
+            };
+
+            const renderPrintMath = window.StructuredCahier && typeof window.StructuredCahier.renderTexInPrintHtml === 'function'
+                ? window.StructuredCahier.renderTexInPrintHtml
+                : null;
+            const hasRawMath = renderPrintMath && /\$[^$\n]+\$/.test(htmlContent);
+            if (hasRawMath && window.katex && typeof window.katex.renderToString === 'function') {
+                writeAndPrint(renderPrintMath(docHtml, window.katex));
+            } else if (hasRawMath && typeof window.ensureKatexLoaded === 'function') {
+                Promise.resolve(window.ensureKatexLoaded())
+                    .then(kx => writeAndPrint(renderPrintMath(docHtml, (kx && kx.renderToString) ? kx : window.katex)))
+                    .catch(() => writeAndPrint(docHtml));
+            } else {
+                writeAndPrint(docHtml);
             }
         }
         window.printDocumentDirectly = printDocumentDirectly;
@@ -45431,6 +45605,18 @@ ${log.notes || 'سير الحصة عادي'}
             document.body.classList.add('printing-custom-preview');
             const sheetEl = document.getElementById('customReportPrintableSheet');
             updateSheetDimensions(sheetEl, currentOrientation, currentPageSize);
+            if (sheetEl && sheetEl.textContent.includes('$')) {
+                if (window.renderMathInContainer) {
+                    try { window.renderMathInContainer(sheetEl); } catch (e) {}
+                }
+                if (!window.katex && typeof window.ensureKatexLoaded === 'function') {
+                    window.ensureKatexLoaded().then(() => {
+                        if (window.renderMathInContainer) {
+                            try { window.renderMathInContainer(sheetEl); } catch (e) {}
+                        }
+                    }).catch(() => {});
+                }
+            }
 
             const applyLivePreviewMargins = (persistSettings) => {
                 const resolved = resolveCurrentPreviewMargins();
@@ -49670,7 +49856,7 @@ ${log.notes || 'سير الحصة عادي'}
                 const llView = document.getElementById('lessonLogView');
                 if (!llView || llView.style.display === 'none') return;
                 if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
-                    const modeMap = { '1': 'selector', '2': 'matrix', '3': 'timeline', '4': 'inspection' };
+                    const modeMap = { '1': 'selector', '2': 'matrix', '3': 'timeline', '4': 'inspection', '5': 'book' };
                     if (modeMap[ev.key] && window.StructuredCahier && typeof window.StructuredCahier.setMode === 'function') {
                         ev.preventDefault();
                         window.StructuredCahier.setMode(modeMap[ev.key]);
@@ -49698,7 +49884,6 @@ ${log.notes || 'سير الحصة عادي'}
         window.renderCalendarExamSuggestions = renderCalendarExamSuggestions;
         window.linkCalendarExamToLessonLog = linkCalendarExamToLessonLog;
         window.unlinkCalendarExamEvent = unlinkCalendarExamEvent;
-        window.printSingleSessionSlip = printSingleSessionSlip;
         window.openCahierDeTextesPdfModal = openCahierDeTextesPdfModal;
         window.closeCahierDeTextesPdfModal = closeCahierDeTextesPdfModal;
         window.onCahierPdfScopeChanged = onCahierPdfScopeChanged;
@@ -49771,7 +49956,6 @@ ${log.notes || 'سير الحصة عادي'}
         window.openPedagogicalLibraryPickerForSavedParagraph = openPedagogicalLibraryPickerForSavedParagraph;
         window.previewCurrentParagraphResource = previewCurrentParagraphResource;
         window.cleanLessonLogDuplicates = cleanLessonLogDuplicates;
-        window.copyCahierDeTextesSummaryText = copyCahierDeTextesSummaryText;
 
         // Lesson Axes Reordering Across Sessions
         window.openReorderLessonAxesModal = openReorderLessonAxesModal;
@@ -50465,7 +50649,6 @@ ${log.notes || 'سير الحصة عادي'}
         window.renderUniversalPdfContent = renderUniversalPdfContent;
         window.downloadUniversalPdf = downloadUniversalPdf;
         window.printUniversalDoc = printUniversalDoc;
-        window.copyUniversalDocText = copyUniversalDocText;
 
         window.setUniversalPdfMarginPreset = setUniversalPdfMarginPreset;
         window.onUniversalPdfPageRangeTypeChanged = onUniversalPdfPageRangeTypeChanged;
@@ -57282,8 +57465,8 @@ ${log.notes || 'سير الحصة عادي'}
                 }
             } else {
                 // Fallback to CSV
-                const header = Object.keys(exportData[0]).join(',');
-                const rows = exportData.map(r => Object.values(r).map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+                const header = Object.keys(exportData[0]).map(k => window.csvSafeCell(k)).join(',');
+                const rows = exportData.map(r => Object.values(r).map(v => window.csvSafeCell(v)).join(','));
                 const csvContent = '\uFEFF' + [header, ...rows].join('\n');
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
@@ -59587,6 +59770,7 @@ ${log.notes || 'سير الحصة عادي'}
             if (errEl) errEl.style.display = 'none';
             const inp = document.getElementById('quickUnlockPasswordInput');
             if (inp) inp.value = '';
+            try { sessionStorage.setItem('prof_quick_lock_active', '1'); } catch (_) {}
             modal.style.display = 'flex';
             setTimeout(() => { if (inp) inp.focus(); }, 80);
         }
@@ -59613,6 +59797,7 @@ ${log.notes || 'سير الحصة عادي'}
             if (matched || !stored) {
                 _quickUnlockAttempts.count = 0;
                 _quickUnlockAttempts.lockedUntil = 0;
+                try { sessionStorage.removeItem('prof_quick_lock_active'); } catch (_) {}
                 if (stored && !String(stored).startsWith('pbkdf2$') && entered) {
                     try {
                         db.teacherProfile.password = await hashTeacherPasswordSecure(entered);
@@ -59690,6 +59875,7 @@ ${log.notes || 'سير الحصة عادي'}
 
                 _quickUnlockAttempts.count = 0;
                 _quickUnlockAttempts.lockedUntil = 0;
+                try { sessionStorage.removeItem('prof_quick_lock_active'); } catch (_) {}
                 if (modal) modal.style.display = 'none';
                 if (errEl) errEl.style.display = 'none';
                 if (typeof showNotification === 'function') {

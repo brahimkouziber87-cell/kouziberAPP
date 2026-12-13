@@ -264,9 +264,12 @@ function buildAppMenu() {
 ipcMain.handle('save-backup-file', async (_event, { data, defaultFilename }) => {
     if (!mainWindow) return { success: false, error: 'No active window' };
 
+    const safeDefaultName = defaultFilename
+        ? path.basename(String(defaultFilename)).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 140)
+        : '';
     const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
         title: 'حفظ نسخة احتياطية لقاعدة البيانات',
-        defaultPath: defaultFilename || `نسخة_احتياطية_منظومة_الرياضيات_${new Date().toISOString().slice(0, 10)}.json`,
+        defaultPath: safeDefaultName || `نسخة_احتياطية_منظومة_الرياضيات_${new Date().toISOString().slice(0, 10)}.json`,
         filters: [
             { name: 'JSON Backup Files', extensions: ['json'] },
             { name: 'All Files', extensions: ['*'] }

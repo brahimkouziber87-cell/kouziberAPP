@@ -374,8 +374,8 @@
             return;
         }
 
-        const dateFrom = customOptions.dateFrom || document.getElementById('absenceFilterDateFrom')?.value || '';
-        const dateTo = customOptions.dateTo || document.getElementById('absenceFilterDateTo')?.value || '';
+        const dateFrom = customOptions.dateFrom || document.getElementById('reportDateFrom')?.value || document.getElementById('absenceFilterDateFrom')?.value || '';
+        const dateTo = customOptions.dateTo || document.getElementById('reportDateTo')?.value || document.getElementById('absenceFilterDateTo')?.value || '';
 
         const pYear = (db.teacherProfile && db.teacherProfile.academicYear) || '2026/2027';
         const pSchool = (db.teacherProfile && db.teacherProfile.school) || 'الثانوية التأهيلية';
