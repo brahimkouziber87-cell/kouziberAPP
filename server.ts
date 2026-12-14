@@ -76,8 +76,8 @@ function parseAiJson<T = any>(raw: unknown): T | null {
 
 const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
-  // Allow AI Studio preview embedding while blocking arbitrary third-party clickjacking.
-  'Content-Security-Policy': "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com https://*.google.com",
+  // Allow AI Studio preview embedding only; any other site (other google.com pages included) may not frame the app.
+  'Content-Security-Policy': "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com",
   // Required so Google Identity & Firebase Auth cross-origin flows receive the app origin referrer.
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), camera=(self), microphone=(self)',
@@ -284,7 +284,11 @@ function loadShareSecret(): { secret: string; source: 'env' | 'file' | 'ephemera
 
 async function startServer() {
   const app = express();
-  app.set('trust proxy', 1);
+  // Trust X-Forwarded-* only behind a real proxy (Cloud Run sets K_SERVICE, or TRUST_PROXY=true).
+  // Reached directly (HOST=0.0.0.0 on a LAN), a client could forge X-Forwarded-For and
+  // dodge the per-IP rate limits, so the header is ignored there.
+  const TRUST_PROXY = process.env.TRUST_PROXY === 'true' || (process.env.TRUST_PROXY !== 'false' && Boolean(process.env.K_SERVICE));
+  if (TRUST_PROXY) app.set('trust proxy', 1);
   const PORT = Number(process.env.PORT) || 3000;
   // Local-only by default: on a school/home Wi-Fi, binding to 0.0.0.0 would let any
   // device on the network read student calendar feeds and spend the Gemini quota.
