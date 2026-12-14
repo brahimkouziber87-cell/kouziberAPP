@@ -100,7 +100,7 @@ const STANDALONE_HMAC_SECRET = (() => {
 const server = http.createServer((req, res) => {
     // Security headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com https://*.google.com");
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com");
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 

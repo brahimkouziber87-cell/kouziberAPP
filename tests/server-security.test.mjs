@@ -191,7 +191,13 @@ test('Security & Gmail linking deep audit: proxy trust, iframe cookies, PIN-rota
   const envExample = fs.readFileSync(path.join(process.cwd(), '.env.example'), 'utf8');
 
   // 1. Express proxy trust & expanded internal path blocking
-  assert.ok(serverSrc.includes("app.set('trust proxy', 1)"), 'server.ts must trust the first proxy hop for accurate req.ip and req.secure');
+  assert.ok(serverSrc.includes("if (TRUST_PROXY) app.set('trust proxy', 1)"), 'server.ts must trust the first proxy hop when behind a proxy');
+  assert.ok(!/^\s*app\.set\('trust proxy', 1\);/m.test(serverSrc), 'X-Forwarded-For must not be trusted when clients reach the server directly');
+  for (const src of [serverSrc, standaloneSrc]) {
+    const csp = (src.match(/frame-ancestors[^"]*/) || [''])[0];
+    assert.ok(csp.includes('https://aistudio.google.com'), 'AI Studio preview may still frame the app');
+    assert.ok(!csp.includes('https://*.google.com'), 'other google.com pages must not frame the app');
+  }
   const reLine = serverSrc.match(/const INTERNAL_PATH_RE = (.+);/);
   const internalRe = new Function(`return ${reLine[1]}`)();
   for (const blocked of ['/standalone-server.cjs', '/firebase.json', '/firebase-blueprint.json', '/SECURITY.md', '/Run_App.bat']) {
