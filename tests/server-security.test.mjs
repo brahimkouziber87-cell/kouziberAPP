@@ -293,4 +293,73 @@ test('Deep security audit round 2: whiteboard XSS, share engine hardening, limit
   assert.ok(fbSrc.includes("${escapeSyncHtml(localSummary ? localSummary.dateStr : 'غير محدد')}") && fbSrc.includes("${escapeSyncHtml(cloudSummary && cloudSummary.dateStr ? cloudSummary.dateStr : 'غير محدد')}"), 'Drive comparison modal must escape date strings');
 });
 
+test('Deep security audit round 3: ICS Content-Disposition sanitization, TRUST_PROXY header gating, cloud-sync push prototype stripping, and standalone parity', () => {
+  const fbSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'firebase-setup.js'), 'utf8');
+  const standaloneSrc = fs.readFileSync(path.join(process.cwd(), 'standalone-server.cjs'), 'utf8');
+
+  assert.ok(
+    serverSrc.includes("rawYear.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || '2026-2027'"),
+    'ministerial ICS route must sanitize req.query.year before inserting into Content-Disposition'
+  );
+  assert.ok(
+    serverSrc.includes('function isTrustedHttpsRequest(req: express.Request): boolean') &&
+    serverSrc.includes('if (!TRUST_PROXY) return false;'),
+    'server.ts must gate X-Forwarded-Proto trust behind TRUST_PROXY'
+  );
+  assert.ok(
+    serverSrc.includes("(TRUST_PROXY ? req.get('x-forwarded-host') : '') || req.get('host')") &&
+    serverSrc.includes("(TRUST_PROXY ? (req.headers['x-forwarded-host'] as string) : '') || req.headers.host"),
+    'sameOriginGuard and WebSocket CSWSH guard must trust X-Forwarded-Host only when TRUST_PROXY is enabled'
+  );
+  assert.ok(
+    serverSrc.includes('stripDangerousKeysDeep(typeof appData === \'string\' ? JSON.parse(appData) : appData)'),
+    '/api/cloud-sync/push must strip __proto__/constructor/prototype keys'
+  );
+  assert.ok(
+    standaloneSrc.includes("if (!pathname.startsWith('/api/'))") &&
+    standaloneSrc.includes('const tmpBackup = `${targetBackup}.tmp`;') &&
+    standaloneSrc.includes('fs.renameSync(tmpBackup, targetBackup);'),
+    'standalone-server.cjs must disable wildcard CORS on all /api/* routes and write vault backups atomically'
+  );
+  assert.ok(
+    /popup_unavailable[\s\S]{0,200},\s*isEmbeddedIframe\s*\)\);/.test(fbSrc),
+    'firebase-setup.js popup fallback must pass isEmbeddedIframe so standalone tabs do not show the iframe-only link'
+  );
+});
+
+test('Audit round 4: root markdown docs blocked, SW precache versions match index.html, and whiteboard dropdown lazy proxies exist', () => {
+  const htmlSrc = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  const swSrc = fs.readFileSync(path.join(process.cwd(), 'public', 'sw.js'), 'utf8');
+  const lazySrc = fs.readFileSync(path.join(process.cwd(), 'public', 'lazy-cdn-loader.js'), 'utf8');
+
+  // 1. Root markdown files blocked by INTERNAL_PATH_RE
+  const reLine = serverSrc.match(/const INTERNAL_PATH_RE = (\/.*\/i);/);
+  assert.ok(reLine, 'INTERNAL_PATH_RE must exist in server.ts');
+  const internalRe = new Function(`return ${reLine[1]};`)();
+  assert.equal(internalRe.test('/walkthrough.md'), true, '/walkthrough.md must be blocked');
+  assert.equal(internalRe.test('/SECURITY.md'), true, '/SECURITY.md must be blocked');
+  assert.equal(internalRe.test('/README.md'), true, '/README.md must be blocked');
+
+  // 2. Service Worker STATIC_ASSETS query strings match index.html
+  const htmlVersions = new Map();
+  for (const m of htmlSrc.matchAll(/(?:src|href)="(\/[^"?#]+)(\?[^"]*)?"/g)) {
+    htmlVersions.set(m[1], m[2] || '');
+  }
+  const swAssets = [...swSrc.matchAll(/^\s*'(\/[^']+)'/gm)].map((m) => m[1]);
+  const mismatches = [];
+  for (const asset of swAssets) {
+    if (asset === '/') continue;
+    const [base, qs] = asset.split('?');
+    const fullQs = qs ? '?' + qs : '';
+    if (htmlVersions.has(base) && htmlVersions.get(base) !== fullQs) {
+      mismatches.push(`${base}: sw=${fullQs} vs html=${htmlVersions.get(base)}`);
+    }
+  }
+  assert.deepEqual(mismatches, [], `SW STATIC_ASSETS must match index.html query versions: ${mismatches.join(', ')}`);
+
+  // 3. Whiteboard top toolbar dropdown proxies registered in lazy-cdn-loader.js
+  assert.ok(lazySrc.includes("'toggleWbTopDropdown'"), 'lazy-cdn-loader.js must proxy toggleWbTopDropdown');
+  assert.ok(lazySrc.includes("'closeAllWbTopDropdowns'"), 'lazy-cdn-loader.js must proxy closeAllWbTopDropdowns');
+});
+
 

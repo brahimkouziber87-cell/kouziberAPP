@@ -3139,7 +3139,7 @@ window.handleGoogleSignInOfficial = (options = {}) => {
         // 5. عرض سبب الخطأ الحقيقي مع زر مباشر لفتح المنظومة في تبويب مستقل أو إعادة التوجيه
         safeResolve(handleFallbackWhenPopupBlocked(
           '⚠️ تعذر إتمام الربط عبر نافذة Google (' + (errCode || 'popup_unavailable') + '). افتح المنظومة في تبويب مستقل ثم أعد المحاولة.',
-          true
+          isEmbeddedIframe
         ));
       });
   });
