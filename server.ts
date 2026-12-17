@@ -94,11 +94,24 @@ function escapeHtmlServer(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+const TRUST_PROXY = process.env.TRUST_PROXY === 'true' || (process.env.TRUST_PROXY !== 'false' && Boolean(process.env.K_SERVICE));
+
+function isTrustedHttpsRequest(req: express.Request): boolean {
+  if (req.secure) return true;
+  if (!TRUST_PROXY) return false;
+  return String(req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase() === 'https';
+}
+
+function getEffectiveRequestHost(req: express.Request): string {
+  const rawHost = (TRUST_PROXY ? req.get('x-forwarded-host') : '') || req.get('host') || '';
+  return rawHost.split(',')[0].trim();
+}
+
 function applySecurityHeaders(req: express.Request, res: express.Response, next: express.NextFunction) {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     res.setHeader(name, value);
   }
-  if (req.secure || req.get('x-forwarded-proto') === 'https') {
+  if (isTrustedHttpsRequest(req)) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   const reqPath = req.path || '';
@@ -214,7 +227,7 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
   }
   const sourceHeader = req.get('origin') || req.get('referer');
   if (!sourceHeader) return next();
-  const rawHost = req.get('x-forwarded-host') || req.get('host') || '';
+  const rawHost = (TRUST_PROXY ? req.get('x-forwarded-host') : '') || req.get('host') || '';
   const host = rawHost.split(',')[0].trim();
   try {
     if (host && new URL(sourceHeader).host === host) return next();
@@ -229,7 +242,7 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
  * data/ (share secret, encrypted Gmail vault), server source, tests and local
  * config. Only the app's own public paths may be reachable over HTTP.
  */
-const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|standalone-server\.cjs|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase(?:-applet-config|-blueprint)?\.json|capacitor\.config\.\w+|metadata\.json|SECURITY\.md|[^/]+\.bat)$/i;
+const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|standalone-server\.cjs|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase(?:-applet-config|-blueprint)?\.json|capacitor\.config\.\w+|metadata\.json|[^/]+\.md|[^/]+\.bat)$/i;
 function blockInternalProjectPaths(req: express.Request, res: express.Response, next: express.NextFunction) {
   let p = req.path || '/';
   try {
@@ -287,7 +300,6 @@ async function startServer() {
   // Trust X-Forwarded-* only behind a real proxy (Cloud Run sets K_SERVICE, or TRUST_PROXY=true).
   // Reached directly (HOST=0.0.0.0 on a LAN), a client could forge X-Forwarded-For and
   // dodge the per-IP rate limits, so the header is ignored there.
-  const TRUST_PROXY = process.env.TRUST_PROXY === 'true' || (process.env.TRUST_PROXY !== 'false' && Boolean(process.env.K_SERVICE));
   if (TRUST_PROXY) app.set('trust proxy', 1);
   const PORT = Number(process.env.PORT) || 3000;
   // Local-only by default: on a school/home Wi-Fi, binding to 0.0.0.0 would let any
@@ -1537,7 +1549,8 @@ ${JSON.stringify(classesPayload, null, 2)}
 
   // API route to directly download ministerial milestones ICS file
   app.get(["/api/calendar/ministerial-milestones.ics", "/api/calendar/decree.ics"], createRateLimiter({ windowMs: 60_000, max: 60 }), (req, res) => {
-    const academicYear = (req.query.year as string) || '2026-2027';
+    const rawYear = typeof req.query.year === 'string' ? req.query.year : '';
+    const academicYear = rawYear.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || '2026-2027';
     const isDownload = req.query.download !== "0";
 
     const defaultDecree = heuristicExtractDecree('', academicYear);
@@ -3280,8 +3293,8 @@ function generateICalFeed(events: PortfolioCalendarEvent[], calendarTitle = 'م�
       persistSharedRecordsToDisk();
 
       // Determine public share URL (Host header is untrusted: sanitize before use)
-      const host = sanitizeHost(req.get('x-forwarded-host') || req.get('host'), `localhost:${PORT}`);
-      const protocol = req.get('x-forwarded-proto') === 'https' || req.secure ? 'https' : 'http';
+      const host = sanitizeHost(getEffectiveRequestHost(req), `localhost:${PORT}`);
+      const protocol = isTrustedHttpsRequest(req) ? 'https' : 'http';
       const shareUrl = `${protocol}://${host}/?share=${shareId}`;
 
       // Generate visual QR Code
@@ -4737,7 +4750,7 @@ ${JSON.stringify(payload, null, 2)}
   }
 
   function setCloudSyncSessionCookie(res: express.Response, req: express.Request, token: string): void {
-    const isSecure = req.secure || req.get('x-forwarded-proto') === 'https';
+    const isSecure = isTrustedHttpsRequest(req);
     const maxAgeSec = Math.floor(CLOUD_SYNC_SESSION_TTL_MS / 1000);
     const cookieParts = [
       `${CLOUD_SYNC_COOKIE_NAME}=${encodeURIComponent(token)}`,
@@ -4753,7 +4766,7 @@ ${JSON.stringify(payload, null, 2)}
   }
 
   function clearCloudSyncSessionCookie(res: express.Response, req?: express.Request): void {
-    const isSecure = Boolean(req && (req.secure || req.get('x-forwarded-proto') === 'https'));
+    const isSecure = Boolean(req && isTrustedHttpsRequest(req));
     const cookieParts = [
       `${CLOUD_SYNC_COOKIE_NAME}=`,
       'Path=/',
@@ -4977,8 +4990,8 @@ ${JSON.stringify(payload, null, 2)}
       if (!appData) {
         return res.status(400).json({ error: 'لا توجد بيانات لرفعها.' });
       }
-      const parsedData = typeof appData === 'string' ? JSON.parse(appData) : appData;
-      if (!parsedData || typeof parsedData !== 'object') {
+      const parsedData = stripDangerousKeysDeep(typeof appData === 'string' ? JSON.parse(appData) : appData);
+      if (!parsedData || typeof parsedData !== 'object' || Array.isArray(parsedData)) {
         return res.status(400).json({ error: 'بنية بيانات النسخة الاحتياطية غير صالحة.' });
       }
       const rawLen = typeof appData === 'string' ? appData.length : JSON.stringify(parsedData).length;
@@ -5259,7 +5272,7 @@ export function createHotContext(ownerPath) {
   wss.on('connection', (ws, req) => {
     // CSWSH protection: reject cross-origin browser WebSocket upgrades
     const wsOrigin = req.headers.origin;
-    const wsHost = (req.headers['x-forwarded-host'] as string) || req.headers.host || '';
+    const wsHost = (TRUST_PROXY ? (req.headers['x-forwarded-host'] as string) : '') || req.headers.host || '';
     if (wsOrigin && wsHost) {
       try {
         const allowedHost = wsHost.split(',')[0].trim();

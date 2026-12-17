@@ -319,7 +319,9 @@
     'stampSplitExerciseToBoard',
     'clearAndStartSolutionBoard',
     'open3DSolidsStudioModal',
-    'exportAllWhiteboardPagesToPDF'
+    'exportAllWhiteboardPagesToPDF',
+    'toggleWbTopDropdown',
+    'closeAllWbTopDropdowns'
   ].forEach((fn) => registerLazyProxy(fn, loadDistanceTeachingBundle));
 
   // 2. ماسح النقط السريع والإملاء الصوتي

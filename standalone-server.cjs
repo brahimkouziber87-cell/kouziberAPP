@@ -114,8 +114,8 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // Only apply permissive CORS on non-authenticated routes (never wildcard on /api/cloud-sync/*)
-    if (!pathname.startsWith('/api/cloud-sync/')) {
+    // Only apply permissive CORS on non-API static routes (never wildcard on /api/* endpoints)
+    if (!pathname.startsWith('/api/')) {
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -177,7 +177,8 @@ const server = http.createServer((req, res) => {
         if (secFetchSite === 'cross-site') {
             return sendJson(403, { error: 'طلب غير مصرح به من مصدر خارجي.' });
         }
-        const expectedHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+        const trustProxy = process.env.TRUST_PROXY === 'true' || (process.env.TRUST_PROXY !== 'false' && Boolean(process.env.K_SERVICE));
+        const expectedHost = String((trustProxy ? req.headers['x-forwarded-host'] : '') || req.headers.host || '').split(',')[0].trim();
         const originOrReferer = req.headers.origin || req.headers.referer;
         if (originOrReferer && expectedHost) {
             try {
@@ -190,7 +191,7 @@ const server = http.createServer((req, res) => {
             }
         }
 
-        const isHttpsReq = Boolean(req.socket && req.socket.encrypted) || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https';
+        const isHttpsReq = Boolean(req.socket && req.socket.encrypted) || (trustProxy && String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https');
         const buildSessionCookie = (value, maxAge) => {
             const parts = [
                 `${COOKIE_NAME}=${value}`,
@@ -351,24 +352,38 @@ const server = http.createServer((req, res) => {
             if (pathname === '/api/cloud-sync/push' && req.method === 'POST') {
                 const v = verifyReq();
                 if (!v) return sendJson(401, { error: 'يلزم توثيق حساب Gmail أولاً.' });
+                const stripDangerousKeys = (val, depth = 0) => {
+                    if (depth > 8 || val === null || typeof val !== 'object') return val;
+                    if (Array.isArray(val)) return val.map((item) => stripDangerousKeys(item, depth + 1));
+                    const clean = {};
+                    for (const k of Object.keys(val)) {
+                        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+                        clean[k] = stripDangerousKeys(val[k], depth + 1);
+                    }
+                    return clean;
+                };
                 let parsedData = null;
                 try {
-                    parsedData = typeof body.appData === 'string' ? JSON.parse(body.appData) : body.appData;
+                    const rawObj = typeof body.appData === 'string' ? JSON.parse(body.appData) : body.appData;
+                    parsedData = stripDangerousKeys(rawObj);
                 } catch (_) {
                     return sendJson(400, { error: 'تنسيق البيانات المرسلة غير صالح.' });
                 }
-                if (!parsedData || typeof parsedData !== 'object') return sendJson(400, { error: 'بيانات غير صالحة.' });
+                if (!parsedData || typeof parsedData !== 'object' || Array.isArray(parsedData)) return sendJson(400, { error: 'بيانات غير صالحة.' });
                 fs.mkdirSync(VAULT_DIR, { recursive: true });
                 const nowIso = new Date().toISOString();
                 const nowTs = Number(parsedData._lastSavedTimestamp) || Date.now();
                 const enc = encryptVault(parsedData, v.slotId);
-                fs.writeFileSync(backupPath(v.slotId), JSON.stringify({
+                const targetBackup = backupPath(v.slotId);
+                const tmpBackup = `${targetBackup}.tmp`;
+                fs.writeFileSync(tmpBackup, JSON.stringify({
                     email: v.email,
                     slotId: v.slotId,
                     lastUpdated: nowIso,
                     lastSavedTimestamp: nowTs,
                     encrypted: enc
                 }), { mode: 0o600 });
+                fs.renameSync(tmpBackup, targetBackup);
                 return sendJson(200, { ok: true, email: v.email, uid: uidOf(v.email), lastUpdated: nowIso, lastSavedTimestamp: nowTs });
             }
 
