@@ -3838,7 +3838,7 @@ ${JSON.stringify(payload, null, 2)}
 - sentiment: أحد القيم ('positive' | 'guidance' | 'alert').`;
 
         const generatePromise = ai.models.generateContent({
-          model: "gemini-4-hydrogen",
+          model: process.env.GEMINI_MODEL || "gemini-4-hydrogen",
           contents: prompt,
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -3889,7 +3889,7 @@ ${JSON.stringify(payload, null, 2)}
 - readyToPrintReportText: نص التقرير التربوي النوعي الكامل منسقاً بفقرات واضحة وجاهزاً للطباعة أو الحفظ في سجل القسم.`;
 
       const generatePromise = ai.models.generateContent({
-        model: "gemini-4-hydrogen",
+        model: process.env.GEMINI_MODEL || "gemini-4-hydrogen",
         contents: prompt,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
