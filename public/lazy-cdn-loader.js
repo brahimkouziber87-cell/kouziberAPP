@@ -200,6 +200,11 @@
   function registerLazyProxy(fnName, loaderFn) {
     const proxyFn = async function () {
       const args = Array.prototype.slice.call(arguments);
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] && typeof args[i].stopPropagation === 'function') {
+          try { args[i].stopPropagation(); } catch (_) {}
+        }
+      }
       await loaderFn();
       const realFn = win[fnName];
       if (typeof realFn === 'function' && !realFn.__isLazyProxy) {
