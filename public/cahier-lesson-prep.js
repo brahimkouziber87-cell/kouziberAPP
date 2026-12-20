@@ -79,19 +79,27 @@
         };
     }
 
+    function formatDisplayText(x) {
+        const s = String(x == null ? '' : x);
+        if (s.includes('$') && root && root.CahierUiEnhancements && typeof root.CahierUiEnhancements.formatInlineLatexToUnicode === 'function') {
+            return esc(root.CahierUiEnhancements.formatInlineLatexToUnicode(s));
+        }
+        return esc(s);
+    }
+
     function buildLessonPrepHtml(sheet) {
         const isBiof = sheet.lang === 'biof';
         const dir = isBiof ? 'ltr' : 'rtl';
         const list = function (arr) {
             return arr.length
-                ? '<ul>' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+                ? '<ul>' + arr.map(function (x) { return '<li>' + formatDisplayText(x) + '</li>'; }).join('') + '</ul>'
                 : '<em>—</em>';
         };
         const rows = sheet.phases.map(function (p) {
             return '<tr>' +
                 '<td>' + esc(p.order) + '</td>' +
                 '<td><strong>' + esc(p.badge) + '</strong></td>' +
-                '<td>' + esc(p.title) + '</td>' +
+                '<td>' + formatDisplayText(p.title) + '</td>' +
                 '<td>' + esc(p.durationMin) + ' min</td>' +
                 '<td>' + esc(p.teacherActivity) + '</td>' +
                 '<td>' + esc(p.studentActivity) + '</td>' +

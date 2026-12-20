@@ -5512,10 +5512,16 @@ test('Phase 2 Cahier UI wiring: TodayView official save, inline LaTeX cleanup & 
     assert.equal(saved, 1, 'recordQuickSession must invoke saveDB()');
     assert.equal(win.db.lessonLogs['2BAC-PC-1 BIOF'].length, 1);
 
-    // 2. Inline $...$ LaTeX cleanup for 2BAC_EXP checkbox labels
+    // 2. Inline $...$ LaTeX cleanup for 2BAC_EXP checkbox labels & A4 LessonPrep HTML preview
     const clean = win.CahierUiEnhancements.formatInlineLatexToUnicode('دراسة $v_n=f(u_n)$ لكل $n \\in \\mathbb{N}$ حيث $x \\to +\\infty$');
     assert.equal(clean.includes('$'), false, 'raw $ delimiters must be stripped for display');
     assert.ok(clean.includes('∈ ℕ') && clean.includes('→ +∞'));
+    const prepHtml = win.CahierLessonPrep.buildLessonPrepHtml(win.CahierLessonPrep.generateLessonPrepSheet({
+        title: 'الاتصال', levelKey: '2BSE_S1', chapterId: 'L1', trackCode: '2BSE', lang: 'ar',
+        items: [{ badge: 'تعريف', text: 'الاتصال في نقطة $x_0$', durationMin: 15 }]
+    }));
+    assert.equal(prepHtml.includes('$x_0$'), false, 'A4 lesson-prep preview must render clean Unicode instead of raw $x_0$');
+    assert.ok(prepHtml.includes('x₀'), 'A4 lesson-prep preview must display subscript Unicode x₀');
 
     // 3. Verify all 9 engines are referenced in cahier-ui-enhancements.js
     const uiSrc = fs.readFileSync(path.join(ROOT, 'public/cahier-ui-enhancements.js'), 'utf8');

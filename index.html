@@ -121,7 +121,7 @@
         });
 
         var BASE_VERSION_NUM = 5.16;
-        var BASE_BUILD_VERSION = '2026.12.20.v5.2.2';
+        var BASE_BUILD_VERSION = '2026.12.20.v5.2.3';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -142,7 +142,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v5.2.2') {
+                if (key !== 'prof-digital-v5.2.3') {
                   return caches.delete(key);
                 }
               }));
@@ -9537,7 +9537,7 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/app.js?v=5.1.2"></script>
     <script defer src="/cahier-detailed-content.js?v=1.0.0"></script>
     <script defer src="/cahier-didactics.js?v=5.2.0"></script>
-    <script defer src="/cahier-lesson-prep.js?v=5.2.0"></script>
+    <script defer src="/cahier-lesson-prep.js?v=5.2.3"></script>
     <script defer src="/cahier-today-view.js?v=5.2.2"></script>
     <script defer src="/cahier-ui-enhancements.js?v=5.2.2"></script>
     <script defer src="/structured-cahier-selector.js?v=5.1.6"></script>
