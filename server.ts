@@ -6,70 +6,12 @@ import crypto from "crypto";
 import QRCode from "qrcode";
 import { WebSocketServer, WebSocket } from "ws";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import { ThinkingLevel, Type } from "@google/genai";
 import { escapeHtmlServer, safeEqualHex, sanitizeHost } from "./server/utils/security.ts";
+import { getValidGeminiApiKey, createGeminiClient, parseAiJson } from "./server/utils/ai.ts";
+import { registerProductionStaticRoutes } from "./server/routes/static.ts";
 
-function getValidGeminiApiKey(): string | null {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key || typeof key !== 'string') return null;
-  const trimmed = key.trim();
-  if (
-    trimmed === '' ||
-    trimmed === 'MY_GEMINI_API_KEY' ||
-    trimmed === 'undefined' ||
-    trimmed === 'null' ||
-    trimmed.startsWith('AQ.') ||
-    trimmed.includes('.')
-  ) {
-    return null;
-  }
-  return trimmed;
-}
-
-function createGeminiClient(apiKey: string): GoogleGenAI {
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      }
-    }
-  });
-}
-
-/**
- * Parses a JSON payload returned by Gemini.
- * Even with responseMimeType set, models occasionally wrap the payload in
- * markdown fences or prepend prose. Returns null instead of throwing so the
- * caller can fall back to its deterministic engine.
- */
-function parseAiJson<T = any>(raw: unknown): T | null {
-  if (typeof raw !== 'string' || raw.trim().length === 0) return null;
-
-  let text = raw.trim();
-  text = text
-    .replace(/^\uFEFF/, '')
-    .replace(/^```(?:json|javascript|js)?\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim();
-
-  const candidates: string[] = [text];
-  const firstBracket = text.search(/[{\[]/);
-  if (firstBracket > 0) candidates.push(text.slice(firstBracket));
-  const lastBracket = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
-  if (firstBracket >= 0 && lastBracket > firstBracket) {
-    candidates.push(text.slice(firstBracket, lastBracket + 1));
-  }
-
-  for (const candidate of candidates) {
-    try {
-      return JSON.parse(candidate) as T;
-    } catch {
-      // Try the next candidate shape.
-    }
-  }
-  return null;
-}
+// AI client & JSON helpers imported from ./server/utils/ai.ts
 
 // ---------------------------------------------------------------------------
 // SECURITY HELPERS
@@ -5160,21 +5102,7 @@ export function createHotContext(ownerPath) {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath, {
-      setHeaders: (res) => {
-        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-      }
-    }));
-    app.all('/api/*', (_req, res) => {
-      res.status(404).json({ error: 'المسار البرمجي غير موجود.' });
-    });
-    app.get('*', (req, res) => {
-      if (/\.(?:png|jpe?g|gif|webp|svg|pdf|ico|woff2?|ttf|map)$/i.test(req.path)) {
-        res.status(404).end();
-        return;
-      }
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+    registerProductionStaticRoutes(app, distPath);
   }
 
   const httpServer = http.createServer(app);
