@@ -109,7 +109,7 @@
 
         return '<!DOCTYPE html><html lang="' + (isBiof ? 'fr' : 'ar') + '" dir="' + dir + '"><head><meta charset="utf-8">' +
             '<title>' + esc(sheet.title) + '</title>' +
-            '<style>@page{size:A4 landscape;margin:10mm;}body{font-family:Cairo,Arial,sans-serif;color:#0f172a;font-size:12px;line-height:1.5;}h1{font-size:17px;margin:0 0 6px;color:#0f172a;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:top;}th{background:#f1f5f9;font-weight:800;}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}.box{border:1px solid #cbd5e1;border-radius:6px;padding:7px;background:#f8fafc;}.box h3{margin:0 0 4px;font-size:12px;color:#1e3a8a;}ul{margin:0;padding-inline-start:18px;}</style></head><body>' +
+            '<style>@page{size:A4 landscape;margin:12mm;}body{font-family:Cairo,Arial,sans-serif;color:#0f172a;font-size:12px;line-height:1.5;}h1{font-size:17px;margin:0 0 6px;color:#0f172a;}table{width:100%;border-collapse:collapse;margin-top:8px;}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:top;}th{background:#f1f5f9;font-weight:800;}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}.box{border:1px solid #cbd5e1;border-radius:6px;padding:7px;background:#f8fafc;}.box h3{margin:0 0 4px;font-size:12px;color:#1e3a8a;}ul{margin:0;padding-inline-start:18px;}</style></head><body>' +
             '<h1>' + esc(sheet.title) + (sheet.className ? ' — ' + esc(sheet.className) : '') + '</h1>' +
             '<div><strong>' + (isBiof ? 'Références :' : 'المراجع والوسائط :') + '</strong> ' + esc(sheet.textbooks) + '</div>' +
             '<div class="grid">' +

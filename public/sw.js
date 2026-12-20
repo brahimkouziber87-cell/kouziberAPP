@@ -1,10 +1,10 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v5.2.3';
+const CACHE_NAME = 'prof-digital-v5.2.5';
 
 // النواة الخفيفة للتثبيت الفوري على الهاتف (< 2 MB) — تقلص حجم precache بأكثر من 85%
 const CORE_ASSETS = [
   '/index.html',
-  '/style.css?v=5.1.9',
+  '/style.css?v=5.2.4',
   '/manifest.json',
   '/lazy-cdn-loader.js?v=3.9.2',
   '/lucide-icons.js?v=5.0.0',
@@ -38,14 +38,16 @@ const RUNTIME_ASSETS = [
   '/secondary-math-curriculum.js?v=5.0.0',
   '/cahier-detailed-content.js?v=1.0.0',
   '/cahier-didactics.js?v=5.2.0',
-  '/cahier-lesson-prep.js?v=5.2.3',
+  '/cahier-lesson-prep.js?v=5.2.4',
   '/cahier-today-view.js?v=5.2.2',
-  '/cahier-ui-enhancements.js?v=5.2.2',
+  '/cahier-ui-enhancements.js?v=5.2.4',
   '/core/tab-lock.js?v=5.2.0',
   '/core/zip-builder.js?v=5.2.0',
   '/core/weekly-report-engine.js?v=5.2.1',
   '/core/annual-migration.js?v=5.2.1',
   '/core/remediation-impact.js?v=5.2.1',
+  '/core/state-bus.js?v=5.2.5',
+  '/workspace-nav.js?v=5.2.5',
   '/structured-cahier-selector.js?v=5.1.6',
   '/cahier-latex-export.js?v=1.0.0',
   '/cahier-manual-tools.js?v=1.0.0',

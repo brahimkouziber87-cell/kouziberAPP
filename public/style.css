@@ -16487,11 +16487,17 @@ body.dark-mode .sc-book-note, body.dark-mode .sc-book-date { background: #1e293b
 
     #headerMathAndSvgContainer {
         max-width: 100%;
-        flex-shrink: 0;
+        min-width: 0;
+        flex-shrink: 1;
+        overflow: hidden;
     }
 
     #headerMathSymbolsAndSvgBtn {
         white-space: nowrap;
+        max-width: calc(100vw - 56px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-inline: 8px !important;
     }
 
     .header-dashboard-btn,
@@ -16563,6 +16569,13 @@ body.dark-mode .sc-book-note, body.dark-mode .sc-book-date { background: #1e293b
     width: auto;
     flex: 0 1 auto;
     min-width: 140px;
+}
+
+.print-dotted-header-label {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
 }
 
 @media print {

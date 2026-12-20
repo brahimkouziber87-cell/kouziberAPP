@@ -5326,7 +5326,7 @@ test('Sprint 5 UX/RTL polish: mobile 390x844 overflow guard, >=40px touch target
 
     // 5. Cache parity (>= v5.1.9)
     assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:1\.9|2\.[0-9])';/.test(sw), 'sw.js must be >= v5.1.9');
-    assert.ok(html.includes('href="/style.css?v=5.1.9"') && sw.includes("'/style.css?v=5.1.9'"), 'style.css v5.1.9 must match');
+    assert.ok(html.includes('href="/style.css?v=5.2.4"') && sw.includes("'/style.css?v=5.2.4'"), 'style.css v5.2.4 must match');
     assert.ok(html.includes('src="/voice-search.js?v=5.1.9"') && sw.includes("'/voice-search.js?v=5.1.9'"), 'voice-search.js v5.1.9 must match');
 });
 
@@ -5539,4 +5539,39 @@ test('Phase 2 Cahier UI wiring: TodayView official save, inline LaTeX cleanup & 
     ]) {
         assert.ok(uiSrc.includes(sym), `cahier-ui-enhancements.js must wire ${sym}`);
     }
+});
+
+test('StateBus domain sync, CoreRegistry single source of truth & 5-workspace mobile nav', () => {
+    const { win, sandbox } = createDomSandbox();
+    let storeNotified = 0;
+    let savedDomains = [];
+    win.PedagogicalStore = { notifyChange: () => { storeNotified += 1; } };
+    win.saveDB = (domain) => { savedDomains.push(domain || 'default'); };
+
+    runPublicScript(sandbox, 'public/core/state-bus.js');
+    runPublicScript(sandbox, 'public/workspace-nav.js');
+
+    // 1. StateBus wraps saveDB(domain) and notifies domain + all listeners + PedagogicalStore
+    const seen = [];
+    const unsub = win.StateBus.on('grades', (d) => seen.push(d.domain));
+    win.saveDB('grades');
+    win.saveDB('attendance');
+    unsub();
+    win.saveDB('grades');
+    assert.deepEqual(Array.from(seen), ['grades'], 'domain listener must receive only matching domain until unsubscribed');
+    assert.equal(storeNotified, 3, 'PedagogicalStore.notifyChange must fire on every wrapped saveDB call');
+    assert.equal(savedDomains.length, 3);
+
+    // 2. CoreRegistry maps all overlapping domains to single public/core/* authority
+    for (const k of ['absence', 'grades', 'massar', 'cahier', 'remediation', 'printing', 'weeklyReport', 'migration', 'safeHtml']) {
+        assert.equal(typeof win.CoreRegistry[k], 'function', `CoreRegistry.${k} must be exposed`);
+    }
+
+    // 3. WorkspaceNav groups existing tabs into exactly 5 workspaces without renaming internal tab IDs
+    assert.equal(win.WorkspaceNav.WORKSPACES.length, 5);
+    assert.equal(win.WorkspaceNav.findWorkspaceForTab('attendance').id, 'today');
+    assert.equal(win.WorkspaceNav.findWorkspaceForTab('massar').id, 'assessment');
+    assert.equal(win.WorkspaceNav.findWorkspaceForTab('timetable').id, 'planning');
+    assert.equal(win.WorkspaceNav.findWorkspaceForTab('tutoring').id, 'analytics');
+    assert.equal(win.WorkspaceNav.findWorkspaceForTab('settings').id, 'admin');
 });

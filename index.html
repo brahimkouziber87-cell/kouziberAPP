@@ -97,7 +97,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Harmattan:wght@400;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=5.1.9">
+    <link rel="stylesheet" href="/style.css?v=5.2.4">
 
     <script type="module" src="/firebase-setup.js?v=5.1.3"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -121,7 +121,7 @@
         });
 
         var BASE_VERSION_NUM = 5.16;
-        var BASE_BUILD_VERSION = '2026.12.20.v5.2.3';
+        var BASE_BUILD_VERSION = '2026.12.20.v5.2.5';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -142,7 +142,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v5.2.3') {
+                if (key !== 'prof-digital-v5.2.5') {
                   return caches.delete(key);
                 }
               }));
@@ -9526,6 +9526,8 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/core/weekly-report-engine.js?v=5.2.1"></script>
     <script defer src="/core/annual-migration.js?v=5.2.1"></script>
     <script defer src="/core/remediation-impact.js?v=5.2.1"></script>
+    <script defer src="/core/state-bus.js?v=5.2.5"></script>
+    <script defer src="/workspace-nav.js?v=5.2.5"></script>
     <script defer src="/core/print-preview-engine.js?v=4.8.0"></script>
     <script defer src="/core/timetable-engine.js?v=4.8.0"></script>
     <script defer src="/core/behavior-homework-engine.js?v=4.8.0"></script>
@@ -9537,9 +9539,9 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/app.js?v=5.1.2"></script>
     <script defer src="/cahier-detailed-content.js?v=1.0.0"></script>
     <script defer src="/cahier-didactics.js?v=5.2.0"></script>
-    <script defer src="/cahier-lesson-prep.js?v=5.2.3"></script>
+    <script defer src="/cahier-lesson-prep.js?v=5.2.4"></script>
     <script defer src="/cahier-today-view.js?v=5.2.2"></script>
-    <script defer src="/cahier-ui-enhancements.js?v=5.2.2"></script>
+    <script defer src="/cahier-ui-enhancements.js?v=5.2.4"></script>
     <script defer src="/structured-cahier-selector.js?v=5.1.6"></script>
     <script defer src="/cahier-latex-export.js?v=1.0.0"></script>
     <script defer src="/cahier-manual-tools.js?v=1.0.0"></script>

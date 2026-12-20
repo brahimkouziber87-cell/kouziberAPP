@@ -319,12 +319,47 @@
             if (!label.querySelector || !label.querySelector('input[type="checkbox"]')) return;
             const walker = doc.createTreeWalker(label, 4 /* TEXT_NODE */);
             let node;
+            const toUpdate = [];
             while ((node = walker.nextNode())) {
                 if (node.nodeValue && node.nodeValue.includes('$')) {
-                    node.nodeValue = formatInlineLatexToUnicode(node.nodeValue);
+                    toUpdate.push(node);
                 }
             }
+            toUpdate.forEach(function (tNode) {
+                const raw = tNode.nodeValue || '';
+                const parts = raw.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g);
+                if (parts.length <= 1) return;
+                const frag = doc.createDocumentFragment();
+                parts.forEach(function (part) {
+                    if (part.length > 2 && part.startsWith('$') && part.endsWith('$')) {
+                        const span = doc.createElement('span');
+                        span.setAttribute('dir', 'ltr');
+                        span.style.unicodeBidi = 'isolate';
+                        span.textContent = formatInlineLatexToUnicode(part);
+                        frag.appendChild(span);
+                    } else if (part) {
+                        frag.appendChild(doc.createTextNode(part));
+                    }
+                });
+                if (tNode.parentNode) tNode.parentNode.replaceChild(frag, tNode);
+            });
         });
+    }
+
+    function observeCheckboxLatexUpdates() {
+        if (!doc || typeof MutationObserver === 'undefined') return;
+        let timer = null;
+        const schedule = function () {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(sanitizeVisibleRawLatexCheckboxes, 120);
+        };
+        const target = doc.getElementById('structuredCahierSelectorHost');
+        if (target) {
+            new MutationObserver(schedule).observe(target, { childList: true, subtree: true });
+        }
+        if (root && typeof root.addEventListener === 'function') {
+            root.addEventListener('dbUpdated', schedule);
+        }
     }
 
     function init() {
@@ -332,6 +367,7 @@
         mountRemediationImpactCard();
         initTabLockBanner();
         sanitizeVisibleRawLatexCheckboxes();
+        observeCheckboxLatexUpdates();
     }
 
     const api = {
