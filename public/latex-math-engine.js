@@ -54,7 +54,7 @@
                     displayMode: Boolean(displayMode),
                     throwOnError: false,
                     output: 'html',
-                    trust: true,
+                    trust: false,
                     strict: false
                 });
             } catch (e) {

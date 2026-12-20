@@ -2451,7 +2451,7 @@
             {
                 id: 'official_orientations_pedagogiques_math',
                 title: 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بسلك التعليم الثانوي التأهيلي (نونبر 2007 - النسخة الرسمية الكاملة PDF)',
-                url: '/assets/aistudio/_____________________________________________________3a655c1c.pdf',
+                url: '/assets/aistudio/orientations_pedagogiques_math_2007.pdf',
                 type: 'doc',
                 category: 'مذكرات وزارية',
                 level: 'السلك الثانوي التأهيلي',

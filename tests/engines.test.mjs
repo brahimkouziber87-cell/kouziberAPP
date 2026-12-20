@@ -362,7 +362,8 @@ test('Core Engine 2 — MassarIO: Excel serial dates, Moroccan CNE codes, French
     assert.equal(check.normalizedGroup, 'G1');
 
     const csv = M.buildMassarCsvExport([{ name: 'أحمد العلوي', massarCode: 'R130045678', group: 'G1', grades: { s1: { f1: 14, f2: 16, act: 15 } } }], '2BAC-1', 's1');
-    assert.ok(csv.includes('R130045678;أحمد العلوي;G1;14;16;;15;15'));
+    assert.ok(csv.includes('R130045678;أحمد العلوي;G1;14;16;;15'));
+    assert.equal(csv.includes('الأنشطة المندمجة'), false, 'Massar CSV export must omit الأنشطة المندمجة per Note 142-08');
 });
 
 test('Core Engine 3 & 4 — AbsenceManager & LessonLogEngine: holiday exemptions, attendance risk, and curriculum pacing', () => {
@@ -2463,7 +2464,8 @@ test('Comprehensive Moroccan Math Pedagogical & Note 142-08 Audit: 100% weight s
         's1'
     );
     assert.ok(smCsv.includes('الفرض 4'), 'SM CSV export must include الفرض 4 column');
-    assert.ok(smCsv.includes('R130088991;سارة العلمي;G1;14;16;18;12;20;15'), 'SM average must be pure (14+16+18+12)/4 = 15, ignoring act=20');
+    assert.equal(smCsv.includes('الأنشطة المندمجة'), false, 'SM CSV export must not include الأنشطة المندمجة per Note 142-08');
+    assert.ok(smCsv.includes('R130088991;سارة العلمي;G1;14;16;18;12;15'), 'SM average must be pure (14+16+18+12)/4 = 15, ignoring act=20');
 
     // 3. Exam Report for Literary track displays Note 142-08 p.9 60% / 40% criteria (no Level 3)
     win.cleanupExamReportMemory();
@@ -3671,7 +3673,7 @@ test('Deep Pedagogical & Codebase Hygiene Audit: 12-Track Note 142-08 Parity, db
     assert.equal(behaviorCtx.studentAvg, 15, 'BehaviorHomeworkEngine selectedStudent must average F1 & F2 = 15');
 
     const csvOut = win.MassarIO.buildMassarCsvExport(win.db.classes['2BAC-LSH-1'], '2BAC-LSH-1', 's1');
-    assert.ok(csvOut.includes('G134058912;تلميذ أ;;16;14;;15'), 'MassarIO CSV export must read db.grades[className][id][sem]');
+    assert.ok(csvOut.includes('G134058912;تلميذ أ;;16;14;15'), 'MassarIO CSV export must read db.grades[className][id][sem]');
 
     const brief = win.LessonLogEngine.openCompanionDocumentBridgeModal('2BAC-LSH-1');
     assert.equal(brief.classMean, 11.5, 'LessonLogEngine bridge modal must read db.grades and respect 2-exam count');
@@ -5077,4 +5079,398 @@ test('UI & Functional Audit v5.0.7: Header Full-Icon Visibility, Whiteboard Grou
     // 7. Tutoring Attendance Ledger (#tutoringAttendanceLedgerContainer) compact 8-column layout & footer summary
     assert.ok(tutAdvCode.includes('📊 حصيلة السجل المعروض:'), 'Attendance ledger must render compact footer summary strip');
     assert.ok(tutAdvCode.includes('سجل الحصص والمواظبة الجماعي'), 'Collective attendance ledger must render compact header summary strip');
+});
+
+test('Sprint 2 pedagogical engines: Note 142-08 Massar CSV (2/3/4 exams + formula defense), normalized BIOF/Arabic lesson matching & Unicode LaTeX <select> labels', () => {
+    const { win, sandbox } = createDomSandbox();
+    runPublicScript(sandbox, 'public/core/grades-calculator.js');
+    runPublicScript(sandbox, 'public/core/massar-io.js');
+    runPublicScript(sandbox, 'public/core/lesson-log-engine.js');
+
+    const M = win.MassarIO;
+
+    // 1. Note 142-08 Massar CSV across 2-exam (1BAC_ARTS), 3-exam (2BAC-PC-1), and 4-exam (2BAC_SM) tracks
+    const artsCsv = M.buildMassarCsvExport(
+        [{ name: '=SUM(1+1)', massarCode: 'R130011223', group: '1', grades: { s1: { f1: 12, f2: 14, act: 20 } } }],
+        '1BAC_ARTS',
+        's1'
+    );
+    const artsHeader = artsCsv.replace(/^\uFEFF/, '').split('\r\n')[0];
+    assert.equal(artsHeader.includes('الفرض 3'), false, '1BAC_ARTS has only 2 exams per semester');
+    assert.equal(artsHeader.includes('الأنشطة المندمجة'), false, '1BAC_ARTS CSV must omit الأنشطة المندمجة');
+    assert.ok(artsCsv.includes("R130011223;'=SUM(1+1);G1;12;14;13"), 'CSV must neutralize leading = formula and compute pure (12+14)/2 = 13');
+
+    const pcCsv = M.buildMassarCsvExport(
+        [{ name: '+cmd|calc', massarCode: 'R130044556', group: '2', grades: { s1: { f1: '10,5', f2: '13,5', f3: '12', act: 0 } } }],
+        '2BAC-PC-1',
+        's1'
+    );
+    assert.ok(pcCsv.includes('الفرض 3') && !pcCsv.includes('الفرض 4'), '2BAC-PC-1 must have exactly 3 exams');
+    assert.ok(pcCsv.includes("R130044556;'+cmd|calc;G2;10,5;13,5;12;12"), 'CSV must neutralize leading + and preserve French decimals');
+
+    const smCsv = M.buildMassarCsvExport(
+        [{ name: '@evil', massarCode: 'R130077889', group: 'G1', grades: { s1: { f1: 15, f2: 17, f3: 13, f4: 15, act: 5 } } }],
+        '2BAC_SM',
+        's1'
+    );
+    assert.ok(smCsv.includes('الفرض 4') && !smCsv.includes('الأنشطة المندمجة'), '2BAC_SM must export 4 exams without الأنشطة المندمجة');
+    assert.ok(smCsv.includes("R130077889;'@evil;G1;15;17;13;15;15"), 'CSV must neutralize leading @ and compute pure 4-exam average');
+
+    // Leading \t and \r formula defense
+    const tabCrCsv = M.buildMassarCsvExport(
+        [{ name: '\t=1+1', massarCode: '\r+2', group: '1', grades: { s1: { f1: 10, f2: 12 } } }],
+        '1BAC_ARTS',
+        's1'
+    );
+    assert.ok(tabCrCsv.includes("'+2;'| =1+1;G1;10;12;11"), 'CSV must neutralize leading \\t and \\r formula prefixes on all text fields');
+
+    // Backward compatibility: validateMassarImportRow silently ignores legacy act column without rejecting archive row
+    const legacyRow = M.validateMassarImportRow({
+        name: 'تلميذ أرشيفي',
+        massarCode: 'R130099001',
+        group: '1',
+        f1: 12,
+        f2: 14,
+        act: 99
+    });
+    assert.equal(legacyRow.valid, true, 'validateMassarImportRow must ignore legacy act field silently even if out-of-range');
+    assert.equal(legacyRow.errors.length, 0, 'no validation error should be raised for legacy act column');
+
+    // 2. LessonLogEngine normalized Arabic/French (BIOF) matching & zero silent defaults
+    const matched = win.LessonLogEngine.matchCurriculumLessonsWithLogs(
+        [
+            { title: 'الإحصاء الوصفي', frenchTitle: 'Statistique descriptive', hours: 6 },
+            { title: 'المتتاليات العددية', frenchTitle: 'Suites numériques' } // no hours specified
+        ],
+        [
+            { number: '1. الاحصاء الوصفي', duration: '2h' },
+            { number: 'Chapitre 2: Suites numeriques', duration: '' } // missing duration
+        ]
+    );
+    assert.equal(matched[0].sessionsCount, 1, 'Normalized Arabic match must ignore prefixes and hamza differences');
+    assert.equal(matched[0].loggedHours, 2, 'Duration "2h" must parse cleanly as 2');
+    assert.equal(matched[0].state, 'in_progress');
+    assert.equal(matched[1].sessionsCount, 1, 'Normalized French/BIOF match must ignore prefixes and accents');
+    assert.equal(matched[1].plannedHours, null, 'Missing plannedHours must stay null (no silent 4h fallback)');
+    assert.equal(matched[1].loggedHours, 0, 'Missing duration must not fabricate 1h');
+    assert.equal(matched[1].missingDurationCount, 1, 'Missing duration must be explicitly counted');
+
+    // 3. StructuredCahier native <select> option labels convert raw LaTeX to Unicode
+    const scSrc = fs.readFileSync(path.join(ROOT, 'public/structured-cahier-selector.js'), 'utf8');
+    assert.ok(scSrc.includes('function latexToOptionText(raw)'), 'structured-cahier-selector.js must define latexToOptionText');
+    assert.ok(scSrc.includes('esc(latexToOptionText(p.title))'), 'paragraph <option> labels must convert LaTeX to readable Unicode');
+    assert.ok(scSrc.includes('esc(latexToOptionText(ax.title))'), 'axis <option> labels must convert LaTeX to readable Unicode');
+    assert.ok(scSrc.includes('esc(latexToOptionText(ls.title))'), 'lesson <option> labels must convert LaTeX to readable Unicode');
+
+    const fnStart = scSrc.indexOf('function latexToOptionText(raw)');
+    const fnEnd = scSrc.indexOf('// بناء خيارات الدروس', fnStart);
+    assert.ok(fnStart !== -1 && fnEnd > fnStart, 'must locate latexToOptionText body');
+    const latexToOptionText = new Function(scSrc.slice(fnStart, fnEnd) + '; return latexToOptionText;')();
+    assert.equal(latexToOptionText('$+\\infty$'), '+∞', '\\infty must not be corrupted by \\in');
+    assert.equal(latexToOptionText('$\\int_0^1 f(t)\\,dt$'), '∫₀¹ f(t) dt', '\\int and \\, must convert cleanly');
+    assert.equal(latexToOptionText('$A \\setminus B$'), 'A ∖ B', '\\setminus must convert to ∖');
+    assert.equal(latexToOptionText('$u \\cdot v$'), 'u · v', '\\cdot must convert to ·');
+    assert.equal(latexToOptionText('$\\mathcal{P}(E)$'), 'P(E)', '\\mathcal must unwrap cleanly');
+    assert.equal(latexToOptionText('$\\sqrt[3]{x}$'), '(x)^(1/3)', 'nth root must convert cleanly');
+    assert.equal(latexToOptionText('$x \\in \\mathbb{R}$'), 'x ∈ ℝ', '\\in must still convert to ∈');
+});
+
+test('Sprint 3 single source of truth: pedagogicalStore array/object & grades parity, IndexedDB rotation/honest hash & SafeHtml', () => {
+    // 1. Verify pedagogicalStore.ts handles BOTH array and object classes and official db.grades / gradesS1 / gradesS2 paths
+    const storeSrc = fs.readFileSync(path.join(ROOT, 'src/services/pedagogicalStore.ts'), 'utf8');
+    assert.ok(storeSrc.includes('export function extractClassStudents('), 'pedagogicalStore must export extractClassStudents');
+    assert.ok(storeSrc.includes('export function resolveStudentSemesterGrades('), 'pedagogicalStore must export resolveStudentSemesterGrades');
+    assert.ok(storeSrc.includes('db.gradesS1 && db.gradesS1[className]'), 'pedagogicalStore must merge db.gradesS1 like public/app.js');
+    assert.ok(storeSrc.includes('db.gradesS2 && db.gradesS2[className]'), 'pedagogicalStore must merge db.gradesS2 like public/app.js');
+    assert.ok(storeSrc.includes('getExamsCountForClass'), 'pedagogicalStore must respect getExamsCountForClass for 2/3/4 exam tracks');
+
+    // Runtime verification of pedagogicalStore helpers via Node strip-types / direct execution check
+    const extractMatch = storeSrc.match(/export function extractClassStudents[\s\S]*?\n\}/);
+    const resolveMatch = storeSrc.match(/export function resolveStudentSemesterGrades[\s\S]*?\n\}/);
+    assert.ok(extractMatch && resolveMatch, 'must locate exported store helpers');
+    const mockDb = {
+        classes: {
+            '1BAC_ARTS_1': [{ id: 's1', name: 'أحمد' }, { id: 's2', name: 'سلمى' }],
+            '2BAC_SM_1': { students: [{ id: 's3', name: 'يوسف', grades: { s1: { f1: 18, f2: 16 } } }] }
+        },
+        grades: {
+            '1BAC_ARTS_1': {
+                s1: { s1: { f1: 12 }, s2: { f1: 14, f2: 16 } },
+                s2: { f1: 10, f2: 12 }
+            }
+        },
+        gradesS1: { '1BAC_ARTS_1': { s1: { f2: 14 } } },
+        gradesS2: { '1BAC_ARTS_1': { s2: { f1: 15, f2: 17 } } }
+    };
+    const extractFn = new Function('return ' + extractMatch[0]
+        .replace(/^export\s+/, '')
+        .replace(/\([\s\S]*?\)\s*:\s*PedagogicalStudent\[\]/, '(clsData)'))();
+    const total = Object.values(mockDb.classes).reduce((acc, cls) => acc + extractFn(cls).length, 0);
+    assert.equal(total, 3, 'extractClassStudents must count BOTH array (2) and object (1) classes accurately');
+
+    const resolveFn = new Function('return ' + resolveMatch[0]
+        .replace(/^export\s+/, '')
+        .replace(/\([\s\S]*?\)\s*:\s*PedagogicalStudentGrades/, '(db, className, student, studentId, sem)')
+        .replace(/const pick = \(k: 'f1' \| 'f2' \| 'f3' \| 'f4'\)/, 'const pick = (k)'))();
+    const s1G = resolveFn(mockDb, '1BAC_ARTS_1', mockDb.classes['1BAC_ARTS_1'][0], 's1', 's1');
+    assert.equal(s1G.f1, 12, 's1.f1 must come from db.grades[cls][id].s1');
+    assert.equal(s1G.f2, 14, 's1.f2 must fall back to db.gradesS1[cls][id]');
+    const s2G = resolveFn(mockDb, '1BAC_ARTS_1', mockDb.classes['1BAC_ARTS_1'][1], 's2', 's2');
+    assert.equal(s2G.f1, 15, 's2.f1 must merge from db.gradesS2[cls][id]');
+    const s1Direct = resolveFn(mockDb, '1BAC_ARTS_1', mockDb.classes['1BAC_ARTS_1'][1], 's2', 's1');
+    assert.equal(s1Direct.f1, 10, 'direct record.f1 must be honored for s1');
+    const s3Embedded = resolveFn(mockDb, '2BAC_SM_1', mockDb.classes['2BAC_SM_1'].students[0], 's3', 's1');
+    assert.equal(s3Embedded.f1, 18, 'embedded student.grades.s1 fallback must still work');
+
+    // 2. Verify indexedDbEngine.ts snapshot rotation & honest FNV1A / SHA-256 hashing
+    const idbSrc = fs.readFileSync(path.join(ROOT, 'src/services/indexedDbEngine.ts'), 'utf8');
+    assert.ok(idbSrc.includes('export const MAX_ROLLING_SNAPSHOTS = 24;'), 'indexedDbEngine must enforce MAX_ROLLING_SNAPSHOTS = 24');
+    assert.ok(idbSrc.includes("return 'FNV1A-' +"), 'computeSimpleHash must use honest FNV1A- prefix instead of SHA-');
+    assert.equal(idbSrc.includes("return 'SHA-' +"), false, 'misleading SHA- prefix must be removed');
+    assert.ok(idbSrc.includes('export async function computeSha256Hex('), 'indexedDbEngine must export computeSha256Hex');
+    assert.ok(idbSrc.includes('structuredClone'), 'indexedDbEngine must prefer structuredClone over JSON round-trip');
+    assert.ok(idbSrc.includes("k.startsWith('snap_')"), 'indexedDbEngine must rotate hourly snap_* entries');
+
+    // 3. Verify public/core/safe-html.js single shared escaping module & delegation
+    const { win, sandbox } = createDomSandbox();
+    sandbox.TextEncoder = TextEncoder;
+    sandbox.Uint8Array = Uint8Array;
+    sandbox.Uint32Array = Uint32Array;
+    sandbox.ArrayBuffer = ArrayBuffer;
+    sandbox.DataView = DataView;
+    runPublicScript(sandbox, 'public/core/safe-html.js');
+    assert.ok(win.SafeHtml && typeof win.SafeHtml.escapeHtml === 'function', 'SafeHtml.escapeHtml must exist');
+    assert.equal(win.SafeHtml.escapeHtml(`<b title="x">'&'</b>`), '&lt;b title=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/b&gt;');
+    assert.equal(win.SafeHtml.escapeHtml(null), '');
+    assert.equal(win.SafeHtml.escapeJsAttr("a'b\\c\nd\"e"), "a\\'b\\\\c\\nd&quot;e");
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    assert.ok(html.includes('/core/safe-html.js?v=5.1.7'), 'index.html must load /core/safe-html.js?v=5.1.7');
+    assert.ok(sw.includes("'/core/safe-html.js?v=5.1.7'"), 'sw.js must precache /core/safe-html.js?v=5.1.7');
+    for (const rel of [
+        'public/absence-heatmap.js',
+        'public/academic-evolution-card.js',
+        'public/admin-comprehensive-pdf.js',
+        'public/pedagogical-council-pv.js',
+        'public/pedagogical-roadmap.js',
+        'public/student-remediation-plan.js',
+        'public/weekday-absence-plan.js',
+        'public/weekly-absence-summary.js'
+    ]) {
+        const s = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+        assert.ok(s.includes('window.SafeHtml.escapeHtml'), `${rel} must delegate escapeHtml to window.SafeHtml`);
+    }
+});
+
+test('Sprint 4 performance & packaging: devDeps separated, no duplicate lucide/sourcemap, vector logo.svg & SW CORE_ASSETS >70% smaller', () => {
+    // 1. package.json: dev/build/test packages moved to devDependencies, no duplicate lucide, no --sourcemap in build
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    for (const devPkg of ['@capacitor/cli', '@tailwindcss/vite', '@types/ws', '@vitejs/plugin-react', 'acorn', 'jsdom', 'puppeteer', 'vite']) {
+        assert.equal(Object.hasOwn(pkg.dependencies || {}, devPkg), false, `${devPkg} must not stay in dependencies`);
+        assert.equal(Object.hasOwn(pkg.devDependencies || {}, devPkg), true, `${devPkg} must be in devDependencies`);
+    }
+    assert.equal(Object.hasOwn(pkg.dependencies || {}, 'lucide'), false, 'unused duplicate lucide package must be removed');
+    assert.equal(pkg.scripts.build.includes('--sourcemap'), false, 'production server build must omit --sourcemap');
+
+    // 2. public/logo.svg must be lightweight pure vector SVG (< 10 KB, no base64 raster image)
+    const logoSvg = fs.readFileSync(path.join(ROOT, 'public/logo.svg'), 'utf8');
+    assert.ok(logoSvg.length < 10240, `logo.svg should be < 10 KB (got ${logoSvg.length} bytes)`);
+    assert.equal(logoSvg.includes('data:image/png;base64'), false, 'logo.svg must not embed a base64 PNG raster');
+
+    // 3. public/sw.js must split CORE_ASSETS (< 2 MB, > 70% reduction vs 15.07 MB baseline) and RUNTIME_ASSETS
+    const swSrc = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    assert.ok(swSrc.includes('const CORE_ASSETS = ['), 'sw.js must define CORE_ASSETS');
+    assert.ok(swSrc.includes('const RUNTIME_ASSETS = ['), 'sw.js must define RUNTIME_ASSETS');
+    assert.equal(swSrc.includes("console.warn('PWA: Some static assets failed to precache'"), false, 'sw.js must not silently swallow precache failures');
+    assert.ok(swSrc.includes('Promise.allSettled'), 'sw.js install must track each core asset with Promise.allSettled');
+
+    const coreMatch = swSrc.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
+    assert.ok(coreMatch, 'must parse CORE_ASSETS list');
+    const corePaths = [...coreMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1].split('?')[0]);
+    let coreBytes = 0;
+    for (const rel of corePaths) {
+        const fpPub = path.join(ROOT, 'public', rel);
+        const fpRoot = path.join(ROOT, rel);
+        const found = fs.existsSync(fpPub) ? fpPub : (fs.existsSync(fpRoot) ? fpRoot : null);
+        assert.ok(found, `CORE_ASSETS entry must exist on disk: ${rel}`);
+        coreBytes += fs.statSync(found).size;
+    }
+    const coreMB = coreBytes / (1024 * 1024);
+    assert.ok(coreMB < 2.0, `CORE_ASSETS precache must stay < 2.0 MB (got ${coreMB.toFixed(2)} MB)`);
+    assert.ok(coreMB < 15.07 * 0.3, `CORE_ASSETS precache must shrink > 70% vs 15.07 MB baseline (got ${coreMB.toFixed(2)} MB)`);
+});
+
+test('Sprint 5 UX/RTL polish: mobile 390x844 overflow guard, >=40px touch targets, unclipped labels, voice FAB & A4 print toolbar', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'public/style.css'), 'utf8');
+    const vs = fs.readFileSync(path.join(ROOT, 'public/voice-search.js'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+
+    // 1. Desktop unclipped hours/coef labels
+    assert.equal(css.includes('flex: 0 0 122px;'), false, 'class-hours-field must not be clipped at 122px');
+    assert.equal(css.includes('flex: 0 0 112px;'), false, 'class-coef-field must not be clipped at 112px');
+    assert.ok(css.includes('min-width: 168px;') && css.includes('min-width: 158px;'), 'hours and coef fields must reserve full readable label width');
+
+    // 2. Mobile 390x844 overflow guard, >=40px touch targets & scrollable nav-tabs
+    assert.ok(css.includes('/* ===== Sprint 5: Mobile 390×844 UX/RTL'), 'Sprint 5 mobile section must exist');
+    assert.ok(css.includes('max-width: 100vw;') && css.includes('overflow-x: hidden;'), 'mobile viewport must prevent horizontal overflow');
+    assert.ok(css.includes('min-height: 40px !important;'), 'mobile interactive buttons must meet >=40px touch target');
+    assert.ok(css.includes('scroll-snap-type: x proximity;'), 'mobile .nav-tabs must scroll smoothly with snap');
+
+    // 3. Floating voice search FAB uses responsive class and safe mobile offset
+    assert.ok(vs.includes("btn.className = 'floating-voice-fab';"), 'voice-search FAB must expose .floating-voice-fab class');
+    assert.ok(css.includes('.floating-voice-fab') && css.includes('bottom: 72px !important;'), 'mobile voice FAB must lift above bottom inputs/nav');
+
+    // 4. A4 print preview toolbar horizontal layout & @media print cleanup
+    assert.ok(css.includes('.a4-preview-toolbar') && css.includes('@page') && css.includes('size: A4;'), 'A4 print preview toolbar and @page A4 rules must be defined');
+
+    // 5. Cache parity (>= v5.1.9)
+    assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:1\.9|2\.[0-9])';/.test(sw), 'sw.js must be >= v5.1.9');
+    assert.ok(html.includes('href="/style.css?v=5.1.9"') && sw.includes("'/style.css?v=5.1.9'"), 'style.css v5.1.9 must match');
+    assert.ok(html.includes('src="/voice-search.js?v=5.1.9"') && sw.includes("'/voice-search.js?v=5.1.9'"), 'voice-search.js v5.1.9 must match');
+});
+
+test('Sprint 2+ cahier-ref merge: didactics, textbookRefs, TabLock, ZipBuilder, LessonPrep, track matcher & single-session/ZIP LaTeX', () => {
+    const { win, sandbox } = createDomSandbox();
+    sandbox.TextEncoder = TextEncoder;
+    sandbox.Uint8Array = Uint8Array;
+    sandbox.Uint32Array = Uint32Array;
+    sandbox.ArrayBuffer = ArrayBuffer;
+    sandbox.DataView = DataView;
+    runPublicScript(sandbox, 'public/core/safe-html.js');
+    runPublicScript(sandbox, 'public/cahier-didactics.js');
+    runPublicScript(sandbox, 'public/core/tab-lock.js');
+    runPublicScript(sandbox, 'public/core/zip-builder.js');
+    runPublicScript(sandbox, 'public/cahier-lesson-prep.js');
+    runPublicScript(sandbox, 'public/core/lesson-log-engine.js');
+    runPublicScript(sandbox, 'public/cahier-latex-export.js');
+
+    // 1. Didactics & 15 textbook tracks
+    const did = win.CahierDidactics;
+    assert.ok(did && Object.keys(did.LESSON_DIDACTICS).length >= 80, 'must load >= 80 didactic lesson entries');
+    assert.equal(Object.keys(did.OFFICIAL_TEXTBOOKS_BY_TRACK).length, 15, 'must cover 15 official tracks');
+    assert.ok(did.getLessonDidactics('2BSE_S1', 'L1').prerequisites.length > 0, '2BSE_S1|L1 prerequisites required');
+    assert.ok(did.getOfficialTextbooksForTrack('2BSM', 'biof').includes('Al Moufid'));
+
+    // 2. TabLock safe defaults
+    assert.equal(win.TabLock.isTabReadOnly(), false);
+    assert.equal(win.TabLock.blockIfReadOnly(() => {}), false);
+
+    // 3. ZipBuilder produces valid PKZIP bytes
+    const z = win.ZipBuilder.buildZipArchive([{ path: 'a/test.txt', content: 'hello' }]);
+    assert.equal(z[0], 0x50);
+    assert.equal(z[1], 0x4b);
+
+    // 4. LessonPrep builds A4 HTML & XeLaTeX with didactics & textbooks
+    const sheet = win.CahierLessonPrep.generateLessonPrepSheet({
+        title: 'الاتصال',
+        levelKey: '2BSE_S1',
+        chapterId: 'L1',
+        trackCode: '2BSE',
+        lang: 'ar',
+        items: [{ badge: 'تعريف', text: 'الاتصال في نقطة $x_0$', durationMin: 15 }]
+    });
+    assert.ok(sheet.orientations.length > 0);
+    const html = win.CahierLessonPrep.buildLessonPrepHtml(sheet);
+    assert.ok(html.includes('المكتسبات القبلية') && html.includes('الاتصال في نقطة'));
+    assert.ok(win.CahierLessonPrep.buildLessonPrepTex(sheet).includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'));
+
+    // 5. recognizeTrackFromClassName (BIOF + Massar codes)
+    const r1 = win.LessonLogEngine.recognizeTrackFromClassName('2BAC-PC-1 BIOF');
+    assert.equal(r1.trackCode, '2BSE');
+    assert.equal(r1.isBiofHint, true);
+    assert.equal(r1.confidence, 'high');
+    const r2 = win.LessonLogEngine.recognizeTrackFromClassName('TCSF-2');
+    assert.equal(r2.trackCode, 'TCS');
+    assert.equal(r2.isBiofHint, true);
+
+    // 6. Single-session XeLaTeX & ZIP package export
+    const singleTex = win.CahierLatexExport.buildSingleSessionLatex({
+        title: 'النهايات والاتصال',
+        date: '2026-10-12',
+        items: [{ badge: 'مبرهنة', text: 'مبرهنة القيم الوسيطية' }],
+        homework: 'تمرين 1 ص 42'
+    }, { className: '2BSE-1' });
+    assert.ok(singleTex.includes('\\begin{document}') && singleTex.includes('مبرهنة القيم الوسيطية') && singleTex.includes('\\end{document}'));
+    const pkg = win.CahierLatexExport.buildCahierLatexZipPackage([], { lessonPrepTex: '% prep' }, {});
+    assert.equal(pkg.fileCount, 3);
+    assert.equal(pkg.bytes[0], 0x50);
+    assert.equal(pkg.bytes[1], 0x4b);
+});
+
+test('Sprint 2B: WeeklyReport A4, AnnualMigration safe archive/reset & RemediationImpact tracker', () => {
+    const { win, sandbox } = createDomSandbox();
+    runPublicScript(sandbox, 'public/core/safe-html.js');
+    runPublicScript(sandbox, 'public/core/weekly-report-engine.js');
+    runPublicScript(sandbox, 'public/core/annual-migration.js');
+    runPublicScript(sandbox, 'public/core/remediation-impact.js');
+
+    // 1. WeeklyReport bounds, aggregation & A4 HTML escaping
+    const bounds = win.WeeklyReportEngine.getWeekBounds('2026-10-14'); // Wednesday
+    assert.equal(bounds.from, '2026-10-12'); // Monday
+    assert.equal(bounds.to, '2026-10-18'); // Sunday
+
+    const sampleDb = {
+        teacherProfile: { name: 'أستاذ رياضيات', academicYear: '2025/2026' },
+        classes: { '2BSE-1': [{ id: 's1', name: 'أحمد' }, { id: 's2', name: 'سلمى' }] },
+        lessonLogs: {
+            '2BSE-1': [
+                { date: '2026-10-12', number: 'الاتصال في نقطة', duration: '2h', homework: 'ت 1 ص 22' },
+                { date: '2026-10-15', number: 'الفرض المحروس 1', type: 'فرض', duration: '2h' },
+                { date: '2026-10-25', number: 'خارج الأسبوع', duration: '1h' }
+            ]
+        },
+        records: [
+            { className: '2BSE-1', date: '2026-10-12', status: 'absent' },
+            { className: '2BSE-1', date: '2026-10-25', status: 'absent' }
+        ],
+        grades: {
+            '2BSE-1': {
+                s1: { s1: { f1: 7, f2: 12 } }, // struggling -> recovered
+                s2: { s1: { f1: 9, f2: 9.5 } } // struggling -> improved but still <10
+            }
+        }
+    };
+
+    const summary = win.WeeklyReportEngine.buildWeeklyReportSummary(sampleDb, { refDate: '2026-10-14' });
+    assert.equal(summary.totalLessonSessions, 2);
+    assert.equal(summary.totalHours, 4);
+    assert.equal(summary.totalExams, 1);
+    assert.equal(summary.totalAbsences, 1);
+    assert.equal(summary.totalHomework, 1);
+    const reportHtml = win.WeeklyReportEngine.buildWeeklyReportPrintHtml(summary, sampleDb.teacherProfile);
+    assert.ok(reportHtml.includes('@page{size:A4;margin:12mm;}'));
+    assert.ok(reportHtml.includes('وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل'));
+    assert.ok(reportHtml.includes('الاتصال في نقطة'));
+
+    // 2. AnnualMigration preserves full immutable archive & resets operational data without losing original
+    assert.throws(() => win.AnnualMigrationEngine.prepareNextSchoolYearDb(sampleDb, {}), /السنة الدراسية الجديدة/);
+    const migrated = win.AnnualMigrationEngine.prepareNextSchoolYearDb(sampleDb, {
+        endingAcademicYear: '2025/2026',
+        nextAcademicYear: '2026/2027'
+    });
+    assert.ok(migrated.archive.integrityHash.startsWith('FNV1A-'));
+    assert.equal(migrated.archive.studentsCount, 2);
+    assert.equal(migrated.archive.recordsCount, 2);
+    assert.equal(Object.keys(migrated.archive.data.grades).length, 1, 'archive must preserve grades');
+    assert.equal(Object.keys(migrated.nextDb.grades).length, 0, 'next year must start with clean grades');
+    assert.equal(migrated.nextDb.records.length, 0, 'next year must start with clean records');
+    assert.equal(migrated.nextDb.teacherProfile.academicYear, '2026/2027');
+    assert.equal(migrated.nextDb.archivedSeasonsMeta.length, 1);
+    assert.equal(Object.keys(sampleDb.grades).length, 1, 'original db must not be mutated');
+
+    // 3. RemediationImpact measures recovery from f1 -> f2
+    const transitions = win.RemediationImpactEngine.computeClassRemediationImpact(
+        sampleDb.classes['2BSE-1'],
+        sampleDb.grades['2BSE-1'],
+        { examCount: 2, semesters: ['s1'] }
+    );
+    assert.equal(transitions.length, 1);
+    assert.equal(transitions[0].pairedCount, 2);
+    assert.equal(transitions[0].strugglingBefore, 2);
+    assert.equal(transitions[0].criticalBefore, 1);
+    assert.equal(transitions[0].recoveredCount, 1);
+    assert.equal(transitions[0].recoveryPct, 50);
+    assert.equal(transitions[0].improvedStrugglingCount, 2);
+    assert.equal(transitions[0].persistentStruggling.length, 1);
 });

@@ -47,7 +47,7 @@
             title: 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بسلك التعليم الثانوي التأهيلي',
             category: 'المنهاج والتوجيهات البيداغوجية',
             color: '#0284c7',
-            pdfUrl: '/assets/aistudio/_____________________________________________________3a655c1c.pdf',
+            pdfUrl: '/assets/aistudio/orientations_pedagogiques_math_2007.pdf',
             pdfFileName: 'التوجيهات_التربوية_لمادة_الرياضيات_بالثانوي_التأهيلي_2007.pdf',
             summary: 'الوثيقة المرجعية الرسمية الكاملة الصادرة عن مديرية المناهج (نونبر 2007) لتأطير تدريس الرياضيات بالثانوي التأهيلي؛ تحدد الكفايات المستهدفة، القدرات المنتظرة، الغلاف الزمني الرسمي لكل درس، والاختيارات الديداكتيكية لجميع الجذوع والشعب والمسالك.',
             keyArticles: [
@@ -774,7 +774,7 @@
                             <button type="button" onclick="window.openMinisterialDecreesModal('${safeDecreeId}')" style="background: ${ref.color}; border: none; color: #ffffff; padding: 4px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="فتح المذكرة الوزارية ذات الصلة">
                                 <span>⚖️ عرض المذكرة</span>
                             </button>
-                            <button type="button" onclick="window.openOfficialPdfViewerModal('${safeDecreeId === 'note_142_08' ? '/assets/aistudio/n14208_evalped_08_a6af9323.pdf' : '/assets/aistudio/_____________________________________________________3a655c1c.pdf'}', '${safeDecreeId === 'note_142_08' ? 'المذكرة الوزارية رقم 142-08 الخاصة بالتقويم التربوي لمادة الرياضيات بالثانوي التأهيلي' : 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)'}', '${safeDecreeId === 'note_142_08' ? 'المذكرة_142-08_الرياضيات.pdf' : 'التوجيهات_التربوية_الرياضيات_2007.pdf'}')" style="background: #0f172a; border: none; color: #ffffff; padding: 4px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="معاينة الوثيقة الوزارية الرسمية الأصلية (PDF)">
+                            <button type="button" onclick="window.openOfficialPdfViewerModal('${safeDecreeId === 'note_142_08' ? '/assets/aistudio/n14208_evalped_08_a6af9323.pdf' : '/assets/aistudio/orientations_pedagogiques_math_2007.pdf'}', '${safeDecreeId === 'note_142_08' ? 'المذكرة الوزارية رقم 142-08 الخاصة بالتقويم التربوي لمادة الرياضيات بالثانوي التأهيلي' : 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)'}', '${safeDecreeId === 'note_142_08' ? 'المذكرة_142-08_الرياضيات.pdf' : 'التوجيهات_التربوية_الرياضيات_2007.pdf'}')" style="background: #0f172a; border: none; color: #ffffff; padding: 4px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="معاينة الوثيقة الوزارية الرسمية الأصلية (PDF)">
                                 <span>📄 الوثيقة الرسمية (PDF)</span>
                             </button>
                         </div>
@@ -1051,7 +1051,7 @@
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <button type="button" onclick="window.openOfficialPdfViewerModal('/assets/aistudio/_____________________________________________________3a655c1c.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_2007.pdf')" style="background: #0284c7; color: #ffffff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;">📄 التوجيهات التربوية 2007 (PDF)</button>
+                    <button type="button" onclick="window.openOfficialPdfViewerModal('/assets/aistudio/orientations_pedagogiques_math_2007.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_2007.pdf')" style="background: #0284c7; color: #ffffff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;">📄 التوجيهات التربوية 2007 (PDF)</button>
                     <button type="button" onclick="window.openOfficialPdfViewerModal('/assets/aistudio/n14208_evalped_08_a6af9323.pdf', 'المذكرة الوزارية رقم 142-08 الخاصة بالتقويم التربوي لمادة الرياضيات بالثانوي التأهيلي', 'المذكرة_142-08_الرياضيات.pdf')" style="background: #1e3a8a; color: #ffffff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;">📋 المذكرة 142-08 (PDF)</button>
                     <input type="text" id="decreesSearchInput" placeholder="بحث سريع في المذكرات والمواد..." oninput="window.onDecreesSearch(this.value)" style="padding: 7px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.82rem; outline: none; width: 200px;">
                     <button type="button" onclick="document.getElementById('decreesSearchInput').value=''; window.onDecreesSearch('');" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 800; cursor: pointer;">عرض الكل</button>

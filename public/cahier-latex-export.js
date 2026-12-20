@@ -527,6 +527,81 @@
         return { fileName, tex };
     }
 
-    window.CahierLatexExport = { buildCahierLatexDocument, texWithMath, escapeTexText, escapeTexBidi, stripEmoji, readModalOptions };
+    /**
+     * توليد ملف XeLaTeX مستقل لحصة منفردة (مستوحى من sessionLatex.ts)
+     * دون المساس بصيغة المستند الموحد buildCahierLatexDocument.
+     */
+    function buildSingleSessionLatex(session, options) {
+        const s = session || {};
+        const opts = options || {};
+        const isBiof = opts.lang === 'biof' || opts.lang === 'fr';
+        const title = escapeTexText(s.title || s.number || (isBiof ? 'Séance' : 'حصة'));
+        const dateStr = escapeTexText(s.date || '');
+        const className = escapeTexText(opts.className || s.className || '');
+        const items = Array.isArray(s.items) ? s.items : [];
+        const lines = [
+            '\\documentclass[12pt,a4paper]{article}',
+            '\\usepackage{amsmath,amssymb}',
+            '\\usepackage{fontspec}',
+            '\\begin{document}',
+            `% وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل`,
+            `\\section*{${title}${className ? ' — ' + className : ''}}`,
+            dateStr ? `\\textbf{${isBiof ? 'Date' : 'التاريخ'} :} ${dateStr} \\\\` : ''
+        ].filter(Boolean);
+        items.forEach((it) => {
+            const label = escapeTexText(it.badge || it.type || (isBiof ? 'Cours' : 'فقرة'));
+            const body = texWithMath(it.text || it.title || '');
+            lines.push(`\\paragraph{${label}} ${body}`);
+        });
+        if (s.content) {
+            lines.push('\\medskip');
+            lines.push(texWithMath(String(s.content)));
+        }
+        if (s.homework) {
+            lines.push(`\\medskip\\textbf{${isBiof ? 'Devoir' : 'الواجب المنزلي'} :} ${texWithMath(String(s.homework))}`);
+        }
+        lines.push('\\end{document}');
+        return lines.join('\n') + '\n';
+    }
+
+    /**
+     * بناء حزمة ZIP قابلة للرفع مباشرة إلى Overleaf (تجمع main.tex + README.txt + الجذاذة المرفقة إن وجدت).
+     */
+    function buildCahierLatexZipPackage(classes, options, helpers) {
+        const zip = (typeof window !== 'undefined' && window.ZipBuilder) ? window.ZipBuilder : null;
+        if (!zip || typeof zip.buildZipArchive !== 'function') {
+            throw new Error('ZipBuilder غير محمّل بعد');
+        }
+        const opts = options || {};
+        const mainTex = buildCahierLatexDocument(classes || [], opts, helpers || {});
+        const entries = [
+            { path: 'cahier_textes/main.tex', content: mainTex },
+            {
+                path: 'cahier_textes/README.txt',
+                content: 'Compile main.tex twice with XeLaTeX (Overleaf or TeX Live 2026).\nوزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل\n'
+            }
+        ];
+        if (opts.lessonPrepTex) {
+            entries.push({ path: 'cahier_textes/annexes/fiche_pedagogique.tex', content: String(opts.lessonPrepTex) });
+        }
+        if (Array.isArray(opts.extraFiles)) {
+            opts.extraFiles.forEach((ef) => {
+                if (ef && ef.path && ef.content !== undefined) entries.push(ef);
+            });
+        }
+        const bytes = zip.buildZipArchive(entries);
+        return { bytes, fileCount: entries.length, paths: entries.map((e) => e.path) };
+    }
+
+    window.CahierLatexExport = {
+        buildCahierLatexDocument,
+        buildSingleSessionLatex,
+        buildCahierLatexZipPackage,
+        texWithMath,
+        escapeTexText,
+        escapeTexBidi,
+        stripEmoji,
+        readModalOptions
+    };
     window.exportCahierDeTextesLatex = exportCahierDeTextesLatex;
 })();

@@ -156,7 +156,7 @@
             errors.push('صيغة رقم مسار غير قياسية');
         }
 
-        const gradeFields = ['f1', 'f2', 'f3', 'f4', 'act'];
+        const gradeFields = ['f1', 'f2', 'f3', 'f4'];
         for (let i = 0; i < gradeFields.length; i++) {
             const k = gradeFields[i];
             if (rowObj[k] !== undefined && rowObj[k] !== null && rowObj[k] !== '') {
@@ -176,8 +176,20 @@
         };
     }
 
+    function sanitizeCsvCell(val) {
+        const raw = String(val === undefined || val === null ? '' : val);
+        const hadDangerousPrefix = /^[=+\-@\t\r]/.test(raw);
+        let s = raw
+            .replace(/[\r\n\t]+/g, ' | ')
+            .replace(/;/g, '،')
+            .trim();
+        if (hadDangerousPrefix || /^[=+\-@]/.test(s)) s = `'${s}`;
+        return s;
+    }
+
     /**
      * بناء محتوى CSV قياسي متوافق مع استيراد وتصدير مسار (UTF-8 BOM)
+     * وفق المذكرة 142-08: يُحتسب المعدل الدوري بنسبة 100% من الفروض المحروسة (لا يوجد عمود للأنشطة المندمجة).
      */
     function buildMassarCsvExport(students, className, semester) {
         const sem = semester === 's2' ? 's2' : 's1';
@@ -198,7 +210,6 @@
             'الفرض 2',
             ...(hasThreeExams ? ['الفرض 3'] : []),
             ...(hasFourExams ? ['الفرض 4'] : []),
-            'الأنشطة المندمجة',
             'المعدل الدوري'
         ];
         const rows = [header.join(';')];
@@ -217,7 +228,6 @@
             const f2 = grades.f2 !== undefined && grades.f2 !== null ? String(grades.f2).replace('.', ',') : '';
             const f3 = grades.f3 !== undefined && grades.f3 !== null ? String(grades.f3).replace('.', ',') : '';
             const f4 = grades.f4 !== undefined && grades.f4 !== null ? String(grades.f4).replace('.', ',') : '';
-            const act = grades.act !== undefined && grades.act !== null ? String(grades.act).replace('.', ',') : '';
             let avg = '';
             if (window.GradesCalculator && typeof window.GradesCalculator.calculateStudentSemesterAverage === 'function') {
                 const computed = window.GradesCalculator.calculateStudentSemesterAverage(grades, { examCount });
@@ -225,14 +235,13 @@
             }
             const cells = [
                 idx + 1,
-                normalizeMassarStudentId(st.massarCode || st.massar || st.code || st.cne || ''),
-                String(st.name || '').replace(/;/g, ' ').trim(),
-                normalizeGroupValue(st.group || ''),
+                sanitizeCsvCell(normalizeMassarStudentId(st.massarCode || st.massar || st.code || st.cne || '')),
+                sanitizeCsvCell(String(st.name || '')),
+                sanitizeCsvCell(normalizeGroupValue(st.group || '')),
                 f1,
                 f2,
                 ...(hasThreeExams ? [f3] : []),
                 ...(hasFourExams ? [f4] : []),
-                act,
                 avg
             ];
             rows.push(cells.join(';'));
@@ -285,14 +294,7 @@
             correction: 'تصحيح فرض محروس'
         };
 
-        const cleanCsvCell = (val) => {
-            let s = String(val === undefined || val === null ? '' : val)
-                .replace(/[\r\n\t]+/g, ' | ')
-                .replace(/;/g, '،')
-                .trim();
-            if (/^[=+\-@]/.test(s)) s = `'${s}`;
-            return s;
-        };
+        const cleanCsvCell = sanitizeCsvCell;
 
         const rows = [header.join(';')];
         const sortedLogs = Array.isArray(logs)

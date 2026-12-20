@@ -15422,7 +15422,7 @@ body.dark-mode .grades-semester-live-pill {
     gap: 8px;
     margin-bottom: 10px;
     align-items: flex-end;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #eff6ff 100%);
     padding: 8px 11px;
     border-radius: 12px;
@@ -15449,15 +15449,15 @@ body.dark-mode .grades-semester-live-pill {
 }
 
 .class-hours-field {
-    flex: 0 0 122px;
-    width: 122px;
-    min-width: 114px;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 168px;
 }
 
 .class-coef-field {
-    flex: 0 0 112px;
-    width: 112px;
-    min-width: 104px;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 158px;
 }
 
 .class-fast-grading-field {
@@ -16467,3 +16467,114 @@ body.dark-mode .sc-book-item { border-bottom-color: #1e293b; }
 body.dark-mode .sc-book-item.is-done .sc-book-text { color: #6ee7b7; }
 body.dark-mode .sc-book-filters button, body.dark-mode .sc-book-jump-btn, body.dark-mode .sc-book-axis-btn { background: #1e293b; border-color: #475569; color: #e2e8f0; }
 body.dark-mode .sc-book-note, body.dark-mode .sc-book-date { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+
+/* ===== Sprint 5: Mobile 390×844 UX/RTL, Touch Targets (>=40px), Tab Scroll & A4 Print Toolbar ===== */
+.class-config-label {
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    html,
+    body {
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    #headerShortcutsBar {
+        max-width: 100%;
+        padding-inline: 6px !important;
+    }
+
+    #headerMathAndSvgContainer {
+        max-width: 100%;
+        flex-shrink: 0;
+    }
+
+    #headerMathSymbolsAndSvgBtn {
+        white-space: nowrap;
+    }
+
+    .header-dashboard-btn,
+    .header-settings-main-btn,
+    .header-presentation-btn,
+    .header-settings-chevron-btn,
+    .config-stepper-btn,
+    .nav-tabs .tab-btn,
+    .nav-tabs button {
+        min-height: 40px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-tabs {
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        height: auto !important;
+        min-height: 46px;
+        padding: 4px 10px !important;
+        gap: 6px !important;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+    }
+
+    .nav-tabs > * {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+        white-space: nowrap;
+    }
+
+    .class-hours-field,
+    .class-coef-field,
+    .class-exams-system-field,
+    .class-fast-grading-field {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .floating-voice-fab {
+        bottom: 72px !important;
+        right: 12px !important;
+        left: auto !important;
+        width: 44px !important;
+        height: 44px !important;
+        opacity: 0.9;
+    }
+}
+
+/* A4 Print Preview Toolbar — Horizontal Layout & Clean Header Lines */
+.print-toolbar,
+.preview-toolbar,
+.a4-preview-toolbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.print-toolbar select,
+.preview-toolbar select,
+.a4-preview-toolbar select {
+    width: auto;
+    flex: 0 1 auto;
+    min-width: 140px;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    .floating-voice-fab,
+    .print-toolbar,
+    .preview-toolbar,
+    .a4-preview-toolbar {
+        display: none !important;
+    }
+}

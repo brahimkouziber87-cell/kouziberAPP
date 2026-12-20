@@ -61,7 +61,10 @@ export interface PedagogicalSettings {
 }
 
 export interface PedagogicalDatabase {
-  classes: Record<string, PedagogicalClassData>;
+  classes: Record<string, PedagogicalClassData | PedagogicalStudent[]>;
+  grades?: Record<string, Record<string, Record<string, any>>>;
+  gradesS1?: Record<string, Record<string, PedagogicalStudentGrades>>;
+  gradesS2?: Record<string, Record<string, PedagogicalStudentGrades>>;
   currentClass?: string;
   currentSemester?: 's1' | 's2' | string;
   teacherProfile?: PedagogicalTeacherProfile;
@@ -102,6 +105,15 @@ function readWindowDb(): PedagogicalDatabase {
   return { classes: {} };
 }
 
+export function extractClassStudents(
+  clsData: PedagogicalClassData | PedagogicalStudent[] | undefined | null,
+): PedagogicalStudent[] {
+  if (!clsData) return [];
+  if (Array.isArray(clsData)) return clsData;
+  if (Array.isArray(clsData.students)) return clsData.students;
+  return [];
+}
+
 function computeSnapshot(): PedagogicalStoreSnapshot {
   const db = readWindowDb();
   const classesObj = db.classes && typeof db.classes === 'object' ? db.classes : {};
@@ -110,9 +122,7 @@ function computeSnapshot(): PedagogicalStoreSnapshot {
 
   for (let i = 0; i < classNames.length; i++) {
     const cls = classesObj[classNames[i]];
-    if (cls && Array.isArray(cls.students)) {
-      totalStudents += cls.students.length;
-    }
+    totalStudents += extractClassStudents(cls).length;
   }
 
   return {
@@ -255,15 +265,68 @@ export interface PrecomputedClassAnalytics {
 
 const precomputedClassCache = new Map<string, PrecomputedClassAnalytics>();
 
-function computeAvgFromGradesObj(gradesObj: PedagogicalStudentGrades | undefined): number | null {
+export function resolveStudentSemesterGrades(
+  db: PedagogicalDatabase,
+  className: string,
+  student: PedagogicalStudent,
+  studentId: string,
+  sem: 's1' | 's2',
+): PedagogicalStudentGrades {
+  const altId = student.massarCode || student.cne || '';
+  const classGrades = db.grades && db.grades[className];
+  const record =
+    (classGrades && (classGrades[studentId] || (altId ? classGrades[altId] : undefined))) || {};
+  const s1DirectMap = db.gradesS1 && db.gradesS1[className];
+  const s2DirectMap = db.gradesS2 && db.gradesS2[className];
+  const direct =
+    sem === 's2'
+      ? (s2DirectMap && (s2DirectMap[studentId] || (altId ? s2DirectMap[altId] : undefined))) || {}
+      : (s1DirectMap && (s1DirectMap[studentId] || (altId ? s1DirectMap[altId] : undefined))) || {};
+  const sub = (record && typeof record[sem] === 'object' && record[sem]) || {};
+  const embedded = (student.grades && typeof student.grades[sem] === 'object' && student.grades[sem]) || {};
+
+  const pick = (k: 'f1' | 'f2' | 'f3' | 'f4') => {
+    if (sub[k] !== undefined && sub[k] !== null && sub[k] !== '') return sub[k];
+    if (direct[k] !== undefined && direct[k] !== null && direct[k] !== '') return direct[k];
+    if (sem === 's1' && record[k] !== undefined && record[k] !== null && record[k] !== '') return record[k];
+    if (embedded[k] !== undefined && embedded[k] !== null && embedded[k] !== '') return embedded[k];
+    return undefined;
+  };
+
+  return {
+    f1: pick('f1'),
+    f2: pick('f2'),
+    f3: pick('f3'),
+    f4: pick('f4'),
+  };
+}
+
+function getExamKeysForClass(className: string): Array<'f1' | 'f2' | 'f3' | 'f4'> {
+  if (typeof window !== 'undefined') {
+    const fn = (window as unknown as { getExamsCountForClass?: (c: string) => number }).getExamsCountForClass;
+    if (typeof fn === 'function') {
+      const count = fn(className);
+      if (count === 2) return ['f1', 'f2'];
+      if (count === 4) return ['f1', 'f2', 'f3', 'f4'];
+      if (count === 3) return ['f1', 'f2', 'f3'];
+    }
+  }
+  return ['f1', 'f2', 'f3', 'f4'];
+}
+
+function computeAvgFromGradesObj(
+  gradesObj: PedagogicalStudentGrades | undefined,
+  allowedKeys: Array<'f1' | 'f2' | 'f3' | 'f4'> = ['f1', 'f2', 'f3', 'f4'],
+): number | null {
   if (!gradesObj || typeof gradesObj !== 'object') return null;
-  const keys = ['f1', 'f2', 'f3', 'f4', 'exam1', 'exam2', 'exam3', 'exam4'];
   const vals: number[] = [];
-  for (let i = 0; i < keys.length; i++) {
-    const raw = gradesObj[keys[i]];
-    if (raw !== undefined && raw !== null && raw !== '') {
+  for (let i = 0; i < allowedKeys.length; i++) {
+    const k = allowedKeys[i];
+    const altKey = `exam${i + 1}`;
+    const raw = gradesObj[k] !== undefined ? gradesObj[k] : gradesObj[altKey];
+    if (raw !== undefined && raw !== null && raw !== '' && typeof raw !== 'boolean') {
       const n = typeof raw === 'number' ? raw : parseFloat(String(raw).replace(',', '.'));
-      if (!Number.isNaN(n) && n >= 0 && n <= 20) vals.push(n);
+      if (!Number.isNaN(n) && Number.isFinite(n) && n >= 0 && n <= 20) vals.push(n);
     }
   }
   if (vals.length === 0) return null;
@@ -283,11 +346,8 @@ export function getPrecomputedClassIndex(className?: string): PrecomputedClassAn
   }
 
   const clsData = snap.db.classes?.[targetClass];
-  const rawStudents = Array.isArray(clsData)
-    ? (clsData as unknown as PedagogicalStudent[])
-    : Array.isArray(clsData?.students)
-      ? clsData.students
-      : [];
+  const rawStudents = extractClassStudents(clsData);
+  const examKeys = getExamKeysForClass(targetClass);
 
   const studentsMap: Record<string, PrecomputedStudentMetrics> = {};
   const activeAverages: number[] = [];
@@ -297,8 +357,10 @@ export function getPrecomputedClassIndex(className?: string): PrecomputedClassAn
     const st = rawStudents[i];
     if (!st) continue;
     const sid = String(st.id || st.massarCode || `idx_${i}`);
-    const s1Avg = computeAvgFromGradesObj(st.grades?.s1);
-    const s2Avg = computeAvgFromGradesObj(st.grades?.s2);
+    const s1Grades = resolveStudentSemesterGrades(snap.db, targetClass, st, sid, 's1');
+    const s2Grades = resolveStudentSemesterGrades(snap.db, targetClass, st, sid, 's2');
+    const s1Avg = computeAvgFromGradesObj(s1Grades, examKeys);
+    const s2Avg = computeAvgFromGradesObj(s2Grades, examKeys);
     const annualAvg =
       s1Avg !== null && s2Avg !== null
         ? Number(((s1Avg + s2Avg) / 2).toFixed(2))

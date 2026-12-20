@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 import { WebSocketServer, WebSocket } from "ws";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import { escapeHtmlServer, safeEqualHex, sanitizeHost } from "./server/utils/security.ts";
 
 function getValidGeminiApiKey(): string | null {
   const key = process.env.GEMINI_API_KEY;
@@ -85,14 +86,7 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
 };
 
-function escapeHtmlServer(value: unknown): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+// Pure helpers (escapeHtmlServer, safeEqualHex, sanitizeHost) imported from ./server/utils/security.ts
 
 const TRUST_PROXY = process.env.TRUST_PROXY === 'true' || (process.env.TRUST_PROXY !== 'false' && Boolean(process.env.K_SERVICE));
 
@@ -206,15 +200,6 @@ function createAttemptLimiter(maxAttempts: number, windowMs: number) {
   };
 }
 
-/** Constant-time comparison for two hex digests. */
-function safeEqualHex(a: string, b: string): boolean {
-  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-  const bufA = Buffer.from(a, 'hex');
-  const bufB = Buffer.from(b, 'hex');
-  if (bufA.length !== bufB.length || bufA.length === 0) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
 /**
  * Rejects browser requests coming from another origin.
  * Requests without Origin/Referer headers (curl, calendar clients, native apps) pass through.
@@ -242,7 +227,7 @@ function sameOriginGuard(req: express.Request, res: express.Response, next: expr
  * data/ (share secret, encrypted Gmail vault), server source, tests and local
  * config. Only the app's own public paths may be reachable over HTTP.
  */
-const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|standalone-server\.cjs|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase(?:-applet-config|-blueprint)?\.json|capacitor\.config\.\w+|metadata\.json|[^/]+\.md|[^/]+\.bat)$/i;
+const INTERNAL_PATH_RE = /^\/(?:data|tests|android|electron|scripts|server|dist-electron|release)(?:\/|$)|^\/(?:server\.ts|server\.cjs(?:\.map)?|standalone-server\.cjs|package(?:-lock)?\.json|tsconfig(?:\.[\w-]+)?\.json|vite\.config\.\w+|firestore\.rules|firebase(?:-applet-config|-blueprint)?\.json|capacitor\.config\.\w+|metadata\.json|[^/]+\.md|[^/]+\.bat)$/i;
 function blockInternalProjectPaths(req: express.Request, res: express.Response, next: express.NextFunction) {
   let p = req.path || '/';
   try {
@@ -259,13 +244,6 @@ function blockInternalProjectPaths(req: express.Request, res: express.Response, 
     return res.status(404).json({ error: 'غير موجود.' });
   }
   return next();
-}
-
-/** Validates a Host value so it can be embedded in a generated URL. */
-function sanitizeHost(rawHost: string | undefined, fallback: string): string {
-  if (!rawHost) return fallback;
-  const value = rawHost.split(',')[0].trim();
-  return /^[a-zA-Z0-9.\-]+(:\d{1,5})?$/.test(value) ? value : fallback;
 }
 
 /**
@@ -5190,7 +5168,11 @@ export function createHotContext(ownerPath) {
     app.all('/api/*', (_req, res) => {
       res.status(404).json({ error: 'المسار البرمجي غير موجود.' });
     });
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (/\.(?:png|jpe?g|gif|webp|svg|pdf|ico|woff2?|ttf|map)$/i.test(req.path)) {
+        res.status(404).end();
+        return;
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

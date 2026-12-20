@@ -14,6 +14,14 @@ const config: CapacitorConfig = {
     captureInput: true,
     webContentsDebuggingEnabled: false,
     backgroundColor: '#0f172a'
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 1500,
+      backgroundColor: '#0f172a',
+      showSpinner: true,
+      spinnerColor: '#2563eb'
+    }
   }
 };
 

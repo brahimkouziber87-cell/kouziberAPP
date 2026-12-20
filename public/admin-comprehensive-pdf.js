@@ -8,12 +8,8 @@
     'use strict';
 
     function escapeHtml(val) {
-        return String(val == null ? '' : val)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+        if (window.SafeHtml && typeof window.SafeHtml.escapeHtml === 'function') return window.SafeHtml.escapeHtml(val);
+        return val === null || val === undefined ? '' : String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function parseNumericMark(v) {

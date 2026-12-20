@@ -3453,13 +3453,8 @@
 
     // دوال مساعدة لمنع الحقن وتجهيز النصوص
     function escapeHtml(str) {
-        if (!str) return '';
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
+        if (window.SafeHtml && typeof window.SafeHtml.escapeHtml === 'function') return window.SafeHtml.escapeHtml(str);
+        return str === null || str === undefined ? '' : String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function escapeQuotes(str) {

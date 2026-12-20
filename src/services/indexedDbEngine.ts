@@ -41,10 +41,20 @@ const STORE_SNAPSHOTS = 'db_snapshots';
 const STORE_AUDIT = 'immutable_audit_trail';
 const AUDIT_LOCAL_FALLBACK_KEY = 'almoumen_immutable_audit_v1';
 const PRIVACY_MODE_STORAGE_KEY = 'almoumen_cndp_privacy_mode_v1';
+export const MAX_ROLLING_SNAPSHOTS = 24;
 
 const lastSliceHashes: Record<string, string> = {};
 let lastDiffDurationMs = 1.4;
 let totalSlicesIndexed = 5;
+
+function cloneDbPayload<T>(payload: T): T {
+  try {
+    if (typeof structuredClone === 'function') {
+      return structuredClone(payload);
+    }
+  } catch (_e) {}
+  return JSON.parse(JSON.stringify(payload));
+}
 
 function computeSimpleHash(payload: string): string {
   let hash = 2166136261;
@@ -52,7 +62,19 @@ function computeSimpleHash(payload: string): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return 'SHA-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  return 'FNV1A-' + (hash >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+
+export async function computeSha256Hex(payload: string): Promise<string> {
+  if (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.subtle && typeof TextEncoder !== 'undefined') {
+    const bytes = new TextEncoder().encode(payload);
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase();
+  }
+  return computeSimpleHash(payload);
 }
 
 function openPedagogicalIdb(): Promise<IDBDatabase | null> {
@@ -97,7 +119,7 @@ export async function saveSnapshotToIndexedDB(dbObject: any, label = 'نسخة �
       await new Promise<void>((resolve, reject) => {
         const tx = idb.transaction([STORE_SNAPSHOTS], 'readwrite');
         const store = tx.objectStore(STORE_SNAPSHOTS);
-        const cloneSafe = JSON.parse(JSON.stringify(dbObject));
+        const cloneSafe = cloneDbPayload(dbObject);
 
         // Differential slice indexing: only update changed slices (classes, records, gradesS1, gradesS2, behaviors)
         const slices: Record<string, any> = {
@@ -136,7 +158,7 @@ export async function saveSnapshotToIndexedDB(dbObject: any, label = 'نسخة �
           recordsCount: Array.isArray(cloneSafe.records) ? cloneSafe.records.length : 0,
           data: cloneSafe
         });
-        const rollingId = `snap_${now.toISOString().slice(0, 13)}`; // Hourly rolling snapshot
+        const rollingId = `snap_${now.toISOString().slice(0, 13)}`; // Hourly rolling snapshot (rotated to MAX_ROLLING_SNAPSHOTS)
         store.put({
           id: rollingId,
           label,
@@ -146,6 +168,17 @@ export async function saveSnapshotToIndexedDB(dbObject: any, label = 'نسخة �
           recordsCount: Array.isArray(cloneSafe.records) ? cloneSafe.records.length : 0,
           data: cloneSafe
         });
+        const keysReq = store.getAllKeys();
+        keysReq.onsuccess = () => {
+          const allKeys = Array.isArray(keysReq.result) ? keysReq.result : [];
+          const snapKeys = allKeys
+            .filter((k): k is string => typeof k === 'string' && k.startsWith('snap_'))
+            .sort();
+          if (snapKeys.length > MAX_ROLLING_SNAPSHOTS) {
+            const toDelete = snapKeys.slice(0, snapKeys.length - MAX_ROLLING_SNAPSHOTS);
+            toDelete.forEach((oldKey) => store.delete(oldKey));
+          }
+        };
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });

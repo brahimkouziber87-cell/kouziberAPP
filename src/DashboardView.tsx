@@ -2498,7 +2498,7 @@ export default function DashboardView() {
               <span aria-hidden="true">·</span>
               <button
                 type="button"
-                onClick={() => (window as any).openOfficialPdfViewerModal?.('/assets/aistudio/_____________________________________________________3a655c1c.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_الثانوي_التأهيلي_2007.pdf')}
+                onClick={() => (window as any).openOfficialPdfViewerModal?.('/assets/aistudio/orientations_pedagogiques_math_2007.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_الثانوي_التأهيلي_2007.pdf')}
                 className="font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2 cursor-pointer"
               >
                 وثيقة التوجيهات 2007 (PDF)

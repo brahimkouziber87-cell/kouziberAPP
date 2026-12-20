@@ -261,8 +261,20 @@ function buildAppMenu() {
 }
 
 // IPC Handlers for Native File Operations
-ipcMain.handle('save-backup-file', async (_event, { data, defaultFilename }) => {
-    if (!mainWindow) return { success: false, error: 'No active window' };
+const MAX_BACKUP_FILE_BYTES = 50 * 1024 * 1024; // 50 MB hard cap
+
+function isTrustedIpcSender(event) {
+    if (!mainWindow || !event || !event.senderFrame) return false;
+    return event.senderFrame === mainWindow.webContents.mainFrame;
+}
+
+ipcMain.handle('save-backup-file', async (event, { data, defaultFilename } = {}) => {
+    if (!isTrustedIpcSender(event)) return { success: false, error: 'Untrusted IPC sender' };
+
+    const serialized = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    if (!serialized || Buffer.byteLength(serialized, 'utf-8') > MAX_BACKUP_FILE_BYTES) {
+        return { success: false, error: 'Backup payload is empty or exceeds 50 MB limit' };
+    }
 
     const safeDefaultName = defaultFilename
         ? path.basename(String(defaultFilename)).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 140)
@@ -271,29 +283,27 @@ ipcMain.handle('save-backup-file', async (_event, { data, defaultFilename }) => 
         title: 'حفظ نسخة احتياطية لقاعدة البيانات',
         defaultPath: safeDefaultName || `نسخة_احتياطية_منظومة_الرياضيات_${new Date().toISOString().slice(0, 10)}.json`,
         filters: [
-            { name: 'JSON Backup Files', extensions: ['json'] },
-            { name: 'All Files', extensions: ['*'] }
+            { name: 'JSON Backup Files', extensions: ['json'] }
         ]
     });
 
     if (canceled || !filePath) return { success: false, canceled: true };
 
     try {
-        await fs.promises.writeFile(filePath, typeof data === 'string' ? data : JSON.stringify(data, null, 2), 'utf-8');
+        await fs.promises.writeFile(filePath, serialized, 'utf-8');
         return { success: true, filePath };
     } catch (err) {
         return { success: false, error: err.message };
     }
 });
 
-ipcMain.handle('load-backup-file', async () => {
-    if (!mainWindow) return { success: false, error: 'No active window' };
+ipcMain.handle('load-backup-file', async (event) => {
+    if (!isTrustedIpcSender(event)) return { success: false, error: 'Untrusted IPC sender' };
 
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
         title: 'استرجاع نسخة احتياطية',
         filters: [
-            { name: 'JSON Backup Files', extensions: ['json'] },
-            { name: 'All Files', extensions: ['*'] }
+            { name: 'JSON Backup Files', extensions: ['json'] }
         ],
         properties: ['openFile']
     });
@@ -301,6 +311,10 @@ ipcMain.handle('load-backup-file', async () => {
     if (canceled || !filePaths || filePaths.length === 0) return { success: false, canceled: true };
 
     try {
+        const stat = await fs.promises.stat(filePaths[0]);
+        if (stat.size > MAX_BACKUP_FILE_BYTES) {
+            return { success: false, error: 'Backup file exceeds 50 MB limit' };
+        }
         const content = await fs.promises.readFile(filePaths[0], 'utf-8');
         return { success: true, data: content, filePath: filePaths[0] };
     } catch (err) {

@@ -978,13 +978,14 @@
             <span class="floating-voice-ripple"></span>
         `;
 
+        btn.className = 'floating-voice-fab';
         btn.style.cssText = `
             position: fixed;
-            bottom: 16px;
+            bottom: 20px;
             right: 16px;
             left: auto;
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: #ffffff;

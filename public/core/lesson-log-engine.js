@@ -80,40 +80,103 @@
     }
 
     /**
-     * مطابقة قائمة دروس المقرر الرسمي مع الحصص المسجلة في دفتر النصوص لقسم معين
+     * تطبيع عناوين الدروس للمطابقة الدقيقة بين العربية والفرنسية (BIOF) دون تأثر بالتشكيل أو الترقيم
      */
-    function matchCurriculumLessonsWithLogs(curriculumLessons, classLogs) {
+    function normalizeLessonKey(raw) {
+        return String(raw == null ? '' : raw)
+            .toLowerCase()
+            .replace(/^\s*(?:درس|الدرس|leçon|chapitre)?\s*\d+\s*[:.\-–—)]*\s*/i, '')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه')
+            .replace(/ى/g, 'ي')
+            .replace(/[\u064B-\u065F\u0670]/g, '')
+            .replace(/[éèêë]/g, 'e')
+            .replace(/[àâä]/g, 'a')
+            .replace(/[îï]/g, 'i')
+            .replace(/[ôö]/g, 'o')
+            .replace(/[ùûü]/g, 'u')
+            .replace(/ç/g, 'c')
+            .replace(/[\-_:,\.؛;()\[\]{}"'«»]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function parseSessionDurationHours(rawVal) {
+        if (rawVal === undefined || rawVal === null || rawVal === '') return null;
+        if (typeof rawVal === 'number') return (Number.isFinite(rawVal) && rawVal > 0) ? rawVal : null;
+        const cleaned = String(rawVal).replace(',', '.').replace(/[^\d.]/g, '');
+        if (!cleaned) return null;
+        const n = parseFloat(cleaned);
+        return (Number.isFinite(n) && n > 0) ? n : null;
+    }
+
+    /**
+     * مطابقة قائمة دروس المقرر الرسمي مع الحصص المسجلة في دفتر النصوص لقسم معين
+     * لا يفترض قيماً صامتة عند غياب الغلاف الزمني (plannedHours) أو مدة الحصة (duration).
+     */
+    function matchCurriculumLessonsWithLogs(curriculumLessons, classLogs, options) {
+        const opts = options || {};
         const lessons = Array.isArray(curriculumLessons) ? curriculumLessons : [];
         const logs = Array.isArray(classLogs) ? classLogs : [];
 
         return lessons.map((item, index) => {
             const title = typeof item === 'string' ? item : String(item.title || item.name || '');
-            const plannedHours = (typeof item === 'object' && item && Number(item.hours)) ? Number(item.hours) : 4;
+            const frenchTitle = (typeof item === 'object' && item && item.frenchTitle) ? String(item.frenchTitle) : '';
+            const rawPlanned = (typeof item === 'object' && item) ? item.hours : undefined;
+            const parsedPlanned = (rawPlanned !== undefined && rawPlanned !== null && rawPlanned !== '' && Number(rawPlanned) > 0)
+                ? Number(rawPlanned)
+                : (Number(opts.defaultPlannedHours) > 0 ? Number(opts.defaultPlannedHours) : null);
             const cleanTitle = title.trim();
+            const normAr = normalizeLessonKey(cleanTitle);
+            const normFr = normalizeLessonKey(frenchTitle);
 
             const matchingLogs = logs.filter(log => {
                 if (!log) return false;
-                const logLesson = String(log.number || log.lesson || log.title || log.topic || '').trim();
-                const logContent = String(log.content || log.notes || '').trim();
-                const axesText = Array.isArray(log.axes)
-                    ? log.axes.map(a => (a && typeof a === 'object') ? String(a.title || '') : String(a || '')).join(' ')
-                    : String(log.axis || '');
-                return Boolean(cleanTitle && (
-                    logLesson.includes(cleanTitle) ||
-                    (logLesson && cleanTitle.includes(logLesson)) ||
-                    logContent.includes(cleanTitle) ||
-                    axesText.includes(cleanTitle)
-                ));
+                const logLessonRaw = String(log.number || log.lesson || log.title || log.topic || '').trim();
+                const normLog = normalizeLessonKey(logLessonRaw);
+                if (normLog) {
+                    if (normAr && (normLog === normAr || normLog.includes(normAr) || normAr.includes(normLog))) return true;
+                    if (normFr && (normLog === normFr || normLog.includes(normFr) || normFr.includes(normLog))) return true;
+                }
+                const logContentNorm = normalizeLessonKey(String(log.content || log.notes || ''));
+                const axesTextNorm = normalizeLessonKey(
+                    Array.isArray(log.axes)
+                        ? log.axes.map(a => (a && typeof a === 'object') ? String(a.title || '') : String(a || '')).join(' ')
+                        : String(log.axis || '')
+                );
+                return Boolean(
+                    (normAr && (logContentNorm.includes(normAr) || axesTextNorm.includes(normAr))) ||
+                    (normFr && (logContentNorm.includes(normFr) || axesTextNorm.includes(normFr)))
+                );
             });
 
-            const loggedHours = matchingLogs.reduce((acc, l) => acc + (Number(l.duration || l.hours || 1) || 1), 0);
-            const state = loggedHours >= plannedHours ? 'completed' : (loggedHours > 0 ? 'in_progress' : 'pending');
+            let loggedHours = 0;
+            let missingDurationCount = 0;
+            matchingLogs.forEach(l => {
+                const dur = parseSessionDurationHours(l.duration !== undefined && l.duration !== '' ? l.duration : l.hours);
+                if (dur !== null) {
+                    loggedHours += dur;
+                } else if (Number(opts.defaultSessionHours) > 0) {
+                    loggedHours += Number(opts.defaultSessionHours);
+                } else {
+                    missingDurationCount += 1;
+                }
+            });
+            loggedHours = Number(loggedHours.toFixed(2));
+
+            let state = 'pending';
+            if (parsedPlanned !== null && loggedHours >= parsedPlanned) {
+                state = 'completed';
+            } else if (loggedHours > 0 || matchingLogs.length > 0) {
+                state = 'in_progress';
+            }
 
             return {
                 order: index + 1,
                 title: cleanTitle,
-                plannedHours,
+                plannedHours: parsedPlanned,
                 loggedHours,
+                missingDurationCount,
                 sessionsCount: matchingLogs.length,
                 state
             };
@@ -718,10 +781,62 @@
         return brief;
     }
 
+    /**
+     * التعرف التلقائي على المسلك الرسمي انطلاقاً من اسم القسم (مستوحى من classMatcher.ts).
+     */
+    function recognizeTrackFromClassName(rawName, rowId) {
+        const className = String(rawName || '').trim().replace(/\s+/g, ' ');
+        const id = rowId || 'row';
+        if (!className) {
+            return { id, rawInput: rawName || '', className: '', trackCode: null, isBiofHint: false, confidence: 'unknown', reason: 'اسم قسم فارغ' };
+        }
+        const norm = className
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه')
+            .replace(/ى/g, 'ي')
+            .replace(/[\u064B-\u065F\u0670]/g, '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[-_./\\()[\]]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toUpperCase();
+        const tokens = norm.split(' ').filter(Boolean);
+        const hasToken = (t) => tokens.includes(t);
+        const isBiofHint =
+            hasToken('F') || hasToken('FR') || hasToken('BIOF') ||
+            /BIOF|APCF|BAPCF|\b(?:SF|SMF|SEF|SPF|SVTF|TCSF|TCTF)\b|خيار فرنس|فرنسيه|دولي/i.test(norm);
+        const compact = norm.replace(/\s+/g, '');
+        const rules = [
+            { re: /^2(?:BAC)?B?SGC/, trackCode: '2BSGC', reason: 'تطابق مباشر مع رمز مسلك التدبير المحاسباتي (2BSGC)' },
+            { re: /^2(?:BAC)?B?(STE|STM)/, trackCode: '2BSTE', reason: 'تطابق مباشر مع رمز العلوم والتكنولوجيات (2BSTE/STM)' },
+            { re: /^2(?:BAC)?B?ECO/, trackCode: '2BECO', reason: 'تطابق مباشر مع رمز العلوم الاقتصادية (2BECO)' },
+            { re: /^2(?:BAC)?B?(LSH|L\d|SH\d|ARTS|LET)/, trackCode: '2BLSH', reason: 'تطابق مباشر مع رمز الآداب والعلوم الإنسانية (2BLSH)' },
+            { re: /^2(?:BAC)?B?(SM|SMA|SMB)/, trackCode: '2BSM', reason: 'تطابق مباشر مع رمز العلوم الرياضية (2BSM)' },
+            { re: /^2(?:BAC)?B?(SE|SP|SPC|PC|SVT|EXP|APCF)/, trackCode: '2BSE', reason: 'تطابق مباشر مع رمز العلوم التجريبية (2BSE)' },
+            { re: /^1(?:BAC)?B?(STE|STM)/, trackCode: '1BSTE', reason: 'تطابق مباشر مع رمز الأولى باك تكنولوجيات (1BSTE/STM)' },
+            { re: /^1(?:BAC)?B?(ECO|SGC)/, trackCode: '1BECO', reason: 'تطابق مباشر مع رمز الأولى باك اقتصاد وتدبير (1BECO)' },
+            { re: /^1(?:BAC)?B?(LSH|L\d|SH\d|ARTS|LET)/, trackCode: '1BLSH', reason: 'تطابق مباشر مع رمز الأولى باك آداب وعلوم إنسانية (1BLSH)' },
+            { re: /^1(?:BAC)?B?(SM)/, trackCode: '1BSM', reason: 'تطابق مباشر مع رمز الأولى باك علوم رياضية (1BSM)' },
+            { re: /^1(?:BAC)?B?(SE|SEX|SP|SVT|EXP|APCF)/, trackCode: '1BSE', reason: 'تطابق مباشر مع رمز الأولى باك علوم تجريبية (1BSE)' },
+            { re: /^TCO/, trackCode: 'TCO', reason: 'تطابق مباشر مع رمز جذع مشترك تعليم أصيل (TCO)' },
+            { re: /^TCT/, trackCode: 'TCT', reason: 'تطابق مباشر مع رمز جذع مشترك تكنولوجي (TCT)' },
+            { re: /^TC(LSH|L\d|SH|LET)/, trackCode: 'TCLSH', reason: 'تطابق مباشر مع رمز جذع مشترك آداب (TCLSH)' },
+            { re: /^TC(S|SF|SCF|SC)/, trackCode: 'TCS', reason: 'تطابق مباشر مع رمز جذع مشترك علمي (TCS)' }
+        ];
+        for (let i = 0; i < rules.length; i++) {
+            if (rules[i].re.test(compact)) {
+                return { id, rawInput: rawName, className, trackCode: rules[i].trackCode, isBiofHint, confidence: 'high', reason: rules[i].reason };
+            }
+        }
+        return { id, rawInput: rawName, className, trackCode: null, isBiofHint, confidence: 'unknown', reason: 'لم يُعثر على رمز مسلك مطابق تلقائياً' };
+    }
+
     const LessonLogEngine = {
         computeCurriculumPacingMetrics,
         formatLessonLegalReference,
         matchCurriculumLessonsWithLogs,
+        recognizeTrackFromClassName,
         buildCompanionAppPedagogicalBrief,
         normalizeImportedCompanionDocument,
         parseCompanionJsonText,

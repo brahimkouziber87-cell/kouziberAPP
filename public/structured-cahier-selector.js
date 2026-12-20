@@ -6664,6 +6664,44 @@
             return `<option value="${esc(k)}" ${k === state.levelKey ? 'selected' : ''}>${esc(label)}</option>`;
         }).join('');
 
+        // تحويل صيغ LaTeX داخل نصوص قوائم <select> فقط إلى رموز Unicode مقروءة للمستخدم
+        function latexToOptionText(raw) {
+            const s = String(raw == null ? '' : raw);
+            if (!s.includes('$') && !s.includes('\\')) return s;
+            const symMap = {
+                '\\forall': '∀', '\\exists': '∃', '\\notin': '∉', '\\infty': '∞',
+                '\\int': '∫', '\\sum': '∑', '\\prod': '∏', '\\setminus': '∖',
+                '\\cdot': '·', '\\in': '∈', '\\subset': '⊂', '\\subseteq': '⊆',
+                '\\cup': '∪', '\\cap': '∩', '\\emptyset': '∅', '\\Rightarrow': '⇒',
+                '\\Leftrightarrow': '⇔', '\\to': '→', '\\mapsto': '↦',
+                '\\leq': '≤', '\\le': '≤', '\\geq': '≥', '\\ge': '≥',
+                '\\neq': '≠', '\\approx': '≈', '\\pm': '±', '\\times': '×', '\\div': '÷',
+                '\\circ': '∘', '\\perp': '⊥', '\\parallel': '∥', '\\pi': 'π', '\\Delta': 'Δ',
+                '\\alpha': 'α', '\\beta': 'β', '\\theta': 'θ', '\\lambda': 'λ', '\\Omega': 'Ω',
+                '\\lim': 'lim', '\\sin': 'sin', '\\cos': 'cos', '\\tan': 'tan', '\\ln': 'ln', '\\exp': 'exp'
+            };
+            const orderedSymKeys = Object.keys(symMap).sort((a, b) => b.length - a.length);
+            const subMap = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+            const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+            return s.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_, d1, d2) => {
+                let expr = (d1 !== undefined ? d1 : d2)
+                    .replace(/\\(?:dfrac|frac)\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '($1)/($2)')
+                    .replace(/\\sqrt\s*\[([^\]]+)\]\s*\{([^{}]+)\}/g, '($2)^(1/$1)')
+                    .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√($1)')
+                    .replace(/\\mathbb\s*\{([A-Z])\}/g, (_, l) => ({ N: 'ℕ', Z: 'ℤ', Q: 'ℚ', R: 'ℝ', C: 'ℂ', D: '𝔻' }[l] || l))
+                    .replace(/\\mathcal\s*\{([^{}]+)\}/g, '$1')
+                    .replace(/\\vec\s*\{([^{}]+)\}/g, '$1⃗')
+                    .replace(/\\(?:left|right|displaystyle)\b/g, '')
+                    .replace(/\\[,;! ]/g, ' ')
+                    .replace(/_\{?(\d)\}?/g, (__, d) => subMap[d] || '_' + d)
+                    .replace(/\^\{?(\d)\}?/g, (__, d) => supMap[d] || '^' + d);
+                orderedSymKeys.forEach(cmd => {
+                    expr = expr.split(cmd).join(symMap[cmd]);
+                });
+                return expr.replace(/\\[a-zA-Z]+/g, m => m.slice(1)).replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+            });
+        }
+
         // بناء خيارات الدروس
         const lessonOptions = lessons.map(ls => {
             const st = countLessonCompletedItems(cls, ls);
@@ -6671,13 +6709,13 @@
                 ? '✓ مكتمل'
                 : (st.done > 0 ? `${st.done}/${st.total}` : `0/${st.total}`);
             const adoptedPrefix = ls.isAdoptedCustom ? '✨ ' : '';
-            return `<option value="${esc(ls.id)}" ${activeLesson && ls.id === activeLesson.id ? 'selected' : ''}>${adoptedPrefix}${ls.order ? ls.order + '. ' : ''}${esc(ls.title)} (${marker})</option>`;
+            return `<option value="${esc(ls.id)}" ${activeLesson && ls.id === activeLesson.id ? 'selected' : ''}>${adoptedPrefix}${ls.order ? ls.order + '. ' : ''}${esc(latexToOptionText(ls.title))} (${marker})</option>`;
         }).join('');
 
         // بناء خيارات المحاور
         const axisOptions = [
             `<option value="all" ${state.selectedAxisId === 'all' ? 'selected' : ''}>جميع المحاور (${window.arCount ? window.arCount(axesList.length, 'axis') : axesList.length})</option>`,
-            ...axesList.map((ax, idx) => `<option value="${esc(ax.id)}" ${state.selectedAxisId === ax.id ? 'selected' : ''}>${idx + 1}. ${esc(ax.title)}</option>`)
+            ...axesList.map((ax, idx) => `<option value="${esc(ax.id)}" ${state.selectedAxisId === ax.id ? 'selected' : ''}>${idx + 1}. ${esc(latexToOptionText(ax.title))}</option>`)
         ].join('');
 
         // بناء خيارات الفقرات (القائمة المنسدلة الخامسة)
@@ -6692,7 +6730,7 @@
         }
         const paragraphOptions = [
             `<option value="all" ${state.selectedParagraphId === 'all' ? 'selected' : ''}>جميع الفقرات (${availableParagraphs.length} فقرة)</option>`,
-            ...availableParagraphs.map(p => `<option value="${esc(p.id)}" ${state.selectedParagraphId === p.id ? 'selected' : ''}>${esc(p.title)}</option>`)
+            ...availableParagraphs.map(p => `<option value="${esc(p.id)}" ${state.selectedParagraphId === p.id ? 'selected' : ''}>${esc(latexToOptionText(p.title))}</option>`)
         ].join('');
 
         // المعطيات البيداغوجية الرسمية للدرس (التوجيهات التربوية 2007 + المذكرة 142-08)

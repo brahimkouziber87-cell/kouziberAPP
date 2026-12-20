@@ -89,7 +89,7 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
     <!-- محرك التحميل الكسول عند الطلب للمكتبات الخارجية الثقيلة والوحدات غير الابتدائية -->
-    <script src="/lazy-cdn-loader.js?v=3.9.1"></script>
+    <script src="/lazy-cdn-loader.js?v=3.9.2"></script>
     <!-- مكتبة أيقونات Lucide المتناسقة -->
     <script src="/lucide-icons.js?v=5.0.0"></script>
 
@@ -97,7 +97,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Harmattan:wght@400;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=5.0.1">
+    <link rel="stylesheet" href="/style.css?v=5.1.9">
 
     <script type="module" src="/firebase-setup.js?v=5.1.3"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -120,8 +120,8 @@
           } catch (err) {}
         });
 
-        var BASE_VERSION_NUM = 5.14;
-        var BASE_BUILD_VERSION = '2026.12.14.v5.1.4';
+        var BASE_VERSION_NUM = 5.16;
+        var BASE_BUILD_VERSION = '2026.12.20.v5.2.1';
         var savedBuildVersion = null;
         var savedAppVersion = null;
         try {
@@ -142,7 +142,7 @@
           if ('caches' in window) {
             caches.keys().then(function(keys) {
               return Promise.all(keys.map(function(key) {
-                if (key !== 'prof-digital-v5.1.4') {
+                if (key !== 'prof-digital-v5.2.1') {
                   return caches.delete(key);
                 }
               }));
@@ -778,7 +778,7 @@
                     <span style="background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 2px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; font-variant-numeric: tabular-nums;">12 مسلكاً رسمياً • المذكرة 142-08</span>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; width: 100%;">
-                    <button type="button" onclick="window.openOfficialPdfViewerModal && window.openOfficialPdfViewerModal('/assets/aistudio/_____________________________________________________3a655c1c.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_الثانوي_التأهيلي_2007.pdf')" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                    <button type="button" onclick="window.openOfficialPdfViewerModal && window.openOfficialPdfViewerModal('/assets/aistudio/orientations_pedagogiques_math_2007.pdf', 'التوجيهات التربوية والبرامج الخاصة بتدريس مادة الرياضيات بالثانوي التأهيلي (نونبر 2007)', 'التوجيهات_التربوية_الرياضيات_الثانوي_التأهيلي_2007.pdf')" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 5px 11px; border-radius: 7px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
                         <span data-lucide="book-open" data-size="13"></span>
                         <span>التوجيهات التربوية 2007 (PDF)</span>
                     </button>
@@ -9516,10 +9516,16 @@ f(x) = x - 1 + ln(x) / x
     <script src="/modals-templates.js?v=4.9.8"></script>
 
     <!-- المحركات البيداغوجية الأساسية المعزولة (Phase 1 - Phase 3 Core Modular Engines) -->
+    <script defer src="/core/safe-html.js?v=5.1.7"></script>
     <script defer src="/core/grades-calculator.js?v=4.8.0"></script>
-    <script defer src="/core/massar-io.js?v=4.8.0"></script>
+    <script defer src="/core/massar-io.js?v=5.2.0"></script>
     <script defer src="/core/absence-manager.js?v=4.8.0"></script>
-    <script defer src="/core/lesson-log-engine.js?v=4.8.0"></script>
+    <script defer src="/core/lesson-log-engine.js?v=5.2.0"></script>
+    <script defer src="/core/tab-lock.js?v=5.2.0"></script>
+    <script defer src="/core/zip-builder.js?v=5.2.0"></script>
+    <script defer src="/core/weekly-report-engine.js?v=5.2.1"></script>
+    <script defer src="/core/annual-migration.js?v=5.2.1"></script>
+    <script defer src="/core/remediation-impact.js?v=5.2.1"></script>
     <script defer src="/core/print-preview-engine.js?v=4.8.0"></script>
     <script defer src="/core/timetable-engine.js?v=4.8.0"></script>
     <script defer src="/core/behavior-homework-engine.js?v=4.8.0"></script>
@@ -9530,7 +9536,9 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/latex-math-engine.js?v=4.8.0"></script>
     <script defer src="/app.js?v=5.1.2"></script>
     <script defer src="/cahier-detailed-content.js?v=1.0.0"></script>
-    <script defer src="/structured-cahier-selector.js?v=5.0.1"></script>
+    <script defer src="/cahier-didactics.js?v=5.2.0"></script>
+    <script defer src="/cahier-lesson-prep.js?v=5.2.0"></script>
+    <script defer src="/structured-cahier-selector.js?v=5.1.6"></script>
     <script defer src="/cahier-latex-export.js?v=1.0.0"></script>
     <script defer src="/cahier-manual-tools.js?v=1.0.0"></script>
     <div id="root-pwa-install"></div>
@@ -9555,7 +9563,7 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/collective-absence-evolution.js?v=3.9"></script>
     <script defer src="/interactive-teaching.js?v=3.9"></script>
     <script defer src="/pedagogical-sharing.js?v=3.9"></script>
-    <script defer src="/voice-search.js?v=3.9"></script>
+    <script defer src="/voice-search.js?v=5.1.9"></script>
     <script defer src="/upcoming-exams-timeline.js?v=5.0.0"></script>
     <script defer src="/exam-report.js?v=5.0.2"></script>
     <script defer src="/academic-evolution-card.js?v=3.9"></script>

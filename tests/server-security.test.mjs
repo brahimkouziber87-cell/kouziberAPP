@@ -362,4 +362,47 @@ test('Audit round 4: root markdown docs blocked, SW precache versions match inde
   assert.ok(lazySrc.includes("'closeAllWbTopDropdowns'"), 'lazy-cdn-loader.js must proxy closeAllWbTopDropdowns');
 });
 
+test('Sprint 1 hardening: no personal screenshots, safe PDF filename, KaTeX trust:false, Electron IPC guard, Capacitor & SW v5.1.5 parity', () => {
+  const cwd = process.cwd();
+  const aistudioDir = path.join(cwd, 'public', 'assets', 'aistudio');
+
+  // 1. Removed private screenshots must not exist in public/
+  for (const img of ['image_05c1b6fc.png', 'image_0d52c256.png', 'image_285465a4.png']) {
+    assert.equal(fs.existsSync(path.join(aistudioDir, img)), false, `${img} must be deleted from public/assets/aistudio/`);
+  }
+
+  // 2. Unused root TTF fonts must be removed
+  for (const font of ['Caveat.ttf', 'Cinzel.ttf', 'GreatVibes-Regular.ttf']) {
+    assert.equal(fs.existsSync(path.join(cwd, font)), false, `${font} must be removed from repo root`);
+  }
+
+  // 3. Official guidelines PDF must use clean ASCII filename and zero references to old corrupted filename
+  assert.equal(fs.existsSync(path.join(aistudioDir, 'orientations_pedagogiques_math_2007.pdf')), true, 'Renamed PDF must exist');
+  assert.equal(fs.existsSync(path.join(aistudioDir, '_____________________________________________________3a655c1c.pdf')), false, 'Old corrupted PDF filename must be gone');
+  for (const rel of ['index.html', 'public/ministerial-decrees-library.js', 'public/resources.js', 'public/secondary-math-curriculum.js', 'src/Analysis.tsx', 'src/DashboardView.tsx']) {
+    const content = fs.readFileSync(path.join(cwd, rel), 'utf8');
+    assert.equal(content.includes('3a655c1c.pdf'), false, `${rel} must not reference old corrupted PDF name`);
+  }
+
+  // 4. KaTeX trust must be disabled (XSS prevention)
+  const latexSrc = fs.readFileSync(path.join(cwd, 'public', 'latex-math-engine.js'), 'utf8');
+  assert.equal(/trust\s*:\s*true/.test(latexSrc), false, 'latex-math-engine.js must not enable KaTeX trust: true');
+  assert.ok(/trust\s*:\s*false/.test(latexSrc), 'latex-math-engine.js must explicitly set KaTeX trust: false');
+
+  // 5. Electron IPC handlers must verify senderFrame, enforce size cap, and restrict save dialog to JSON
+  const electronSrc = fs.readFileSync(path.join(cwd, 'electron', 'main.cjs'), 'utf8');
+  assert.ok(electronSrc.includes('function isTrustedIpcSender(event)'), 'electron/main.cjs must define isTrustedIpcSender');
+  assert.ok(electronSrc.includes('MAX_BACKUP_FILE_BYTES'), 'electron/main.cjs must enforce backup size cap');
+  assert.equal(electronSrc.includes("extensions: ['*']"), false, 'electron/main.cjs backup dialogs must not allow wildcard * extension');
+
+  // 6. Capacitor TS/JSON SplashScreen parity & SW v5.1.5 + lazy-cdn-loader v3.9.2
+  const capTs = fs.readFileSync(path.join(cwd, 'capacitor.config.ts'), 'utf8');
+  const swSrc = fs.readFileSync(path.join(cwd, 'public', 'sw.js'), 'utf8');
+  const htmlSrc = fs.readFileSync(path.join(cwd, 'index.html'), 'utf8');
+  assert.ok(capTs.includes('SplashScreen') && capTs.includes('launchShowDuration: 1500'), 'capacitor.config.ts must include SplashScreen plugin');
+  assert.equal(fs.existsSync(path.join(cwd, 'capacitor.config.json')), false, 'duplicate capacitor.config.json must be removed');
+  assert.ok(/const CACHE_NAME = 'prof-digital-v5\.(?:1\.[5-9]|2\.[0-9])'/.test(swSrc), 'sw.js CACHE_NAME must be >= v5.1.5');
+  assert.ok(swSrc.includes("'/lazy-cdn-loader.js?v=3.9.2'") && htmlSrc.includes('src="/lazy-cdn-loader.js?v=3.9.2"'), 'lazy-cdn-loader.js must be bumped to v3.9.2 in both index.html and sw.js');
+});
+
 

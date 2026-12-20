@@ -61,6 +61,9 @@ firebase use gen-lang-client-0761614487
 firebase deploy --only firestore:rules
 ```
 
+> **تنبيه مهم:** يستخدم التطبيق قاعدة Firestore مسمّاة وليست `(default)`:
+> `ai-studio-promptcraftai-ce4b7ff0-1206-4c55-a725-d63b8f12aa2e`. تأكد من مطابقة `firebase.json` لاسم القاعدة عند النشر، وأن مستند `config/owner` منشأ يدوياً ويحتوي حقل `emails` (أو `email`).
+
 ### 4. أسرار الخادم
 
 | المتغيّر | إلزامي | الوصف |
@@ -83,11 +86,14 @@ firebase deploy --only firestore:rules
 - ترويسات أمان + إخفاء `X-Powered-By`.
 - رفض نوافذ Electron غير http(s) ومنع التنقّل خارج الأصل.
 
+- تعطيل `trust: false` في KaTeX (`public/latex-math-engine.js`) لمنع XSS عبر أوامر `\href`/`\htmlStyle`.
+- التحقق من إطار الإرسال (`senderFrame`) وحدّ `50 MB` ومرشحات `.json` فقط في معالجات IPC لتطبيق Electron (`electron/main.cjs`).
+- حذف لقطات الشاشة الشخصية الثلاث من `public/assets/aistudio/` وإعادة تسمية ملف التوجيهات التربوية إلى اسم ASCII آمن (`orientations_pedagogiques_math_2007.pdf`).
+- مصادقة Google/Firebase إلزامية على جميع مسارات خزنة المزامنة السحابية `/api/cloud-sync/*` مع جلسة `HttpOnly` وتشفير `AES-256-GCM`.
+
 ## مخاطر متبقية / Known residual risks
 
-- **لا توجد مصادقة مستخدم على خادم Express.** أي شخص يصل إلى المنفذ يستطيع استدعاء
-  نقاط API. الحماية الحالية تعتمد على الربط المحلي وحدود المعدّل. عند النشر العام
-  يجب إضافة طبقة مصادقة (Reverse proxy + OAuth أو جلسات موقّعة).
+- **لا توجد مصادقة مستخدم على نقاط الذكاء الاصطناعي و`iCal` والمشاركة في خادم Express** (بعكس مسارات `/api/cloud-sync/*` المحمية بجلسة Google/Firebase موثّقة). الحماية الحالية تعتمد على الربط المحلي `127.0.0.1` وحارس الأصل وحدود المعدّل. عند النشر العام يجب إضافة طبقة مصادقة موحّدة (Reverse proxy + OAuth أو جلسات موقّعة).
 - **لا توجد سياسة CSP** لأن التطبيق يعتمد على سكربتات مضمّنة وCDN خارجية. إضافتها
   تتطلب إعادة هيكلة `index.html`.
 - **مخازن المشاركة والـ iCal في الذاكرة** — تُفقد عند إعادة التشغيل، وهي غير مشتركة
