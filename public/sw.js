@@ -1,5 +1,5 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v5.2.1';
+const CACHE_NAME = 'prof-digital-v5.2.2';
 
 // النواة الخفيفة للتثبيت الفوري على الهاتف (< 2 MB) — تقلص حجم precache بأكثر من 85%
 const CORE_ASSETS = [
@@ -39,6 +39,8 @@ const RUNTIME_ASSETS = [
   '/cahier-detailed-content.js?v=1.0.0',
   '/cahier-didactics.js?v=5.2.0',
   '/cahier-lesson-prep.js?v=5.2.0',
+  '/cahier-today-view.js?v=5.2.2',
+  '/cahier-ui-enhancements.js?v=5.2.2',
   '/core/tab-lock.js?v=5.2.0',
   '/core/zip-builder.js?v=5.2.0',
   '/core/weekly-report-engine.js?v=5.2.1',

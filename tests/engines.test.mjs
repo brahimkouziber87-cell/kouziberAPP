@@ -5474,3 +5474,63 @@ test('Sprint 2B: WeeklyReport A4, AnnualMigration safe archive/reset & Remediati
     assert.equal(transitions[0].improvedStrugglingCount, 2);
     assert.equal(transitions[0].persistentStruggling.length, 1);
 });
+
+test('Phase 2 Cahier UI wiring: TodayView official save, inline LaTeX cleanup & all 9 engines wired', () => {
+    const { win, sandbox } = createDomSandbox();
+    sandbox.TextEncoder = TextEncoder;
+    sandbox.Uint8Array = Uint8Array;
+    sandbox.Uint32Array = Uint32Array;
+    sandbox.ArrayBuffer = ArrayBuffer;
+    sandbox.DataView = DataView;
+    let saved = 0;
+    win.db = {
+        currentClass: '2BAC-PC-1 BIOF',
+        classes: { '2BAC-PC-1 BIOF': [{ id: 's1', name: 'أحمد' }] },
+        lessonLogs: {},
+        timetable: [{ day: 1, className: '2BAC-PC-1 BIOF', time: '08:00-10:00', duration: '2h' }]
+    };
+    win.saveDB = () => { saved += 1; };
+    runPublicScript(sandbox, 'public/core/safe-html.js');
+    runPublicScript(sandbox, 'public/core/tab-lock.js');
+    runPublicScript(sandbox, 'public/core/zip-builder.js');
+    runPublicScript(sandbox, 'public/core/lesson-log-engine.js');
+    runPublicScript(sandbox, 'public/core/weekly-report-engine.js');
+    runPublicScript(sandbox, 'public/core/annual-migration.js');
+    runPublicScript(sandbox, 'public/core/remediation-impact.js');
+    runPublicScript(sandbox, 'public/cahier-didactics.js');
+    runPublicScript(sandbox, 'public/cahier-lesson-prep.js');
+    runPublicScript(sandbox, 'public/cahier-latex-export.js');
+    runPublicScript(sandbox, 'public/cahier-today-view.js');
+    runPublicScript(sandbox, 'public/cahier-ui-enhancements.js');
+
+    // 1. TodayView reads db.timetable & saves through official window.db + saveDB()
+    const mondaySessions = win.CahierTodayView.getTodaySessions(win.db, '2026-10-12');
+    assert.equal(mondaySessions.length, 1);
+    assert.equal(mondaySessions[0].className, '2BAC-PC-1 BIOF');
+    const recRes = win.CahierTodayView.recordQuickSession({ className: '2BAC-PC-1 BIOF', date: '2026-10-12', title: 'الاتصال', duration: '2h' });
+    assert.equal(recRes.ok, true);
+    assert.equal(saved, 1, 'recordQuickSession must invoke saveDB()');
+    assert.equal(win.db.lessonLogs['2BAC-PC-1 BIOF'].length, 1);
+
+    // 2. Inline $...$ LaTeX cleanup for 2BAC_EXP checkbox labels
+    const clean = win.CahierUiEnhancements.formatInlineLatexToUnicode('دراسة $v_n=f(u_n)$ لكل $n \\in \\mathbb{N}$ حيث $x \\to +\\infty$');
+    assert.equal(clean.includes('$'), false, 'raw $ delimiters must be stripped for display');
+    assert.ok(clean.includes('∈ ℕ') && clean.includes('→ +∞'));
+
+    // 3. Verify all 9 engines are referenced in cahier-ui-enhancements.js
+    const uiSrc = fs.readFileSync(path.join(ROOT, 'public/cahier-ui-enhancements.js'), 'utf8');
+    for (const sym of [
+        'CahierDidactics',
+        'CahierLessonPrep',
+        'buildSingleSessionLatex',
+        'buildCahierLatexZipPackage',
+        'WeeklyReportEngine',
+        'AnnualMigrationEngine',
+        'RemediationImpactEngine',
+        'TabLock',
+        'recognizeTrackFromClassName',
+        'CahierTodayView'
+    ]) {
+        assert.ok(uiSrc.includes(sym), `cahier-ui-enhancements.js must wire ${sym}`);
+    }
+});
