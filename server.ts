@@ -371,6 +371,15 @@ async function startServer() {
     Promise.resolve(
       verifyClientAuthHeader(req, res, (err?: any) => {
         if (err) return next(err);
+        if (process.env.REQUIRE_AUTH_FOR_AI === 'true') {
+          const authCtx = (req as any).clientAuthContext;
+          const hasVerifiedSession = Boolean((authCtx && authCtx.verified) || verifyCloudSyncRequest(req));
+          if (!hasVerifiedSession) {
+            return res.status(401).json({
+              error: 'غير مصرح: يتطلب هذا المسار جلسة مالك موثقة أو رمز Firebase ID Token.',
+            });
+          }
+        }
         return rawAiLimiter(req, res, next);
       })
     ).catch(next);

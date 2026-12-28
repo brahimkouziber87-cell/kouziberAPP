@@ -875,7 +875,6 @@ window.restoreFromFirestore = async () => {
 
 const provider = new GoogleAuthProvider();
 provider.addScope('https://www.googleapis.com/auth/drive.file');
-provider.addScope('https://www.googleapis.com/auth/drive.readonly');
 provider.addScope('https://www.googleapis.com/auth/calendar.events');
 provider.setCustomParameters({ prompt: 'select_account' });
 
@@ -2339,6 +2338,8 @@ function isCurrentHostAuthorizedForDefaultOAuth() {
   const host = String(window.location.hostname || '').toLowerCase();
   if (!host) return false;
   return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
     host.endsWith('.firebaseapp.com') ||
     host.endsWith('.web.app') ||
     host.endsWith('.run.app') ||
@@ -2734,8 +2735,8 @@ async function processDriveSignInResult(result, skipUpdateCheck = false) {
   return accessToken;
 }
 
-const GOOGLE_CLIENT_ID = '198994308173-59hour8oeloles5rqfniuhq02tgtr6cd.apps.googleusercontent.com';
-const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/calendar.events';
+const GOOGLE_CLIENT_ID = (typeof window !== 'undefined' && (window._serverOAuthClientId || (window.firebaseConfig && window.firebaseConfig.oAuthClientId))) || '198994308173-59hour8oeloles5rqfniuhq02tgtr6cd.apps.googleusercontent.com';
+const GOOGLE_SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events';
 
 function ensureGisClientLoaded(timeoutMs = 3000) {
   return new Promise((resolve) => {
