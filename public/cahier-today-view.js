@@ -89,8 +89,8 @@
         };
         data.lessonLogs[cls].push(entry);
 
-        if (typeof root.saveDB === 'function') root.saveDB();
-        if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+        if (typeof root.saveDB === 'function') root.saveDB('cahier');
+        if ((!root || !root.StateBus) && typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
             root.dispatchEvent(new root.CustomEvent('dbUpdated'));
         }
         if (typeof root.showToast === 'function') {

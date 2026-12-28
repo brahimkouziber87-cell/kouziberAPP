@@ -405,4 +405,11 @@ test('Sprint 1 hardening: no personal screenshots, safe PDF filename, KaTeX trus
   assert.ok(swSrc.includes("'/lazy-cdn-loader.js?v=3.9.2'") && htmlSrc.includes('src="/lazy-cdn-loader.js?v=3.9.2"'), 'lazy-cdn-loader.js must be bumped to v3.9.2 in both index.html and sw.js');
 });
 
+test('Production bundle safety: vite is dynamically imported in dev only and missing static assets return 404 in dev mode', () => {
+  assert.equal(/^\s*import\s+.*from\s+["']vite["']/m.test(serverSrc), false, 'server.ts must not statically import vite at top level because vite is a devDependency');
+  assert.ok(serverSrc.includes('await import("vite")'), 'server.ts must lazily import vite inside the non-production branch');
+  assert.ok(serverSrc.includes('!inPublic.startsWith(publicRoot) || !fs.existsSync(inPublic)'), 'server.ts dev mode must return 404 for missing static assets instead of SPA HTML fallback');
+});
+
+
 

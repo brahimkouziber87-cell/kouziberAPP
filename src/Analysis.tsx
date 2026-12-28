@@ -1923,7 +1923,7 @@ export default function Analysis() {
               </div>
               <div className="text-center flex flex-col items-center">
                 <img
-                  src={db?.teacherProfile?.teacherLogo || db?.teacherProfile?.photo || '/logo.svg'}
+                  src={db?.teacherProfile?.teacherLogo || db?.teacherProfile?.photo || '/logo.png'}
                   alt=""
                   className="w-10 h-10 object-contain rounded-full border border-blue-900 p-0.5 bg-white shadow-xs"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/logo.svg'; }}
@@ -1945,7 +1945,7 @@ export default function Analysis() {
             {/* Teacher Logo */}
             <div className="flex items-center flex-shrink-0">
               <img
-                src={db?.teacherProfile?.teacherLogo || db?.teacherProfile?.photo || '/logo.svg'}
+                src={db?.teacherProfile?.teacherLogo || db?.teacherProfile?.photo || '/logo.png'}
                 alt=""
                 className="w-12 h-12 object-contain rounded-full border-2 border-blue-900 p-0.5 bg-white shadow-sm"
                 onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/logo.svg'; }}

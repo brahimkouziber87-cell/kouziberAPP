@@ -314,7 +314,7 @@
     <div id="loginScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: flex-start; flex-direction: column; overflow-y: auto; overflow-x: hidden; padding: 16px; box-sizing: border-box;">
         <div class="card" style="width: 100%; max-width: 490px; text-align: center; padding: 32px 26px; box-shadow: var(--shadow-lg), 0 20px 45px -10px rgba(0,0,0,0.2); border-radius: var(--radius-lg); background: var(--card-bg); border: 1.5px solid rgba(212, 175, 55, 0.4); box-sizing: border-box; margin: auto;">
             <div style="margin-bottom: 20px; display: flex; justify-content: center; align-items: center;">
-                <img id="loginTeacherLogoImg" src="/logo.svg" onerror="this.onerror=null; this.src='/logo.png';" alt="" style="width: 135px; height: 135px; border-radius: 50%; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.45), 0 4px 16px rgba(0,0,0,0.35); border: 3.5px solid #d4af37; display: block; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
+                <img id="loginTeacherLogoImg" src="/logo.png" onerror="this.onerror=null; this.src='/logo.svg';" alt="شعار منظومة الأستاذ إبراهيم قزيبر" style="width: 135px; height: 135px; border-radius: 50%; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.45), 0 4px 16px rgba(0,0,0,0.35); border: 3.5px solid #d4af37; display: block; object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
             </div>
             <h2 style="color: var(--primary); margin-bottom: 6px; font-size: 1.4rem; font-family: 'Cairo', sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="math-symbol-accent" style="font-size: 1.25em;">∑</span> منظومة التدبير التربوي</h2>
             <p style="color: var(--math-accent); margin-bottom: 8px; font-size: 0.92rem; font-weight: 700; background: var(--math-accent-light); padding: 4px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;"><span class="math-symbol-accent">π</span> مادة الرياضيات - السلك الثانوي التأهيلي <span class="math-symbol-accent">∞</span></p>
@@ -448,7 +448,7 @@
             <!-- الشعار الدائري المكبر في أقصى اليمين (بارتفاع السطرين معاً) -->
             <div class="header-main-logo-slot">
                 <div class="header-logo-wrapper" onclick="if(typeof openTeacherSettings==='function') openTeacherSettings();" title="منظومة التدبير التربوي - إعدادات الأستاذ" style="cursor: pointer;">
-                    <img id="headerTeacherLogoImg" src="/logo.svg" onerror="this.onerror=null; this.src='/logo.png';" alt="شعار المنظومة" class="header-logo-img" />
+                    <img id="headerTeacherLogoImg" src="/logo.png" onerror="this.onerror=null; this.src='/logo.svg';" alt="شعار المنظومة" class="header-logo-img" />
                 </div>
             </div>
 
@@ -3201,7 +3201,7 @@
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div style="display: flex; align-items: center; flex-shrink: 0;">
-                                <img src="/logo.svg" id="examCardTeacherLogo" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 50%; border: 2px solid #1e3a8a; padding: 2px; background: #ffffff; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.14);" onerror="this.onerror=null; this.src='/logo.svg';">
+                                <img src="/logo.png" id="examCardTeacherLogo" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 50%; border: 2px solid #1e3a8a; padding: 2px; background: #ffffff; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.14);" onerror="this.onerror=null; this.src='/logo.svg';">
                             </div>
                             <div>
                                 <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -9513,7 +9513,7 @@ f(x) = x - 1 + ln(x) / x
 
     <!-- حاوية النوافذ المنبثقة المعزولة (تُحقن فوراً من public/modals-templates.js لتقليص حجم index.html) -->
     <div id="appExtractedModalsHost"></div>
-    <script src="/modals-templates.js?v=4.9.8"></script>
+    <script src="/modals-templates.js?v=5.2.6"></script>
 
     <!-- المحركات البيداغوجية الأساسية المعزولة (Phase 1 - Phase 3 Core Modular Engines) -->
     <script defer src="/core/safe-html.js?v=5.1.7"></script>
@@ -9526,8 +9526,8 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/core/weekly-report-engine.js?v=5.2.1"></script>
     <script defer src="/core/annual-migration.js?v=5.2.1"></script>
     <script defer src="/core/remediation-impact.js?v=5.2.1"></script>
-    <script defer src="/core/state-bus.js?v=5.2.5"></script>
-    <script defer src="/workspace-nav.js?v=5.2.5"></script>
+    <script defer src="/core/state-bus.js?v=5.2.6"></script>
+    <script defer src="/workspace-nav.js?v=5.2.7"></script>
     <script defer src="/core/print-preview-engine.js?v=4.8.0"></script>
     <script defer src="/core/timetable-engine.js?v=4.8.0"></script>
     <script defer src="/core/behavior-homework-engine.js?v=4.8.0"></script>
@@ -9536,12 +9536,12 @@ f(x) = x - 1 + ln(x) / x
 
     <script defer src="/secondary-math-curriculum.js?v=5.0.0"></script>
     <script defer src="/latex-math-engine.js?v=4.8.0"></script>
-    <script defer src="/app.js?v=5.1.2"></script>
+    <script defer src="/app.js?v=5.2.6"></script>
     <script defer src="/cahier-detailed-content.js?v=1.0.0"></script>
     <script defer src="/cahier-didactics.js?v=5.2.0"></script>
     <script defer src="/cahier-lesson-prep.js?v=5.2.4"></script>
-    <script defer src="/cahier-today-view.js?v=5.2.2"></script>
-    <script defer src="/cahier-ui-enhancements.js?v=5.2.4"></script>
+    <script defer src="/cahier-today-view.js?v=5.2.6"></script>
+    <script defer src="/cahier-ui-enhancements.js?v=5.2.6"></script>
     <script defer src="/structured-cahier-selector.js?v=5.1.6"></script>
     <script defer src="/cahier-latex-export.js?v=1.0.0"></script>
     <script defer src="/cahier-manual-tools.js?v=1.0.0"></script>
@@ -9569,7 +9569,7 @@ f(x) = x - 1 + ln(x) / x
     <script defer src="/pedagogical-sharing.js?v=3.9"></script>
     <script defer src="/voice-search.js?v=5.1.9"></script>
     <script defer src="/upcoming-exams-timeline.js?v=5.0.0"></script>
-    <script defer src="/exam-report.js?v=5.0.2"></script>
+    <script defer src="/exam-report.js?v=5.2.6"></script>
     <script defer src="/academic-evolution-card.js?v=3.9"></script>
     <script defer src="/grades-absence-impact-chart.js?v=3.9"></script>
     <script defer src="/teacher-profile.js?v=3.9"></script>

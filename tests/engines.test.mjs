@@ -5575,3 +5575,46 @@ test('StateBus domain sync, CoreRegistry single source of truth & 5-workspace mo
     assert.equal(win.WorkspaceNav.findWorkspaceForTab('tutoring').id, 'analytics');
     assert.equal(win.WorkspaceNav.findWorkspaceForTab('settings').id, 'admin');
 });
+
+test('Regression: official /logo.png restored, WorkspaceNav admin opens settings cleanly, deferred StateBus binding & preview iframe sandbox', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const modals = fs.readFileSync(path.join(ROOT, 'public/modals-templates.js'), 'utf8');
+    const uiEnh = fs.readFileSync(path.join(ROOT, 'public/cahier-ui-enhancements.js'), 'utf8');
+
+    // 1. Official circular Prof Kouziber Brahim logo (/logo.png) is primary in login, header, exam card, and settings preview
+    assert.ok(html.includes('id="loginTeacherLogoImg" src="/logo.png"'), 'login logo must use official /logo.png');
+    assert.ok(html.includes('id="headerTeacherLogoImg" src="/logo.png"'), 'header logo must use official /logo.png');
+    assert.ok(html.includes('src="/logo.png" id="examCardTeacherLogo"'), 'exam card logo must use official /logo.png');
+    assert.ok(modals.includes('id=\\"previewTeacherLogo\\" src=\\"/logo.png\\"'), 'settings preview logo must use official /logo.png');
+
+    // 2. Preview modal iframe enforces sandbox attribute
+    assert.ok(uiEnh.includes("iframe.setAttribute('sandbox', 'allow-modals allow-same-origin')"), 'preview modal iframe must enforce sandbox attribute');
+
+    // 3. Deferred StateBus binding works when window.saveDB is defined AFTER state-bus.js loads
+    const { win: busWin, sandbox: busSandbox } = createDomSandbox();
+    runPublicScript(busSandbox, 'public/core/state-bus.js');
+    const deferredEvents = [];
+    busWin.StateBus.on('grades', (ev) => deferredEvents.push(ev.domain));
+    let originalCalls = 0;
+    busWin.saveDB = () => { originalCalls += 1; };
+    busWin.document.dispatchEvent(new busWin.Event('DOMContentLoaded'));
+    busWin.saveDB('grades');
+    assert.equal(originalCalls, 1, 'original saveDB must still run');
+    assert.deepEqual(Array.from(deferredEvents), ['grades'], 'StateBus must wrap saveDB defined after state-bus.js via DOMContentLoaded');
+
+    // 4. WorkspaceNav admin workspace opens teacher settings instead of non-existent settings tab, and preserves mobile bottom nav theme
+    const { win: navWin, sandbox: navSandbox } = createDomSandbox(
+        '<!doctype html><html><body><div class="nav-tabs"><button class="nav-btn" data-tab="attendance">a</button></div><div id="mobileWorkspaceBottomNav"><button data-workspace-pill="admin"></button></div></body></html>'
+    );
+    let openedSettings = 0;
+    const switchedTabs = [];
+    navWin.openTeacherSettings = () => { openedSettings += 1; };
+    navWin.switchTab = (t) => { switchedTabs.push(t); };
+    runPublicScript(navSandbox, 'public/workspace-nav.js');
+    navWin.WorkspaceNav.activateWorkspace('admin', true);
+    assert.equal(openedSettings, 1, 'admin workspace must call openTeacherSettings()');
+    assert.equal(switchedTabs.includes('settings'), false, 'admin workspace must not switch to non-existent settings tab');
+    const mobileAdminBtn = navWin.document.querySelector('#mobileWorkspaceBottomNav button[data-workspace-pill="admin"]');
+    assert.equal(mobileAdminBtn.style.background, '', 'mobile bottom nav button must not receive light inline background overrides');
+});
+

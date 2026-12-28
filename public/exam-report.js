@@ -1665,7 +1665,7 @@
                     <div style="text-align: left; width: 33%; line-height: 1.35;">
                         <div style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin-bottom: 3px;">
                             <img src="${safeLogoUrl(window.db && window.db.teacherProfile && (window.db.teacherProfile.schoolLogo || window.db.teacherProfile.institutionLogo), '/institution-logo.svg')}" alt="" style="width: 38px; height: 38px; object-fit: contain; border-radius: 50%; border: 1px solid #d4af37; padding: 1.5px; background: #ffffff;" onerror="this.onerror=null; this.src='/institution-logo.svg';">
-                            <img src="${safeLogoUrl(window.db && window.db.teacherProfile && (window.db.teacherProfile.teacherLogo || window.db.teacherProfile.photo), '/logo.svg')}" alt="" style="width: 38px; height: 38px; object-fit: contain; border-radius: 50%; border: 1px solid #1e3a8a; padding: 1.5px; background: #ffffff;" onerror="this.onerror=null; this.src='/logo.svg';">
+                            <img src="${safeLogoUrl(window.db && window.db.teacherProfile && (window.db.teacherProfile.teacherLogo || window.db.teacherProfile.photo), '/logo.png')}" alt="" style="width: 38px; height: 38px; object-fit: contain; border-radius: 50%; border: 1px solid #1e3a8a; padding: 1.5px; background: #ffffff;" onerror="this.onerror=null; this.src='/logo.png';">
                         </div>
                         مادة: <strong>الرياضيات</strong> · القسم: <strong style="color: #1e3a8a;">${escapeHtml(className)}</strong><br>
                         الأستاذ(ة): <strong>${escapeHtml(teacher)}</strong>

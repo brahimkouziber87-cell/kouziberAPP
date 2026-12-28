@@ -5,7 +5,6 @@ import fs from "fs";
 import crypto from "crypto";
 import QRCode from "qrcode";
 import { WebSocketServer, WebSocket } from "ws";
-import { createServer as createViteServer } from "vite";
 import { ThinkingLevel, Type } from "@google/genai";
 import { escapeHtmlServer, safeEqualHex, sanitizeHost } from "./server/utils/security.ts";
 import { getValidGeminiApiKey, createGeminiClient, parseAiJson } from "./server/utils/ai.ts";
@@ -5002,6 +5001,7 @@ ${JSON.stringify(payload, null, 2)}
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
@@ -5095,6 +5095,25 @@ export function createHotContext(ownerPath) {
             window.location.reload();
           }
         `);
+      }
+      next();
+    });
+
+    const publicRoot = path.resolve(process.cwd(), 'public');
+    app.use((req, res, next) => {
+      if (
+        req.method === 'GET' &&
+        !req.path.startsWith('/node_modules/') &&
+        !req.path.startsWith('/src/') &&
+        !req.path.startsWith('/@') &&
+        /\.(?:png|jpe?g|gif|webp|svg|pdf|ico|woff2?|ttf|map)$/i.test(req.path)
+      ) {
+        const rel = req.path.replace(/^\/+/, '');
+        const inPublic = path.resolve(publicRoot, rel);
+        const publicPrefix = publicRoot.endsWith(path.sep) ? publicRoot : publicRoot + path.sep;
+        if (!inPublic.startsWith(publicRoot) || !fs.existsSync(inPublic) || (inPublic !== publicRoot && !inPublic.startsWith(publicPrefix))) {
+          return res.status(404).end();
+        }
       }
       next();
     });

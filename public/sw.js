@@ -1,5 +1,5 @@
 // Service Worker for "الأستاذ الرقمي | منظومة التدبير التربوي"
-const CACHE_NAME = 'prof-digital-v5.2.5';
+const CACHE_NAME = 'prof-digital-v5.2.7';
 
 // النواة الخفيفة للتثبيت الفوري على الهاتف (< 2 MB) — تقلص حجم precache بأكثر من 85%
 const CORE_ASSETS = [
@@ -28,8 +28,8 @@ const CORE_ASSETS = [
 
 // الميزات الثقيلة والوحدات الفرعية تُخزَّن عند الطلب (Runtime Cache) مع الحفاظ على مطابقة الإصدارات
 const RUNTIME_ASSETS = [
-  '/modals-templates.js?v=4.9.8',
-  '/app.js?v=5.1.2',
+  '/modals-templates.js?v=5.2.6',
+  '/app.js?v=5.2.6',
   '/logo.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
@@ -39,15 +39,15 @@ const RUNTIME_ASSETS = [
   '/cahier-detailed-content.js?v=1.0.0',
   '/cahier-didactics.js?v=5.2.0',
   '/cahier-lesson-prep.js?v=5.2.4',
-  '/cahier-today-view.js?v=5.2.2',
-  '/cahier-ui-enhancements.js?v=5.2.4',
+  '/cahier-today-view.js?v=5.2.6',
+  '/cahier-ui-enhancements.js?v=5.2.6',
   '/core/tab-lock.js?v=5.2.0',
   '/core/zip-builder.js?v=5.2.0',
   '/core/weekly-report-engine.js?v=5.2.1',
   '/core/annual-migration.js?v=5.2.1',
   '/core/remediation-impact.js?v=5.2.1',
-  '/core/state-bus.js?v=5.2.5',
-  '/workspace-nav.js?v=5.2.5',
+  '/core/state-bus.js?v=5.2.6',
+  '/workspace-nav.js?v=5.2.7',
   '/structured-cahier-selector.js?v=5.1.6',
   '/cahier-latex-export.js?v=1.0.0',
   '/cahier-manual-tools.js?v=1.0.0',
@@ -81,7 +81,7 @@ const RUNTIME_ASSETS = [
   '/pedagogical-sharing.js?v=3.9',
   '/voice-search.js?v=5.1.9',
   '/upcoming-exams-timeline.js?v=5.0.0',
-  '/exam-report.js?v=5.0.2',
+  '/exam-report.js?v=5.2.6',
   '/academic-evolution-card.js?v=3.9',
   '/grades-absence-impact-chart.js?v=3.9',
   '/teacher-profile.js?v=3.9',

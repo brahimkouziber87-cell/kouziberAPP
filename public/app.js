@@ -2256,7 +2256,7 @@
 
         function syncBrandLogosUI() {
             const sLogo = (typeof db !== 'undefined' && db && db.teacherProfile && (db.teacherProfile.schoolLogo || db.teacherProfile.institutionLogo)) || '/institution-logo.svg';
-            const tLogo = (typeof db !== 'undefined' && db && db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo)) || '/logo.svg';
+            const tLogo = (typeof db !== 'undefined' && db && db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo)) || '/logo.png';
             ['previewSchoolLogo'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.src = sLogo;
@@ -28532,7 +28532,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                 return (s.startsWith('/') || s.startsWith('data:image/') || s.startsWith('https://')) ? s : fb;
             };
             const schoolLogo = safeLogoSrc(db.teacherProfile && (db.teacherProfile.schoolLogo || db.teacherProfile.institutionLogo), '/institution-logo.svg');
-            const teacherLogoSafe = safeLogoSrc(db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo), '/logo.svg');
+            const teacherLogoSafe = safeLogoSrc(db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo), '/logo.png');
 
             const examCount = Math.max(...resolved.classes.map(c => getExamsCountForClass(c) || 2), 2);
             const coef = getSubjectCoefForClass(resolved.classes[0] || className);
@@ -28817,7 +28817,7 @@ ${behaviorData.note ? `ملاحظات: ${behaviorData.note}` : ''}
                                 ${typeof getDualLogosHTML === 'function' ? getDualLogosHTML({ size: 50 }) : `
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <img src="${escapeHtml(schoolLogo)}" alt="" style="width: 50px; height: 50px; object-fit: contain; border-radius: 50%; border: 1.5px solid #d4af37; padding: 2px; background: #ffffff;" onerror="this.onerror=null; this.src='/institution-logo.svg';"/>
-                                    <img src="${escapeHtml(teacherLogoSafe)}" alt="" style="width: 50px; height: 50px; object-fit: contain; border-radius: 50%; border: 1.5px solid #1e3a8a; padding: 2px; background: #ffffff;" onerror="this.onerror=null; this.src='/logo.svg';"/>
+                                    <img src="${escapeHtml(teacherLogoSafe)}" alt="" style="width: 50px; height: 50px; object-fit: contain; border-radius: 50%; border: 1.5px solid #1e3a8a; padding: 2px; background: #ffffff;" onerror="this.onerror=null; this.src='/logo.png';"/>
                                 </div>`}
                             </div>
 
@@ -46184,7 +46184,7 @@ ${log.notes || 'سير الحصة عادي'}
         function getDualLogosHTML(options = {}) {
             const size = options.size || 44;
             const sLogo = (db.teacherProfile && (db.teacherProfile.schoolLogo || db.teacherProfile.institutionLogo)) || '/institution-logo.svg';
-            let tLogo = (db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo)) || '/logo.svg';
+            let tLogo = (db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo)) || '/logo.png';
 
             const resolvedCustom = resolveCustomHeaderSvgEntry(options);
             let extraCustomLogoHtml = '';
@@ -46208,7 +46208,7 @@ ${log.notes || 'سير الحصة عادي'}
                     <img src="${sLogo}" alt="" style="width: ${size}px; height: ${size}px; object-fit: contain; border-radius: 50%; border: 1.5px solid #d4af37; padding: 2px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); display: block;" onerror="this.onerror=null; this.src='/institution-logo.svg';">
                 </div>
                 <div style="text-align: center; display: inline-flex; flex-direction: column; align-items: center;">
-                    <img src="${tLogo}" alt="" style="width: ${size}px; height: ${size}px; object-fit: contain; border-radius: 50%; border: 1.5px solid #1e3a8a; padding: 2px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); display: block;" onerror="this.onerror=null; this.src='/logo.svg';">
+                    <img src="${tLogo}" alt="" style="width: ${size}px; height: ${size}px; object-fit: contain; border-radius: 50%; border: 1.5px solid #1e3a8a; padding: 2px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); display: block;" onerror="this.onerror=null; this.src='/logo.png';">
                 </div>
                 ${extraCustomLogoHtml}
             </div>`;
@@ -46487,7 +46487,7 @@ ${log.notes || 'سير الحصة عادي'}
             const sampleDocTitle = scopeLabels[scope] || 'وثيقة تربوية رسمية';
 
             const sLogo = (db.teacherProfile && (db.teacherProfile.schoolLogo || db.teacherProfile.institutionLogo)) || '/institution-logo.svg';
-            const defaultTLogo = (db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo)) || '/logo.svg';
+            const defaultTLogo = (db.teacherProfile && (db.teacherProfile.teacherLogo || db.teacherProfile.photo)) || '/logo.png';
             const customUri = svgStringToDataUri(svgCode);
             const activeRightLogo = (customUri && replaceToggle) ? customUri : defaultTLogo;
             const extraCustomBadge = (customUri && !replaceToggle)
@@ -46514,7 +46514,7 @@ ${log.notes || 'سير الحصة عادي'}
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;">
                             <img src="${sLogo}" alt="" style="width: 38px; height: 38px; object-fit: contain; border-radius: 50%; border: 1.5px solid #d4af37; padding: 2px; background: #fff;" onerror="this.onerror=null; this.src='/institution-logo.svg';" />
-                            <img src="${activeRightLogo}" alt="" style="width: 38px; height: 38px; object-fit: contain; border-radius: 50%; border: 1.5px solid #1e3a8a; padding: 2px; background: #fff;" onerror="this.onerror=null; this.src='/logo.svg';" />
+                            <img src="${activeRightLogo}" alt="" style="width: 38px; height: 38px; object-fit: contain; border-radius: 50%; border: 1.5px solid #1e3a8a; padding: 2px; background: #fff;" onerror="this.onerror=null; this.src='/logo.png';" />
                             ${extraCustomBadge}
                         </div>
                     </div>
@@ -60883,7 +60883,7 @@ ${log.notes || 'سير الحصة عادي'}
                 subject: tp.subject || 'الرياضيات',
                 academicYear: tp.academicYear || st.academicYear || '2026 / 2027',
                 schoolLogo: tp.schoolLogo || tp.institutionLogo || '/institution-logo.svg',
-                teacherLogo: tp.teacherLogo || tp.photo || '/logo.svg',
+                teacherLogo: tp.teacherLogo || tp.photo || '/logo.png',
                 dateFrom,
                 dateTo,
                 issueDate: (typeof formatLocalDate === 'function') ? formatLocalDate() : (window.formatLocalDate ? window.formatLocalDate() : new Date().toLocaleDateString('en-CA'))
@@ -61272,7 +61272,7 @@ ${log.notes || 'سير الحصة عادي'}
                             <div style="text-align:left; width:34%; line-height:1.45;">
                                 <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-bottom:3px;">
                                     <img src="${meta.schoolLogo}" alt="" style="width:36px; height:36px; object-fit:contain; border-radius:50%; border:1px solid #d4af37; padding:1.5px; background:#ffffff;" onerror="this.onerror=null; this.src='/institution-logo.svg';">
-                                    <img src="${meta.teacherLogo}" alt="" style="width:36px; height:36px; object-fit:contain; border-radius:50%; border:1px solid #1e3a8a; padding:1.5px; background:#ffffff;" onerror="this.onerror=null; this.src='/logo.svg';">
+                                    <img src="${meta.teacherLogo}" alt="" style="width:36px; height:36px; object-fit:contain; border-radius:50%; border:1px solid #1e3a8a; padding:1.5px; background:#ffffff;" onerror="this.onerror=null; this.src='/logo.png';">
                                 </div>
                                 <div><strong>المادة:</strong> ${escapeHtml(meta.subject)} · <strong>الأستاذ(ة):</strong> ${escapeHtml(meta.teacherName)}</div>
                                 <div><strong>الموسم الدراسي:</strong> ${escapeHtml(meta.academicYear)}</div>
@@ -61751,7 +61751,7 @@ ${log.notes || 'سير الحصة عادي'}
                 subject: tp.subject || 'الرياضيات',
                 academicYear: tp.academicYear || st.academicYear || st.schoolYear || `${unifStartYr} / ${unifStartYr + 1}`,
                 schoolLogo: tp.schoolLogo || tp.institutionLogo || '/institution-logo.svg',
-                teacherLogo: tp.teacherLogo || tp.photo || '/logo.svg',
+                teacherLogo: tp.teacherLogo || tp.photo || '/logo.png',
                 dateFrom,
                 dateTo,
                 issueDate: (typeof formatLocalDate === 'function') ? formatLocalDate() : nowUnif.toISOString().split('T')[0]
@@ -62059,7 +62059,7 @@ ${log.notes || 'سير الحصة عادي'}
                             <div style="text-align:left; width:32%; line-height:1.45;">
                                 <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-bottom:3px;">
                                     <img src="${meta.schoolLogo}" alt="" style="width:34px; height:34px; object-fit:contain; border-radius:50%; border:1px solid #d4af37; padding:1.5px; background:#ffffff;" onerror="this.onerror=null; this.src='/institution-logo.svg';">
-                                    <img src="${meta.teacherLogo}" alt="" style="width:34px; height:34px; object-fit:contain; border-radius:50%; border:1px solid #1e3a8a; padding:1.5px; background:#ffffff;" onerror="this.onerror=null; this.src='/logo.svg';">
+                                    <img src="${meta.teacherLogo}" alt="" style="width:34px; height:34px; object-fit:contain; border-radius:50%; border:1px solid #1e3a8a; padding:1.5px; background:#ffffff;" onerror="this.onerror=null; this.src='/logo.png';">
                                 </div>
                                 <div><strong>المادة:</strong> ${escapeHtml(meta.subject)} · <strong>الأستاذ(ة):</strong> ${escapeHtml(meta.teacherName)}</div>
                                 <div><strong>الموسم الدراسي:</strong> ${escapeHtml(meta.academicYear)}</div>

@@ -72,6 +72,7 @@
         const iframe = doc.createElement('iframe');
         iframe.style.cssText = 'width:100%;height:74vh;border:none;background:#f8fafc;';
         iframe.setAttribute('title', title);
+        iframe.setAttribute('sandbox', 'allow-modals allow-same-origin');
         iframe.srcdoc = htmlContent;
 
         card.appendChild(bar);
@@ -193,8 +194,20 @@
         const db = (root && root.db) || {};
         const cls = getActiveClassName();
         const logs = (db.lessonLogs && Array.isArray(db.lessonLogs[cls])) ? db.lessonLogs[cls] : [];
+        const rec = (root.LessonLogEngine && typeof root.LessonLogEngine.recognizeTrackFromClassName === 'function')
+            ? root.LessonLogEngine.recognizeTrackFromClassName(cls)
+            : { trackCode: '2BSE', isBiofHint: false };
+        const track = rec.trackCode || '2BSE';
         const prepTex = root.CahierLessonPrep
-            ? root.CahierLessonPrep.buildLessonPrepTex(root.CahierLessonPrep.generateLessonPrepSheet({ title: 'جذاذة ' + cls, trackCode: '2BSE', levelKey: '2BSE_S1', chapterId: 'L1', items: [] }))
+            ? root.CahierLessonPrep.buildLessonPrepTex(root.CahierLessonPrep.generateLessonPrepSheet({
+                title: 'جذاذة ' + cls,
+                className: cls,
+                trackCode: track,
+                levelKey: track + '_S1',
+                lang: rec.isBiofHint ? 'biof' : 'ar',
+                chapterId: 'L1',
+                items: []
+            }))
             : '';
         const pkg = root.CahierLatexExport.buildCahierLatexZipPackage(
             [{ className: cls || 'القسم', logs: logs }],
@@ -228,15 +241,19 @@
     function mountRemediationImpactCard() {
         if (!doc || !root.RemediationImpactEngine) return;
         const host = doc.getElementById('annualAutoRemediationPlanContainer') || doc.getElementById('diagnosticRemediationContainer');
-        if (!host || doc.getElementById('remediationImpactSummaryCard')) return;
+        if (!host) return;
         const db = (root && root.db) || {};
         const cls = getActiveClassName();
         const rawCls = (db.classes && db.classes[cls]) || [];
         const clsGrades = (db.grades && db.grades[cls]) || {};
         const transitions = root.RemediationImpactEngine.computeClassRemediationImpact(rawCls, clsGrades, { examCount: 3, semesters: ['s1', 's2'] });
-        const card = doc.createElement('div');
-        card.id = 'remediationImpactSummaryCard';
-        card.style.cssText = 'border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#14532d;';
+        let card = doc.getElementById('remediationImpactSummaryCard');
+        const isNew = !card;
+        if (!card) {
+            card = doc.createElement('div');
+            card.id = 'remediationImpactSummaryCard';
+            card.style.cssText = 'border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#14532d;';
+        }
         if (transitions.length === 0) {
             card.innerHTML = '<strong>📈 مؤشر قياس أثر الدعم:</strong> أدخل نقط فرضين متتاليين على الأقل لحساب نسبة الاستدراك تلقائياً.';
         } else {
@@ -245,7 +262,7 @@
                 'متعثرون قبل الدعم: <b>' + t.strugglingBefore + '</b> | مستدركون: <b>' + t.recoveredCount + '</b>' +
                 (t.recoveryPct !== null ? ' (<b>' + t.recoveryPct + '%</b>)' : '') + ' | تحسن النقطة: <b>' + t.avgDelta + '</b>';
         }
-        host.insertBefore(card, host.firstChild);
+        if (isNew) host.insertBefore(card, host.firstChild);
     }
 
     function mountCahierEnhancedBar() {
@@ -358,7 +375,10 @@
             new MutationObserver(schedule).observe(target, { childList: true, subtree: true });
         }
         if (root && typeof root.addEventListener === 'function') {
-            root.addEventListener('dbUpdated', schedule);
+            root.addEventListener('dbUpdated', function () {
+                schedule();
+                mountRemediationImpactCard();
+            });
         }
     }
 

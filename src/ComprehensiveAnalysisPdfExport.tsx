@@ -101,7 +101,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
     const academicYear = teacherProfile.academicYear || `${fallbackStartYear}/${fallbackStartYear + 1}`;
     const teacherName = teacherProfile.name || 'إبراهيم قزيبر';
     const institutionLogo = teacherProfile.schoolLogo || teacherProfile.institutionLogo || '/institution-logo.svg';
-    const teacherLogo = teacherProfile.teacherLogo || teacherProfile.photo || '/logo.svg';
+    const teacherLogo = teacherProfile.teacherLogo || teacherProfile.photo || '/logo.png';
 
     // استخلاص مبني على المعطيات الفعلية (كان نصاً ثابتاً يدعي نسب نجاح تتجاوز 80% لكل الأقسام المواظبة)
     const absenceSuccessTakeaway = (() => {
@@ -561,7 +561,7 @@ const ComprehensiveAnalysisPdfExport = forwardRef<ComprehensivePdfExportHandle, 
                           src={teacherLogo}
                           alt=""
                           style={{ width: '42px', height: '42px', objectFit: 'contain', borderRadius: '50%', border: '1.5px solid #1e3a8a', padding: '2px', background: '#ffffff', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}
-                          onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/logo.svg'; }}
+                          onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/logo.png'; }}
                         />
                       </div>
                     </div>

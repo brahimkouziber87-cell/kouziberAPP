@@ -76,8 +76,7 @@ function createStandaloneAttemptLimiter(maxAttempts, windowMs) {
         }
     };
 }
-const STANDALONE_PIN_HOUR_LIMITER = createStandaloneAttemptLimiter(20, 60 * 60 * 1000);
-const STANDALONE_PIN_DAY_LIMITER = createStandaloneAttemptLimiter(40, 24 * 60 * 60 * 1000);
+const STANDALONE_CLOUD_SYNC_LIMITER = createStandaloneAttemptLimiter(60, 60 * 1000);
 const STANDALONE_HMAC_SECRET = (() => {
     let secret = process.env.CLOUD_SYNC_SECRET || process.env.SHARE_SECRET || '';
     if (!secret || secret.length < 16) {
@@ -127,8 +126,14 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // API route mock / fallback with 5MB body cap
+    // API route mock / fallback with 5MB body cap and same-origin guard
     if (pathname === '/api/analyze-class' && req.method === 'POST') {
+        const secFetch = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+        if (secFetch === 'cross-site') {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: 'طلب غير مصرح به من مصدر خارجي.' }));
+            return;
+        }
         let body = '';
         let aborted = false;
         req.on('data', chunk => {
@@ -172,6 +177,14 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify(obj));
         };
 
+        const clientIp = (req.socket && req.socket.remoteAddress) || 'local';
+        const limitState = STANDALONE_CLOUD_SYNC_LIMITER.isBlocked(clientIp);
+        if (limitState.blocked) {
+            res.setHeader('Retry-After', String(limitState.retryAfter || 60));
+            return sendJson(429, { error: 'عدد الطلبات كبير جداً. يرجى المحاولة بعد قليل.' });
+        }
+        STANDALONE_CLOUD_SYNC_LIMITER.recordFailure(clientIp);
+
         // Same-origin verification for ALL cloud-sync requests (GET and POST)
         const secFetchSite = String(req.headers['sec-fetch-site'] || '').toLowerCase();
         if (secFetchSite === 'cross-site') {
@@ -210,10 +223,6 @@ const server = http.createServer((req, res) => {
             if (!c.includes('@')) c += '@gmail.com';
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) ? c : '';
         };
-        const normPin = (raw) => String(raw || '')
-            .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
-            .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06f0))
-            .trim();
         const slotOf = (em) => 'slot_' + crypto.createHash('sha256').update(em).digest('hex').slice(0, 40);
         const uidOf = (em) => ('gmail_' + Buffer.from(em, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')).slice(0, 120);
         const resolveVaultPath = (slot, suffix) => {
@@ -223,15 +232,7 @@ const server = http.createServer((req, res) => {
             if (!p) throw new Error('Vault path escapes root');
             return p;
         };
-        const metaPath = (slot) => resolveVaultPath(slot, '.meta.json');
         const backupPath = (slot) => resolveVaultPath(slot, '.backup.json');
-
-        const signToken = (email, slotId, authMethod) => {
-            const now = Date.now();
-            const payload = Buffer.from(JSON.stringify({ email, slotId, authMethod, iat: now, exp: now + 30 * 86400000 }), 'utf8').toString('base64url');
-            const sig = crypto.createHmac('sha256', HMAC_SECRET).update(payload).digest('base64url');
-            return `cs1.${payload}.${sig}`;
-        };
 
         const verifyReq = () => {
             const authH = String(req.headers.authorization || '').trim();
@@ -418,8 +419,13 @@ const server = http.createServer((req, res) => {
         filePath = safeResolveStaticPath(PUBLIC_DIR, pathname);
     }
 
-    // SPA fallback to dist/index.html or root index.html only
+    // Return explicit 404 for missing static assets instead of SPA HTML fallback
     if (!filePath || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        if (/\.(?:png|jpe?g|gif|webp|svg|pdf|ico|woff2?|ttf|map)$/i.test(pathname)) {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('404 Not Found');
+            return;
+        }
         const distIndex = path.join(DIST_DIR, 'index.html');
         const rootIndex = path.join(BASE_DIR, 'index.html');
         filePath = fs.existsSync(distIndex) ? distIndex : rootIndex;

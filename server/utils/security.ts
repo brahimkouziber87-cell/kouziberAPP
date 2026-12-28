@@ -3,17 +3,6 @@ import crypto from 'crypto';
 /**
  * أدوات الأمان والترميز المشتركة للخادم (مستخرجة من server.ts — Sprint 4B Slice 1).
  */
-export const SECURITY_HEADERS: Record<string, string> = {
-  'X-Content-Type-Options': 'nosniff',
-  // Allow AI Studio preview embedding only; any other site (other google.com pages included) may not frame the app.
-  'Content-Security-Policy': "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com",
-  // Required so Google Identity & Firebase Auth cross-origin flows receive the app origin referrer.
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'geolocation=(), camera=(self), microphone=(self)',
-  // Required so Firebase/Google sign-in popups keep a working opener reference.
-  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-};
-
 export function escapeHtmlServer(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

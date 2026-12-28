@@ -2477,7 +2477,7 @@ export default function DashboardView() {
           {/* Teacher Logo */}
           <div className="flex items-center flex-shrink-0">
             <img
-              src={db?.teacherProfile?.teacherLogo || db?.teacherProfile?.photo || '/logo.svg'}
+              src={db?.teacherProfile?.teacherLogo || db?.teacherProfile?.photo || '/logo.png'}
               alt=""
               className="w-11 h-11 object-contain rounded-full border border-blue-900/80 p-0.5 bg-white shadow-xs"
               onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/logo.svg'; }}

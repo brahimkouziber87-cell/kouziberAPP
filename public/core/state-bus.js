@@ -83,7 +83,15 @@
     if (root) {
         root.StateBus = api;
         root.CoreRegistry = CoreRegistry;
-        wrapSaveDB();
+        if (!wrapSaveDB()) {
+            const doc = root.document;
+            if (doc && typeof doc.addEventListener === 'function' && doc.readyState === 'loading') {
+                doc.addEventListener('DOMContentLoaded', wrapSaveDB, { once: true });
+            }
+            if (typeof root.addEventListener === 'function') {
+                root.addEventListener('load', wrapSaveDB, { once: true });
+            }
+        }
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
