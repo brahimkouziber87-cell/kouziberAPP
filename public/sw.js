@@ -22,12 +22,12 @@ const CORE_ASSETS = [
   '/institution-logo.svg',
   '/promptcraft-ai-logo.svg',
   '/pwa-192x192.png',
-  '/favicon.png',
-  '/favicon.ico'
+  '/favicon.png'
 ];
 
 // الميزات الثقيلة والوحدات الفرعية تُخزَّن عند الطلب (Runtime Cache) مع الحفاظ على مطابقة الإصدارات
 const RUNTIME_ASSETS = [
+  '/favicon.ico',
   '/modals-templates.js?v=5.2.6',
   '/app.js?v=5.2.6',
   '/logo.png',

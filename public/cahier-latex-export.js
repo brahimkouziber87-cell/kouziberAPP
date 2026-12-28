@@ -539,29 +539,46 @@
         const dateStr = escapeTexText(s.date || '');
         const className = escapeTexText(opts.className || s.className || '');
         const items = Array.isArray(s.items) ? s.items : [];
-        const lines = [
-            '\\documentclass[12pt,a4paper]{article}',
-            '\\usepackage{amsmath,amssymb}',
-            '\\usepackage{fontspec}',
-            '\\begin{document}',
-            `% وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل`,
-            `\\section*{${title}${className ? ' — ' + className : ''}}`,
-            dateStr ? `\\textbf{${isBiof ? 'Date' : 'التاريخ'} :} ${dateStr} \\\\` : ''
-        ].filter(Boolean);
+        const lines = isBiof
+            ? [
+                '\\documentclass[12pt,a4paper]{article}',
+                '\\usepackage{amsmath,amssymb}',
+                '\\usepackage{fontspec}',
+                '\\begin{document}',
+                `% وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل`,
+                `\\section*{${title}${className ? ' — ' + className : ''}}`,
+                dateStr ? `\\textbf{Date :} ${dateStr} \\\\` : ''
+            ]
+            : [
+                '\\documentclass[12pt,a4paper]{article}',
+                '\\usepackage{amsmath,amssymb}',
+                '\\usepackage{fontspec}',
+                '\\usepackage{polyglossia}',
+                '\\setmainlanguage[numerals=maghrib]{arabic}',
+                '\\setotherlanguage{french}',
+                '\\IfFontExistsTF{Amiri}{\\newfontfamily\\arabicfont[Script=Arabic,Scale=1.05]{Amiri}}{%',
+                '  \\IfFontExistsTF{Traditional Arabic}{\\newfontfamily\\arabicfont[Script=Arabic,Scale=1.1]{Traditional Arabic}}{%',
+                '    \\newfontfamily\\arabicfont[Script=Arabic]{Arial}}}',
+                '\\begin{document}',
+                `% وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل`,
+                `\\section*{${title}${className ? ' — ' + className : ''}}`,
+                dateStr ? `\\textbf{التاريخ :} ${dateStr} \\\\` : ''
+            ];
+        const filteredLines = lines.filter(Boolean);
         items.forEach((it) => {
             const label = escapeTexText(it.badge || it.type || (isBiof ? 'Cours' : 'فقرة'));
             const body = texWithMath(it.text || it.title || '');
-            lines.push(`\\paragraph{${label}} ${body}`);
+            filteredLines.push(`\\paragraph{${label}} ${body}`);
         });
         if (s.content) {
-            lines.push('\\medskip');
-            lines.push(texWithMath(String(s.content)));
+            filteredLines.push('\\medskip');
+            filteredLines.push(texWithMath(String(s.content)));
         }
         if (s.homework) {
-            lines.push(`\\medskip\\textbf{${isBiof ? 'Devoir' : 'الواجب المنزلي'} :} ${texWithMath(String(s.homework))}`);
+            filteredLines.push(`\\medskip\\textbf{${isBiof ? 'Devoir' : 'الواجب المنزلي'} :} ${texWithMath(String(s.homework))}`);
         }
-        lines.push('\\end{document}');
-        return lines.join('\n') + '\n';
+        filteredLines.push('\\end{document}');
+        return filteredLines.join('\n') + '\n';
     }
 
     /**

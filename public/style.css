@@ -16482,7 +16482,30 @@ body.dark-mode .sc-book-note, body.dark-mode .sc-book-date { background: #1e293b
 
     #headerShortcutsBar {
         max-width: 100%;
-        padding-inline: 6px !important;
+        width: 100%;
+        box-sizing: border-box;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        overflow-x: visible !important;
+        padding: 6px !important;
+    }
+
+    #headerShortcutsBar button,
+    #headerShortcutsBar a,
+    header .header-icon-btn,
+    header #headerQuickLockBtn,
+    header #headerAdminComprehensivePdfBtn,
+    header #headerDesktopAppHubBtn,
+    header #headerCommandPaletteBtn,
+    header #headerDarkModeBtn {
+        min-height: 40px !important;
+        min-width: 40px !important;
+        height: auto !important;
+        box-sizing: border-box;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     #headerMathAndSvgContainer {
@@ -16497,7 +16520,8 @@ body.dark-mode .sc-book-note, body.dark-mode .sc-book-date { background: #1e293b
         max-width: calc(100vw - 56px);
         overflow: hidden;
         text-overflow: ellipsis;
-        padding-inline: 8px !important;
+        padding-inline: 10px !important;
+        margin: 0 !important;
     }
 
     .header-dashboard-btn,
@@ -16544,12 +16568,37 @@ body.dark-mode .sc-book-note, body.dark-mode .sc-book-date { background: #1e293b
 
     .floating-voice-fab {
         bottom: 72px !important;
-        right: 12px !important;
-        left: auto !important;
-        width: 44px !important;
-        height: 44px !important;
-        opacity: 0.9;
+        left: 12px !important;
+        right: auto !important;
+        width: 40px !important;
+        height: 40px !important;
+        opacity: 0.92;
     }
+}
+
+/* Desktop & Tablet: prevent ellipsis clipping on Attendance & Grades action toolbars */
+#attendance .toolbar,
+#attendance .btn-group,
+#attendance .actions-bar,
+#grades .toolbar,
+#grades .btn-group,
+#grades .actions-bar,
+.att-actions-bar,
+.grades-actions-bar,
+.class-action-buttons,
+.unified-actions-row {
+    display: flex;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+
+#attendance button,
+#grades button {
+    white-space: normal !important;
+    text-overflow: clip !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 36px;
 }
 
 /* A4 Print Preview Toolbar — Horizontal Layout & Clean Header Lines */

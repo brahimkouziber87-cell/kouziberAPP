@@ -27,6 +27,7 @@
             '\\leq': '≤', '\\le': '≤', '\\geq': '≥', '\\ge': '≥',
             '\\neq': '≠', '\\approx': '≈', '\\pm': '±', '\\times': '×', '\\div': '÷',
             '\\pi': 'π', '\\Delta': 'Δ', '\\alpha': 'α', '\\beta': 'β', '\\theta': 'θ',
+            '\\varepsilon': 'ε', '\\epsilon': 'ε', '\\ell': 'ℓ', '\\prime': '′',
             '\\lim': 'lim', '\\sin': 'sin', '\\cos': 'cos', '\\ln': 'ln', '\\exp': 'exp'
         };
         const ordered = Object.keys(map).sort(function (a, b) { return b.length - a.length; });
@@ -113,6 +114,27 @@
         return keys[0] || '';
     }
 
+    function getActiveChapterId() {
+        try {
+            if (root && root.StructuredCahier && typeof root.StructuredCahier.getState === 'function') {
+                const st = root.StructuredCahier.getState();
+                const lid = st && (st.selectedLessonId || st.lessonId || st.activeLessonId);
+                if (lid) {
+                    const m = String(lid).match(/L\d+/i);
+                    if (m) return m[0].toUpperCase();
+                }
+            }
+            if (doc) {
+                const sel = doc.querySelector('#scLessonSelect, select[id*="Lesson"], select[id*="lesson"]');
+                if (sel && sel.value) {
+                    const m = String(sel.value).match(/L\d+/i);
+                    if (m) return m[0].toUpperCase();
+                }
+            }
+        } catch (_e) {}
+        return 'L1';
+    }
+
     function renderDidacticsCard(container, clsName) {
         if (!container || !root.CahierDidactics) return;
         const rec = (root.LessonLogEngine && typeof root.LessonLogEngine.recognizeTrackFromClassName === 'function')
@@ -122,7 +144,9 @@
         const lang = rec.isBiofHint ? 'biof' : 'ar';
         const textbooks = root.CahierDidactics.getOfficialTextbooksForTrack(track, lang);
         const levelKey = track + '_S1';
-        const entry = root.CahierDidactics.getLessonDidactics(levelKey, 'L1')
+        const chapterId = getActiveChapterId();
+        const entry = root.CahierDidactics.getLessonDidactics(levelKey, chapterId)
+            || root.CahierDidactics.getLessonDidactics(levelKey, 'L1')
             || root.CahierDidactics.getLessonDidactics('2BSE_S1', 'L1');
         const list = function (arr) {
             return (arr || []).map(function (x) { return '<li>' + esc(formatInlineLatexToUnicode(x)) + '</li>'; }).join('') || '<li>—</li>';
@@ -151,7 +175,7 @@
             title: cls ? 'جذاذة درس — ' + cls : 'جذاذة درس',
             className: cls,
             levelKey: track + '_S1',
-            chapterId: 'L1',
+            chapterId: getActiveChapterId(),
             trackCode: track,
             lang: rec.isBiofHint ? 'biof' : 'ar',
             items: [{ badge: 'تذكير', text: 'استحضار المكتسبات القبلية', durationMin: 10 }, { badge: 'نشاط بنائي', text: 'تقديم المفهوم الأساسي', durationMin: 20 }, { badge: 'تعريف', text: 'مأسسة المعرفة', durationMin: 15 }, { badge: 'تطبيق', text: 'تطبيقات وتمارين موجهة', durationMin: 15 }]
@@ -205,7 +229,7 @@
                 trackCode: track,
                 levelKey: track + '_S1',
                 lang: rec.isBiofHint ? 'biof' : 'ar',
-                chapterId: 'L1',
+                chapterId: getActiveChapterId(),
                 items: []
             }))
             : '';
